@@ -23,6 +23,12 @@ python -m http.server 8765
 
 then open http://localhost:8765.
 
+## Views
+
+The match can be played sideways or vertically (phone style, your base at the bottom). The setup screen has a View option (Auto, Vertical, Horizontal) and there is a flip button during a match. Auto follows the shape of the screen.
+
+The rules always use the 32 x 18 sideways map. Only drawing and input change: see `/* ---------- view` in the script (`V` maps a map point to the screen, `vw` a unit). New drawing code should go through those helpers.
+
 ## How the code is laid out
 
 Everything is in `index.html`. The script is one block, in this order:
@@ -30,6 +36,7 @@ Everything is in `index.html`. The script is one block, in this order:
 | Section (search for) | What it holds |
 |---|---|
 | `const F={` | **All armies and cards**: names, costs, stats, passives. Most balance work happens here. |
+| `/* ---------- view` | Horizontal and vertical camera helpers. |
 | `/* ---------- stats` | Turns card data + army passive into the live numbers; card tooltip text. |
 | `/* ---------- rules` | Placement rules, playing cards, tactics, targeting, lane logic, combat. |
 | `function step(dt)` | One simulation tick (60 per second): supply, units, towers, projectiles, deaths, win check. |
