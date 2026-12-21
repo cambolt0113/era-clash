@@ -58,7 +58,7 @@ select{background:var(--card);border:0;border-radius:10px;padding:10px 12px;min-
 .dock{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:8px;background:#1a1f26;border-radius:14px;padding:10px 12px}
 #hand{display:flex;justify-content:center;gap:8px;flex:0 1 auto}
 .cd{position:relative;background:linear-gradient(180deg,#3a4452,#2a3340);border-radius:10px;padding:8px 6px 6px;display:grid;justify-items:center;gap:3px;width:72px;min-height:118px;touch-action:none;text-align:center;border:2px solid #4a5568;box-shadow:0 2px 0 #1a1f26,inset 0 1px 0 rgba(255,255,255,.08);flex:0 0 auto}
-.cd canvas.art{width:56px;height:62px;border-radius:6px;background:#1e242c}
+.cd canvas.art{width:58px;height:66px;border-radius:6px;background:#1e242c;object-fit:contain}
 .cd b{font-size:11px;font-weight:700;line-height:1.1;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.5)}
 .cd small{font-size:9px;color:#a0aab4;line-height:1;text-transform:uppercase;letter-spacing:.3px}
 .cd em{position:absolute;top:4px;left:4px;font:800 13px Inter,sans-serif;font-style:normal;background:linear-gradient(180deg,#f2c94c,#e0a82e);color:#1a1408;border-radius:50%;width:22px;height:22px;display:grid;place-content:center;box-shadow:0 1px 2px rgba(0,0,0,.4);border:1px solid #c9a227}
@@ -1378,18 +1378,28 @@ function spellIcon(v){
  else{G.strokeStyle='#ffb347';G.lineWidth=.08;for(let i=0;i<3;i++){G.beginPath();G.arc(0,0,.18+i*.15,-1,1);G.stroke()}Pg([-.35,-.15,-.05,-.15,-.05,-.3,.3,0,-.05,.3,-.05,.15,-.35,.15],'#ffd166')}
 }
 function cardArt(cv2,f,c,s){
- const W2=cv2.width=150,H2=cv2.height=118;const g2=cv2.getContext('2d');const o=G;G=g2;
- const T=THEME[F[f].era];G.fillStyle=T.g[0];G.beginPath();G.ellipse(W2/2,H2*.8,W2*.42,H2*.2,0,0,7);G.fill();
-CUR_F=f;OL=.03;
- const L=c.L,tc=TEAM[s||0],fake=(x,y)=>({x,y,r:c.r||(c.t==='bldg'?.9:.35),face:1,walk:.8,atkT:0,hd:-.5,aim:-.5,s:s||0,f,c:c.id,id:1,hp:1,mhp:1,dep:0});
- let sc=56,cy=H2*.78;
- if(c.t==='spell'){G.setTransform(46,0,0,46,W2/2,H2*.58);spellIcon(L.sp)}
- else{
-  if(c.t==='bldg'){sc=L.b==='wtower'||L.b==='keep'?40:46}else if(c.air){sc=40;cy=H2*.72}else if(L.cav||L.v)sc=46;
+ const W2=cv2.width=80,H2=cv2.height=90;const g2=cv2.getContext('2d');const o=G;G=g2;
+ const P=PAL[f],T=THEME[F[f].era],L=c.L,tc=TEAM[s||0];
+ // Background
+ G.fillStyle=T.g[0];G.fillRect(0,0,W2,H2);
+ G.fillStyle=T.g[1];G.globalAlpha=.4;
+ G.beginPath();G.ellipse(W2/2,H2*.75,W2*.4,H2*.18,0,0,7);G.fill();
+ G.globalAlpha=1;
+ // Ground
+ G.fillStyle=T.edge;G.fillRect(0,H2*.72,W2,H2*.28);
+ G.fillStyle=T.path;G.fillRect(0,H2*.74,W2,H2*.22);
+ CUR_F=f;OL=.04;
+ if(c.t==='spell'){
+  G.setTransform(32,0,0,32,W2/2,H2*.48);
+  spellIcon(L.sp);
+ }else{
+  const sc=c.t==='bldg'?28:c.air?26:L.cav||L.v?30:32;
+  const cy=c.air?H2*.55:H2*.62;
   G.setTransform(sc,0,0,sc,W2/2,cy);
-  const n=c.t==='troop'&&!L.v&&!L.cav&&!c.air?Math.min(3,count(f,c)):1;
-  const pos=n===3?[[-.45,.05],[.45,.05],[0,.18]]:n===2?[[-.3,.05],[.3,.12]]:[[0,0]];
-  for(const [px,py] of pos){const e=fake(px,py);if(c.air)e.hd=-.6;drawEntArt(e,L,f,tc)}
+  const fake=(x,y)=>({x,y,r:c.r||.4,face:1,walk:1.2,atkT:.3,hd:-.4,aim:-.4,s:s||0,f,c:c.id,id:1,hp:1,mhp:1,dep:0});
+  const e=fake(0,0);
+  if(c.air)e.hd=-.5;
+  drawEntArt(e,L,f,tc);
  }
  G.setTransform(1,0,0,1,0,0);G=o;OL=0;
 }
