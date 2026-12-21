@@ -1013,7 +1013,7 @@ function human(e,L,P,tc,noRing){
 function horseRider(e,L,P,tc,noRing){
  const w=Math.sin(e.walk||0),a=e.atkT>0?e.atkT/.22:0,nc=NAT[e.f]||tc;
  const hc=L.horse?L.horse:e.f==='mongols'?'#a5794c':(e.f==='england'||e.f==='jerusalem')?'#e2dbcf':e.f==='samurai'?'#3e2a1c':'#6b4a2e',hd=(e.f==='england'||e.f==='jerusalem')?'#c8c0b2':'#3a2616';
- G.save();G.translate(e.x,e.y);G.scale(e.r/.55,e.r/.55);
+ G.save();G.translate(e.x,e.y);G.scale(Math.max(e.r, 0.7)/0.42, Math.max(e.r, 0.7)/0.42);
  E(0,.3,.46,.11,'rgba(0,0,0,.3)');if(!noRing)Ring(0,.3,.5,.14,tc,.075);if(L.hero)Ring(0,.3,.58,.18,GOLD,.045);
  G.scale(e.face||1,1);
  for(const [x,p] of [[-.24,1],[-.14,-1],[.16,1],[.26,-1]])Ln(x,.02,x+w*.09*p,.29,hd,.065);
@@ -1030,7 +1030,7 @@ function horseRider(e,L,P,tc,noRing){
 function wheel(x,y,r,spin){C(x,y,r,'#3a2a1a');C(x,y,r*.7,'#8a6a45');for(let i=0;i<3;i++){const an=i*Math.PI/3+(spin||0);Ln(x-Math.cos(an)*r*.7,y-Math.sin(an)*r*.7,x+Math.cos(an)*r*.7,y+Math.sin(an)*r*.7,'#3a2a1a',.025)}C(x,y,r*.2,'#3a2a1a')}
 function chariot(e,L,P,tc,noRing){
  const w=Math.sin(e.walk||0);
- G.save();G.translate(e.x,e.y);G.scale(e.r/.65,e.r/.65);E(0,.3,.62,.12,'rgba(0,0,0,.3)');if(!noRing)Ring(0,.3,.66,.15,tc,.075);G.scale(e.face||1,1);
+ G.save();G.translate(e.x,e.y);G.scale(Math.max(e.r, 0.65)/0.48, Math.max(e.r, 0.65)/0.48);E(0,.3,.62,.12,'rgba(0,0,0,.3)');if(!noRing)Ring(0,.3,.66,.15,tc,.075);G.scale(e.face||1,1);
  const hc='#6b4a2e';
  for(const [x,p] of [[.14,1],[.24,-1],[.44,1],[.52,-1]])Ln(x,.02,x+w*.08*p,.29,'#3a2616',.055);
  E(.33,-.04,.25,.12,hc);Ln(.52,-.07,.62,-.26,hc,.12);E(.67,-.29,.1,.055,hc);
