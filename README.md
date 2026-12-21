@@ -1,0 +1,95 @@
+# Era Clash
+
+A two-lane, real-time card battler. Pick an army from one of five eras of history and push down two lanes to take the enemy's outposts and HQ.
+
+- **5 eras, 20 armies, 160 cards**
+  - Ancient (BC): Sparta, Rome, Qin China, Achaemenid Empire
+  - Medieval: Samurai Japan, England, Mongol Empire, Kingdom of Jerusalem
+  - Modern Era: Napoleonic France, British Empire, Dutch East India Company, Ottoman Empire
+  - WWII: Germany, Imperial Japan, United States, Soviet Union
+  - Present day: United States, China, Iran, Israel
+- Every army has its own passive, an 8-card deck, era-themed map, towers and national flag.
+- A computer opponent with three difficulties, plus a watch mode (computer vs computer).
+
+It is a single self-contained web page: no build step, no dependencies beyond two Google Fonts.
+
+## Run it
+
+Either open `index.html` in a browser, or serve the folder (better for testing):
+
+```
+python -m http.server 8765
+```
+
+then open http://localhost:8765.
+
+## How the code is laid out
+
+Everything is in `index.html`. The script is one block, in this order:
+
+| Section (search for) | What it holds |
+|---|---|
+| `const F={` | **All armies and cards**: names, costs, stats, passives. Most balance work happens here. |
+| `/* ---------- stats` | Turns card data + army passive into the live numbers; card tooltip text. |
+| `/* ---------- rules` | Placement rules, playing cards, tactics, targeting, lane logic, combat. |
+| `function step(dt)` | One simulation tick (60 per second): supply, units, towers, projectiles, deaths, win check. |
+| `/* ---------- computer opponent` | The AI (`aiSide`). Works for either side. |
+| `/* ---------- art` | `PAL` (uniform colours), `LOOK` (how each card is drawn), `THEME` (map per era), `NAT` + `natFlag` (national flags), sprite functions, effects, map painting. |
+| `/* ---------- UI` | Hand, supply bar, setup screen, input. |
+
+### Card fields (in `F`)
+
+`Tr(name,cost,{...})` is a troop, `Bd(...)` a defense, `Sp(...)` a tactic.
+
+- `hp`, `dmg`, `hit` (seconds between attacks), `rng` (tiles), `spd` (tiles/second), `n` (squad size), `r` (body radius)
+- `tg`: what it can hit. `'g'` ground, `'x'` ground and air, `'a'` air only, `'B'` buildings only
+- Flags: `air`, `veh`, `sp` (splash radius), `ch` (charge), `av` (damage multiplier vs vehicles), `armor`, `heal`, `aura` (`'rally'` / `'haste'`), `kam` (explodes), `seek` (hunts troops), `flame`, `hero`, `spawn` + `every` (spawner building), `life` (defense lifetime), `intercept` (Iron Dome)
+- Tactic kinds: `dmg`, `dot`, `shield`, `rush`, `heal`, `regen`, `frost`, `cyber`
+
+To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so it has art.
+
+### Map and rules in brief
+
+- 32 x 18 tile arena, river at x 15 to 17, crossings at y 4 and y 14.
+- Troops keep the lane they were placed in, take that lane's outpost, then follow the path to the HQ.
+- Outposts only shoot their own half plus a middle band; the HQ wakes when hit or when an outpost falls.
+- Supply: 1 per 2.8 s up to 10, doubled in the last minute. 3 minutes plus 1 minute of sudden death.
+
+## Balance testing
+
+The page exposes a test hook in the browser console:
+
+```js
+// run every matchup in an era, computer vs computer, and print win records
+const ec = window.__ec;
+function runEra(list, reps) {
+  const rec = {};
+  for (const me of list) for (const foe of list) if (me !== foe) for (let i = 0; i < reps; i++) {
+    Object.assign(ec.S, { me, foe, watch: true });
+    document.getElementById('go').click();
+    let n = 0; while (ec.S.scr === 'play' && n < 60 * 260) { ec.step(60); n += 60; }
+    const r = ec.S.m.res;
+    (rec[me] ??= { w: 0, l: 0, d: 0 })[r[0]]++;
+    (rec[foe] ??= { w: 0, l: 0, d: 0 })[r === 'win' ? 'l' : r === 'lose' ? 'w' : 'd']++;
+    ec.S.scr = 'setup';
+  }
+  ec.S.watch = false;
+  return rec;
+}
+runEra(['germany', 'japan', 'usww', 'soviet'], 6);
+```
+
+Aim for every army between about 40% and 60% within its era. Small samples are noisy: use at least 40 games per army before trusting a number.
+
+## Content notes
+
+- Flags are simplified national flags. Germany uses the Balkenkreuz: never add a swastika (it is illegal in Germany and blocked on Steam there).
+- No real person is depicted fighting except historical leaders as heroes. The "Spirit of Jesus Christ" card is a healing light with a dove, with no figure shown.
+- Art is original and drawn in code. Keep it that way rather than copying any existing game's look.
+
+## Ideas / next steps
+
+- Sound effects and music
+- Ancient-era games are slow (about 0.8 towers per game); speed them up
+- Split `index.html` into separate files (data, rules, art, UI) to make merges easier
+- Wrap for desktop (Electron or Tauri) and set up Steamworks
