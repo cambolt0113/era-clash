@@ -837,79 +837,106 @@ function shield(sh,P,tc,big){
  else if(sh==='rect'){Rr(.05,-.21,.15,.32,.02,'#a8864f');Rc(.05,-.08,.15,.06,tc)}
 }
 function human(e,L,P,tc,noRing){
- const w=Math.sin(e.walk||0),a=e.atkT>0?e.atkT/.22:0,nc=NAT[e.f]||tc;
- G.save();G.translate(e.x,e.y);const k=L.big?1.35:1.05;G.scale(k,k);
- // Soft ground shadow
- E(0,.32,.32,.11,'rgba(0,0,0,.4)');
- if(!noRing)Ring(0,.3,.34,.13,tc,.09);
- if(L.hero)Ring(0,.3,.44,.17,GOLD,.055);
- G.scale(e.face||1,1);G.translate(0,-Math.abs(w)*.035);
+ const w = Math.sin(e.walk || 0);
+ const a = e.atkT > 0 ? e.atkT / 0.22 : 0;
+ const nc = NAT[e.f] || tc;
+ const skin = P.sk || '#d9a27a';
+ const cloth = L.cl || P.cl || '#6b4a2a';
+ const metal = P.mt || '#b9bcc2';
 
- // Cloak / extras
- if(L.cloak){
-   Pg([-.16,-.18,-.38,.25,-.06,.2],P.cl2);
-   Pg([-.1,-.16,-.24,.12,-.02,.1],shade(P.cl2,-.15));
+ G.save();
+ G.translate(e.x, e.y);
+ const scale = L.big ? 1.4 : 1.08;
+ G.scale(scale, scale);
+
+ // Ground shadow
+ E(0, 0.34, 0.34, 0.12, 'rgba(0,0,0,0.38)');
+ if (!noRing) Ring(0, 0.32, 0.36, 0.14, tc, 0.09);
+ if (L.hero) Ring(0, 0.32, 0.46, 0.18, GOLD, 0.06);
+
+ G.scale(e.face || 1, 1);
+ G.translate(0, -Math.abs(w) * 0.04);
+
+ // === LEGS (with knee bend and swing) ===
+ const legSwing = w * 0.12;
+ const drawLeg = (x, swing) => {
+   G.save();
+   G.translate(x, 0.08);
+   G.rotate(swing);
+   // thigh
+   E(0, 0.08, 0.09, 0.14, L.kilt ? skin : (P.lt || skin));
+   // knee
+   C(0, 0.18, 0.065, shade(L.kilt ? skin : (P.lt || skin), -0.08));
+   // shin
+   E(0, 0.26, 0.07, 0.1, shade(L.kilt ? skin : (P.lt || skin), -0.05));
+   // foot
+   E(0.02, 0.34, 0.08, 0.035, '#3a2a1a');
+   G.restore();
+ };
+ drawLeg(-0.12 + legSwing * 0.3, legSwing);
+ drawLeg(0.08 - legSwing * 0.3, -legSwing * 0.8);
+
+ if (L.kilt) {
+   Rr(-0.19, -0.02, 0.38, 0.2, 0.05, '#2f5a3a');
+   Ln(-0.19, 0.06, 0.19, 0.06, '#b3262b', 0.022);
  }
- if(L.pack)Rr(-.26,-.24,.14,.26,.05,P.cl2);
- if(L.tanks){Rr(-.3,-.28,.09,.32,.05,'#3a3a32');Rr(-.21,-.28,.09,.32,.05,'#4a4a40')}
- if(L.sashimono){Ln(-.16,-.24,-.16,-.75,'#2a1a10',.035);natFlag(e.f,-.16,-.75,.18,.28)}
 
- // Legs - more organic with knees
- const legCol=L.kilt?P.sk:P.lt;
- const legSwing = w*0.08;
- // Left leg
- G.save();G.translate(-0.11+legSwing, 0.06);G.rotate(legSwing*0.6);
- E(0,0.12,0.085,0.16,legCol);
- E(0,0.22,0.07,0.08,shade(legCol,-0.1));
- G.restore();
- // Right leg
- G.save();G.translate(0.06-legSwing, 0.06);G.rotate(-legSwing*0.6);
- E(0,0.12,0.085,0.16,legCol);
- E(0,0.22,0.07,0.08,shade(legCol,-0.1));
- G.restore();
- if(L.kilt){Rr(-.18,-.01,.36,.18,.04,'#2f5a3a');Ln(-.18,.05,.18,.05,'#b3262b',.02);}
-
- // Torso - rounded with gradient-like shading
- const torsoCol = L.cl||P.cl;
- Rr(-.16,-.24,.32,.38,.1,torsoCol);
- // Side shading
- {const o=OL;OL=0;
-  Rr(-.15,-.22,.09,.34,.06,'rgba(255,255,255,.2)');
-  Rr(.07,-.22,.08,.34,.06,'rgba(0,0,0,.18)');
-  OL=o}
- if(['shako','bearskin','tricorne','bicorne','mitre','bonnet'].includes(L.h)){
-   Ln(-.13,-.22,.13,-.04,P.cl2,.04);Ln(.13,-.22,-.13,-.04,P.cl2,.04)
+ // === TORSO ===
+ const torsoCol = cloth;
+ // Main body
+ E(0, -0.06, 0.17, 0.22, torsoCol);
+ // Chest highlight
+ { const o = OL; OL = 0;
+   E(-0.04, -0.1, 0.08, 0.12, 'rgba(255,255,255,0.18)');
+   E(0.06, -0.04, 0.06, 0.1, 'rgba(0,0,0,0.14)');
+   OL = o;
  }
- if(L.vest)Rr(-.14,-.2,.28,.24,.07,P.cl2);
- Rc(-.16,-.04,.32,.07,P.cl2);
+ // Belt
+ Rc(-0.16, 0.08, 0.32, 0.07, shade(torsoCol, -0.2));
+ if (L.vest) Rr(-0.15, -0.14, 0.3, 0.22, 0.08, shade(P.cl2 || metal, -0.1));
 
- // Arms - with elbows that swing
- const armSwing = w*0.12;
- // Left arm
- G.save();G.translate(-0.2, -0.05);G.rotate(-0.4 + armSwing);
- E(0,0.1,0.065,0.14,P.sk);
- E(0,0.2,0.055,0.06,shade(P.sk,-0.12));
- G.restore();
- // Right arm (weapon side, more active)
- G.save();G.translate(0.18, -0.08);G.rotate(0.3 - armSwing*0.5 + a*0.4);
- E(0,0.1,0.065,0.14,P.sk);
- E(0,0.2,0.055,0.06,shade(P.sk,-0.12));
- G.restore();
+ // === ARMS (with shoulder and elbow) ===
+ const armSwing = w * 0.15;
+ const drawArm = (side, baseRot) => {
+   G.save();
+   G.translate(side * 0.19, -0.08);
+   G.rotate(baseRot + (side > 0 ? -armSwing * 0.4 + a * 0.5 : armSwing * 0.6));
+   // upper arm
+   E(0, 0.08, 0.07, 0.13, skin);
+   // elbow
+   C(0, 0.18, 0.055, shade(skin, -0.1));
+   // forearm
+   E(0, 0.26, 0.06, 0.1, shade(skin, -0.05));
+   // hand
+   C(0, 0.34, 0.045, skin);
+   G.restore();
+ };
+ drawArm(-1, -0.35);
+ drawArm(1, 0.25);
 
- // Head - more rounded with neck
- C(0,-.34,.12,P.sk);
- // Neck
- E(0,-.22,.07,.06,shade(P.sk,-0.05));
- // Face details
- {const o=OL;OL=0;
-  C(.065,-.345,.022,'#1a120c'); // eye
-  E(-.04,-.38,.05,.025,'rgba(255,255,255,.35)'); // highlight
-  C(-.045,-.32,.014,'#3a2010');C(.045,-.32,.014,'#3a2010'); // eyes
-  E(0,-.28,.04,.02,shade(P.sk,-0.08)); // nose/mouth area
-  OL=o}
- L_plume=L.plume||'';helm(L.h,P);
- weapon(L.w,P,a);
- shield(L.sh,P,nc,L.wall);
+ // === NECK + HEAD ===
+ E(0, -0.24, 0.08, 0.07, shade(skin, -0.06)); // neck
+ C(0, -0.36, 0.13, skin); // head
+ // Face
+ { const o = OL; OL = 0;
+   // eyes
+   C(-0.045, -0.34, 0.016, '#1a120c');
+   C(0.05, -0.34, 0.016, '#1a120c');
+   // brow / highlight
+   E(-0.03, -0.4, 0.06, 0.03, 'rgba(255,255,255,0.32)');
+   // mouth
+   E(0.01, -0.3, 0.035, 0.015, shade(skin, -0.15));
+   OL = o;
+ }
+
+ // Helmet / headgear
+ L_plume = L.plume || '';
+ helm(L.h, P);
+
+ // Weapon and shield
+ weapon(L.w, P, a);
+ shield(L.sh, P, nc, L.wall);
+
  G.restore();
 }
 function horseRider(e,L,P,tc,noRing){
