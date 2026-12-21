@@ -838,19 +838,30 @@ function shield(sh,P,tc,big){
 }
 function human(e,L,P,tc,noRing){
  const w=Math.sin(e.walk||0),a=e.atkT>0?e.atkT/.22:0,nc=NAT[e.f]||tc;
- G.save();G.translate(e.x,e.y);const k=L.big?1.28:1;G.scale(k,k);
- E(0,.27,.27,.09,'rgba(0,0,0,.3)');if(!noRing)Ring(0,.27,.31,.115,tc,.075);if(L.hero)Ring(0,.27,.38,.15,GOLD,.04);
- G.scale(e.face||1,1);G.translate(0,-Math.abs(w)*.025);
- if(L.cloak)Pg([-.12,-.22,-.28,.2,-.02,.16],P.cl2);
- if(L.pack)Rr(-.22,-.2,.1,.22,.03,P.cl2);
- if(L.tanks){Rr(-.26,-.24,.07,.28,.035,'#4a4a42');Rr(-.19,-.24,.07,.28,.035,'#5a5a50')}
- if(L.sashimono){Ln(-.12,-.2,-.12,-.66,'#3a2a1a',.025);natFlag(e.f,-.12,-.66,.15,.24)}
- Rc(-.1+w*.05,.04,.08,.22,L.kilt?P.sk:P.lt);Rc(.03-w*.05,.04,.08,.22,L.kilt?P.sk:P.lt);if(L.kilt){Rr(-.14,-.04,.28,.14,.02,'#2f5a3a');Ln(-.14,.02,.14,.02,'#b3262b',.015);Ln(-.04,-.04,-.04,.1,'#1a2a4a',.015);Ln(.06,-.04,.06,.1,'#1a2a4a',.015)}
- Rr(-.14,-.21,.28,.31,.08,L.cl||P.cl);if(['shako','bearskin','tricorne','bicorne','mitre','bonnet'].includes(L.h)){Ln(-.1,-.19,.1,-.02,P.cl2,.03);Ln(.1,-.19,-.1,-.02,P.cl2,.03)}
- if(L.vest)Rr(-.12,-.18,.24,.2,.05,P.cl2);
- Rc(-.14,-.02,.28,.05,P.cl2);
- {const o=OL;OL=0;Rr(-.12,-.19,.07,.27,.04,'rgba(255,255,255,.17)');Rr(.06,-.19,.06,.27,.04,'rgba(0,0,0,.14)');OL=o}
- C(0,-.31,.1,P.sk);{const o=OL;OL=0;C(.055,-.315,.018,'#1a120c');E(-.03,-.355,.04,.02,'rgba(255,255,255,.25)');OL=o}
+ G.save();G.translate(e.x,e.y);const k=L.big?1.32:1;G.scale(k,k);
+ E(0,.28,.3,.1,'rgba(0,0,0,.35)');if(!noRing)Ring(0,.28,.33,.12,tc,.08);if(L.hero)Ring(0,.28,.42,.16,GOLD,.05);
+ G.scale(e.face||1,1);G.translate(0,-Math.abs(w)*.03);
+ // Cloak / pack / sashimono
+ if(L.cloak){Pg([-.14,-.2,-.32,.22,-.04,.18],P.cl2);Pg([-.1,-.18,-.22,.1,-.02,.08],P.cl);}
+ if(L.pack)Rr(-.24,-.22,.12,.24,.04,P.cl2);
+ if(L.tanks){Rr(-.28,-.26,.08,.3,.04,'#3a3a32');Rr(-.2,-.26,.08,.3,.04,'#4a4a40')}
+ if(L.sashimono){Ln(-.14,-.22,-.14,-.7,'#2a1a10',.03);natFlag(e.f,-.14,-.7,.16,.26)}
+ // Legs with better shading
+ const legCol=L.kilt?P.sk:P.lt;
+ Rc(-.12+w*.06,.05,.09,.24,legCol);Rc(.04-w*.06,.05,.09,.24,legCol);
+ {const o=OL;OL=0;Rc(-.11+w*.06,.06,.04,.2,'rgba(255,255,255,.12)');Rc(.06-w*.06,.08,.03,.18,'rgba(0,0,0,.15)');OL=o}
+ if(L.kilt){Rr(-.16,-.02,.32,.16,.03,'#2f5a3a');Ln(-.16,.04,.16,.04,'#b3262b',.018);Ln(-.05,-.02,-.05,.12,'#1a2a4a',.016);Ln(.07,-.02,.07,.12,'#1a2a4a',.016)}
+ // Torso with layered shading
+ Rr(-.15,-.22,.3,.34,.09,L.cl||P.cl);
+ {const o=OL;OL=0;Rr(-.14,-.2,.08,.3,.05,'rgba(255,255,255,.18)');Rr(.07,-.2,.07,.3,.05,'rgba(0,0,0,.16)');OL=o}
+ if(['shako','bearskin','tricorne','bicorne','mitre','bonnet'].includes(L.h)){Ln(-.12,-.2,.12,-.03,P.cl2,.035);Ln(.12,-.2,-.12,-.03,P.cl2,.035)}
+ if(L.vest)Rr(-.13,-.19,.26,.22,.06,P.cl2);
+ Rc(-.15,-.03,.3,.06,P.cl2);
+ // Arms
+ Rc(-.22,-.08,.07,.2,P.sk);Rc(.15,-.08,.07,.2,P.sk);
+ // Head with better features
+ C(0,-.32,.11,P.sk);
+ {const o=OL;OL=0;C(.06,-.325,.02,'#1a120c');E(-.035,-.36,.045,.022,'rgba(255,255,255,.3)');C(-.04,-.3,.012,'#3a2010');C(.04,-.3,.012,'#3a2010');OL=o}
  L_plume=L.plume||'';helm(L.h,P);weapon(L.w,P,a);shield(L.sh,P,nc,L.wall);
  G.restore();
 }
