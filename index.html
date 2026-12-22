@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#15181c;--panel:#1f242b;--card:#29303a;--ink:#eef1f4;--mute:#a9b2bd;--me:#2f80ed;--foe:#e5484d;--gold:#f2c94c}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
@@ -33,12 +33,37 @@ h2{font-size:26px;margin:0 0 10px}
 .fac h3{font-size:26px;display:flex;align-items:center;gap:10px}
 .fac h3 i{width:14px;height:14px;border-radius:3px;flex:none}
 .tac{color:var(--gold);font-weight:800}
+.rk{font-weight:600;font-size:14px;color:#8fb9f5}
 .fac p{margin:0;color:var(--mute);font-size:15px}
 .fac .pas{color:#9fe0c0;font-weight:600}
 .fac .pow{color:#f0dca0}.fac .pow b{color:var(--gold)}
 .fac ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}
 .fac li{background:#1b2027;border-radius:6px;padding:1px 7px;font-size:13px}
 .fac li b{color:var(--gold);margin-left:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}.bar .tabs{margin:0}
+.coins{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:18px;color:var(--gold)}
+.coins::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 3px #b98f1f;flex:none}
+.sub{color:var(--mute);font-size:15px;margin:0 0 12px;max-width:68ch}
+#deck{margin-top:22px}@media(min-width:900px){#dks{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.dks{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.dc{position:relative;background:var(--card);border-radius:10px;padding:8px 6px;display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;border:2px solid transparent}
+.dc canvas{width:90px;max-width:100%;aspect-ratio:150/118}
+.dc b{font-size:14px;line-height:1.15}.dc small{font-size:13px;line-height:1.2;color:var(--mute)}
+.dc em{position:absolute;top:5px;left:5px;font:800 14px Inter,sans-serif;background:var(--gold);color:#15181c;border-radius:50%;width:25px;height:25px;display:grid;place-content:center}
+.dc.br{border-color:var(--c)}.dc .up{position:absolute;top:6px;right:6px;background:#2f9e63;color:#fff;border-radius:6px;font:800 13px/1 Inter,sans-serif;padding:4px 6px}
+.dc.lock canvas,.dc.lock em{opacity:.4;filter:grayscale(1)}.dc:disabled{opacity:.35;cursor:default}
+#more{margin-top:12px}#more summary{cursor:pointer;background:var(--card);border-radius:10px;padding:11px 14px;min-height:44px;font-weight:800}#more h3{font-size:20px;margin:16px 0 8px}
+.lnk{background:none;color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px;font-size:14px}
+dialog{background:var(--panel);color:var(--ink);border:0;border-radius:16px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(8,10,13,.72)}
+dialog h3{font-size:28px}dialog p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.top canvas{width:128px;aspect-ratio:150/118}
+.lvs{display:grid;gap:6px;margin:14px 0 0;padding:12px;background:var(--card);border-radius:10px}.lvs div{display:flex;justify-content:space-between;gap:10px}.lvs b{white-space:nowrap}.lvs i{font-style:normal;color:#6fdc9f}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.acts .btn{flex:1 1 150px}.btn:disabled{opacity:.5;cursor:default}
+.cd .lv{position:absolute;top:5px;right:5px;font:800 13px/1 Inter,sans-serif;background:#0e1115cc;border-radius:5px;padding:4px 5px}
+#gain{display:grid;justify-items:center;gap:10px;width:100%}#gain[hidden],#overB[hidden]{display:none}
+.over .rew,.rew{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:8px;justify-content:center;width:100%}.rew .dc{border-color:#4a5563}.rew .dc small{color:#6fdc9f;font-weight:600}.rew .dc:hover{border-color:var(--gold)}
+#pend{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:18px;display:grid;gap:10px;justify-items:center;text-align:center}#pend[hidden]{display:none}
 .opts{display:flex;flex-wrap:wrap;gap:18px;align-items:end;margin-top:18px}
 .opts label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 select{background:var(--card);border:0;border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
@@ -55,7 +80,7 @@ select{background:var(--card);border:0;border-radius:10px;padding:10px 12px;min-
 /* 3D picture sits under #cv, which then only carries health bars, labels and taps */
 #cv3{position:absolute;inset:0;width:100%!important;height:100%!important}.g3 #cv{position:relative}
 body.g3.full .stage{width:100%;height:100%}body.g3.full #cv{aspect-ratio:auto;height:100%}
-.over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:rgba(12,14,18,.76);text-align:center;padding:16px}
+.over{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:safe center;justify-items:center;gap:10px;background:rgba(12,14,18,.76);text-align:center;padding:16px}
 .over[hidden]{display:none}
 .over h2{font-size:clamp(34px,6vw,56px);margin:0}
 .over p{margin:0;max-width:46ch}
@@ -125,7 +150,8 @@ body.full #play[hidden]{display:none}
 .full .cd{padding:5px 3px 4px;min-height:92px;align-content:start;gap:1px}
 .full .cd canvas.art{width:min(100%,68px);height:auto;aspect-ratio:150/118}
 .full .cd b{font-size:13px;line-height:1.1;font-family:"Saira Condensed",Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.full .cd small{display:none}
+.full .cd small{display:none}.full .cd .lv{top:3px;right:3px;padding:3px 4px}
+.wide .over{gap:5px;padding:6px}.wide .over h2{font-size:26px}.wide .over p{font-size:13px;line-height:1.3}.wide .rew canvas{width:58px}.wide .rew .dc{padding:4px}.tall .over{padding:10px}
 .full .cd em{top:3px;left:3px;width:23px;height:23px;font-size:14px}
 .full .next{display:grid;grid-template-columns:1fr;justify-content:stretch;padding:5px 2px;gap:2px;line-height:1.1}
 .next i{font-style:normal}.full .next i{display:none}.full .next span{font-weight:800;color:var(--gold);font-size:15px}
@@ -140,7 +166,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 .wide .hud{grid-area:tools;display:block;justify-self:start;align-self:center}.wide .who,.wide .next{display:none}
 .wide .tools{justify-self:end}
 .wide .dock{grid-template-columns:minmax(0,1fr)}.wide #hand{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr)}.wide .cd{min-height:0;overflow:hidden}
-@media(max-width:560px){#setup .go{position:sticky;bottom:10px;width:100%;z-index:1;box-shadow:0 6px 24px #000a}#setup .opts{gap:12px}#setup .opts label{flex:1 1 140px}#setup select{width:100%}.opts{display:contents}#setup:not([hidden]){display:grid;gap:10px}#setup .fac:not([aria-pressed=true]) :is(p,ul){display:none}#setup h2,#setup .tabs{margin-bottom:0}}
+@media(max-width:560px){#setup .go{position:sticky;bottom:10px;width:100%;z-index:1;box-shadow:0 6px 24px #000a}#setup .opts{gap:12px}#setup .opts label{flex:1 1 140px}#setup select{width:100%}.opts{display:contents}#setup:not([hidden]){display:grid;gap:10px}#setup .fac:not([aria-pressed=true]) :is(p,ul),#setup .fac[aria-pressed=true] ul{display:none}#setup .fac:not([aria-pressed=true]){grid-template-columns:118px minmax(0,1fr);column-gap:12px;row-gap:2px;padding:8px}#setup .fac:not([aria-pressed=true]) canvas{grid-row:1/4;height:64px;aspect-ratio:auto;object-fit:cover;margin:0;border-radius:8px}#setup .fac:not([aria-pressed=true]) h3{font-size:21px}#setup .fac:not([aria-pressed=true]) .tac{font-size:14px;line-height:1.2}#setup .facs{gap:8px}.dks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dc{padding:6px 3px}.dc canvas{width:68px}.dc b{font-size:13px}.dc em{top:3px;left:3px;width:22px;height:22px;font-size:13px}.dc .up{top:3px;right:3px}#deck{margin-top:0}.bar,#pend{margin-bottom:0}#setup h2,#setup .tabs{margin-bottom:0}}
 </style>
 </head>
 <body>
@@ -151,13 +177,16 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 
 <main class="band" style="padding-top:0"><div class="wrap">
 <section id="setup">
+<div class="bar"><div class="tabs" id="modes"><button class="chip" data-m="career">Career</button><button class="chip" data-m="quick">Quick battle</button></div><span class="coins" id="coins"></span></div>
+<div id="pend" hidden></div>
 <h2>1. Pick an era</h2>
 <div class="tabs" id="eras"></div>
 <h2>2. Pick your army</h2>
 <div class="facs" id="facs"></div>
+<div id="deck"><h2>3. Build your deck</h2><p class="sub" id="dkT"></p><div class="dks" id="dks"></div><details id="more"><summary id="moreT"></summary><div id="pool"></div></details><button class="lnk" id="reset">Start my career over</button></div>
 <div class="opts">
 <label>Opponent<select id="foe"></select></label>
-<label>Mode<select id="mode"><option value="play">I play</option><option value="watch">Watch computer vs computer</option></select></label>
+<label id="modeL">Mode<select id="mode"><option value="play">I play</option><option value="watch">Watch computer vs computer</option></select></label>
 <label>Difficulty<select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
 <label>View<select id="view"><option value="auto">Auto (fits your screen)</option><option value="vert">Vertical</option><option value="horiz">Horizontal</option></select></label>
 <label>Graphics<select id="gfx"><option value="3d">3D</option><option value="2d">Classic 2D (older phones)</option></select></label>
@@ -174,13 +203,14 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <div class="fit"><div class="stage">
 <canvas id="cv" aria-label="Battle arena"></canvas>
 <div class="over" id="paused" hidden><h2>Paused</h2><div><button class="btn hot" id="resume">Resume</button><button class="btn" id="quit2">Quit match</button></div></div>
-<div class="over" id="over" hidden><h2 id="overT">Victory</h2><p id="overP"></p><div><button class="btn hot" id="again">Rematch</button><button class="btn" id="change">Change armies</button></div></div>
+<div class="over" id="over" hidden><h2 id="overT">Victory</h2><p id="overP"></p><div id="gain" hidden></div><div id="overB"><button class="btn hot" id="again">Rematch</button><button class="btn" id="change">Change armies</button></div></div>
 </div></div>
 <div class="sup"><span id="scount">5</span><div class="sbar"><i id="sfill"></i><u id="sseg"></u></div><button class="pw" id="power" hidden><canvas width="88" height="88" aria-hidden="true"></canvas><span><b></b><small></small></span></button></div>
 <div class="dock"><div id="hand"></div><div class="next" id="next"></div></div>
 <div class="line"><p id="info">Pick a card, then tap or drag onto your side of the map.</p><span id="msg"></span>
 <div class="tools"><button class="btn" id="flipBtn" aria-label="Flip between vertical and horizontal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="9" height="15" rx="2"/><path d="M15 12h4a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9M16 3a5 5 0 0 1 4 5M22 6l-2 2.4L17.700 6.300"/></svg><span>Flip view</span></button><button class="btn" id="pauseBtn" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button><button class="btn" id="quitBtn">Quit</button></div></div>
 </section>
+<dialog id="sheet" aria-labelledby="shT"><div id="sh"></div></dialog>
 </div></main>
 
 <section class="band how"><div class="wrap">
@@ -195,10 +225,18 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 </ul></div>
 <div><h3>Supply and cards</h3><ul>
 <li>Supply refills by about 1 every 2.8 seconds, up to 10, and doubles in the final minute.</li>
-<li>You hold 4 cards from your army's deck. A played card goes to the back and the next one comes in.</li>
+<li>You hold 4 cards from your deck of 8. A played card goes to the back and the next one comes in.</li>
 <li>Troops and defenses go on your half. Take an enemy outpost and you can also deploy on their side of that lane.</li>
 <li>Tactics can be cast anywhere. They do 35% damage to towers.</li>
 <li><b>Signature power</b>: every army has its own. Spending supply charges it. When the button glows, tap it or press Q.</li>
+</ul></div>
+<div><h3>Career and decks</h3><ul>
+<li>Your deck has 8 cards. Up to <b>3</b> can be borrowed from other armies of the same era. They get your army's bonus.</li>
+<li>In <b>Career</b>, wins raise your army's rank, earn coins and let you pick 1 of 3 rewards: a new card to borrow or a free level.</li>
+<li>Coins raise a card's <b>level</b>, up to 10. Each level adds 2.5% health and damage. Your towers follow your deck's average level.</li>
+<li>Enemies get stronger every 3 ranks. Losing never costs you a rank.</li>
+<li><b>Quick battle</b> keeps every card at the same level and lets you borrow any card. It earns no rewards.</li>
+<li>Your progress is saved in this browser on this device.</li>
 </ul></div>
 <div><h3>Combat</h3><ul>
 <li>Troops fight the nearest enemy they can see. With nothing nearby, they head for the closest enemy building, using the crossings.</li>
@@ -403,7 +441,9 @@ const F={
 const FK=Object.keys(F);
 /* units that only a signature power brings: never in a deck */
 const EX={p51:Tr('Fighter plane',0,{hp:520,dmg:55,hit:.6,rng:3.5,spd:2,tg:'x',r:.5,air:1,crumble:13}),decoy:Bd('Decoy launcher',0,{hp:420,r:.75,life:13})};
-const CARD=(f,id)=>F[f].cards[id]||EX[id];
+/* a borrowed card is named with its army, like 'rome:legion' */
+const KC=k=>{const [a,b]=k.split(':');return F[a]&&F[a].cards[b]};
+const CARD=(f,id)=>id.includes(':')?KC(id):F[f].cards[id]||EX[id];
 /* ---------- signature powers: one per army, charged by spending supply; dur is how long it stays active ---------- */
 const PNEED=26,needOf=f=>POW[f].need||PNEED;
 const POW={
@@ -466,6 +506,47 @@ function stats(f,c){
  return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,brace:c.brace||0,stealth:!!c.stealth,run:c.run||0,star:c.star?{...c.star,dmg:c.star.dmg*(P.dmgMul||1)}:null,crumble:c.crumble||0,trample:c.trample||0,mark:c.mark||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
 }
 const count=(f,c)=>{let n=c.n||1;if(F[f].squadPlus&&n>=3)n++;if(F[f].squadAdd&&n>=3)n+=F[f].squadAdd;return n};
+/* ---------- levels, decks and rewards ---------- */
+const LVMAX=10,LVUP=.025,lvk=l=>1+LVUP*(l-1),UPC=[50,75,105,140,180,230,285,350,420],MAXB=3;
+/* a card as it is at a level: health, damage and healing grow; tactics without damage last longer */
+const lvC=new Map(),atLv=(c,l)=>{
+ if(!(l>1))return c;const id=(c.key||c.id)+'@'+l;let o=lvC.get(id);if(o)return o;
+ const k=lvk(l),n=v=>v>=20?Math.round(v*k):Math.round(v*k*10)/10;o={...c};
+ for(const q of['hp','dmg','dps','heal','trample','gain'])if(c[q])o[q]=n(c[q]);
+ if(c.star)o.star={...c.star,dmg:n(c.star.dmg)};
+ if(['shield','rush','cyber','frost'].includes(c.kind))o.dur=n(c.dur);
+ lvC.set(id,o);return o};
+const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||Math.round(P.al||1)},armyK=s=>lvk(S.m.p[s].al||1);
+/* cards every new player can already borrow, one from each army */
+const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
+const blank=()=>({v:1,mode:'career',coins:100,lv:{},own:{},deck:{},qdeck:{},rank:{},pend:null,last:null});
+let SV=blank(),svOk=true;
+const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
+function loadSave(){
+ try{const o=JSON.parse(localStorage.getItem('ec-save')||'null');if(o&&o.v===1){SV={...blank(),...o};SV.coins=Math.max(0,Math.floor(+SV.coins||0));for(const k in SV.lv)SV.lv[k]=clamp(Math.floor(+SV.lv[k]||1),1,LVMAX);
+  if(SV.pend&&!(F[SV.pend.f]&&Array.isArray(SV.pend.keys)&&SV.pend.keys.length&&SV.pend.keys.every(KC)))SV.pend=null}}catch{SV=blank()}
+ for(const e in STARTERS)for(const k of STARTERS[e])SV.own[k]=1;save();
+}
+const lvl=k=>SV.lv[k]||1,rankOf=f=>SV.rank[f]||1,foeLv=r=>Math.min(LVMAX,1+Math.floor((r-1)/3));
+const home=(f,k)=>k.startsWith(f+':'),poolOf=f=>FK.filter(a=>F[a].era===F[f].era).flatMap(a=>Object.keys(F[a].cards).map(id=>a+':'+id));
+/* car: career decks can only borrow recruited cards; quick battle decks can borrow any */
+const usable=(f,k,car)=>home(f,k)||!car||!!SV.own[k];
+function deckOf(f,car){
+ const d=(car?SV.deck:SV.qdeck)[f],pool=poolOf(f);
+ return Array.isArray(d)&&d.length===8&&new Set(d).size===8&&d.every(k=>pool.includes(k)&&usable(f,k,car))&&d.filter(k=>!home(f,k)).length<=MAXB?d:pool.filter(k=>home(f,k))}
+function setDeck(f,car,out,into){(car?SV.deck:SV.qdeck)[f]=deckOf(f,car).map(k=>k===out?into:k);save()}
+function upgrade(k){const l=lvl(k),c=UPC[l-1];if(l>=LVMAX||SV.coins<c)return false;SV.coins-=c;SV.lv[k]=l+1;save();return true}
+/* three rewards to choose from after a win: a card to recruit, a level for a card in the deck, and one more of either */
+function offer(f){
+ const pool=poolOf(f),lock=shuffle(pool.filter(k=>!usable(f,k,true))),up=shuffle(pool.filter(k=>usable(f,k,true)&&lvl(k)<LVMAX)),dk=deckOf(f,true),out=[];
+ const add=k=>{if(k&&!out.includes(k)&&out.length<3)out.push(k)};
+ add(lock[0]);add(up.find(k=>dk.includes(k)));for(const k of shuffle([...lock.slice(1,4),...up.slice(0,4)]))add(k);return shuffle(out)}
+function takeReward(k){const p=SV.pend;if(!p||!p.keys.includes(k))return;if(usable(p.f,k,true))SV.lv[k]=Math.min(LVMAX,lvl(k)+1);else SV.own[k]=1;SV.pend=null;save()}
+function award(){
+ const m=S.m;if(!m.car||m.gain)return;const f=m.p[0].f,e=m.car.lv,w=m.res==='win';
+ m.gain={coins:(w?{easy:60,normal:100,hard:150}[S.diff]+15*(e-1):(m.res==='draw'?45:30)+5*(e-1))+10*m.taken[0],rank:0};
+ if(w){SV.rank[f]=m.gain.rank=rankOf(f)+1;const keys=offer(f);if(keys.length)SV.pend={f,keys};else m.gain.coins+=100}
+ SV.coins+=m.gain.coins;save()}
 const SPD=v=>v>=1.7?'very fast':v>=1.45?'fast':v>=1.05?'medium':'slow';
 function info(f,c){
  const mul=F[f].spellMul||1;
@@ -506,7 +587,7 @@ let GFX=null,gdt=0;
 let S,idx=new Map(),drag=null,hover={on:false,x:0,y:0},needShow=false,msgT=0;
 const saved3d=()=>{try{return localStorage.getItem('ec-gfx')!=='2d'}catch{return true}};
 const savedView=()=>{try{return localStorage.getItem('ec-view')||'auto'}catch{return'auto'}};
-const fresh=()=>({scr:'setup',era:'bc',me:'sparta',foe:'random',diff:'normal',view:savedView(),paused:false,m:null});
+const fresh=()=>({scr:'setup',era:SV.last&&F[SV.last]?F[SV.last].era:'bc',me:SV.last&&F[SV.last]?SV.last:'sparta',career:SV.mode!=='quick',foe:'random',diff:'normal',view:savedView(),paused:false,m:null});
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const TW=[[{k:'out',x:6,y:4},{k:'out',x:6,y:14},{k:'hq',x:2.6,y:9}],[{k:'out',x:26,y:4},{k:'out',x:26,y:14},{k:'hq',x:29.4,y:9}]];
 function newMatch(){
@@ -514,14 +595,17 @@ function newMatch(){
  if(foe==='random'){const o=FK.filter(k=>F[k].era===F[S.me].era&&k!==S.me);foe=o[Math.random()*o.length|0]}
  PFX=[];DEC=[];const m={t:0,ph:'main',nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:[0,0],sel:-1,res:null,played:[0,0],ai:[{t:2.5,lane:null},{t:2,lane:null}],
   p:[S.me,foe].map(f=>({f,sup:5,q:shuffle(Object.keys(F[f].cards))}))};
- TW.forEach((list,s)=>list.forEach(o=>{const hq=o.k==='hq';m.ents.push({id:m.nid++,s,f:m.p[s].f,c:'',k:'b',tower:o.k,lane:hq?-1:(o.y<9?0:1),x:o.x,y:o.y,r:hq?1.9:1.4,hp:hq?2400:1300,mhp:hq?2400:1300,active:!hq,air:false,veh:false,dep:0,cdl:0,tgt:0,stun:0,flash:0,
-  st:{dmg:hq?60:48,hit:hq?1:.8,rng:hq?7:7.5,tg:'x',sp:0,av:1,sight:7.5,life:0,spawn:'',thorn:0},g:hq?'HQ':''})}));
+ const car=S.career&&!S.watch,dk=deckOf(S.me,car);m.p[0].q=shuffle(dk.map(k=>home(S.me,k)?k.split(':')[1]:k));
+ if(car){m.car={rank:rankOf(S.me),lv:foeLv(rankOf(S.me))};m.p[0].lv=Object.fromEntries(dk.map(k=>[k,lvl(k)]));m.p[0].al=dk.reduce((a,k)=>a+lvl(k),0)/8;m.p[1].al=m.car.lv}
+ SV.last=S.me;save();const tk=[0,1].map(s=>lvk(m.p[s].al||1));
+ TW.forEach((list,s)=>list.forEach(o=>{const hq=o.k==='hq';m.ents.push({id:m.nid++,s,f:m.p[s].f,c:'',k:'b',tower:o.k,lane:hq?-1:(o.y<9?0:1),x:o.x,y:o.y,r:hq?1.9:1.4,hp:Math.round((hq?2400:1300)*tk[s]),mhp:Math.round((hq?2400:1300)*tk[s]),active:!hq,air:false,veh:false,dep:0,cdl:0,tgt:0,stun:0,flash:0,
+  st:{dmg:(hq?60:48)*tk[s],hit:hq?1:.8,rng:hq?7:7.5,tg:'x',sp:0,av:1,sight:7.5,life:0,spawn:'',thorn:0},g:hq?'HQ':''})}));
  S.m=m;S.scr='play';S.paused=false;buildHand(true);show();
  $('play').scrollIntoView({block:'start'});
 }
-function mk(s,f,id,x,y,dep,lane){
- const c=CARD(f,id),st=stats(f,c),m=S.m;
- return{id:m.nid++,s,f,c:id,k:c.t==='bldg'?'b':'t',x,y,r:c.r||(c.t==='bldg'?.9:.35),hp:st.hp,mhp:st.hp,air:!!c.air,veh:!!c.veh,st,dep,cdl:.3,tgt:0,lock:0,scan:0,dep0:dep,stun:0,rush:0,shield:0,flash:0,run:0,spT:st.every,lane:lane??(y<9?0:1),face:s?-1:1,hd:s?Math.PI:0,aim:s?Math.PI:0,walk:Math.random()*6,g:glyph(c.name)};
+function mk(s,f,id,x,y,dep,lane,lv){ /* a borrowed card keeps its own army's look but gets the bonus of the army that plays it */
+ const c=CARD(f,id),m=S.m;f=c.f||f;id=c.id;lv=lv||lvOf(s,c);const st=stats(m.p[s].f,atLv(c,lv));
+ return{id:m.nid++,s,f,c:id,lv,k:c.t==='bldg'?'b':'t',x,y,r:c.r||(c.t==='bldg'?.9:.35),hp:st.hp,mhp:st.hp,air:!!c.air,veh:!!c.veh,st,dep,cdl:.3,tgt:0,lock:0,scan:0,dep0:dep,stun:0,rush:0,shield:0,flash:0,run:0,spT:st.every,lane:lane??(y<9?0:1),face:s?-1:1,hd:s?Math.PI:0,aim:s?Math.PI:0,walk:Math.random()*6,g:glyph(c.name)};
 }
 
 /* ---------- rules ---------- */
@@ -542,7 +626,7 @@ function play(s,i,x,y){
  const pay=cost(s,c);if(P.sup<pay)return 'Not enough supply';
  if(!valid(s,c,x,y))return "Can't deploy there";
  P.sup-=pay;P.pw=Math.min(needOf(P.f),(P.pw||0)+pay);
- if(c.t==='spell')cast(s,P.f,c,x,y);
+ if(c.t==='spell')cast(s,P.f,atLv(c,lvOf(s,c)),x,y);
  else{const twice=c.t==='troop'&&on(s,'china');if(twice)P.pt=0;
   const n=c.t==='bldg'?1:count(P.f,c)*(twice?2:1),dep=c.para?1.6:F[P.f].depFast?.5:1,rad=c.para?.75:twice?Math.max((c.r||.35)*1.1,Math.min(1.3,.3+.12*n)):n>1?.3+.12*n:0;
   for(let k=0;k<n;k++){const a=k/n*Math.PI*2+.4;m.ents.push(mk(s,P.f,id,x+Math.cos(a)*rad,y+Math.sin(a)*rad,dep,y<9?0:1))}fx({k:'drop',x,y,r:rad+(c.r||.4)})}
@@ -557,14 +641,14 @@ function power(s){
   for(const e of m.ents)if(e.s!==s&&e.k==='t'&&!e.air&&e.dep<=0){let b=null,bd=1.4;for(const a of men){const d=gap(a,e);if(!a.air&&d<bd){bd=d;b=a}}
    if(b){const dx=e.x-b.x,dy=e.y-b.y,d=hyp(dx,dy)||1,v=e.veh||e.r>.7?3:7;e.kb=.25;e.kx=dx/d*v;e.ky=dy/d*v;e.stun=Math.max(e.stun||0,.8);e.run=0}}}
  else if(P.f==='rome')for(const e of mine){if(e.k==='b'){e.works=w.dur;fx({k:'ring',x:e.x,y:e.y,r:e.r+.8,c:'#ffd166'})}}
- else if(P.f==='qin')for(const y of CR){const e=mk(s,P.f,'wallseg',s?RX1+1:RX0-1,y,.4,y<9?0:1);e.gate=1;e.r=1;e.hp=e.mhp=1300;e.st={...e.st,life:w.dur};m.ents.push(e);fx({k:'drop',x:e.x,y,r:1.4})}
+ else if(P.f==='qin')for(const y of CR){const e=mk(s,P.f,'wallseg',s?RX1+1:RX0-1,y,.4,y<9?0:1);e.gate=1;e.r=1;e.hp=e.mhp=Math.round(1300*armyK(s));e.st={...e.st,life:w.dur};m.ents.push(e);fx({k:'drop',x:e.x,y,r:1.4})}
  else if(P.f==='persia')for(const e of men)fx({k:'ring',x:e.x,y:e.y,r:.8,c:'#c58bff'});
  else if(P.f==='samurai'){for(const e of m.ents)if(e.s!==s&&e.k==='t'){e.lock=0;e.run=0}}
  else if(P.f==='mongols')for(const e of men){e.ret=1.6;e.lock=0;e.tgt=0}
  else if(P.f==='jerusalem')for(const e of men)fx({k:'ring',x:e.x,y:e.y,r:.9,c:'#ffe08a'});
  else if(P.f==='britain'){for(const e of men)if(!e.veh&&!e.air&&e.st.rng>=3){e.vol=4;e.cdl=Math.min(e.cdl,.15*Math.random())}}
  else if(P.f==='voc')for(const e of buyable(s).slice(0,2)){e.s=s;e.tgt=0;e.lock=0;e.run=0;e.vx=e.vy=0;fx({k:'ring',x:e.x,y:e.y,r:1.1,c:'#f2c94c'})}
- else if(P.f==='ottoman'){for(const e of m.ents)if(e.s!==s&&e.k==='b'){hurt(e,e.tower?110:450,null,null);e.stun=Math.max(e.stun||0,w.dur);fx({k:'boom',x:e.x,y:e.y,r:1.3,v:'shells'})}}
+ else if(P.f==='ottoman'){for(const e of m.ents)if(e.s!==s&&e.k==='b'){hurt(e,(e.tower?110:450)*armyK(s),null,null);e.stun=Math.max(e.stun||0,w.dur);fx({k:'boom',x:e.x,y:e.y,r:1.3,v:'shells'})}}
  else if(P.f==='germany'){for(const e of men)if(e.veh||e.air)e.rush=w.dur}
  else if(P.f==='usww')for(const y of[4,9,14]){const e=mk(s,P.f,'p51',s?TX-1:1,y,.3,y<9?0:1);m.ents.push(e)}
  else if(P.f==='soviet')for(const y of LY){const x=s?RX1+2.6:RX0-2.6;for(let k=0;k<3;k++)m.ents.push(mk(s,P.f,'conscript',x+(k%2?.4:-.4),y+(k<2?-.4:.4),1,y<9?0:1));fx({k:'drop',x,y,r:1})}
@@ -682,7 +766,7 @@ function stepTroop(u,dt){
  if(u.stun>0){u.lock=0;return}
  if(u.st.run){bombRun(u,dt);return}
  u.banz=!u.veh&&!u.air&&on(u.s,'japan');if(u.banz)u.hp-=u.mhp*.02*dt;
- if(u.veh&&on(u.s,'germany'))for(const e of S.m.ents)if(e.s!==u.s&&e.k==='t'&&!e.air&&!e.veh&&e.hp>0&&gap(u,e)<.25){e.hp-=90*dt*(1-e.st.armor);e.flash=.06}
+ if(u.veh&&on(u.s,'germany'))for(const e of S.m.ents)if(e.s!==u.s&&e.k==='t'&&!e.air&&!e.veh&&e.hp>0&&gap(u,e)<.25){e.hp-=90*armyK(u.s)*dt*(1-e.st.armor);e.flash=.06}
  if(u.ret>0){ /* feigned retreat: ride for home, then wheel round and charge */
   u.ret-=dt;const hx=u.s?Math.min(TX-3,u.x+4):Math.max(3,u.x-4),[gx,gy]=goal(u,hx,LY[u.lane]),dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1,v=u.st.spd*1.9*dt;
   if(dd>.05){u.x+=dx/dd*Math.min(v,dd);u.y+=dy/dd*Math.min(v,dd);u.walk=(u.walk||0)+v*9;u.hd=Math.atan2(dy,dx);u.face=Math.sign(dx)||u.face}
@@ -716,7 +800,7 @@ function stepBldg(b,dt){
  if(b.dep>0){b.dep-=dt;return}
  if(b.icd>0)b.icd-=dt;
  if(b.st.life){b.hp-=b.mhp/b.st.life*dt;if(b.hp<=0)return}
- if(b.st.spawn&&!(b.stun>0)){b.spT-=dt;if(b.spT<=0){b.spT=b.st.every;const d=b.s?-1:1;m.ents.push(mk(b.s,b.f,b.st.spawn,b.x+d*(b.r+.55),b.y+(Math.random()-.5)*.4,0,b.y<9?0:1))}}
+ if(b.st.spawn&&!(b.stun>0)){b.spT-=dt;if(b.spT<=0){b.spT=b.st.every;const d=b.s?-1:1;m.ents.push(mk(b.s,b.f,b.st.spawn,b.x+d*(b.r+.55),b.y+(Math.random()-.5)*.4,0,b.y<9?0:1,b.lv))}}
  if(!b.st.dmg||(b.tower==='hq'&&!b.active)||b.stun>0)return;
  b.cdl-=dt;let t=byId(b.tgt);
  const reach=e=>b.tower!=='out'||(b.lane===0?e.y<=10:e.y>=8);
@@ -740,7 +824,7 @@ function separate(){
 function end(){
  const m=S.m;if(m.res)return;const [a,b]=m.taken;let r=a>b?'win':b>a?'lose':'';
  if(!r){const h=s=>m.ents.filter(e=>e.tower&&e.s===s).reduce((v,e)=>v+e.hp/e.mhp,0),ha=h(0),hb=h(1);r=ha>hb+.005?'win':hb>ha+.005?'lose':'draw';m.byHp=1}
- m.res=r;S.scr='over';needShow=true;
+ m.res=r;S.scr='over';award();msgT=0;$('msg').textContent='';needShow=true;
 }
 function step(dt){
  const m=S.m;idx=new Map(m.ents.map(e=>[e.id,e]));
@@ -751,7 +835,7 @@ function step(dt){
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.mark)for(const b of m.ents)if(b.s!==a.s&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<a.st.rng+b.r){b.marked=.2;b.markBy=a.st.mark}
  for(const a of m.ents)if(a.sick>0){a.sick-=dt;a.hp-=a.sickD*dt;if(a.gen<3)for(const b of m.ents)if(b!==a&&b.s===a.s&&hyp(b.x-a.x,b.y-a.y)<a.r+b.r+.55)infect(b,{dps:a.sickD,dur:a.sickL},a.gen+1)}
  m.p.forEach((P,s)=>{let r=(F[P.f].supMul||1)/2.8;if(m.t>=MATCH-60)r*=2;if(s===1)r*=DIFF[S.diff].sup;if(P.pt>0)P.pt-=dt;P.sup=Math.min(10,P.sup+r*dt)});
- for(const s of[0,1])if(on(s,'samurai'))for(const e of m.ents)if(e.s!==s&&e.k==='t'&&e.dep<=0){e.kx=(s?-1:1)*(e.air?2.4:e.veh||e.r>.7?1.3:2.1);e.ky=0;shove(e,dt);e.hp-=100/POW.samurai.dur*dt}
+ for(const s of[0,1])if(on(s,'samurai'))for(const e of m.ents)if(e.s!==s&&e.k==='t'&&e.dep<=0){e.kx=(s?-1:1)*(e.air?2.4:e.veh||e.r>.7?1.3:2.1);e.ky=0;shove(e,dt);e.hp-=100*armyK(s)/POW.samurai.dur*dt}
  const list=m.ents.slice();
  for(const e of list)if(e.hp>0)(e.k==='b'?stepBldg:stepTroop)(e,dt);
  idx=new Map(m.ents.map(e=>[e.id,e]));
@@ -768,7 +852,7 @@ function step(dt){
  m.pend=m.pend.filter(p=>!p.done);
  for(const z of m.zones){z.t-=dt;if(z.trade){m.p[z.s].sup=Math.min(10,m.p[z.s].sup+z.rate*dt);continue}
   if(z.mine){if(z.arm>0)z.arm-=dt;else if(m.ents.some(e=>e.s!==z.s&&e.k==='t'&&!e.air&&e.dep<=0&&e.hp>0&&hyp(e.x-z.x,e.y-z.y)<e.r+.35)){z.t=0;blast(z.s,z.x,z.y,z.rad,z.dmg,{s:z.s,tg:'g',av:1,mine:1},false,'mine')}continue}
-  if(z.frost){for(const e of m.ents)if(e.s!==z.s&&e.k==='t'&&e.hp>0&&!F[e.f].coldProof&&hyp(e.x-z.x,e.y-z.y)<=z.rad+e.r)e.slow=.3;continue}if(z.heal){for(const e of m.ents)if(e.s===z.s&&e.k==='t'&&e.hp>0&&hyp(e.x-z.x,e.y-z.y)<=z.rad+e.r)e.hp=Math.min(e.mhp,e.hp+z.hps*dt);continue}for(const e of m.ents)if(e.s!==z.s&&e.hp>0&&hyp(e.x-z.x,e.y-z.y)<=z.rad+e.r)hurt(e,z.dps*dt*(e.tower?TSP:1),null,null)}
+  if(z.frost){for(const e of m.ents)if(e.s!==z.s&&e.k==='t'&&e.hp>0&&!F[m.p[e.s].f].coldProof&&hyp(e.x-z.x,e.y-z.y)<=z.rad+e.r)e.slow=.3;continue}if(z.heal){for(const e of m.ents)if(e.s===z.s&&e.k==='t'&&e.hp>0&&hyp(e.x-z.x,e.y-z.y)<=z.rad+e.r)e.hp=Math.min(e.mhp,e.hp+z.hps*dt);continue}for(const e of m.ents)if(e.s!==z.s&&e.hp>0&&hyp(e.x-z.x,e.y-z.y)<=z.rad+e.r)hurt(e,z.dps*dt*(e.tower?TSP:1),null,null)}
  m.zones=m.zones.filter(z=>z.t>0);
  for(const e of m.ents)if(e.hp<1&&e.k==='t'&&!e.dead&&on(e.s,'jerusalem'))e.hp=1;
  for(const e of m.ents)if(e.hp<=0&&!e.dead){e.dead=1;if(e.decoy>m.t+.5){const Q=m.p[e.s];Q.sup=Math.min(10,Q.sup+1)}
@@ -776,7 +860,7 @@ function step(dt){
    if(e.tower==='hq'){m.taken[1-e.s]=3;end()}
    else{m.taken[1-e.s]++;const hq=m.ents.find(x=>x.tower==='hq'&&x.s===e.s);if(hq)hq.active=true;say(e.s?'Enemy outpost destroyed':'Your outpost fell');if(m.ph==='ot')end()}}
   else{fx({k:'puff',x:e.x,y:e.y,r:e.r+.2,t:.35,m:.35,c:'#e6e1d6'});
-   if(e.k==='t'&&on(e.s,'persia')&&!e.reb&&CARD(e.f,e.c).n>=3){const q=mk(e.s,e.f,e.c,e.x,e.y,.5,e.lane);q.hp=q.mhp/2;q.reb=1;m.ents.push(q);fx({k:'ring',x:e.x,y:e.y,r:.8,c:'#c58bff'})}}}
+   if(e.k==='t'&&on(e.s,'persia')&&!e.reb&&CARD(e.f,e.c).n>=3){const q=mk(e.s,e.f,e.c,e.x,e.y,.5,e.lane,e.lv);q.hp=q.mhp/2;q.reb=1;m.ents.push(q);fx({k:'ring',x:e.x,y:e.y,r:.8,c:'#c58bff'})}}}
  m.ents=m.ents.filter(e=>!e.dead);
  if(m.res)return;
  if(m.ph==='main'&&m.t>=MATCH){if(m.taken[0]!==m.taken[1])end();else{m.ph='ot';say('Sudden death: the next tower wins')}}
@@ -929,7 +1013,7 @@ const LOOK={
  israel:{golani:{h:'mod',w:'rifle',vest:1},merkava:{v:'tank',big:1},spike:{h:'mod',w:'rpg',vest:1},nlos:{v:'nlos'},spotter:{a:'uav'},idome:{b:'idome'},strike:{sp:'missile'},lora:{sp:'missile'}}
 };
 EX.p51.id='p51';EX.p51.L={a:'fighter'};EX.decoy.id='decoy';EX.decoy.L={b:'decoy'};
-for(const f of FK)for(const id in F[f].cards){const c=F[f].cards[id];c.id=id;c.L=(LOOK[f]&&LOOK[f][id])||{}}
+for(const f of FK)for(const id in F[f].cards){const c=F[f].cards[id];c.id=id;c.f=f;c.key=f+':'+id;c.L=(LOOK[f]&&LOOK[f][id])||{}}
 const THEME={
  bc:{g:['#a6aa66','#9ea35f'],spk:['#c2bf82','#7f8a4a'],path:'#d8ba84',edge:'#b99a63',bank:'#d1b77f',bridge:'wood'},
  med:{g:['#70a556','#699d4f'],spk:['#8fc46c','#4f7f3a'],path:'#bfa071',edge:'#9a7f56',bank:'#a99064',bridge:'stone'},
@@ -1522,7 +1606,7 @@ function draw(){
   if(on(s,'israel')){const h=all.find(e=>e.tower==='hq'&&e.s===s);if(h){G.save();G.globalAlpha=.5+.2*Math.sin(tnow*6);const w=vert?8.6:6.5,k=vert?7:8.6,x=vert?h.x:h.x+(s?-1.5:1.5),y=vert?h.y+(s?1.5:-1.5):h.y;Ring(x,y,w,k,'#8fd0ff',.1);G.fillStyle='rgba(143,208,255,.07)';G.beginPath();G.ellipse(x,y,w,k,0,0,7);G.fill();G.restore()}}}
  for(const e of all)overlay(e);
  banner();
- if(sc&&hover.on&&sc.t!=='spell'){const ok=valid(0,sc,hover.x,hover.y)&&m.p[0].sup>=cost(0,sc),f=m.p[0].f,n=sc.t==='bldg'?1:count(f,sc),rd=n>1?.3+.12*n:0;G.save();G.globalAlpha=ok?.62:.3;for(let k=0;k<n;k++){const a=k/n*Math.PI*2+.4;drawEnt(vw({x:hover.x+Math.cos(a)*rd,y:hover.y+Math.sin(a)*rd,r:sc.r||(sc.t==='bldg'?.9:.35),face:1,walk:0,atkT:0,hd:0,aim:0,s:0,f,c:sc.id,id:-1-k,hp:1,mhp:1,dep:0,flash:0,k:sc.t==='bldg'?'b':'t',air:!!sc.air,veh:!!sc.veh}))}G.restore()}
+ if(sc&&hover.on&&sc.t!=='spell'){const ok=valid(0,sc,hover.x,hover.y)&&m.p[0].sup>=cost(0,sc),f=m.p[0].f,n=sc.t==='bldg'?1:count(f,sc),rd=n>1?.3+.12*n:0;G.save();G.globalAlpha=ok?.62:.3;for(let k=0;k<n;k++){const a=k/n*Math.PI*2+.4;drawEnt(vw({x:hover.x+Math.cos(a)*rd,y:hover.y+Math.sin(a)*rd,r:sc.r||(sc.t==='bldg'?.9:.35),face:1,walk:0,atkT:0,hd:0,aim:0,s:0,f:sc.f||f,c:sc.id,id:-1-k,hp:1,mhp:1,dep:0,flash:0,k:sc.t==='bldg'?'b':'t',air:!!sc.air,veh:!!sc.veh}))}G.restore()}
  if(sc&&hover.on){const ok=valid(0,sc,hover.x,hover.y)&&m.p[0].sup>=cost(0,sc),rad=sc.t==='spell'?sc.rad:sc.t==='bldg'?(sc.r||.9):(count(m.p[0].f,sc)>1?.9:(sc.r||.4)),[hx,hy]=V(hover.x,hover.y);
   G.fillStyle=ok?'rgba(255,255,255,.2)':'rgba(229,72,77,.25)';G.strokeStyle=ok?'#fff':'#e5484d';G.lineWidth=.07;disc(hx,hy,rad);G.fill();G.stroke();
   const s=stats(m.p[0].f,sc);if(sc.t!=='spell'&&s.rng>=1.5){G.setLineDash([.2,.2]);G.strokeStyle='rgba(255,255,255,.5)';disc(hx,hy,s.rng+rad);G.stroke();G.setLineDash([])}}
@@ -1564,6 +1648,7 @@ function spellIcon(v){
  else{G.strokeStyle='#ffb347';G.lineWidth=.08;for(let i=0;i<3;i++){G.beginPath();G.arc(0,0,.18+i*.15,-1,1);G.stroke()}Pg([-.35,-.15,-.05,-.15,-.05,-.3,.3,0,-.05,.3,-.05,.15,-.35,.15],'#ffd166')}
 }
 function cardArt(cv2,f,c,s){
+ f=c.f||f;
  if(GFX){const o=c.t==='spell'?GFX.spellShot(c.L.sp,F[f].era,s||0):GFX.cardShot(f,c,s||0),g=cv2.getContext('2d');cv2.width=o.width;cv2.height=o.height;g.drawImage(o,0,0);
   if(o.icon){const q=G;G=g;G.setTransform(118,0,0,118,o.width/2,o.height*.44);G.shadowColor='rgba(0,0,0,.45)';G.shadowBlur=14;G.shadowOffsetY=8;OL=.03;spellIcon(c.L.sp);OL=0;G=q}
   return}
@@ -1611,7 +1696,7 @@ let handKey='',pickKey='',full=false;
 function buildHand(force){
  const m=S.m,P=m.p[0],key=P.q.slice(0,5).join();if(force||key!==handKey){handKey=key;
  $('hand').innerHTML=[0,1,2,3].map(i=>{const c=CARD(P.f,P.q[i]),k=kind(c),n=c.t==='troop'?count(P.f,c):1;
-  return `<button class="cd" data-i="${i}"><em>${c.cost}</em><canvas class="art" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${typeLbl(c)}${n>1?' ×'+n:''}</small></button>`}).join('');
+  return `<button class="cd" data-i="${i}"><em>${c.cost}</em>${m.car?`<span class="lv">Lv ${lvOf(0,c)}</span>`:''}<canvas class="art" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${typeLbl(c)}${n>1?' ×'+n:''}</small></button>`}).join('');
  document.querySelectorAll('#hand .cd').forEach(b=>cardArt(b.querySelector('canvas'),P.f,CARD(P.f,P.q[+b.dataset.i]),0));
  const nx=CARD(P.f,P.q[4]);$('next').innerHTML=`Next<canvas aria-hidden="true"></canvas><b>${esc(nx.name)}</b><span>${nx.cost}<i> supply</i></span>`;
  cardArt($('next').querySelector('canvas'),P.f,nx,0);
@@ -1619,7 +1704,7 @@ function buildHand(force){
  {const w=POW[P.f],b=$('power');b.hidden=!w;if(w){b.querySelector('b').textContent=w.name;const o=G;G=b.querySelector('canvas').getContext('2d');G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,88,88);G.setTransform(62,0,0,62,44,48);OL=.03;spellIcon(w.sp);OL=0;G=o}}}
  const pick=m.sel+'|'+full+'|'+key;if(!force&&pick===pickKey)return;pickKey=pick;
  document.querySelectorAll('#hand .cd').forEach((b,i)=>{b.classList.toggle('sel',m.sel===i);b.setAttribute('aria-pressed',m.sel===i)});
- $('info').textContent=m.sel>=0?(full?CARD(P.f,P.q[m.sel]).name+': ':'')+info(P.f,CARD(P.f,P.q[m.sel])):'Pick a card, then tap or drag onto your side of the map. Keys 1–4 pick cards.';
+ $('info').textContent=m.sel>=0?(full?CARD(P.f,P.q[m.sel]).name+': ':'')+info(P.f,atLv(CARD(P.f,P.q[m.sel]),lvOf(0,CARD(P.f,P.q[m.sel])))):'Pick a card, then tap or drag onto your side of the map. Keys 1–4 pick cards.';
 }
 function hud(){
  const m=S.m,P=m.p[0];
@@ -1628,9 +1713,9 @@ function hud(){
  const left=m.ph==='ot'?MATCH+OT-m.t:MATCH-m.t;$('clock').textContent=fmt(left);
  $('phase').textContent=m.ph==='ot'?(full?'Sudden death':'Sudden death · double supply'):m.t>=MATCH-60?'Double supply':'';
  const tk=n=>n+(n===1?' tower':' towers');$('info').classList.toggle('off',m.sel<0||hover.on||S.scr!=='play'||S.paused);
- if(full){$('w0').innerHTML=`${esc(F[P.f].name)}<small>${S.watch?'CPU':'You'} · ${tk(m.taken[0])}</small>`;$('w1').innerHTML=`${esc(F[m.p[1].f].name)}<small>Enemy · ${tk(m.taken[1])}</small>`}
+ if(full){$('w0').innerHTML=`${esc(F[P.f].name)}<small>${S.watch?'CPU':'You'} · ${tk(m.taken[0])}</small>`;$('w1').innerHTML=`${esc(F[m.p[1].f].name)}<small>${m.car?'Lv '+m.car.lv:'Enemy'} · ${tk(m.taken[1])}</small>`}
  else{$('w0').innerHTML=`${S.watch?'Computer':'You'} · ${esc(F[P.f].name)}<small>Towers taken: ${m.taken[0]}</small>`;
- $('w1').innerHTML=`${esc(F[m.p[1].f].name)}<small>Towers taken: ${m.taken[1]}</small>`}
+ $('w1').innerHTML=`${esc(F[m.p[1].f].name)}<small>${m.car?'Level '+m.car.lv+' · ':''}Towers taken: ${m.taken[1]}</small>`}
  document.querySelectorAll('.cd').forEach(b=>{const c=CARD(P.f,P.q[+b.dataset.i]);const k=cost(0,c),q=b.querySelector('em');b.classList.toggle('off',P.sup<k);if(q.textContent!==String(k)){q.textContent=k;q.style.background=k<c.cost?'#7be08a':''}});
  if(msgT>0&&(msgT-=1/60)<=0)$('msg').textContent='';
 }
@@ -1638,11 +1723,68 @@ function say(t){$('msg').textContent=t;msgT=2.2}
 function renderSetup(){
  $('eras').innerHTML=ERAS.map(([k,n])=>`<button class="chip" data-era="${k}" aria-pressed="${S.era===k}">${n}</button>`).join('');
  const fs=FK.filter(k=>F[k].era===S.era);if(F[S.me].era!==S.era)S.me=fs[0];
- $('facs').innerHTML=fs.map(k=>{const a=F[k];return `<button class="fac" data-f="${k}" aria-pressed="${S.me===k}"><canvas class="por" data-p="${k}" aria-hidden="true"></canvas><h3><i style="background:${a.col}"></i>${esc(a.name)}</h3><span class="tac">${esc(a.tac)}</span><p>${esc(a.desc)}</p><p class="pas">${esc(a.pas)}</p>${POW[k]?`<p class="pow"><b>${esc(POW[k].name)}</b>: ${esc(POW[k].d)}</p>`:''}<ul>${Object.values(a.cards).map(c=>`<li title="${esc(info(k,c))}">${esc(c.name)}<b>${c.cost}</b></li>`).join('')}</ul></button>`}).join('');
+ $('facs').innerHTML=fs.map(k=>{const a=F[k];return `<button class="fac" data-f="${k}" aria-pressed="${S.me===k}"><canvas class="por" data-p="${k}" aria-hidden="true"></canvas><h3><i style="background:${a.col}"></i>${esc(a.name)}</h3>${S.career?`<span class="rk">Rank ${rankOf(k)}</span>`:''}<span class="tac">${esc(a.tac)}</span><p>${esc(a.desc)}</p><p class="pas">${esc(a.pas)}</p>${POW[k]?`<p class="pow"><b>${esc(POW[k].name)}</b>: ${esc(POW[k].d)}</p>`:''}<ul>${Object.values(a.cards).map(c=>`<li title="${esc(info(k,c))}">${esc(c.name)}<b>${c.cost}</b></li>`).join('')}</ul></button>`}).join('');
  document.querySelectorAll('.por').forEach(cv2=>portraitArt(cv2,cv2.dataset.p));
  const opts=[`<option value="random">Random, same era</option>`].concat(ERAS.map(([e,n])=>`<optgroup label="${n}">${FK.filter(k=>F[k].era===e).map(k=>`<option value="${k}">${esc(F[k].name)}</option>`).join('')}</optgroup>`));
  $('foe').innerHTML=opts.join('');$('foe').value=S.foe;$('diff').value=S.diff;$('mode').value=S.watch?'watch':'play';$('view').value=S.view||'auto';
+ renderCareer();
 }
+/* ---------- decks, levels and rewards on screen ---------- */
+const NM={persia:'Persia',mongols:'Mongols',jerusalem:'Jerusalem',france:'France',britain:'Britain',voc:'Dutch',ottoman:'Ottomans',samurai:'Samurai',qin:'Qin',japan:'Japan',soviet:'Soviets'},nm=f=>NM[f]||F[f].name.replace(/ \(.*/,'');
+const paint=el=>el.querySelectorAll('canvas[data-c]').forEach(q=>{const c=KC(q.dataset.c);cardArt(q,c.f,c,0)});
+function cell(k,o={}){
+ const f=S.me,car=S.career,c=KC(k),far=!home(f,k),ok=usable(f,k,car),l=lvl(k),can=car&&ok&&l<LVMAX&&SV.coins>=UPC[l-1]&&!o.plain&&!o.noup;
+ const sub=o.sub||[car&&ok?'Level '+l:'',far?nm(c.f):car?'':typeLbl(c)].filter(Boolean).join(' · ');
+ return `<button class="dc${far?' br':''}${ok||o.plain?'':' lock'}" style="--c:${F[c.f].col}" data-k="${k}"${o.off?' disabled':''}><em>${c.cost}</em>${can?'<span class="up" title="You can afford the next level">▲</span>':''}<canvas data-c="${k}" width="150" height="118" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${esc(sub)}</small></button>`}
+function rewards(){const p=SV.pend;return p?`<div class="rew">${p.keys.map(k=>{const u=usable(p.f,k,true);return cell(k,{plain:1,sub:u?`Free level: ${lvl(k)} to ${lvl(k)+1}`:`New card: ${nm(KC(k).f)}`})}).join('')}</div>`:''}
+function renderCareer(){
+ const f=S.me,car=S.career,dk=deckOf(f,car),pool=poolOf(f),n=dk.filter(k=>!home(f,k)).length,rest=pool.filter(k=>!dk.includes(k)),by=(a,b)=>KC(a).cost-KC(b).cost;
+ document.querySelectorAll('#modes [data-m]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='career')===car));
+ $('coins').hidden=!car;$('coins').textContent=SV.coins+' coins';$('modeL').hidden=car;$('reset').hidden=!car;
+ $('dkT').textContent=(car?'Tap a card to level it up or swap it. ':'Every card is at the same level here. Tap a card to swap it. ')+`Borrowed ${n} of ${MAXB}. Average cost ${(dk.reduce((a,k)=>a+KC(k).cost,0)/8).toFixed(1)}.`+(svOk?'':' This browser is not saving, so progress will be lost when you close the page.');
+ $('dks').innerHTML=dk.map(k=>cell(k)).join('');paint($('dks'));
+ const has=rest.filter(k=>usable(f,k,car)).sort(by),no=rest.filter(k=>!usable(f,k,car)).sort(by);
+ $('moreT').textContent=car?`More cards: ${has.length} ready, ${no.length} to recruit`:`More cards: ${has.length}`;
+ const h=`${has.length?`<h3>Ready to use</h3><div class="dks">${has.map(k=>cell(k)).join('')}</div>`:''}${no.length?`<h3>Win battles to recruit</h3><div class="dks">${no.map(k=>cell(k)).join('')}</div>`:''}`;
+ $('pool').innerHTML=h;if($('more').open)paint($('pool'));
+ const p=$('pend');p.hidden=!SV.pend;p.innerHTML=SV.pend?`<h2>Choose a reward</h2>${rewards()}`:'';if(SV.pend)paint(p);
+ $('go').textContent=car?`Battle · Rank ${rankOf(f)}`:'Battle';$('go').title=car?`Enemy cards are level ${foeLv(rankOf(f))}`:'';
+}
+/* what the next level changes, as [label, now, next] */
+function growth(f,c,l){
+ const at=x=>{const a=atLv(c,x);if(c.t==='spell')return{Damage:a.dmg?a.dmg*(F[f].spellMul||1):0,'Damage each second':a.dps?a.dps*(F[f].spellMul||1):0,Healing:a.heal,'Supply paid back':a.gain,Lasts:['shield','rush','cyber','frost'].includes(c.kind)?a.dur+'s':0};
+  const s=stats(f,a);return{Health:s.hp,Damage:s.dmg,Healing:s.heal,'Trample damage':s.trample}};
+ const a=at(l),b=at(Math.min(LVMAX,l+1)),sh=v=>typeof v==='number'?(v<20?Math.round(v*10)/10:Math.round(v)):v;
+ return Object.keys(a).filter(k=>a[k]).map(k=>[k,sh(a[k]),sh(b[k])])}
+const sheet=$('sheet'),openSheet=h=>{$('sh').innerHTML=h;paint($('sh'));if(!sheet.open)sheet.showModal();sheet.scrollTop=0};
+function openCard(k){
+ const f=S.me,car=S.career,c=KC(k),l=car?lvl(k):1,ok=usable(f,k,car),inD=deckOf(f,car).includes(k),up=UPC[l-1],max=l>=LVMAX;
+ openSheet(`<div class="top"><canvas data-c="${k}" aria-hidden="true"></canvas><div><h3 id="shT">${esc(c.name)}</h3><p>${typeLbl(c)} · ${c.cost} supply · ${esc(F[c.f].name)}${car&&ok?`<br><b style="color:var(--ink)">Level ${l}${max?' (highest)':' of '+LVMAX}</b>`:''}</p></div></div>
+<div class="lvs">${growth(f,c,l).map(([n,a,b])=>`<div><span>${n}</span><b>${a}${car&&ok&&!max?` <i>→ ${b}</i>`:''}</b></div>`).join('')}</div>
+<p>${esc(info(f,atLv(c,l)))}</p>${ok?'':'<p><b style="color:var(--gold)">Not recruited yet.</b> Win career battles in this era and pick it as a reward.</p>'}
+<div class="acts">${car&&ok&&!max?`<button class="btn hot" data-up="${k}"${SV.coins<up?' disabled':''}>${SV.coins<up?`Need ${up-SV.coins} more coins`:`Level up · ${up} coins`}</button>`:''}${ok?`<button class="btn" data-swap="${k}">${inD?'Swap out':'Put in deck'}</button>`:''}<button class="btn" data-x>Close</button></div>`)}
+function openSwap(k){
+ const f=S.me,car=S.career,dk=deckOf(f,car),inD=dk.includes(k),n=dk.filter(q=>!home(f,q)).length,full3=(out,into)=>n-(home(f,out)?0:1)+(home(f,into)?0:1)>MAXB;
+ const list=inD?poolOf(f).filter(q=>!dk.includes(q)&&usable(f,q,car)):dk,off=q=>inD?full3(k,q):full3(q,k);
+ openSheet(`<h3 id="shT">${inD?`Swap ${esc(KC(k).name)} for`:`Put ${esc(KC(k).name)} in place of`}</h3>${list.some(off)?`<p>You can borrow ${MAXB} cards at most.</p>`:''}<div class="dks" style="margin-top:14px" data-from="${k}">${list.map(q=>cell(q,{off:off(q),noup:1})).join('')}</div>${list.length?'':'<p>No other cards yet. Win career battles to recruit some.</p>'}<div class="acts"><button class="btn" data-x>Cancel</button></div>`)}
+$('sh').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset,car=S.career;
+ if('x' in d)sheet.close();
+ else if(d.up){if(upgrade(d.up)){renderCareer();openCard(d.up)}}
+ else if(d.swap)openSwap(d.swap);
+ else if(d.k){const a=b.closest('[data-from]').dataset.from,inD=deckOf(S.me,car).includes(a);setDeck(S.me,car,inD?a:d.k,inD?d.k:a);sheet.close();renderCareer()}
+ else if('wipe' in d){const q=SV.qdeck;SV={...blank(),qdeck:q,last:SV.last};save();loadSave();sheet.close();renderSetup()}});
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
+$('deck').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openCard(b.dataset.k)});
+$('more').addEventListener('toggle',()=>{if($('more').open)paint($('pool'))});
+$('reset').addEventListener('click',()=>openSheet(`<h3 id="shT">Start over?</h3><p>This erases your ranks, coins, card levels, recruited cards and career decks on this device. It cannot be undone.</p><div class="acts"><button class="btn" data-x>Keep my career</button><button class="btn" style="background:var(--foe);color:#fff" data-wipe>Erase and start over</button></div>`));
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.career=b.dataset.m==='career';SV.mode=b.dataset.m;if(S.career)S.watch=false;save();renderSetup()}});
+$('pend').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){takeReward(b.dataset.k);renderCareer()}});
+$('gain').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k,u=usable(SV.pend.f,k,true);takeReward(k);S.m.gain.got=`${KC(k).name} ${u?`is now level ${lvl(k)}`:'can now join your deck'}`;showGain()}});
+function showGain(){
+ const m=S.m,g=m.gain,pick=g&&SV.pend&&m.res==='win'&&!g.got;$('gain').hidden=!g;$('overB').hidden=!!pick;
+ $('again').textContent=g?(m.res==='win'?'Next battle':'Try again'):'Rematch';$('change').textContent=g?'My deck':'Change armies';if(!g)return;
+ $('gain').innerHTML=`<span class="coins">+${g.coins} coins</span>${pick?`<p>${g.rank?`You reached rank ${g.rank}. `:''}<b>Choose a reward:</b></p>${rewards()}`:`<p>${g.got?esc(g.got)+'. ':''}${g.rank?`Next: rank ${g.rank}, enemy cards level ${foeLv(g.rank)}.`:'Your rank stays the same.'}</p>`}`;paint($('gain'))}
 function applyView(){
  const v=S.view==='vert'||(S.view!=='horiz'&&innerHeight>innerWidth);
  if(v!==vert){vert=v;PFX=[];DEC=[];hover.on=false}
@@ -1656,7 +1798,7 @@ function show(){
  $('over').hidden=S.scr!=='over';$('paused').hidden=!(S.scr==='play'&&S.paused);
  $('pauseBtn').querySelector('span').textContent=S.paused?'Resume':'Pause';$('pauseBtn').setAttribute('aria-label',S.paused?'Resume':'Pause');
  if(S.scr==='over'){const m=S.m;$('overT').textContent=m.res==='win'?'Victory':m.res==='lose'?'Defeat':'Draw';
-  $('overP').textContent=`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`+(m.byHp?' Decided on remaining tower health.':'')+` Cards played: ${m.played[0]}.`}
+  $('overP').textContent=`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`+(m.byHp?' Decided on remaining tower health.':'')+(m.gain?'':` Cards played: ${m.played[0]}.`);showGain()}
  if(S.scr!=='setup')requestAnimationFrame(()=>{fit();if(S.m){buildHand(true);draw();hud()}});
 }
 function pos(e){const r=cv.getBoundingClientRect();
@@ -1711,14 +1853,14 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 function boot(d){
- S=d&&d.S&&d.S.scr?d.S:fresh();
+ loadSave();S=d&&d.S&&d.S.scr?d.S:fresh();if(S.career==null)S.career=SV.mode!=='quick';
  if(S.scr!=='setup'&&!S.m)S.scr='setup';
  if(S.scr==='play')S.paused=true;
  set3d(saved3d());renderSetup();show();
  window.claude?.hot?.snapshot?.(()=>({S}));
  requestAnimationFrame(loop);
 }
-window.__ec={get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos};
+window.__ec={get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos,get SV(){return SV},deckOf,setDeck,poolOf,offer,foeLv,atLv,lvk};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

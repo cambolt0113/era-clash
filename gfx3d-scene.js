@@ -404,7 +404,7 @@ function draw(S, sc, hover, dt) {
     const f = m.p[0].f, ok = D.valid(0, sc, hover.x, hover.y) && m.p[0].sup >= D.cost(0, sc), n = sc.t === 'troop' ? D.count(f, sc) : 1, rad = sc.t === 'spell' ? sc.rad : sc.t === 'bldg' ? sc.r || .9 : n > 1 ? .9 : sc.r || .4, c = ok ? '#ffffff' : '#ff5a5a';
     dyn.put('fxc', disc(), 'disc', at(null, hover.x, .055, hover.y, 0, 0, 0, rad + .1), ...rgb(c), .7); ring(dyn, hover.x, .06, hover.y, rad + .1, .09, c, 1); if (sc.t !== 'spell') {
       const s = D.stats(f, sc); if (s.rng >= 1.5) ring(dyn, hover.x, .05, hover.y, s.rng + rad, .06, '#ffffff', .55);
-      const rd = n > 1 ? .3 + .12 * n : 0; for (let k = 0; k < n; k++) { const a = k / n * PI * 2 + .4; unit(dyn, { x: hover.x + cos(a) * rd, y: hover.y + sin(a) * rd, r: sc.r || (sc.t === 'bldg' ? .9 : .35), walk: 0, atkT: 0, hd: 0, aim: 0, s: 0, f, c: sc.id, id: -1 - k, hp: 1, mhp: 1, dep: 0, flash: 0, k: sc.t === 'bldg' ? 'b' : 't' }, 1, { ghost: 1, ok }) }
+      const rd = n > 1 ? .3 + .12 * n : 0; for (let k = 0; k < n; k++) { const a = k / n * PI * 2 + .4; unit(dyn, { x: hover.x + cos(a) * rd, y: hover.y + sin(a) * rd, r: sc.r || (sc.t === 'bldg' ? .9 : .35), walk: 0, atkT: 0, hd: 0, aim: 0, s: 0, f: sc.f || f, c: sc.id, id: -1 - k, hp: 1, mhp: 1, dep: 0, flash: 0, k: sc.t === 'bldg' ? 'b' : 't' }, 1, { ghost: 1, ok }) }
     }
   }
   drawFx(dyn); dyn.end();
