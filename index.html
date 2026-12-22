@@ -186,7 +186,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <li>Troops fight the nearest enemy they can see. With nothing nearby, they head for the closest enemy building, using the crossings.</li>
 <li>Defenses pull enemy troops toward them. Use them in the middle of your side to protect a tower.</li>
 <li>Siege units, rams and bombers attack buildings only. Aircraft fly over the river and can only be hit by units marked as hitting air.</li>
-<li>Cavalry charge after a short run, doubling their first hit. Anti-tank units deal bonus damage to vehicles.</li>
+<li>Cavalry and bayonet infantry charge after a short run, doubling their first hit. Anti-tank units deal bonus damage to vehicles.</li>
 </ul></div>
 </div>
 <p class="note">Prototype: shapes stand in for art, the card numbers are a first pass, and the opponent is a simple computer player.</p>
@@ -318,8 +318,8 @@ const F={
   flak:Bd('Flak gun',4,{hp:800,dmg:80,hit:.7,rng:7,tg:'x',life:40}),
   pak:Bd('Anti-tank gun',4,{hp:700,dmg:210,hit:2,rng:6,tg:'g',life:40,av:2.2}),
   arty:Sp('Artillery barrage',4,{kind:'dmg',rad:2.5,dmg:330,delay:1})}},
- japan:{era:'ww',name:'Imperial Japan',col:'#b8860b',tac:'Infantry and air raids',desc:'Cheap infantry, snipers, fighters and kamikaze planes. Wins with pressure, not armour.',pas:'Relentless: infantry attack 20% faster and have 15% more health',infHaste:1.2,infHp:1.15,cards:{
-  rifle:Tr('Rifle squad',3,{n:5,hp:112,dmg:40,hit:1.1,rng:4.5,spd:1.15,tg:'x'}),
+ japan:{era:'ww',name:'Imperial Japan',col:'#b8860b',tac:'Infantry and air raids',desc:'Bayonet charges, snipers, fighters and kamikaze planes. Wins with pressure, not armour.',pas:'Relentless: infantry attack 20% faster and have 15% more health',infHaste:1.2,infHp:1.15,cards:{
+  rifle:Tr('Bayonet charge',3,{n:5,hp:160,dmg:69,hit:1.1,rng:.9,spd:1.4,tg:'g',ch:1}),
   sniper:Tr('Sniper',3,{hp:200,dmg:180,hit:2,rng:7,spd:1,tg:'x',r:.4,av:2}),
   mortar:Tr('Mortar team',3,{n:2,hp:110,dmg:110,hit:2.5,rng:6,spd:1,tg:'g',sp:1}),
   lt:Tr('Light tank',5,{hp:2550,dmg:210,hit:1.5,rng:4,spd:1.35,tg:'g',r:.65,veh:1,av:1.5}),
@@ -749,7 +749,7 @@ const LOOK={
  voc:{soldier:{h:'tricorne',w:'musket'},pike:{h:'kettle',w:'spear'},gren:{h:'mitre',w:'gren'},dragoon:{cav:1,h:'tricorne',w:'sword'},shipgun:{v:'fieldgun'},fort:{b:'tradefort'},coastal:{b:'redoubt'},indiaman:{sp:'shells'}},
  ottoman:{janissary:{h:'bork',w:'musket'},sipahi:{cav:1,h:'spike',w:'lance',horse:'#a5794c'},akinci:{cav:1,h:'turban',w:'sword',horse:'#8a6440'},bombard:{v:'bombard'},mehter:{h:'bork',w:'drum',big:1},suleiman:{h:'turbanS',w:'sword',big:1,cloak:1,hero:1,cl:'#7a2a3a'},fortress:{b:'martello'},barrage:{sp:'shells'}},
  germany:{panzer:{v:'tank',big:1},rifle:{h:'stahl',w:'rifle',pack:1},mg:{h:'stahl',w:'mg'},ht:{v:'halftrack'},dive:{a:'dive'},flak:{b:'flak'},pak:{b:'atgun'},arty:{sp:'shells'}},
- japan:{rifle:{h:'jp',w:'rifle',pack:1},sniper:{h:'jp',w:'sniper'},mortar:{h:'jp',w:'mortar'},lt:{v:'tank'},zero:{a:'fighter'},pill:{b:'pill'},naval:{sp:'shells'},kami:{a:'kami'}},
+ japan:{rifle:{h:'jp',w:'bayonet',pack:1,lean:1},sniper:{h:'jp',w:'sniper'},mortar:{h:'jp',w:'mortar'},lt:{v:'tank'},zero:{a:'fighter'},pill:{b:'pill'},naval:{sp:'shells'},kami:{a:'kami'}},
  usww:{gi:{h:'m1',w:'rifle',pack:1},sherman:{v:'tank'},baz:{h:'m1',w:'rpg'},p51:{a:'fighter'},b17:{a:'bomber'},how:{b:'howitzer'},strike:{sp:'shells'},flamer:{h:'m1',w:'flamer',tanks:1}},
  soviet:{conscript:{h:'ushanka',w:'rifle',pack:1},ppsh:{h:'ssh',w:'smg'},t34:{v:'tank'},katyusha:{v:'rocket'},ot34:{v:'tank',flame:1},il2:{a:'fighter'},maxim:{b:'mgnest'},winter:{sp:'winter'}},
  usmod:{marines:{h:'mod',w:'rifle',vest:1},abrams:{v:'tank',big:1},apache:{a:'heli'},reaper:{a:'uav'},jav:{h:'mod',w:'rpg',vest:1},patriot:{b:'sam'},precision:{sp:'missile'},ac130:{a:'ac130'}},
@@ -879,6 +879,7 @@ function weapon(w,P,a){
   case 'musket':Ln(-.07,-.06,.46,-.1,'#6b4a2a',.05);Ln(.22,-.09,.46,-.1,gun,.03);break;
   case 'musketb':{const x=a>0?.08:0;Ln(-.07+x,-.06,.46+x,-.1,'#6b4a2a',.05);Ln(.22+x,-.09,.46+x,-.1,gun,.03);Ln(.46+x,-.1,.62+x,-.11,'#d3d6db',.02);break}
   case 'gren':{const yy=-.3-a*.15;Ln(.02,-.22,.12,yy,P.cl,.05);C(.15,yy-.02,.07,'#222');C(.19,yy-.09,.025,'#ffb347');break}
+  case 'bayonet':{const x=a*.2;Ln(-.16+x,-.04,.34+x,-.1,'#6b4a2a',.055);Ln(.12+x,-.075,.42+x,-.11,gun,.035);Pg([.42+x,-.14,.68+x,-.135,.42+x,-.085],'#e4e7ea');Ln(-.02,-.14,.1+x,-.08,P.cl,.05);break}
   case 'sniper':Ln(-.07,-.06,.52,-.1,gun,.045);Rr(.1,-.16,.14,.045,.02,'#111');break;
   case 'smg':Ln(-.02,-.07,.29,-.09,gun,.06);Rc(.1,-.08,.045,.1,gun);break;
   case 'mg':Ln(-.07,-.03,.4,-.05,gun,.08);Ln(.32,-.04,.27,.22,gun,.025);Ln(.32,-.04,.38,.22,gun,.025);Rc(-.03,-.02,.09,.09,'#6b5a2a');break;
@@ -908,7 +909,7 @@ function human(e,L,P,tc,noRing){
  const w=Math.sin(e.walk||0),a=e.atkT>0?e.atkT/.22:0,nc=NAT[e.f]||tc;
  G.save();G.translate(e.x,e.y);const k=L.big?1.28:1;G.scale(k,k);
  E(0,.27,.27,.09,'rgba(0,0,0,.3)');if(!noRing)Ring(0,.27,.31,.115,tc,.075);if(L.hero)Ring(0,.27,.38,.15,GOLD,.04);
- G.scale(e.face||1,1);G.translate(0,-Math.abs(w)*.025);
+ G.scale(e.face||1,1);if(L.lean&&e.run>2)G.rotate(.2);G.translate(0,-Math.abs(w)*(L.lean&&e.run>2?.06:.025));
  if(L.cloak)Pg([-.12,-.22,-.28,.2,-.02,.16],P.cl2);
  if(L.pack)Rr(-.22,-.2,.1,.22,.03,P.cl2);
  if(L.tanks){Rr(-.26,-.24,.07,.28,.035,'#4a4a42');Rr(-.19,-.24,.07,.28,.035,'#5a5a50')}
