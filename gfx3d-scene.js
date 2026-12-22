@@ -458,8 +458,15 @@ function shoot(w, h, bg, eye, look, fov, span) {
 }
 const ground = (key, fn) => aSt.put(key, model(key, fn), 's', at(null, 0, 0, 0));
 const standGeo = (era, s) => { const b = new Build(); b.cyl(0, -.07, 0, 1, 1.04, .14, THEME[era].g[0], { seg: 40 }); b.cyl(0, -.17, 0, 1.04, .96, .08, TEAM[s], { seg: 40 }); return b.done(0) };
+/* picture of an era's outpost, for its tower card */
+function towerShot(f, era, s) {
+  const k = 'tw' + f + era + s; let o = cache.get(k); if (o) return o; uTime.value = .35; setFlagYaw(-.25); aSt.begin();
+  ground('cg' + era + s, () => standGeo(era, s)); aSt.b.get('scg' + era + s).mesh.instanceMatrix.array.set(at(null, 0, 0, 0, 0, 0, 0, 1.75, 1, 1.75).elements, 0);
+  tower(aSt, { x: 0, y: 0, s, f, tower: 'out', hp: 1, mhp: 1, active: true }, era, .55, [1, 1, 1, 1], 0);
+  const top = era === 'bc' ? 3.5 : era === 'med' ? 3.3 : 2.4, my = top * .43, dist = Math.max(top * 1.2 + .6, 4.1) / .36; o = shoot(300, 236, null, [dist * .26, my + dist * .34, dist * .9], [0, my, 0], 20, 3.4); cache.set(k, o); return o;
+}
 function cardShot(f, c, s) {
-  const k = f + c.id + s; let o = cache.get(k); if (o) return o; const L = c.L, era = F[f].era; uTime.value = .35; setFlagYaw(-.25); aSt.begin();
+  if (c.t === 'tower') return towerShot(f, c.era, s); const k = f + c.id + s; let o = cache.get(k); if (o) return o; const L = c.L, era = F[f].era; uTime.value = .35; setFlagYaw(-.25); aSt.begin();
   const e = (x, y) => ({ x, y, r: c.r || (c.t === 'bldg' ? .9 : .35), walk: .9, atkT: 0, hd: .55, aim: .55, s, f, c: c.id, id: 1, hp: 1, mhp: 1, dep: 0, k: c.t === 'bldg' ? 'b' : 't' }), n = c.t === 'troop' && !L.v && !L.cav && !c.air ? Math.min(3, D.count(f, c)) : 1, wide = L.b ? 1.35 : L.a ? 1.4 : L.v ? 1.45 : L.cav ? 1.15 : n > 1 ? 1.2 : .9;
   ground('cg' + era + s, () => standGeo(era, s)); const G0 = aSt.b.get('scg' + era + s); G0.mesh.instanceMatrix.array.set(at(null, 0, 0, 0, 0, 0, 0, wide, 1, wide).elements, 0);
   for (const [x, y] of n === 3 ? [[-.54, -.2], [.5, -.26], [.02, .42]] : n === 2 ? [[-.4, -.14], [.4, .16]] : [[0, 0]]) unit(aSt, e(x, y), 1, { art: 1 });

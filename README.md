@@ -96,14 +96,17 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - For testing, `__ec.unlock()` in the browser console opens every era.
 
 ### Sandbox
+- **Even out eras** (`SV.sb.even`) gives the weaker of two armies from different eras more health and damage: `boost(a, b)` from `MIGHT` (strength per army) and `MATCHUP` (single pairs), tuned with a few thousand computer matches. Retune after changing card numbers.
 - `S.sand` is never on together with `S.career`. `opened`, `poolOf` and `maxB` then allow everything; decks live in `SV.sdeck`, settings in `SV.sb`, so the campaign and quick battle are not touched. The enemy brings the sandbox deck built for its army.
 - Match flags: `m.free` (no clock), `m.gold` (unlimited supply and power for you, with a limit on troops on the field), `m.still` (the enemy does nothing).
 
 ### Decks, levels and rewards
 
 - A card's key is `army:card`, such as `rome:legion`. `KC(key)` gives the card. In a match, an army's own cards keep their short id and borrowed ones use the full key; `CARD(f,id)` handles both. A borrowed card keeps its own look but gets the playing army's passive.
-- `atLv(card,level)` gives a copy with health and damage scaled: +2.5% per level, up to 10. Towers follow the deck's average level.
-- `UPC` is the price of each level, `endLv(era, rank)` the enemy's level in endless battles (one more every 3 ranks), `STARTERS` the borrowed cards everyone begins with, `offer` the 3 rewards after a win and `award` the coins.
+- `atLv(card,level)` gives a copy with health and damage scaled: +2.5% per level, up to 10.
+- Tower cards (`TWC`, key `tower:<era>`, one per era) set the level of your outposts and HQ in the campaign: `twk(era, level)`, +5% per level. They are never in a deck. Enemy towers use the enemy's level.
+- `PAY` is the coins for a win in each era and `QPAY` the quick battle multiplier per difficulty. Free levels from rewards stop at `freeTo` (4 in Ancient, 8 in Present day); above that, levels cost coins.
+- `UPC` is the price of each level (cheap first, steep at the end), `endLv(era, rank)` the enemy's level in endless battles (one more every 3 ranks), `STARTERS` the borrowed cards everyone begins with, `offer` the 3 rewards after a win and `award` the coins.
 - Progress is saved in the browser (`localStorage`, key `ec-save`). Renaming an army or card id drops it from saved decks.
 
 ### Map and rules in brief
