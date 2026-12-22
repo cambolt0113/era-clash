@@ -11,7 +11,7 @@ A two-lane, real-time card battler. Pick an army from one of five eras of histor
 - Every army has its own passive, signature power, an 8-card deck, era-themed map, towers and national flag.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
-It is a single self-contained web page: no build step, no dependencies beyond two Google Fonts.
+It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `gfx3d.js`, `gfx3d-scene.js` and `vendor/` beside it.
 
 ## Run it
 
@@ -27,11 +27,23 @@ then open http://localhost:8765.
 
 The match can be played sideways or vertically (phone style, your base at the bottom). The setup screen has a View option (Auto, Vertical, Horizontal) and there is a flip button during a match. Auto follows the shape of the screen.
 
-The rules always use the 32 x 18 sideways map. Only drawing and input change: see `/* ---------- view` in the script (`V` maps a map point to the screen, `vw` a unit). New drawing code should go through those helpers.
+The rules always use the 32 x 18 sideways map. Only drawing and input change: see `/* ---------- view` in the script (`V` maps a map point to the screen, `vw` a unit). New flat drawing code should go through those helpers; the 3D view has its own camera (`frameCam`).
+
+## Graphics
+
+The match is drawn in 3D by default. The setup screen has a Graphics option to switch to the older flat drawing, which is also used automatically when a browser has no WebGL. The 3D view only reads the match and never changes it, so rules and balance are the same in both.
+
+| File | What it holds |
+|---|---|
+| `gfx3d.js` | The models, built in code from simple shapes: soldiers (`helm`, `arms`, `shieldOn`, `torso`), horses, vehicles, aircraft, defenses, towers and HQs. They read `PAL` and `LOOK` from `index.html`, so a new card using existing parts gets its 3D look for free. Models face +X. |
+| `gfx3d-scene.js` | Camera, ground, river, bridges, scenery per era (`SCEN`), shots, effects, unit states, the frame loop (`draw`), card pictures and army portraits. |
+| `vendor/three.min.js` | three.js, trimmed to the parts used. A new three.js class has to be added to the bundle first. |
+
+Health bars, labels and taps stay on the flat canvas on top (`overlay3`). On a slow device the 3D view lowers its resolution, then turns shadows off.
 
 ## How the code is laid out
 
-Everything is in `index.html`. The script is one block, in this order:
+The game itself is in `index.html`. The script is one block, in this order:
 
 | Section (search for) | What it holds |
 |---|---|
@@ -53,7 +65,7 @@ Everything is in `index.html`. The script is one block, in this order:
 - Flags: `air`, `veh`, `sp` (splash radius), `ch` (charge), `av` (damage multiplier vs vehicles), `armor`, `heal`, `aura` (`'rally'` / `'haste'`), `kam` (explodes), `seek` (hunts troops), `fade` (drawn washed out until it attacks), `brace` (share of ranged damage blocked with shields up, at half speed), `stealth` (untargetable until it strikes), `run` (one bombing pass down the lane, this many bombs), `star` (thrown while closing in, melee takes over up close), `crumble` (seconds until it falls apart), `trample` (damage per second to troops underfoot), `mark` (unarmed, nearby enemies take more damage), `para` (drops anywhere), `flame`, `hero`, `spawn` + `every` (spawner building), `life` (defense lifetime), `intercept` (Iron Dome)
 - Tactic kinds: `dmg`, `dot`, `shield`, `rush`, `heal`, `regen`, `frost`, `cyber`, `plague`, `trade` (pays supply back), `mine`
 
-To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so it has art.
+To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so it has art. A new kind of helmet, weapon, vehicle or building needs drawing twice: in `gfx3d.js` for 3D and in the art section of `index.html` for the flat view.
 
 ### Signature powers (`POW`)
 

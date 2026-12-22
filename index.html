@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Era clash prototype</title>
+<script src="vendor/three.min.js"></script>
+<script src="gfx3d.js"></script>
+<script src="gfx3d-scene.js"></script>
 <meta name="claude:search" content="A playable prototype of a two-lane real-time strategy card battler. Pick a historical army from one of five eras (ancient, medieval, modern era, WWII, present day), then place troops, defenses and tactics on a top-down arena to destroy the opponent's outposts and HQ. Each side's half of the map, its towers and its troops are drawn in its army's era, with a river and two crossings between them. It plays sideways on a computer or upright on a phone, with a button to flip between the two, in the genre of tower-battle card games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -49,6 +52,9 @@ select{background:var(--card);border:0;border-radius:10px;padding:10px 12px;min-
 #phase{display:block;font-size:13px;color:var(--gold);text-align:center;min-height:1.3em;font-weight:600}
 .stage{position:relative;border-radius:10px;overflow:hidden}
 #cv{display:block;width:100%;aspect-ratio:32/18;touch-action:none;cursor:crosshair}
+/* 3D picture sits under #cv, which then only carries health bars, labels and taps */
+#cv3{position:absolute;inset:0;width:100%!important;height:100%!important}.g3 #cv{position:relative}
+body.g3.full .stage{width:100%;height:100%}body.g3.full #cv{aspect-ratio:auto;height:100%}
 .over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:rgba(12,14,18,.76);text-align:center;padding:16px}
 .over[hidden]{display:none}
 .over h2{font-size:clamp(34px,6vw,56px);margin:0}
@@ -154,6 +160,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <label>Mode<select id="mode"><option value="play">I play</option><option value="watch">Watch computer vs computer</option></select></label>
 <label>Difficulty<select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
 <label>View<select id="view"><option value="auto">Auto (fits your screen)</option><option value="vert">Vertical</option><option value="horiz">Horizontal</option></select></label>
+<label>Graphics<select id="gfx"><option value="3d">3D</option><option value="2d">Classic 2D (older phones)</option></select></label>
 <button class="go" id="go">Battle</button>
 </div>
 </section>
@@ -200,7 +207,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <li>Cavalry and bayonet infantry charge after a short run, doubling their first hit. Anti-tank units deal bonus damage to vehicles.</li>
 </ul></div>
 </div>
-<p class="note">Prototype: shapes stand in for art, the card numbers are a first pass, and the opponent is a simple computer player.</p>
+<p class="note">Prototype: the card numbers are a first pass, and the opponent is a simple computer player.</p>
 </div></section>
 
 <script>
@@ -495,7 +502,9 @@ const kind=c=>c.t==='spell'?'s':c.t==='bldg'?'b':c.air?'a':c.veh?'v':'';
 const typeLbl=c=>c.t==='spell'?'Tactic':c.t==='bldg'?'Defense':c.air?'Aircraft':c.veh?'Vehicle':'Troop';
 
 /* ---------- state ---------- */
+let GFX=null,gdt=0;
 let S,idx=new Map(),drag=null,hover={on:false,x:0,y:0},needShow=false,msgT=0;
+const saved3d=()=>{try{return localStorage.getItem('ec-gfx')!=='2d'}catch{return true}};
 const savedView=()=>{try{return localStorage.getItem('ec-view')||'auto'}catch{return'auto'}};
 const fresh=()=>({scr:'setup',era:'bc',me:'sparta',foe:'random',diff:'normal',view:savedView(),paused:false,m:null});
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -647,14 +656,14 @@ a.aim=Math.atan2(t.y-a.y,t.x-a.x);a.atkT=.22;
  const src={s:a.s,av:a.st.av,tg:a.st.tg,melee:a.st.rng<1.5,pk:a.pk||(a.st.rng>=1.5?(a.pk=pkOf(a)):'')};
  if(a.st.kam){blast(a.s,t.x,t.y,a.st.sp||.8,dmg,src);a.hp=0;return}
  if(a.st.flame){src.pk='flame';blast(a.s,t.x,t.y,a.st.sp,dmg,src,false,'flame');flameFx(a,t);return}
- if(a.st.rng>=1.5){const pk=a.pk||(a.pk=pkOf(a)),oy=a.tower?-1.2:a.air?-.2:-.15;era=a.tower?eraOf(a.s):'',nb=TWBURST[era]||1;for(let b=0;b<nb;b++)m.shots.push({x:a.x,y:a.y,oy,tid:t.id,tx:t.x,ty:t.y,dmg:dmg/nb,sp:a.st.sp,v:TWSPD[era]||PKSPD[pk]||15,pk,wait:b*.075,tw:era?1:0,d0:Math.max(.5,hyp(t.x-a.x,t.y-a.y)),s:a.s,src});if(GUN[pk])fx({k:'flash',x:a.x+Math.cos(a.aim)*a.r*.9,y:a.y+Math.sin(a.aim)*a.r*.9,up:oy,a:a.aim,r:pk==='bullet'||pk==='ball'?.14:.24});if(pk==='ball'||pk==='cball')for(let i=0,[X,Y]=V(a.x,a.y),an=VA(a.aim);i<(pk==='cball'?5:2);i++)pushP({k:'smoke',x:X+Math.cos(an)*(a.r+.2),y:Y+oy+Math.sin(an)*(a.r+.2),vx:Math.cos(an)*.4+(Math.random()-.5)*.3,vy:-.15,r:pk==='cball'?.25:.14,g:.45,t:1.1,m:1.1,c:'#eeeeea'})}
+ if(a.st.rng>=1.5){const pk=a.pk||(a.pk=pkOf(a)),oy=a.tower?-1.2:a.air?-.2:-.15;era=a.tower?eraOf(a.s):'',nb=TWBURST[era]||1;for(let b=0;b<nb;b++)m.shots.push({aid:a.id,x:a.x,y:a.y,oy,tid:t.id,tx:t.x,ty:t.y,dmg:dmg/nb,sp:a.st.sp,v:TWSPD[era]||PKSPD[pk]||15,pk,wait:b*.075,tw:era?1:0,d0:Math.max(.5,hyp(t.x-a.x,t.y-a.y)),s:a.s,src});if(GUN[pk])fx({k:'flash',aid:a.id,pk,x:a.x+Math.cos(a.aim)*a.r*.9,y:a.y+Math.sin(a.aim)*a.r*.9,up:oy,a:a.aim,r:pk==='bullet'||pk==='ball'?.14:.24});if(pk==='ball'||pk==='cball')for(let i=0,[X,Y]=V(a.x,a.y),an=VA(a.aim);i<(pk==='cball'?5:2);i++)pushP({k:'smoke',x:X+Math.cos(an)*(a.r+.2),y:Y+oy+Math.sin(an)*(a.r+.2),vx:Math.cos(an)*.4+(Math.random()-.5)*.3,vy:-.15,r:pk==='cball'?.25:.14,g:.45,t:1.1,m:1.1,c:'#eeeeea'})}
  else{if(a.st.sp)blast(a.s,t.x,t.y,a.st.sp,dmg,src);else hurt(t,dmg,src,a);fx({k:'hit',x:t.x,y:t.y,r:.3,t:.15,m:.15,c:'#ffffff'})}
 }
 /* thrown on the move while closing in; the sword takes over in melee range */
 function throwStar(u,t){
  let dmg=u.st.star.dmg*(u.rally?1.2:1);if(u.st.stealth){if(!(u.seen>0))dmg*=2;u.seen=2.5}
  u.atkT=.22;u.thr=.35;const src={s:u.s,av:1,tg:u.st.tg,melee:false,pk:'star'};
- S.m.shots.push({x:u.x,y:u.y,oy:-.2,tid:t.id,tx:t.x,ty:t.y,dmg,sp:0,v:PKSPD.star,pk:'star',wait:0,d0:Math.max(.5,hyp(t.x-u.x,t.y-u.y)),s:u.s,src});
+ S.m.shots.push({aid:u.id,x:u.x,y:u.y,oy:-.2,tid:t.id,tx:t.x,ty:t.y,dmg,sp:0,v:PKSPD.star,pk:'star',wait:0,d0:Math.max(.5,hyp(t.x-u.x,t.y-u.y)),s:u.s,src});
 }
 /* a bombing run: fly down the lane over enemy buildings, one bomb on each (and on vehicles in the lane), then off the far edge. The HQ is only bombed once its outpost in that lane is gone */
 function bombRun(u,dt){
@@ -1324,9 +1333,9 @@ function overlay(e){
 }
 
 /* --- effects --- */
-function pushP(p){PFX.push(p);if(PFX.length>700)PFX.splice(0,PFX.length-700)}
+function pushP(p){if(GFX)return;PFX.push(p);if(PFX.length>700)PFX.splice(0,PFX.length-700)}
 function dust(x,y,r){for(let i=0;i<5;i++)pushP({k:'smoke',x:x+(Math.random()-.5)*r,y:y+(Math.random()-.5)*r*.5,vx:(Math.random()-.5)*.6,vy:-.2,r:.15+r*.2,g:.5,t:.7,m:.7,c:'#d8ccb0'})}
-function flameFx(a,t){a=at(a);t=at(t);const an=Math.atan2(t.y-a.y,t.x-a.x),sx=a.x+Math.cos(an)*a.r,sy=a.y-.12+Math.sin(an)*a.r,d=hyp(t.x-sx,t.y-sy);for(let i=0;i<7;i++){const q=Math.random();pushP({k:'fire',x:sx+Math.cos(an)*d*q+(Math.random()-.5)*.2*q,y:sy+Math.sin(an)*d*q+(Math.random()-.5)*.2*q,vx:Math.cos(an)*2,vy:Math.sin(an)*2-.3,r:.08+q*.16,t:.22+q*.12,m:.34})}if(Math.random()<.3)pushP({k:'smoke',x:t.x,y:t.y-.2,vx:0,vy:-.4,r:.15,g:.4,t:.9,m:.9,c:'#6a6560'});if(Math.random()<.15){DEC.push({k:'scorch',x:t.x,y:t.y,r:.45,t:5,m:5,c:'rgba(25,20,15,'});trimDec()}}
+function flameFx(a,t){if(GFX){GFX.flame(a,t);return}a=at(a);t=at(t);const an=Math.atan2(t.y-a.y,t.x-a.x),sx=a.x+Math.cos(an)*a.r,sy=a.y-.12+Math.sin(an)*a.r,d=hyp(t.x-sx,t.y-sy);for(let i=0;i<7;i++){const q=Math.random();pushP({k:'fire',x:sx+Math.cos(an)*d*q+(Math.random()-.5)*.2*q,y:sy+Math.sin(an)*d*q+(Math.random()-.5)*.2*q,vx:Math.cos(an)*2,vy:Math.sin(an)*2-.3,r:.08+q*.16,t:.22+q*.12,m:.34})}if(Math.random()<.3)pushP({k:'smoke',x:t.x,y:t.y-.2,vx:0,vy:-.4,r:.15,g:.4,t:.9,m:.9,c:'#6a6560'});if(Math.random()<.15){DEC.push({k:'scorch',x:t.x,y:t.y,r:.45,t:5,m:5,c:'rgba(25,20,15,'});trimDec()}}
 function explode(x,y,r,v){
  if(v==='flame')return;
  if(v==='plague'){dust(x,y,r);for(let i=0;i<26;i++){const a=Math.random()*7,d=Math.random()*r;pushP({k:'smoke',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.7,vx:(Math.random()-.5)*.3,vy:-.12,r:.25+Math.random()*.3,g:.2,t:2+Math.random()*1.5,m:3.5,c:'#7ed04b'})}return}
@@ -1340,8 +1349,8 @@ function explode(x,y,r,v){
  DEC.push({k:'scorch',x,y,r:Math.max(.35,r*.75),t:9,m:9,c:'rgba(25,20,15,'});trimDec();
 }
 function trimDec(){if(DEC.length>160)DEC.splice(0,DEC.length-160)}
-function intercept(d,p){const mine=d.s===0;d=at(d);p=at(p);const sx=d.x,sy=d.y-.6,tx=p.x,ty=p.y-2.2;for(let k=0;k<=12;k++){const q=k/12;pushP({k:'smoke',x:sx+(tx-sx)*q,y:sy+(ty-sy)*q-Math.sin(q*Math.PI)*1.2,vx:0,vy:-.05,r:.08,g:.3,t:.4+q*.6,m:1,c:'#e4e4e4'})}pushP({k:'flash',x:tx,y:ty,r:.9,t:.15,m:.15});for(let i=0;i<8;i++)pushP({k:'fire',x:tx+(Math.random()-.5)*.6,y:ty+(Math.random()-.5)*.4,vx:(Math.random()-.5),vy:-.3,r:.15,t:.35,m:.5});for(let i=0;i<5;i++)pushP({k:'smoke',x:tx,y:ty,vx:(Math.random()-.5)*.6,vy:-.2,r:.25,g:.5,t:1.2,m:1.2,c:'#8a8680'});if(S.m&&mine)say('Iron Dome intercepted a strike')}
-function fx(o){if(!o)return;o=at(o);if(o.a!=null)o.a=VA(o.a);if(o.up)o.y+=o.up;switch(o.k){
+function intercept(d,p){const mine=d.s===0;if(GFX){GFX.intercept(d,p);if(S.m&&mine)say('Iron Dome intercepted a strike');return}d=at(d);p=at(p);const sx=d.x,sy=d.y-.6,tx=p.x,ty=p.y-2.2;for(let k=0;k<=12;k++){const q=k/12;pushP({k:'smoke',x:sx+(tx-sx)*q,y:sy+(ty-sy)*q-Math.sin(q*Math.PI)*1.2,vx:0,vy:-.05,r:.08,g:.3,t:.4+q*.6,m:1,c:'#e4e4e4'})}pushP({k:'flash',x:tx,y:ty,r:.9,t:.15,m:.15});for(let i=0;i<8;i++)pushP({k:'fire',x:tx+(Math.random()-.5)*.6,y:ty+(Math.random()-.5)*.4,vx:(Math.random()-.5),vy:-.3,r:.15,t:.35,m:.5});for(let i=0;i<5;i++)pushP({k:'smoke',x:tx,y:ty,vx:(Math.random()-.5)*.6,vy:-.2,r:.25,g:.5,t:1.2,m:1.2,c:'#8a8680'});if(S.m&&mine)say('Iron Dome intercepted a strike')}
+function fx(o){if(!o)return;if(GFX){GFX.fx(o);return}o=at(o);if(o.a!=null)o.a=VA(o.a);if(o.up)o.y+=o.up;switch(o.k){
  case 'boom':explode(o.x,o.y,o.r,o.v);break;
  case 'hit':for(let i=0;i<3;i++)pushP({k:'spark',x:o.x,y:o.y-.2,vx:(Math.random()-.5)*3,vy:(Math.random()-.9)*2.5,t:.18,m:.18,r:.045,c:'#fff3c4'});break;
  case 'puff':dust(o.x,o.y,o.r);DEC.push({k:'mark',x:o.x,y:o.y+.15,r:o.r*.6,t:7,m:7});trimDec();break;
@@ -1350,7 +1359,7 @@ function fx(o){if(!o)return;o=at(o);if(o.a!=null)o.a=VA(o.a);if(o.up)o.y+=o.up;s
  case 'drop':pushP({k:'ring',x:o.x,y:o.y+.15,r:o.r+.5,t:.4,m:.4,c:'rgba(255,255,255,.85)'});dust(o.x,o.y+.15,o.r);break;
 }}
 function updPFX(dt){
- if(!dt)return;
+ gdt=dt;if(!dt)return;if(GFX){GFX.tick(dt);return}
  for(const p of PFX){p.t-=dt;p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt;if(p.k==='deb'){p.z+=p.vz*dt;p.vz-=9*dt;if(p.z<0){p.z=0;p.vz=0;p.vx*=.5;p.vy*=.5}}if(p.k==='smoke'){p.r+=(p.g||.5)*dt;p.vx*=.98;p.vy*=.98}}
  PFX=PFX.filter(p=>p.t>0);
  for(const d of DEC)d.t-=dt;DEC=DEC.filter(d=>d.t>0);
@@ -1473,11 +1482,29 @@ function paintField(){
  }
  const vg=c.createRadialGradient(16,9,6,16,9,19);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');c.fillStyle=vg;c.fillRect(-2,-2,TX+4,TY+4);
 }
-function fit(){const w=cv.clientWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*VH()/VW()*d);K=cv.width/VW();paintField()}
+function fit(){const w=cv.clientWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1);
+ if(GFX){const h=cv.clientHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);GFX.setView(vert);GFX.resize(w,h,d);K=GFX.K*d;return}
+ cv.width=Math.round(w*d);cv.height=Math.round(w*VH()/VW()*d);K=cv.width/VW();paintField()}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 function txt(s,x,y,size,col,bold){const c=G;c.save();const t=c.getTransform();c.setTransform(1,0,0,1,0,0);const kx=t.a;c.font=`${bold?800:600} ${Math.max(9,size*kx)}px Inter,sans-serif`;c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.45)';const px=t.a*x+t.c*y+t.e,py=t.b*x+t.d*y+t.f;c.strokeText(s,px,py);c.fillText(s,px,py);c.restore()}
 function bar(x,y,w,v,col,vs){Rr(x-w/2-.03,y-.03,w+.06,.2,.06,'rgba(0,0,0,.65)');if(vs>v)Rr(x-w/2,y,Math.max(0,w*clamp(vs,0,1)),.14,.05,'#fff4d6');Rr(x-w/2,y,Math.max(0,w*clamp(v,0,1)),.14,.05,col)}
+/* what the 3D view leaves to the flat canvas: health bars, countdowns, labels */
+function overlay3(e){
+ const q=cv.width/cv.clientWidth/K,pt=(h)=>{const [x,y]=GFX.project(e.x,h,e.y);return[x*q,y*q]},th=GFX.topH(e),[x,t]=pt(th),bw=e.tower?(e.tower==='hq'?2.5:2):Math.max(.8,e.r*2);
+ e.hpS=e.hpS==null||e.hp>e.hpS?e.hp:Math.max(e.hp,e.hpS-e.mhp*.008);const vs=e.hpS/e.mhp,col=e.s?'#ff6b70':'#5aa0ff';
+ if(e.k==='b'&&e.stun>0)txt('OFFLINE',x,t-(e.tower?1.15:.45),.42,'#3ef0a0',true);
+ if(e.tower){const y=Math.max(.75,t-.35);bar(x,y,bw,e.hp/e.mhp,col,vs);txt(Math.ceil(e.hp),x,y-.32,.5,'#fff',true);return}
+ if(CARD(e.f,e.c).stealth&&e.s&&!S.watch&&!(e.seen>0))return;
+ if(e.hp<e.mhp||e.k==='b')bar(x,t-.22,bw,e.hp/e.mhp,col,vs);
+ if(e.dep>0){const [a,b]=pt(.4);G.strokeStyle='#fff';G.lineWidth=.09;G.beginPath();G.arc(a,b,e.r+.25,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.dep/(e.dep0||1)));G.stroke()}
+ if(e.k==='t'){if(e.vol>0)for(let i=0;i<e.vol;i++)C(x-.18+i*.16,t-.4,.06,'#ffe27a');if(e.f!==S.m.p[e.s].f)C(x+bw/2+.16,t-.15,.12,'#f2c94c');if(e.rally||e.haste)C(x-bw/2-.16,t-.15,.1,GOLD)}
+}
+function banner(){const m=S.m;if(!m.ban)return;const w=GFX?cv.width/K:VW(),h=GFX?cv.height/K:VH(),q=Math.min(1,m.ban.t*2.5),cx=w/2,cy=h/2-(vert?4.5:4);G.save();G.globalAlpha=q;Rr(cx-(vert?6.4:7),cy-1.15,vert?12.8:14,2.3,.3,'rgba(12,14,18,.82)');Rc(cx-(vert?6.4:7),cy-1.15,.22,2.3,TEAM[m.ban.s]);txt(F[m.p[m.ban.s].f].name,cx,cy-.52,.62,TEAML[m.ban.s],true);txt(m.ban.name+'!',cx,cy+.38,1.05,'#f2c94c',true);G.restore()}
 function draw(){
+ if(GFX){const m=S.m,sc=m.sel>=0?CARD(m.p[0].f,m.p[0].q[m.sel]):null;GFX.draw(S,sc,hover,gdt);G=ctx;OL=0;G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,cv.width,cv.height);G.setTransform(K,0,0,K,0,0);
+  for(const e of m.ents)overlay3(e);
+  for(const z of m.zones)if(z.trade){const n=(z.m-z.t)*z.rate,f=n%1;if(n>=1&&f<.5){const q=cv.width/cv.clientWidth/K,[x,y]=GFX.project(z.x,1.6+f*2,z.y);G.save();G.globalAlpha=1-f*2;txt('+1',x*q,y*q,.7,'#f2c94c',true);G.restore()}}
+  banner();return}
  G=ctx;const m=S.m;G.setTransform(1,0,0,1,0,0);G.drawImage(field,0,0);G.setTransform(K,0,0,K,0,0);
  drawDec();
  for(const r of m.rubble||[])rubble(at(r));
@@ -1494,7 +1521,7 @@ function draw(){
   if(on(s,'samurai')){const [ax,ay]=V(0,0),[bx,by]=V(s?-1:1,0),dx=bx-ax,dy=by-ay;G.save();for(let i=0;i<46;i++){const q=(tnow*1.7+i*.37)%1,x=((i*7.31)%VW())+dx*(q*7-3),y=((i*4.77)%VH())+dy*(q*7-3)*1.2;G.globalAlpha=Math.sin(q*Math.PI)*.6;Ln(x,y,x+dx*1.5,y+dy*1.5,'#eaf4ff',.06)}G.restore()}
   if(on(s,'israel')){const h=all.find(e=>e.tower==='hq'&&e.s===s);if(h){G.save();G.globalAlpha=.5+.2*Math.sin(tnow*6);const w=vert?8.6:6.5,k=vert?7:8.6,x=vert?h.x:h.x+(s?-1.5:1.5),y=vert?h.y+(s?1.5:-1.5):h.y;Ring(x,y,w,k,'#8fd0ff',.1);G.fillStyle='rgba(143,208,255,.07)';G.beginPath();G.ellipse(x,y,w,k,0,0,7);G.fill();G.restore()}}}
  for(const e of all)overlay(e);
- if(m.ban){const q=Math.min(1,m.ban.t*2.5),cx=VW()/2,cy=VH()/2-(vert?4.5:4);G.save();G.globalAlpha=q;Rr(cx-(vert?6.4:7),cy-1.15,vert?12.8:14,2.3,.3,'rgba(12,14,18,.82)');Rc(cx-(vert?6.4:7),cy-1.15,.22,2.3,TEAM[m.ban.s]);txt(F[m.p[m.ban.s].f].name,cx,cy-.52,.62,TEAML[m.ban.s],true);txt(m.ban.name+'!',cx,cy+.38,1.05,'#f2c94c',true);G.restore()}
+ banner();
  if(sc&&hover.on&&sc.t!=='spell'){const ok=valid(0,sc,hover.x,hover.y)&&m.p[0].sup>=cost(0,sc),f=m.p[0].f,n=sc.t==='bldg'?1:count(f,sc),rd=n>1?.3+.12*n:0;G.save();G.globalAlpha=ok?.62:.3;for(let k=0;k<n;k++){const a=k/n*Math.PI*2+.4;drawEnt(vw({x:hover.x+Math.cos(a)*rd,y:hover.y+Math.sin(a)*rd,r:sc.r||(sc.t==='bldg'?.9:.35),face:1,walk:0,atkT:0,hd:0,aim:0,s:0,f,c:sc.id,id:-1-k,hp:1,mhp:1,dep:0,flash:0,k:sc.t==='bldg'?'b':'t',air:!!sc.air,veh:!!sc.veh}))}G.restore()}
  if(sc&&hover.on){const ok=valid(0,sc,hover.x,hover.y)&&m.p[0].sup>=cost(0,sc),rad=sc.t==='spell'?sc.rad:sc.t==='bldg'?(sc.r||.9):(count(m.p[0].f,sc)>1?.9:(sc.r||.4)),[hx,hy]=V(hover.x,hover.y);
   G.fillStyle=ok?'rgba(255,255,255,.2)':'rgba(229,72,77,.25)';G.strokeStyle=ok?'#fff':'#e5484d';G.lineWidth=.07;disc(hx,hy,rad);G.fill();G.stroke();
@@ -1537,6 +1564,9 @@ function spellIcon(v){
  else{G.strokeStyle='#ffb347';G.lineWidth=.08;for(let i=0;i<3;i++){G.beginPath();G.arc(0,0,.18+i*.15,-1,1);G.stroke()}Pg([-.35,-.15,-.05,-.15,-.05,-.3,.3,0,-.05,.3,-.05,.15,-.35,.15],'#ffd166')}
 }
 function cardArt(cv2,f,c,s){
+ if(GFX){const o=c.t==='spell'?GFX.spellShot(c.L.sp,F[f].era,s||0):GFX.cardShot(f,c,s||0),g=cv2.getContext('2d');cv2.width=o.width;cv2.height=o.height;g.drawImage(o,0,0);
+  if(o.icon){const q=G;G=g;G.setTransform(118,0,0,118,o.width/2,o.height*.44);G.shadowColor='rgba(0,0,0,.45)';G.shadowBlur=14;G.shadowOffsetY=8;OL=.03;spellIcon(c.L.sp);OL=0;G=q}
+  return}
  const W2=cv2.width=150,H2=cv2.height=118;const g2=cv2.getContext('2d');const o=G;G=g2;
  const T=THEME[F[f].era];G.fillStyle=T.g[0];G.beginPath();G.ellipse(W2/2,H2*.8,W2*.42,H2*.2,0,0,7);G.fill();
 CUR_F=f;OL=.03;
@@ -1564,6 +1594,7 @@ function drawEntArt(e,L,f,tc){
  else human(e,L,P,tc,true);
 }
 function portraitArt(cv2,f){
+ if(GFX){const o=GFX.portrait(f);cv2.width=o.width;cv2.height=o.height;cv2.getContext('2d').drawImage(o,0,0);return}
  const W2=cv2.width=640,H2=cv2.height=220;const g2=cv2.getContext('2d');const o=G;G=g2;const T=THEME[F[f].era];
  G.fillStyle=T.g[0];G.fillRect(0,0,W2,H2);G.fillStyle=T.g[1];for(let x=0;x<W2;x+=40)for(let y=0;y<H2;y+=40)if((x+y)/40%2)G.fillRect(x,y,40,40);
  G.fillStyle=T.edge;G.fillRect(0,H2*.66,W2,H2*.2);G.fillStyle=T.path;G.fillRect(0,H2*.68,W2,H2*.16);
@@ -1628,7 +1659,9 @@ function show(){
   $('overP').textContent=`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`+(m.byHp?' Decided on remaining tower health.':'')+` Cards played: ${m.played[0]}.`}
  if(S.scr!=='setup')requestAnimationFrame(()=>{fit();if(S.m){buildHand(true);draw();hud()}});
 }
-function pos(e){const r=cv.getBoundingClientRect();const u=(e.clientX-r.left)/r.width*VW(),v=(e.clientY-r.top)/r.height*VH();return{x:vert?TX-(v-PT)/SQ:u,y:vert?u:v,in:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}}
+function pos(e){const r=cv.getBoundingClientRect();
+ if(GFX){const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;return{...GFX.pick(u,v),in:u>=0&&u<=1&&v>=0&&v<=1}}
+ const u=(e.clientX-r.left)/r.width*VW(),v=(e.clientY-r.top)/r.height*VH();return{x:vert?TX-(v-PT)/SQ:u,y:vert?u:v,in:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}}
 function place(e){const m=S.m;if(!m||S.scr!=='play'||S.paused||m.sel<0)return;const p=pos(e);if(!p.in)return;const err=play(0,m.sel,p.x,p.y);if(err)say(err);else{m.sel=-1;buildHand()}}
 
 $('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b){S.era=b.dataset.era;renderSetup()}});
@@ -1646,6 +1679,7 @@ const track=e=>{const p=pos(e);hover={on:p.in,x:p.x,y:p.y}};
 addEventListener('pointermove',track);cv.addEventListener('pointerdown',track);
 addEventListener('pointercancel',()=>{drag=null;hover.on=false});
 let vw0=0,vh0=0;addEventListener('resize',()=>{if(innerWidth!==vw0||innerHeight!==vh0){vw0=innerWidth;vh0=innerHeight;show()}});
+$('gfx').addEventListener('change',e=>{const d3=e.target.value==='3d';try{localStorage.setItem('ec-gfx',d3?'3d':'2d')}catch{}set3d(d3);renderSetup();show()});
 $('view').addEventListener('change',e=>setView(e.target.value));
 $('flipBtn').addEventListener('click',()=>setView(vert?'horiz':'vert'));
 cv.addEventListener('pointerleave',()=>{if(!drag)hover.on=false});
@@ -1662,9 +1696,15 @@ addEventListener('keydown',e=>{if(S.scr!=='play'||!S.m)return;
  if(e.key==='Escape'){S.m.sel=-1;buildHand();return}
  const n=+e.key;if(n>=1&&n<=4&&!S.paused){S.m.sel=S.m.sel===n-1?-1:n-1;buildHand()}});
 
+/* the 3D view: gfx3d.js and gfx3d-scene.js draw, this file only hands them the match. Without WebGL the flat drawing above takes over */
+let GFX3=null;
+function set3d(want){
+ if(want&&!GFX3&&window.EraGfx)try{GFX3=EraGfx({F,CARD,PAL,CLAY,NAT,TEAM,THEME,TW,CR,CW,LY,RX0,RX1,TX,TY,ARC,shade,on,valid,cost,count,stats,eraOf,get S(){return S},paintFlag(g,f,x,y,w,h){const o=G;G=g;natFlag(f,x,y,w,h);G=o}});GFX3.canvas.id='cv3';cv.before(GFX3.canvas)}catch(e){console.warn('3D view unavailable',e)}
+ GFX=want?GFX3:null;document.body.classList.toggle('g3',!!GFX);if(GFX3)GFX3.canvas.hidden=!GFX;PFX=[];DEC=[];$('gfx').value=GFX?'3d':'2d';
+}
 let last=performance.now(),acc=0;
 function loop(now){
- const dt=Math.min(.1,(now-last)/1000);last=now;tnow=now/1000;updPFX(S.scr==='play'&&!S.paused?dt:0);
+ const dt=Math.min(.1,(now-last)/1000);last=now;tnow=now/1000;updPFX((S.scr==='play'||GFX&&S.scr==='over')&&!S.paused?dt:0);
  if(S.scr==='play'&&!S.paused&&S.m){acc+=dt;while(acc>=1/60&&S.scr==='play'){step(1/60);acc-=1/60}}else acc=0;
  if(needShow){needShow=false;show()}
  if(S.m&&S.scr!=='setup'&&K>0){buildHand();draw();hud()}
@@ -1674,11 +1714,11 @@ function boot(d){
  S=d&&d.S&&d.S.scr?d.S:fresh();
  if(S.scr!=='setup'&&!S.m)S.scr='setup';
  if(S.scr==='play')S.paused=true;
- renderSetup();show();
+ set3d(saved3d());renderSetup();show();
  window.claude?.hot?.snapshot?.(()=>({S}));
  requestAnimationFrame(loop);
 }
-window.__ec={get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F};
+window.__ec={get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

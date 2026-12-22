@@ -1,0 +1,393 @@
+/* Era Clash 3D view, part 2: camera, the map, effects, the frame, and card pictures. Models are in gfx3d.js. */
+window.EraScene = function (kit) {
+'use strict';
+const { T, D, Build, Stage, model, MAT, uTime, at, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, flag, setFlagYaw, clamp, lerp, blob } = kit;
+/* the flat map's ground colours, a little richer for daylight */
+const THEME = {}; { const c = new kit.T.Color(), h = {}; for (const e in kit.D.THEME) { const t = { ...kit.D.THEME[e], ...(e === 'bc' ? { g: ['#c0b873', '#b5ad68'], spk: ['#d6cf92', '#8f9150'] } : {}) }, up = (q, sat, lit) => { c.set(q); c.getHSL(h); c.setHSL(h.h, Math.min(1, h.s * sat), Math.min(.92, h.l * lit)); return '#' + c.getHexString() }; const k = { bc: [1.05, 1.02], med: [1.12, 1.04], nap: [1.15, 1.06], ww: [1.12, 1.08], mod: [1.12, 1.02] }[e]; THEME[e] = { ...t, g: t.g.map(q => up(q, ...k)), spk: t.spk.map(q => up(q, ...k)) } } }
+const { F, CARD, PAL, NAT, TEAM, TW, CR, CW, LY, RX0, RX1, TX, TY, shade, on } = D;
+const PI = Math.PI, sin = Math.sin, cos = Math.cos, rnd = Math.random, hyp = Math.hypot, GOLD = '#d9b44a';
+const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ================= renderer ================= */
+const cvs = document.createElement('canvas');
+const gl = new T.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.autoClear = true;
+MAT.flag.map.anisotropy = 4;
+const scene = new T.Scene(), dyn = new Stage(scene); let fixed = new Stage(scene);
+const hemi = () => new T.HemisphereLight('#e4f0ff', '#8f7d5c', 1.55), sunL = () => new T.DirectionalLight('#ffeccc', 2.75);
+const sun = sunL(); scene.add(hemi(), sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.intensity = .82;
+const cam = new T.PerspectiveCamera(18, 1, 5, 260);
+
+/* ================= camera ================= */
+let vert = false, W = 1, H = 1, PR = 1, K = 1, shake = 0; const camAt = new T.Vector3(), camPos = new T.Vector3(), v3 = new T.Vector3();
+const FIT = [[-.4, 0, -.45], [-.4, 0, TY + .45], [TX + .2, 0, -.45], [TX + .2, 0, TY + .45]];
+function frameCam() {
+  /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits */
+  const pitch = vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = FIT.concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
+  cam.fov = vert ? 17 : 18; cam.aspect = W / H; cam.updateProjectionMatrix(); let d = 80; camAt.set(TX / 2, 0, TY / 2);
+  for (let i = 0; i < 24; i++) {
+    camPos.set(camAt.x - fwd[0] * d, -fwd[1] * d, camAt.z - fwd[2] * d); cam.position.copy(camPos); cam.lookAt(camAt); cam.updateMatrixWorld(true);
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { v3.set(...p).project(cam); x0 = Math.min(x0, v3.x); x1 = Math.max(x1, v3.x); y0 = Math.min(y0, v3.y); y1 = Math.max(y1, v3.y) }
+    const m = (y0 + y1) / 2, u = m * d * Math.tan(cam.fov * PI / 360) / sin(pitch); if (vert) camAt.x += u; else camAt.z -= u; d *= lerp(1, Math.max((x1 - x0) / 2, (y1 - y0) / 2) * 1.005, .8);
+  }
+  cam.near = Math.max(1, d - 34); cam.far = d + 60; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); camPos.copy(cam.position);
+  const a = proj(TX / 2, 0, TY / 2), b = vert ? proj(TX / 2, 0, TY / 2 + 1) : proj(TX / 2 + 1, 0, TY / 2); K = hyp(b[0] - a[0], b[1] - a[1]);
+  const L = vert ? [-16, 27, -13] : [-15, 27, 13]; sun.target.position.set(TX / 2, 0, TY / 2); sun.position.set(TX / 2 + L[0], L[1], TY / 2 + L[2]); const c = sun.shadow.camera; c.left = -21; c.right = 21; c.top = 17; c.bottom = -17; c.near = 4; c.far = 70; c.updateProjectionMatrix();
+}
+/* map point + height -> pixels in the picture */
+function proj(x, h, y) { v3.set(x, h, y).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H] }
+/* canvas fraction -> map point on the ground */
+const ray = new T.Vector3();
+function pick(u, v) { ray.set(u * 2 - 1, 1 - v * 2, .5).unproject(cam).sub(cam.position); const k = -cam.position.y / ray.y; return { x: cam.position.x + ray.x * k, y: cam.position.z + ray.z * k } }
+function resize(w, h, pr) { PR = pr; gl.setPixelRatio(pr); gl.setSize(w, h, false); W = w; H = h; frameCam() }
+
+/* ================= the map ================= */
+const OX = 7, OZ = 6, GW = TX + OX * 2, GH = TY + OZ * 2, EDGE = .62; /* the painted ground reaches past the arena on every side */
+const groundMat = () => new T.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+const water = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .22, metalness: .05 });
+water.onBeforeCompile = s => {
+  s.uniforms.uT = uTime; s.vertexShader = 'varying vec3 wP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader = `uniform float uT;varying vec3 wP;
+vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
+float cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),o=.5+.42*sin(uT*.9+6.28*h2(i+g));float d=length(g+o-f);if(d<a){b=a;a=d;}else b=min(b,d);}return b-a;}
+` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+float mid=1.-smoothstep(.15,1.15,abs(wP.x-16.+.12*sin(wP.z*1.3)));
+vec3 deep=mix(vec3(.10,.43,.60),vec3(.035,.24,.43),mid);
+float c1=cell(vec2(wP.x*1.5,wP.z*.85+uT*.38)),c2=cell(vec2(wP.x*.8+4.,wP.z*.45+uT*.22));
+float net=(1.-smoothstep(.0,.16,c1))*.17*(.55+.45*sin(wP.z*.9+uT*.5+wP.x*2.))+(1.-smoothstep(.0,.12,c2))*.1;
+float e=abs(wP.x-16.),foam=smoothstep(.98,1.12,e+.07*sin(wP.z*2.7+uT*1.4)+.05*sin(wP.z*6.1-uT*2.));
+diffuseColor.rgb=mix(deep+net*vec3(.5,.75,.85),vec3(.86,.95,.97),foam*.8);`);
+};
+let land = [], mapKey = '';
+function paintGround(eras) {
+  const s = 56, c = document.createElement('canvas'); c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
+  for (let sd = 0; sd < 2; sd++) {
+    const t = THEME[eras[sd]], R = rng(11 + sd * 101), x0 = sd ? 16 : -OX, w = 16 + OX, hx = sd ? TX - 2.6 : 2.6; g.save(); g.beginPath(); g.rect(x0, -OZ, w, GH); g.clip(); const g0 = shade(t.g[0], -.03), g1 = t.g[1];
+    g.fillStyle = shade(g1, -.1); g.fillRect(x0, -OZ, w, GH);
+    for (let x = sd ? 16 : 0; x < (sd ? TX : 16); x += 2) for (let y = 0; y < TY; y += 2) { g.fillStyle = (x + y) / 2 % 2 ? shade(g0, .055) : g0; g.fillRect(x, y, 2.02, 2.02) }
+    for (let i = 0; i < 300; i++) { const x = x0 + R() * w, y = -OZ + R() * GH, r = .5 + R() * 2; g.fillStyle = [t.g[1], t.spk[0], t.spk[1]][i % 3]; g.globalAlpha = .1 + R() * .09; g.beginPath(); g.ellipse(x, y, r, r * (.5 + R() * .4), R() * 3, 0, 7); g.fill() }
+    for (let i = 0; i < 5200; i++) { g.fillStyle = t.spk[i % 2]; g.globalAlpha = .16 + R() * .2; g.fillRect(x0 + R() * w, -OZ + R() * GH, .03 + R() * .06, .05 + R() * .11) } g.globalAlpha = 1;
+    /* roads: soft worn edge, then the surface */
+    const ex = sd ? RX1 : RX0, road = (grow, col, wob) => { g.fillStyle = col; const bit = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }, q = rng(5 + sd); for (const ly of LY) for (let x = Math.min(hx, ex) - .1; x < Math.max(hx, ex) + .4; x += .11) bit(x, ly + (q() - .5) * wob, EDGE + grow + (q() - .5) * wob); for (let y = LY[0]; y <= LY[1]; y += .11) bit(hx + (q() - .5) * wob, y, .52 + grow + (q() - .5) * wob) };
+    if (eras[sd] === 'mod') {
+      road(.2, shade(t.g[1], -.14), .1); const seg = (x1, y1, x2, y2, w) => g.fillRect(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.abs(x2 - x1) + w, Math.abs(y2 - y1) + w); for (const [w, col] of [[1.42, '#8d8b84'], [1.26, t.path]]) { g.fillStyle = col; for (const ly of LY) seg(hx, ly, ex, ly, w); seg(hx, LY[0], hx, LY[1], w - .2) }
+      for (let i = 0; i < 900; i++) { const l = LY[i % 2]; g.fillStyle = i % 3 ? '#6a6b6f' : '#46474b'; g.globalAlpha = .35; g.fillRect(Math.min(hx, ex) + R() * Math.abs(ex - hx), l - .6 + R() * 1.2, .06, .05) } g.globalAlpha = 1;
+      g.strokeStyle = '#e8d36a'; g.lineWidth = .07; g.setLineDash([.5, .4]); for (const ly of LY) { g.beginPath(); g.moveTo(hx, ly); g.lineTo(ex, ly); g.stroke() } g.beginPath(); g.moveTo(hx, LY[0]); g.lineTo(hx, LY[1]); g.stroke(); g.setLineDash([]);
+    } else {
+      road(.16, shade(t.edge, -.12), .16); road(.07, t.edge, .13); road(-.03, t.path, .1);
+      for (let i = 0; i < 420; i++) { const l = LY[i % 2], x = Math.min(hx, ex) + R() * Math.abs(ex - hx); g.fillStyle = i % 2 ? shade(t.path, .14) : shade(t.path, -.13); g.globalAlpha = .28; g.beginPath(); g.ellipse(x, l + (R() - .5) * 1.0, .08 + R() * .3, .04 + R() * .08, 0, 0, 7); g.fill() }
+      if (eras[sd] !== 'bc') { g.globalAlpha = .22; g.strokeStyle = shade(t.path, -.4); g.lineWidth = .1; for (const l of LY) for (const d of [-.27, .27]) { g.beginPath(); for (let x = Math.min(hx, ex); x <= Math.max(hx, ex); x += .3) g.lineTo(x, l + d + sin(x * 1.7) * .04); g.stroke() } }
+      if (eras[sd] === 'bc') for (let i = 0; i < 150; i++) { const l = LY[i % 2], x = Math.min(hx, ex) + R() * Math.abs(ex - hx); g.globalAlpha = .5; g.fillStyle = R() < .5 ? shade(t.path, .22) : shade(t.path, -.1); g.beginPath(); g.roundRect(x, l - .5 + R() * .85, .22 + R() * .22, .16 + R() * .12, .05); g.fill() } g.globalAlpha = 1;
+    }
+    /* a paved yard under each tower */
+    for (const o of TW[sd]) { const r = o.k === 'hq' ? 2.35 : 1.75, e = eras[sd], col = { bc: '#d9c9a3', med: '#a89c86', nap: '#cdbb93', ww: '#7b6d54', mod: '#9b9a94' }[e]; g.fillStyle = shade(col, -.22); g.beginPath(); g.arc(o.x, o.y, r + .1, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(o.x, o.y, r, 0, 7); g.fill(); g.strokeStyle = shade(col, -.16); g.lineWidth = .035; for (let q = r - .35; q > .8; q -= .35) { g.beginPath(); g.arc(o.x, o.y, q, 0, 7); g.stroke(); for (let i = 0, n = Math.round(q * 9); i < n; i++) { const a = (i + (q * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(o.x + cos(a) * q, o.y + sin(a) * q); g.lineTo(o.x + cos(a) * (q + .35), o.y + sin(a) * (q + .35)); g.stroke() } } }
+    g.restore();
+  }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy()); return t;
+}
+/* --- scenery models --- */
+const M = {
+  cypress: () => { const b = new Build(); b.cyl(0, .15, 0, .06, .08, .3, '#6b4a2e'); b.lathe(0, .2, 0, [[.004, 0], [.24, .15], [.3, .5], [.22, 1.2], [.1, 1.8], [.004, 2.1]], '#4d6b3a', { seg: 9 }); return b.done(.8) },
+  olive: () => { const b = new Build(); b.tube([0, 0, 0], [.06, .5, .02], .1, '#7a654a', .07); b.tube([.05, .45, 0], [-.22, .8, .1], .05, '#7a654a'); b.tube([.05, .45, 0], [.3, .8, -.08], .05, '#7a654a'); blob(b, -.24, .98, .08, .36, '#8f9f68', 1); blob(b, .28, 1.0, -.06, .38, '#98a872', 2); blob(b, .02, 1.22, .05, .34, '#a5b57e', 3); return b.done(1) },
+  oak: () => { const b = new Build(); b.tube([0, 0, 0], [0, .7, 0], .13, '#6a4a30', .09); blob(b, -.3, 1.0, .1, .46, '#4b8a3f', 1); blob(b, .32, 1.05, -.1, .46, '#4f9242', 2); blob(b, .02, 1.05, .32, .4, '#458138', 5); blob(b, .02, 1.42, 0, .46, '#5fa550', 3); return b.done(1.1) },
+  pine: () => { const b = new Build(); b.cyl(0, .2, 0, .08, .1, .4, '#6a4a30'); [[.62, .3, .75], [.5, .75, .7], [.36, 1.2, .65]].forEach(([r, y, h], i) => b.cyl(0, y + h / 2, 0, .01, r, h, shade('#3f7040', i * .1), { seg: 8, ry: i * .4 })); return b.done(1) },
+  round: () => { const b = new Build(); b.tube([0, 0, 0], [0, .8, 0], .09, '#6f5236'); blob(b, 0, 1.2, 0, .58, '#5c9a45', 4); blob(b, .22, 1.45, .1, .34, '#6fae55', 2); return b.done(1.1) },
+  dead: () => { const b = new Build(), c = '#4d4134'; b.tube([0, 0, 0], [.08, 1.1, 0], .11, c, .06); b.tube([.05, .6, 0], [.5, 1.05, .1], .045, c, .015); b.tube([.06, .8, 0], [-.35, 1.2, -.1], .04, c, .012); b.tube([.08, 1.1, 0], [.02, 1.55, .12], .045, c, .01); b.tube([.3, .85, .05], [.42, 1.2, .2], .02, c, .006); return b.done(.6) },
+  palm: () => { const b = new Build(); let p = [0, 0, 0]; for (let i = 1; i < 6; i++) { const q = [i * i * .018, i * .33, 0]; b.tube(p, q, .085 - i * .006, i % 2 ? '#9a7b52' : '#8a6c46', .075 - i * .006); p = q } for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2, m = [p[0] + cos(a) * .42, p[1] + .16, sin(a) * .42], e = [p[0] + cos(a) * .85, p[1] - .22, sin(a) * .85]; b.tube(p, m, .03, '#5f8a3c', .075); b.tube(m, e, .075, '#6f9c46', .008) } b.sph(p[0], p[1] - .05, .09, .07, '#7a4a22'); b.sph(p[0] + .07, p[1] - .06, -.05, .07, '#7a4a22'); return b.done(1) },
+  shrub: () => { const b = new Build(); blob(b, 0, .18, 0, .26, '#9a9a5c', 1); blob(b, .22, .14, .1, .2, '#a8a868', 2); blob(b, -.16, .12, .14, .18, '#8c8c50', 3); return b.done(.35) },
+  bush: () => { const b = new Build(); blob(b, 0, .2, 0, .3, '#4f8f40', 1); blob(b, .26, .16, .08, .22, '#5c9e4b', 2); blob(b, -.22, .15, .1, .22, '#468338', 3); return b.done(.4) },
+  hedge: () => { const b = new Build(); for (let i = 0; i < 5; i++) blob(b, -.8 + i * .4, .24, (i % 2) * .06, .31, i % 2 ? '#4a8238' : '#568f42', i); return b.done(.5) },
+  rock: () => { const b = new Build(); blob(b, 0, .12, 0, .26, '#a39c8c', 7, .7); blob(b, .24, .07, .1, .15, '#8f897a', 8, .7); return b.done(.3) },
+  tuft: () => { const b = new Build(); for (let i = 0; i < 6; i++) { const a = i * 1.05, r = .07; b.add(new T.CylinderGeometry(.002, .022, .2 + (i % 3) * .05, 3), '#ffffff', cos(a) * r, .1, sin(a) * r, { rz: -cos(a) * .4, rx: sin(a) * .4 }) } return b.done(.22) },
+  flower: () => { const b = new Build(); for (const [x, z, h] of [[0, 0, .2], [.13, .06, .15], [-.08, .12, .17]]) { b.cyl(x, h / 2, z, .01, .012, h, '#4f8a3e', { seg: 4 }); b.sph(x, h, z, .045, '#ffffff', { seg: 6, vs: 4, sy: .7 }); b.sph(x, h + .025, z, .02, '#f2c94c', { seg: 5, vs: 4 }) } return b.done(0) },
+  column: () => { const b = new Build(), c = '#e9e0cc'; b.box(0, .06, 0, .5, .12, .5, c, { r: .02 }); b.cyl(0, .5, 0, .15, .17, .8, c, { seg: 10 }); b.add(new T.CylinderGeometry(.15, .15, .7, 10), c, .55, .15, .2, { rz: PI / 2, ry: .4 }); b.box(.98, .12, .02, .3, .2, .3, c, { r: .02, ry: .5 }); return b.done(.5) },
+  hay: () => { const b = new Build(); b.cyl(0, .3, 0, .3, .3, .5, '#dcb95c', { rx: PI / 2, seg: 16 }); for (const r of [.1, .2]) b.tor(0, .3, .25, r, .012, PI * 2, '#b8933c'); b.tor(0, .3, 0, .3, .015, PI * 2, '#b8933c'); return b.done(.4) },
+  mill: () => { const b = new Build(); b.cyl(0, .9, 0, .4, .58, 1.8, '#efe6d2', { seg: 10 }); b.cyl(0, 2.05, 0, .01, .5, .5, '#8a4b34', { seg: 10 }); b.box(.5, .3, 0, .1, .56, .3, '#5a3e28', { r: .02 }); b.box(.44, 1.2, 0, .06, .24, .2, '#3e5262', { r: .02 }); return b.done(1) },
+  vanes: () => { const b = new Build(); for (let i = 0; i < 4; i++) { const a = i * PI / 2; b.box(0, cos(a) * .62, sin(a) * .62, .04, .06, 1.2, '#6a4a30', { rx: -a + PI / 2, r: .01 }); b.box(.02, cos(a) * .72 - sin(a) * .12, sin(a) * .72 + cos(a) * .12, .02, .22, .86, '#f6f0e0', { rx: -a + PI / 2, r: .005 }) } b.sph(.03, 0, 0, .08, '#6a4a30'); return b.done(0) },
+  hedgehog: () => { const b = new Build(), c = '#6f5a4a'; for (const r of [{ rz: .8, ry: .3 }, { rz: -.8, ry: .9 }, { rx: .85, ry: -.3 }]) b.add(new T.CylinderGeometry(.045, .045, 1, 4), c, 0, .3, 0, r); return b.done(.4) },
+  crater: () => { const b = new Build(); b.tor(0, .0, 0, .5, .12, PI * 2, '#5f553d', { rx: PI / 2, seg: 14, sz: .55 }); b.cyl(0, .015, 0, .46, .46, .02, '#3d3728', { seg: 14 }); return b.done(0) },
+  wire: () => { const b = new Build(); for (const x of [-.5, .5]) { b.tube([x, 0, -.14], [x, .42, .14], .025, '#5a4632'); b.tube([x, 0, .14], [x, .42, -.14], .025, '#5a4632') } for (let i = 0; i < 6; i++) b.tor(-.42 + i * .17, .24, 0, .17, .009, PI * 2, '#7a7a76', { ry: 1.2, seg: 9 }); return b.done(.2) },
+  drums: () => { const b = new Build(); for (const [x, z, c] of [[0, 0, '#a5452f'], [.34, .1, '#4b6a7d'], [.14, .33, '#5a6a3a']]) { b.cyl(x, .24, z, .15, .15, .48, c); for (const y of [.14, .34]) b.tor(x, y, z, .152, .012, PI * 2, shade(c, -.25), { rx: PI / 2 }) } return b.done(.3) },
+  crates: () => { const b = new Build(); for (const [x, y, z, s, r] of [[0, .2, 0, .4, .1], [.42, .16, .1, .32, .5], [.1, .54, .04, .28, .8]]) { b.box(x, y, z, s, s, s, '#a88352', { ry: r, r: .02 }); b.box(x, y, z, s * 1.04, s * .16, s * 1.04, '#8a673c', { ry: r, r: .01 }) } return b.done(.3) },
+  /* arena edging, one tile long along x */
+  e_bc: () => { const b = new Build(), R = rng(9); for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) b.box(-.34 + i * .34 + j * .1, .1 + j * .18, 0, .33, .18, .32 - j * .05, shade('#cdbf9d', (R() - .5) * .22), { r: 0 }); return b.done(.35) },
+  e_med: () => { const b = new Build(); for (const x of [-.45, .05]) { b.cyl(x, .24, 0, .05, .055, .48, '#7a5836', { seg: 7 }); b.cyl(x, .52, 0, .004, .05, .08, '#a88455', { seg: 7 }) } for (const y of [.18, .36]) b.box(.05, y, .03, 1.02, .07, .04, '#93704a', { r: .015 }); return b.done(.3) },
+  e_nap: () => { const b = new Build(); for (let i = 0; i < 3; i++) blob(b, -.34 + i * .34, .2, 0, .25, ['#4a8238', '#568f42', '#437833'][i], i + 2); return b.done(.4) },
+  e_ww: () => { const b = new Build(); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) b.box(-.25 + i * .5 + j * .22, .09 + j * .16, 0, .48, .18, .28, j ? '#b9a777' : '#a99768', { r: .08 }); return b.done(.3) },
+  e_mod: () => { const b = new Build(); b.plate([[-.18, 0], [.18, 0], [.08, .18], [.06, .42], [-.06, .42], [-.08, .18]], .94, '#c6c4bb', 0, 0, 0); b.box(0, .3, .085, .5, .07, .01, '#d8a93a', { r: .003 }); b.box(0, .3, -.085, .5, .07, .01, '#d8a93a', { r: .003 }); return b.done(.35) }
+};
+const prop = (st, k, x, z, ry = 0, s = 1, tint = [1, 1, 1], y = 0) => st.put('sc_' + k, model('sc_' + k, M[k]), 's', at(null, x, y, z, ry, 0, 0, s), ...tint);
+const SCEN = {
+  bc: { far: ['cypress', 'olive', 'cypress', 'olive', 'column'], near: ['rock', 'tuft', 'tuft', 'column'], tuft: '#a9a550' }, med: { far: ['oak', 'pine', 'oak', 'pine'], near: ['rock', 'flower', 'bush', 'flower'], tuft: '#6fae4e' },
+  nap: { far: ['round', 'oak', 'hay', 'round', 'hedge'], near: ['flower', 'hay', 'bush', 'flower'], tuft: '#8fb85c' }, ww: { far: ['dead', 'pine', 'dead', 'crates', 'pine'], near: ['crater', 'wire', 'hedgehog', 'rock'], tuft: '#7b8450' }, mod: { far: ['palm', 'shrub', 'palm', 'drums', 'crates'], near: ['shrub', 'rock', 'shrub', 'drums'], tuft: '#b3a566' }
+};
+let mills = [];
+function bridge(st, era, s, cy) {
+  const sty = THEME[era].bridge, x0 = s ? 16 : 14.5, key = 'br' + sty + s, g = model(key, () => {
+    const b = new Build(), n = 10, L = 1.5, xs = i => (s ? 0 : 0) + i / n * L, y = x => arch(x0 + x), W2 = CW + .06;
+    if (sty === 'wood') { for (let i = 0; i < n; i++) { const x = xs(i + .5); b.box(x, y(x) - .05, 0, L / n * .9, .08, W2 * 2, i % 2 ? '#a57e50' : '#956f43', { r: .015 }) } for (const z of [-1, 1]) { for (let i = 0; i < 4; i++) { const x = .1 + i * .43; b.cyl(x, y(x) + .14, z * W2, .05, .055, .52, '#6f5030', { seg: 7 }) } for (let i = 0; i < n; i++) b.tube([xs(i), y(xs(i)) + .33, z * W2], [xs(i + 1), y(xs(i + 1)) + .33, z * W2], .035, '#7f5c38'); b.cyl(s ? .2 : 1.3, -.35, z * .8, .08, .09, .9, '#5a4129', { seg: 7 }) } }
+    else { const st2 = sty === 'stone', c = st2 ? '#b3aca0' : '#b9b8b1', c2 = st2 ? '#9b9488' : '#d4d3cc'; for (let i = 0; i < n; i++) { const x = xs(i + .5); b.box(x, y(x) - .12, 0, L / n * 1.04, .22, W2 * 2, st2 && i % 2 ? shade(c, -.06) : c, { r: st2 ? .02 : .003 }); for (const z of [-1, 1]) b.box(x, y(x) + .1, z * W2, L / n * 1.04, st2 ? .26 : .16, st2 ? .2 : .12, st2 && i % 2 ? shade(c2, .07) : c2, { r: st2 ? .03 : .003 }) } for (const z of [-1, 1]) { b.box(s ? 1.42 : .08, .2, z * W2, .28, .62, .3, c2, { r: .03 }); if (st2) b.box(s ? 1.42 : .08, .54, z * W2, .36, .08, .38, c, { r: .02 }) } b.box(s ? .12 : 1.38, -.35, 0, .3, .6, W2 * 1.7, shade(c, -.15), { r: .03 }); if (!st2) for (let i = 1; i < n; i += 3) { const x = xs(i); b.box(x, y(x) + .0, 0, .2, .012, .06, '#e8d36a', { r: .003 }) } }
+    return b.done(0)
+  }); st.put(key, g, 's', at(null, x0, 0, cy));
+}
+/* bridges rise a little in the middle; units ride up with them */
+const arch = x => x > 14.5 && x < 17.5 ? .05 + .2 * sin((x - 14.5) / 3 * PI) : .0;
+const floor = (x, y) => Math.abs(y - (Math.abs(y - CR[0]) < Math.abs(y - CR[1]) ? CR[0] : CR[1])) < CW + .2 ? arch(x) : 0;
+function buildMap(eras) {
+  for (const o of land) { scene.remove(o); o.geometry.dispose(); if (o.material !== water) { o.material.map?.dispose(); o.material.dispose() } } land = []; for (const q of fixed.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } fixed = new Stage(scene); fixed.begin(); mills = [];
+  const add = (geo, mat, rec = true) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; scene.add(m); land.push(m); return m }, tex = paintGround(eras);
+  /* two banks of ground with a river cut between them; the bank edge wanders */
+  const wob = (z, s) => 1.12 + .13 * sin(z * 1.1 + s * 2) + .07 * sin(z * 2.7 + s), mat = groundMat(); mat.map = tex;
+  for (let s = 0; s < 2; s++) {
+    const P = [], U = [], I = [], N = 60, bank = [], bc = [], bn = [], c0 = new T.Color(THEME[eras[s]].bank), c1 = new T.Color(shade(THEME[eras[s]].bank, -.45)), far = s ? TX + OX : -OX;
+    for (let i = 0; i <= N; i++) { const z = -OZ + i / N * GH, e = 16 + (s ? 1 : -1) * (wob(z, s) + .16); P.push(far, 0, z, e, 0, z); for (const x of [far, e]) U.push((x + OX) / GW, 1 - (z + OZ) / GH); if (i) { const a = i * 2; s ? I.push(a, a - 1, a + 1, a, a - 2, a - 1) : I.push(a, a + 1, a - 1, a, a - 1, a - 2) } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I); const m = add(g, mat); m.material.side = T.DoubleSide;
+    for (let i = 0; i < N * 2; i++) { const z = -OZ + i / N / 2 * GH, z2 = -OZ + (i + 1) / N / 2 * GH, d = s ? 1 : -1, row = z => { const w = wob(z, s); return [[16 + d * (w + .34), .012, z], [16 + d * (w + .1), -.02, z], [16 + d * (w - .22), -.5, z]] }, a = row(s ? z2 : z), b = row(s ? z : z2); for (let k = 0; k < 2; k++) for (const [q, c] of [[a[k], k ? c0 : c0], [b[k], c0], [b[k + 1], k ? c1 : c0], [a[k], c0], [b[k + 1], k ? c1 : c0], [a[k + 1], k ? c1 : c0]]) { bank.push(...q); bc.push(c.r, c.g, c.b); bn.push(-d * (k ? .6 : .15), k ? .8 : 1, 0) } }
+    const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bank, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(bn, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(bc, 3)); add(bg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
+  }
+  const w = new T.PlaneGeometry(3.2, GH); w.rotateX(-PI / 2); w.translate(16, -.26, TY / 2); add(w, water);
+  for (let s = 0; s < 2; s++) { const p = new T.PlaneGeometry(60, 120); p.rotateX(-PI / 2); p.translate(s ? 47.6 : -15.6, -.04, TY / 2); add(p, new T.MeshStandardMaterial({ color: shade(THEME[eras[s]].g[1], -.12), roughness: 1 })) }
+  for (const cy of CR) for (let s = 0; s < 2; s++) bridge(fixed, eras[s], s, cy);
+  for (let s = 0; s < 2; s++) {
+    const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), x0 = s ? 17.6 : 0, hx = s ? TX - 2.6 : 2.6, X = q => s ? TX - q : q;
+    for (let i = 0; i < 14; i++) for (const z of [-.42, TY + .42]) prop(fixed, 'e_' + e, X(.5 + i), z, 0, 1); for (let i = 0; i < 18; i++) prop(fixed, 'e_' + e, X(-.42), .5 + i, PI / 2, 1);
+    const free = (x, y) => { if (Math.abs(y - LY[0]) < 1.15 || Math.abs(y - LY[1]) < 1.15) return false; if (Math.abs(x - hx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9) return false; for (const t of TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
+    for (let i = 0; i < 40; i++) { const x = x0 + R() * 14.4, y = .7 + R() * (TY - 1.4), k = S.near[i % S.near.length]; if (free(x, y) && clear(x, y, 1.7)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
+    const tc = new T.Color(S.tuft); for (let i = 0; i < 260; i++) { const x = x0 + R() * 14.4, y = .2 + R() * (TY - .4), v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .7 + R() * .6, [tc.r * v, tc.g * v, tc.b * v]) }
+    /* woods and landmarks outside the arena */
+    const out = (x, z, i) => { const k = S.far[i % S.far.length]; if (clear(x, z, k === 'hedge' ? 1.6 : 1.05)) prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, .85 + R() * .5) };
+    for (let i = 0; i < 46; i++) { const x = X(-5 + R() * 18.5), z = i % 2 ? -1.4 - R() * 3.8 : TY + 1.5 + R() * 3.6; out(x, z, i) } for (let i = 0; i < 34; i++) out(X(-1.5 - R() * 4.5), -3 + R() * 24, i);
+    if (e === 'nap') for (const [x, z] of [[X(8.5), -2], [X(-2.6), 3.2]]) { prop(fixed, 'mill', x, z, vert ? PI : -PI / 2, 1.05); mills.push([x, z]) }
+  }
+  fixed.end();
+}
+
+/* ================= particles ================= */
+let P = [], DEC = [], DEAD = []; const col = {}, rgb = h => col[h] || (col[h] = (c => [c.r, c.g, c.b])(new T.Color(h)));
+const ball = () => model('fxb', () => { const b = new Build(); b.add(new T.IcosahedronGeometry(1, 2), '#ffffff'); return b.done(0) }), puffG = () => model('fxp', () => { const b = new Build(); blob(b, 0, 0, 0, 1, '#ffffff', 3); return b.done(0) }), bit = () => model('fxd', () => { const b = new Build(); b.box(0, 0, 0, 1.6, 1.1, 1.3, '#ffffff', { r: .2 }); return b.done(0) }), disc = () => model('fxc', () => { const g = new T.CircleGeometry(1, 40); g.rotateX(-PI / 2); return g }), sq = () => model('fxq', () => { const g = new T.PlaneGeometry(1, 1); g.rotateX(-PI / 2); return g }), softG = () => model('fxs', () => { const g = new T.PlaneGeometry(2, 2); g.rotateX(-PI / 2); return g });
+const ringG = k => model('rg' + k, () => { const g = new T.RingGeometry(1 - k / 100, 1, 44); g.rotateX(-PI / 2); return g });
+function ring(st, x, h, y, r, w, c, a = 1) { const k = clamp(Math.round(w / r * 50) * 2, 2, 60); st.put('rg' + k, ringG(k), 'ring', at(null, x, h, y, 0, 0, 0, r), ...rgb(c), a) }
+function push(p) { p.m = p.t; P.push(p); if (P.length > 900) P.splice(0, P.length - 900) }
+const j = k => (rnd() - .5) * k;
+const smoke = (x, h, y, r, c, o = {}) => push({ k: 'puff', x, h, y, vx: j(.5), vh: .35 + rnd() * .3, vy: j(.5), r, g: .5, t: .8 + rnd() * .5, c: rgb(c), a: .5, q: rnd() * 6, ...o });
+const fire = (x, h, y, r, o = {}) => push({ k: 'fire', x, h, y, vx: j(1.2), vh: .8 + rnd(), vy: j(1.2), r, t: .28 + rnd() * .22, ...o });
+const deb = (x, h, y, r, c, v = 1) => push({ k: 'deb', x, h, y, vx: j(5 * v), vh: 2.5 + rnd() * 3.5 * v, vy: j(5 * v), r, t: .9 + rnd() * .5, c: rgb(c), q: rnd() * 6, s: j(18) });
+const dust = (x, y, r, c = '#d6c8a6') => { for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + rnd(); smoke(x + cos(a) * r * .7, .12, y + sin(a) * r * .7, .12 + r * .12, c, { vx: cos(a) * .8, vy: sin(a) * .8, vh: .25, a: .42 }) } };
+const mark = (x, y, r, t, c, a = .6) => { DEC.push({ x, y, r, t, m: t, c: rgb(c), a }); if (DEC.length > 90) DEC.shift() };
+function boom(x, y, r, v, h = 0) {
+  if (v === 'flame') return;
+  if (v === 'plague') { dust(x, y, r); for (let i = 0; i < 26; i++) { const a = rnd() * 7, d = rnd() * r; smoke(x + cos(a) * d, .3 + rnd() * .5, y + sin(a) * d, .22 + rnd() * .22, '#86d455', { vh: .1, t: 2 + rnd() * 1.5, g: .15, a: .42 }) } return }
+  if (v === 'arrows' || v === 'jav') { dust(x, y, r); for (let i = 0; i < 12; i++) { const a = rnd() * 7, d = Math.sqrt(rnd()) * r; DEC.push({ k: 'arrow', x: x + cos(a) * d, y: y + sin(a) * d, q: rnd() * 6, t: 4 + rnd() * 2, m: 6 }) } return }
+  if (v === 'stone') { dust(x, y, r * 1.3); for (let i = 0; i < 8; i++) deb(x, .2, y, .06 + rnd() * .06, i % 2 ? '#8a847a' : '#a39c8c', .7); mark(x, y, r * .7, 6, '#6b5538', .5); shake = Math.max(shake, .04 * r); return }
+  push({ k: 'flash', x, h: h + .3, y, r: r * .55, t: .1 }); push({ k: 'ring', x, h: h + .06, y, r: r * 1.25, t: .32, c: rgb('#ffe9b8'), w: .2 });
+  const n = Math.min(16, 5 + r * 6); for (let i = 0; i < n; i++) { const a = rnd() * 7, d = rnd() * r * .55; fire(x + cos(a) * d, h + .15 + rnd() * .3, y + sin(a) * d, .13 + r * .17 * rnd() + .06, { vx: cos(a) * 1.6 * r, vy: sin(a) * 1.6 * r, vh: 1 + rnd() * 2.2 * Math.min(1.4, r), t: .3 + rnd() * .3 }) }
+  for (let i = 0; i < n * .8; i++) { const a = rnd() * 7, d = rnd() * r * .6; smoke(x + cos(a) * d, h + .3 + rnd() * .3, y + sin(a) * d, .16 + r * .13, i % 3 ? '#6f6a63' : '#8f8a82', { vh: .8 + rnd() * .8, t: 1 + rnd() * .7, a: .55 }) }
+  if (!h) { for (let i = 0; i < 4 + r * 4; i++) deb(x, .2, y, .04 + rnd() * .05, i % 2 ? '#3a332b' : '#7a6748'); mark(x, y, Math.max(.4, r * .72), 8, '#1c1712', .5) } shake = Math.max(shake, Math.min(.16, .06 * r));
+}
+const FXR = { bullet: .15, ball: .16 };
+function fx(o) {
+  switch (o.k) {
+    case 'boom': boom(o.x, o.y, o.r, o.v); break;
+    case 'hit': for (let i = 0; i < 4; i++) push({ k: 'spark', x: o.x, h: .7 + rnd() * .3, y: o.y, vx: j(5), vh: 1 + rnd() * 2, vy: j(5), r: .045, t: .2, c: [1, .93, .7] }); break;
+    case 'puff': dust(o.x, o.y, o.r, '#8a8a92'); break;
+    case 'ring': push({ k: 'ring', x: o.x, h: .08, y: o.y, r: o.r, t: .6, c: rgb(o.c), w: .1 }); break;
+    case 'drop': push({ k: 'ring', x: o.x, h: .07, y: o.y, r: o.r + .5, t: .42, c: [1, 1, 1], w: .1 }); dust(o.x, o.y, o.r); break;
+    case 'flash': { const a = byId.get(o.aid), m = a ? muzzle(a) : { h: .8, d: .6 }, x = a ? a.x + cos(o.a) * m.d : o.x, y = a ? a.y + sin(o.a) * m.d : o.y, r = FXR[o.pk] || .3; push({ k: 'muz', x, h: m.h, y, q: -o.a, r, t: .07 }); if (o.pk === 'ball' || o.pk === 'cball') for (let i = 0; i < (o.pk === 'cball' ? 7 : 3); i++) smoke(x, m.h, y, o.pk === 'cball' ? .16 : .09, '#f0efe9', { vx: cos(o.a) * 1.3 + j(.6), vy: sin(o.a) * 1.3 + j(.6), vh: .3, t: 1.1, a: .5 }); else if (o.pk !== 'bullet') for (let i = 0; i < 3; i++) smoke(x, m.h, y, .1, '#cfcbc2', { vx: cos(o.a) + j(.6), vy: sin(o.a) + j(.6), t: .6 }) }
+  }
+}
+function flame(a, t) { const an = Math.atan2(t.y - a.y, t.x - a.x), m = muzzle(a), sx = a.x + cos(an) * m.d, sy = a.y + sin(an) * m.d, d = hyp(t.x - sx, t.y - sy); for (let i = 0; i < 9; i++) { const q = rnd(); fire(sx + cos(an) * d * q + j(.25 * q), lerp(m.h, .4, q), sy + sin(an) * d * q + j(.25 * q), .07 + q * .17, { vx: cos(an) * 3, vy: sin(an) * 3, vh: .5, t: .2 + q * .15 }) } if (rnd() < .4) smoke(t.x, .7, t.y, .15, '#5f5a55'); if (rnd() < .15) mark(t.x, t.y, .55, 5, '#1c1712', .5) }
+function intercept(d, p) { const h0 = 1.1, h1 = 4; for (let k = 0; k <= 16; k++) { const q = k / 16; smoke(lerp(d.x, p.x, q), lerp(h0, h1, q) + sin(q * PI) * .8, lerp(d.y, p.y, q), .07, '#eeeeee', { t: .5 + q * .7, vh: .05, vx: 0, vy: 0, g: .25 }) } push({ k: 'flash', x: p.x, h: h1, y: p.y, r: 1, t: .18 }); for (let i = 0; i < 12; i++) fire(p.x + j(.7), h1 + j(.7), p.y + j(.7), .18, { vh: j(2) }); for (let i = 0; i < 7; i++) smoke(p.x + j(.5), h1, p.y + j(.5), .25, '#8a8680', { t: 1.3 }) }
+function tick(dt) {
+  if (!dt) return; shake *= Math.pow(.002, dt);
+  for (const p of P) { p.t -= dt; p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; p.h += (p.vh || 0) * dt; if (p.k === 'deb') { p.vh -= 12 * dt; p.q += (p.s || 0) * dt; if (p.h < p.r) { p.h = p.r; p.vh *= -.3; p.vx *= .5; p.vy *= .5; p.s *= .5 } } else if (p.k === 'puff') { p.r += p.g * dt; const f = Math.pow(.25, dt); p.vx *= f; p.vy *= f; p.vh *= Math.pow(.6, dt) } else if (p.k === 'spark') p.vh -= 6 * dt; else if (p.k === 'snow' && p.h < .03) p.t = 0 }
+  P = P.filter(p => p.t > 0); for (const d of DEC) d.t -= dt; DEC = DEC.filter(d => d.t > 0); for (const d of DEAD) d.t -= dt; DEAD = DEAD.filter(d => d.t > 0);
+}
+function drawFx(st) {
+  for (const p of P) {
+    const q = clamp(p.t / p.m, 0, 1);
+    switch (p.k) {
+      case 'puff': st.put('fxp', puffG(), 'puff', at(null, p.x, p.h, p.y, p.q, 0, 0, p.r), ...p.c, Math.min(1, q * 1.6) * p.a); break;
+      case 'fire': { const c = q > .66 ? [1, .93, .55] : q > .33 ? [1, .62, .16] : [.86, .27, .07]; st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (.35 + .75 * q)), ...c, .92); break }
+      case 'flash': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (1.25 - q * .5)), 1, .93, .66, q * .6); break;
+      case 'spark': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (.4 + .6 * q)), ...p.c); break;
+      case 'snow': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r), 1, 1, 1, .9); break;
+      case 'deb': st.put('fxd', bit(), 's', at(null, p.x, p.h, p.y, p.q, p.q, 0, p.r * Math.min(1, q * 3)), ...p.c); break;
+      case 'ring': { const r = p.r * (1.1 - q * .55); st.put('rg' + 20, ringG(20), 'ring', at(null, p.x, p.h + floor(p.x, p.y), p.y, 0, 0, 0, r), ...p.c, q); break }
+      case 'muz': st.put('fxb', ball(), 'glow', at(null, p.x + cos(p.q) * p.r, p.h, p.y - sin(p.q) * p.r, p.q, 0, 0, p.r * 1.5 * q, p.r * .5, p.r * .5), 1, .9, .5, .95); st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * .5), 1, 1, .9); break;
+    }
+  }
+  for (const d of DEC) { const q = clamp(d.t / d.m * 2.2, 0, 1); if (d.k === 'arrow') st.put('sharrow', shotGeo('arrow'), 's', at(null, d.x, .2 * q, d.y, d.q, -1.15, 0, 1)); else st.put('fxs', softG(), 'soft', at(null, d.x, .022, d.y, d.x, 0, 0, d.r * 1.25), ...d.c, q * d.a) }
+}
+
+/* ================= shots ================= */
+const nose = (b, x, l, r, c) => b.add(new T.CylinderGeometry(.002, r, l, 9), c, x + l / 2, 0, 0, { rz: -PI / 2 });
+const SHOT = {
+  arrow: b => { b.tube([-.42, 0, 0], [.1, 0, 0], .016, '#7a5530'); nose(b, .1, .12, .035, '#dfe3e7'); for (const r of [0, PI / 2]) b.box(-.38, 0, 0, .13, .09, .006, '#f4efe2', { rx: r, r: .002 }) }, jav: b => { b.tube([-.6, 0, 0], [.15, 0, 0], .022, '#8a6238'); nose(b, .15, .18, .04, '#dfe3e7') }, bolt: b => { b.tube([-.35, 0, 0], [.1, 0, 0], .028, '#5a3a22'); nose(b, .1, .14, .05, '#c9ced4') },
+  star: b => { for (let i = 0; i < 4; i++) b.add(new T.CylinderGeometry(.002, .06, .2, 4), '#dfe3e8', cos(i * PI / 2) * .1, 0, sin(i * PI / 2) * .1, { rx: PI / 2 * 0, rz: -PI / 2, ry: -i * PI / 2, sy: 1 }); b.cyl(0, 0, 0, .05, .05, .03, '#33343c') }, ball: b => b.sph(0, 0, 0, .06, '#2a2a2c', { seg: 8 }), cball: b => b.sph(0, 0, 0, .15, '#2b2c30'), bomb: b => { b.sph(0, 0, 0, .1, '#26262a'); b.sph(.04, .1, 0, .04, '#ffb347', { seg: 6 }) },
+  stone: b => blob(b, 0, 0, 0, .19, '#9a9488', 5), mshell: b => { b.lathe(0, 0, 0, [[.004, -.16], [.05, -.1], [.075, .04], [.004, .18]], '#3c4034', { rz: -PI / 2, seg: 10 }); b.box(-.17, 0, 0, .08, .12, .01, '#22251e'); b.box(-.17, 0, 0, .08, .01, .12, '#22251e') },
+  rocket: b => { b.tube([-.3, 0, 0], [.12, 0, 0], .05, '#5c6a3c'); nose(b, .12, .16, .075, '#3f4a2a'); for (const r of [0, PI / 2]) b.box(-.26, 0, 0, .12, .2, .012, '#33382a', { rx: r, r: .003 }) }, missile: b => { b.tube([-.36, 0, 0], [.2, 0, 0], .058, '#f0efea'); nose(b, .2, .18, .058, '#c93636'); for (const r of [0, PI / 2]) { b.box(-.3, 0, 0, .13, .26, .014, '#9a9a96', { rx: r, r: .003 }); b.box(.05, 0, 0, .08, .19, .012, '#9a9a96', { rx: r, r: .003 }) } },
+  bm: b => { b.tube([-.55, 0, 0], [.3, 0, 0], .12, '#f1f0ea'); nose(b, .3, .34, .12, '#c93636'); for (const r of [0, PI / 2]) b.box(-.48, 0, 0, .2, .48, .02, '#a5a49e', { rx: r, r: .004 }) }, shell: b => { b.lathe(0, 0, 0, [[.004, -.26], [.1, -.24], [.11, .05], [.004, .32]], '#4a4a44', { rz: -PI / 2 }); b.tor(-.1, 0, 0, .108, .014, PI * 2, '#c9963e', { ry: PI / 2 }) }, dbomb: b => { b.lathe(0, 0, 0, [[.004, -.3], [.12, -.2], [.16, .08], [.004, .36]], '#50564a', { rz: -PI / 2 }); for (const r of [0, PI / 2]) b.box(-.34, 0, 0, .18, .34, .02, '#383c33', { rx: r, r: .004 }) }
+}; SHOT.arocket = SHOT.rocket;
+const shotGeo = k => model('sh' + k, () => { const b = new Build(); SHOT[k](b); return b.done(0) });
+const SHZ = { arrow: 1.15, jav: 1, stone: 1.2, missile: 1.15, ball: 1.2 }, info = new WeakMap();
+function drawShot(st, p, dt) {
+  let q = info.get(p); if (!q) { const a = byId.get(p.aid), t = byId.get(p.tid), m = a ? muzzle(a) : { h: 1, d: .5 }; q = { h0: m.h, d: m.d, h1: t ? topH(t) * .55 : .5 }; info.set(p, q) }
+  const d0 = p.d0 || 1, left = hyp(p.tx - p.x, p.ty - p.y), g = clamp(1 - left / d0, 0, 1); if (d0 - left < q.d * .8 && left > .2) return; const an = Math.atan2(p.ty - p.y, p.tx - p.x), arc = (D.ARC[p.pk] || 0) * Math.min(3.4, d0 * .4), h = lerp(q.h0, q.h1, g) + sin(PI * g) * arc, sl = Math.atan2((q.h1 - q.h0) / d0 + PI * cos(PI * g) * arc / d0, 1), s = (SHZ[p.pk] || 1) * (p.tw ? 1.35 : 1), m = at(null, p.x, h, p.y, p.pk === 'star' ? uTime.value * 26 : -an, p.pk === 'star' ? .3 : sl, 0, s);
+  if (p.pk === 'bullet' || p.pk === 'tshell') { const b = p.pk === 'bullet', w = b ? .028 : .06; st.put('fxb', ball(), 'glow', at(null, p.x, h, p.y, -an, sl, 0, b ? .34 : .42, w, w), 1, b ? .88 : .75, b ? .42 : .38); return }
+  st.put('sh' + p.pk, shotGeo(p.pk), 's', m); const back = { x: p.x - cos(an) * .4, y: p.y - sin(an) * .4, h: h - sl * .4 };
+  if (p.pk === 'rocket' || p.pk === 'arocket' || p.pk === 'missile' || p.pk === 'bm') { const f = p.pk === 'bm' ? .16 : .09; st.put('fxb', ball(), 'glow', at(m, p.pk === 'bm' ? -.66 : -.42, 0, 0, 0, 0, 0, f * (1.6 + rnd()), f, f), 1, .72, .25); if (dt && rnd() < dt * 50) smoke(back.x, back.h, back.y, p.pk === 'bm' ? .12 : .07, '#e9e7e1', { vx: 0, vy: 0, vh: .1, t: .7, g: .22, a: .5 }) }
+}
+function drawPend(st, p) {
+  const q = p.t / p.m, h = .05; st.put('fxc', disc(), 'disc', at(null, p.x, h - .01, p.y, 0, 0, 0, p.rad), 1, .24, .14, .55); ring(st, p.x, h, p.y, p.rad, .09, '#ff5a32', .95); ring(st, p.x, h + .005, p.y, Math.max(.08, p.rad * q), .07, '#ffd0b8', .9);
+  if (q < .5) {
+    const k = q / .5, L = vert ? [-.35, .1] : [.35, -.15];
+    if (p.v === 'arrows' || p.v === 'jav') for (let i = 0; i < 18; i++) { const a = i * 2.4, d = Math.sqrt((i + .5) / 18) * p.rad * .95, hh = k * 9 + (i % 4) * .4 + .1; st.put('sharrow', shotGeo(p.v === 'jav' ? 'jav' : 'arrow'), 's', at(null, p.x + cos(a) * d + hh * L[0], hh, p.y + sin(a) * d + hh * L[1], -Math.atan2(-L[1], -L[0]), -1.2, 0, 1.25)) }
+    else { const ms = p.v === 'missile', n = ms || p.v === 'plague' ? 1 : 3; for (let i = 0; i < n; i++) { const a = i * 2.1, d = n > 1 ? p.rad * .5 : 0, hh = k * 10 + i * .7 + .2, x = p.x + cos(a) * d + hh * L[0], y = p.y + sin(a) * d + hh * L[1], ky = p.v === 'plague' ? 'stone' : ms ? 'bm' : p.v === 'shells' ? 'shell' : 'dbomb'; st.put('sh' + ky, shotGeo(ky), 's', at(null, x, hh, y, -Math.atan2(-L[1], -L[0]), -1.2, 0, 1.3)); if (ms && rnd() < .7) smoke(x + L[0] * .8, hh + .8, y + L[1] * .8, .13, '#e9e7e1', { vx: 0, vy: 0, vh: 0, t: .6, g: .3 }) } }
+  }
+}
+function drawZone(st, z, dt, S) {
+  const q = Math.min(1, z.t / z.m * 4), h = .045;
+  if (z.trade) { const k = Math.min(1, z.t * 2, (z.m - z.t) * 3); st.put('sc_crates', model('sc_crates', M.crates), 's', at(null, z.x, 0, z.y, .4, 0, 0, 1.2 * k)); st.put('spice', model('spice', () => { const b = new Build(); for (const [x, y, c] of [[-.42, .1, '#c0451f'], [-.3, .5, '#d9932b'], [.75, .5, '#7a8a2f']]) { b.lathe(x, 0, y, [[.004, 0], [.16, .02], [.19, .16], [.15, .28], [.004, .28]], '#c9b48a', { seg: 12 }); b.add(new T.CylinderGeometry(.004, .15, .14, 12), c, x, .34, y) } return b.done(.3) }), 's', at(null, z.x, 0, z.y, 0, 0, 0, 1.1 * k)); flag(st, S.m.p[z.s].f, at(null, z.x - .55, 1.4 * k, z.y - .2, vert ? -PI / 2 : 0, 0, 0, .7 * k)); st.put('pole', model('pole', () => { const b = new Build(); b.cyl(0, .5, 0, .025, .03, 1, '#4a3826'); return b.done(0) }), 's', at(null, z.x - .55, 0, z.y - .2, 0, 0, 0, 1, 1.45 * k, 1)); return }
+  if (z.mine) { const own = z.s === 0 || S.watch; st.put('mound', model('mound', () => { const b = new Build(); blob(b, 0, 0, 0, .4, '#7a5c3a', 3, .35); return b.done(0) }), own ? 's' : 'g1', at(null, z.x, 0, z.y), 1, 1, 1, .5); if (own) { ring(st, z.x, h, z.y, z.rad, .06, '#ffaa3c', .5); st.put('powder', model('powder', () => { const b = new Build(); b.lathe(0, 0, 0, [[.004, 0], [.14, .02], [.18, .16], [.14, .32], [.004, .33]], '#5a4028', { seg: 12 }); for (const y of [.08, .25]) b.tor(0, y, 0, .16, .015, PI * 2, '#2f2f2c', { rx: PI / 2 }); return b.done(0) }), 's', at(null, z.x, .1, z.y)); const lit = z.arm <= 0 && sin(uTime.value * 6) > 0; st.put('fxb', ball(), 'glow', at(null, z.x, .5, z.y, 0, 0, 0, lit ? .09 : .05), ...(lit ? [1, .35, .2] : [.5, .3, .2])) } return }
+  const D2 = (c, a) => { st.put('fxs', softG(), 'soft', at(null, z.x, h, z.y, 0, 0, 0, z.rad * 1.2), ...rgb(c), a * q); ring(st, z.x, h + .01, z.y, z.rad, .06, c, .5 * q) };
+  const rp = k => { const a = rnd() * 7, d = Math.sqrt(rnd()) * z.rad * k; return [z.x + cos(a) * d, z.y + sin(a) * d] };
+  if (z.frost) { D2('#e9f5ff', .85); if (dt) for (let i = 0; i < 3; i++) { const [x, y] = rp(1); push({ k: 'snow', x: x + .5, h: 2.2, y: y - .3, vx: -.5, vh: -1.9, vy: .3, r: .035 + rnd() * .025, t: 1.3 }) } return }
+  if (z.heal) { D2('#ffe59a', .7); st.put('shaft', model('shaft', () => { const b = new Build(); b.cyl(0, .5, 0, .55, 1, 1, '#fff2c0', { seg: 26 }); return b.done(0) }), 'glow', at(null, z.x, 0, z.y, uTime.value * .3, 0, 0, z.rad * .9, 3.4, z.rad * .9), 1, .95, .7, .13 * q); if (dt && rnd() < .6) { const [x, y] = rp(.9); push({ k: 'spark', x, h: .1, y, vx: 0, vh: 3.5, vy: 0, r: .055, t: .9, c: [1, .95, .7] }) } return }
+  D2('#ff7a28', .6); if (dt) for (let i = 0; i < 2; i++) if (rnd() < .8) { const [x, y] = rp(.92); fire(x, .1, y, .12 + rnd() * .13, { vx: 0, vy: 0, vh: 1.6, t: .5 }); if (rnd() < .15) smoke(x, .8, y, .14, '#5f5a55') }
+}
+
+/* ================= units ================= */
+let byId = new Map(); const vis = new WeakMap(), mem = e => { let v = vis.get(e); if (!v) { v = { yaw: null, aim: null, lit: 0, br: 0, bank: 0 }; vis.set(e, v) } return v };
+const turn = (a, b, k) => { let d = b - a; d = Math.atan2(sin(d), cos(d)); return a + d * Math.min(1, k) };
+const HI = { b2: 3.3, bomber: 3, ac130: 3, fighter: 2.5, dive: 2.5, kami: 2.3, heli: 2.3, uav: 2.8, quad: 1.7, delta: 2.2 }, SIEGE = { ram: 1, onager: 1, treb: 1, fieldgun: 1, bombard: 1 };
+const AIRZ = { b2: 1.15, bomber: 1.1, ac130: 1.15, fighter: 1, dive: 1, kami: 1, heli: 1, uav: .95, quad: .95, delta: 1.05 };
+/* how big each model is drawn: soldiers are a little larger than life so they read on a phone */
+function sizeOf(e, L) { if (L.b) return clamp(e.r / .85, .8, 1.15); if (L.a) return AIRZ[L.a] * 1.25; if (L.cav) return L.hero ? 1.42 : 1.3; if (L.v === 'elephant') return 1.3; if (L.v === 'chariot') return 1.2; if (SIEGE[L.v]) return L.v === 'treb' ? 1.25 : 1.22; if (L.v) return L.big ? 1.3 : 1.16; return L.hero ? 1.75 : L.big ? 1.66 : 1.46 }
+const BH = { keep: 2.9, wtower: 3.3, camp: 1.5, ger: 1.35, tradefort: 1.7, stakes: .9, stonewall: 1.4, scorpio: 1.2, pill: 1.1, redoubt: 1.3, martello: 1.8, flak: 1.3, atgun: 1, howitzer: 1.2, mgnest: 1.1, idome: 1.5, sam: 1.6, decoy: 1.2 }, TH = { out: { bc: 3.4, med: 3.7, nap: 3.1, ww: 2.8, mod: 3 }, hq: { bc: 4.3, med: 4.4, nap: 4, ww: 3.4, mod: 3.6 } };
+function topH(e) { if (e.tower) return TH[e.tower][D.eraOf(e.s)]; const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'treb') return 2.1 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
+function airH(e, L) { let h = HI[L.a] || 2.4; if (L.a === 'kami' || L.a === 'delta') { const t = byId.get(e.tgt); if (t && e.id > 0) h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 4, .25, 1) } return h }
+function muzzle(e) {
+  if (e.tower) { const era = D.eraOf(e.s); return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
+  if (L.b) return { h: ({ wtower: 2.2, keep: 2.5, martello: 1.5, redoubt: .95, sam: 1, idome: 1.1, howitzer: 1, flak: 1.1 })[L.b] || .6, d: L.b === 'wtower' || L.b === 'keep' ? .5 : 1 }; if (L.a) return { h: airH(e, L) - .1, d: .6 }; if (L.cav) return { h: 1.25 * z, d: .5 }; if (L.v === 'elephant') return { h: 2 * z, d: .3 }; if (L.v === 'onager' || L.v === 'treb') return { h: 1.8, d: .2 }; if (L.v === 'tank') return { h: .76 * z, d: 1.35 * z }; if (L.v) return { h: .85 * z, d: .9 * z }; if (L.w === 'mortar') return { h: .95, d: .6 }; return { h: .76 * z, d: .85 * z }
+}
+const wallL = new WeakMap();
+/* o: ghost (placement preview), art (card picture), fall (0..1 dying) */
+function unit(st, e, dt, o = {}) {
+  const c = CARD(e.f, e.c), L0 = c.L, f = e.f, V = mem(e), art = o.art, live = !art && !o.ghost; let L = L0, tint = [1, 1, 1, 1], mat = 's';
+  const lk = e.lock || SIEGE[L.v] && e.atkT > 0, face = L.a || L.v && !SIEGE[L.v] && L.v !== 'elephant' && L.v !== 'chariot' ? e.hd : lk ? e.aim : e.hd, w = face ?? (e.s ? PI : 0), aim = e.aim ?? (e.s ? PI : 0);
+  if (V.yaw == null) { V.yaw = w; V.aim = aim } const y0 = V.yaw; V.yaw = turn(V.yaw, w, dt * 10); V.aim = turn(V.aim, lk || e.k === 'b' ? aim : w, dt * 11); const yaw = -V.yaw, am = -V.aim;
+  if (c.fade && live) { V.lit += ((e.lock ? 1 : 0) - V.lit) * Math.min(1, dt * 9); const a = lerp(.42, 1, V.lit); if (a < .97) { mat = 'g1'; tint = [lerp(1.15, 1, V.lit), lerp(1.15, 1, V.lit), lerp(1.15, 1, V.lit), a] } }
+  if (c.stealth && live) { V.lit += ((e.seen > 0 ? 1 : 0) - V.lit) * Math.min(1, dt * 9); const a = lerp(e.s && !D.S.watch ? c.run ? .26 : .18 : .5, 1, V.lit); if (a < .97) { mat = 'g1'; tint = [1, 1, 1, a] } }
+  if (o.ghost) { mat = 'g1'; tint = o.ok ? [1.1, 1.1, 1.15, .62] : [1.5, .6, .6, .4] }
+  if (live) {
+    const mul = (r, g, b) => { tint[0] *= r; tint[1] *= g; tint[2] *= b }; if (e.sick > 0) mul(.72, 1.12, .62); if (e.slow > 0) mul(.78, .98, 1.3); if (e.stun > 0 && e.k === 't') mul(.62, .64, .74); if (e.banz) mul(1.35, .82, .76); if (e.works > 0) mul(1.12, 1.06, .8); if (e.flash > 0) mul(2.1, 2.0, 2.0);
+  }
+  let z = sizeOf(e, L), h = art ? 0 : floor(e.x, e.y), py = 0; if (e.dep > 0) { const p = clamp(1 - e.dep / (e.dep0 || 1), 0, 1), k = p - 1; z *= c.para ? 1 : .5 + .5 * (1 + 2.7 * k * k * k + 1.7 * k * k); if (e.k === 'b' && !c.para) py = -(1 - p) * .9 }
+  if (o.fall != null) { const q = o.fall; mat = 'g1'; tint = [tint[0] * (L.v || L.a || L.b ? .35 : 1), tint[1] * (L.v || L.a || L.b ? .35 : 1), tint[2] * (L.v || L.a || L.b ? .35 : 1), Math.min(1, (1 - q) * 2)] }
+  const B = (y, rz = 0, rx = 0) => at(null, e.x, h + y + py, e.y, yaw, rz, rx, z);
+  if (e.k === 'b' || L.b) { defense(st, at(null, e.x, h + py - (o.fall || 0) * 1.2, e.y, art ? .35 : 0, 0, o.fall ? j(.05) : 0, z), f, L, e, tint, mat, (art ? .5 : am) - (art ? .35 : 0)); return }
+  if (L.a) { const H0 = art ? .45 : airH(e, L), bob = art ? 0 : sin(uTime.value * 1.8 + e.id) * .05; V.bank = lerp(V.bank, clamp(Math.atan2(sin(V.yaw - y0), cos(V.yaw - y0)) / Math.max(dt, .004) * .35, -.6, .6), Math.min(1, dt * 5)); aircraft(st, at(null, e.x, h + H0 * (1 - (o.fall || 0)) + bob, e.y, yaw + (o.fall || 0) * 2, L.a === 'heli' && !art ? -.12 : o.fall ? -.6 * o.fall : 0, V.bank + (o.fall || 0) * 1.5, z), f, L, e, tint, mat); return }
+  if (c.para && e.dep > 0 && !o.ghost) { py = e.dep * 3; const q = at(null, e.x + sin(e.dep * 4 + e.id) * .1, h + py + 1.2, e.y, 0, 0, sin(e.dep * 3 + e.id) * .08); st.put('chute', model('chute', () => { const b = new Build(); b.sph(0, .75, 0, .72, '#ece6d2', { half: .5, seg: 12, sy: .75 }); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; b.tube([cos(a) * .7, .76, sin(a) * .7], [0, -.05, 0], .008, '#d8d2be'); b.box(cos(a) * .36, 1.12, sin(a) * .36, .5, .02, .05, '#c9c2a8', { ry: -a, rz: -.62 }) } return b.done(0) }), 's', q) }
+  if (L.cav) { horseman(st, B(0, o.fall ? 0 : 0, (o.fall || 0) * 1.45), f, L, { ...pickE(e), atkT: e.atkT }, tint, mat); return }
+  if (L.v === 'chariot') { chariot(st, B(0, 0, (o.fall || 0) * 1.2), f, L, e, tint, mat); return } if (L.v === 'elephant') { elephant(st, B(0, 0, (o.fall || 0) * 1.4), f, L, e, tint, mat); return } if (SIEGE[L.v]) { siege(st, B(-(o.fall || 0) * .8), f, L, e, tint, mat); return }
+  if (L.v) { vehicle(st, B(-(o.fall || 0) * .7, 0, o.fall ? .12 : 0), f, L, e, tint, mat, art ? .25 : am - yaw); return }
+  if (L.wall) { V.br = lerp(V.br, e.br > 0 ? 1 : 0, Math.min(1, dt * 8)); if (V.br > .5) { L = wallL.get(L0); if (!L) { L = { ...L0, wall: 2 }; wallL.set(L0, L) } } }
+  if (c.star && e.id > 0 && live && (e.thr > 0 || !e.lock && e.seen > 0)) { L = wallL.get(L0); if (!L) { L = { ...L0, w: 'star' }; wallL.set(L0, L) } }
+  man(st, B(0, (o.fall || 0) * 1.5), f, L, e, tint, mat, { lean: L.lean && !art ? (e.lock ? .1 : .26) : V.br > .5 ? .16 : 0 });
+}
+const pickE = e => ({ walk: e.walk, atkT: e.atkT, id: e.id, lock: e.lock });
+function status(st, e, S, dt) {
+  const c = CARD(e.f, e.c), h = floor(e.x, e.y) + .035, tc = TEAM[e.s], hide = c && c.stealth && e.s && !S.watch && !(e.seen > 0), r = e.r + .14, R = (q, w, col, a) => ring(st, e.x, h + .012, e.y, q, w, col, a), t = uTime.value;
+  if (e.tower) { if (e.works > 0) works(st, e, 1.2); return } if (!hide && e.k === 't') { st.put('fxc', disc(), 'disc', at(null, e.x, h, e.y, 0, 0, 0, r), ...rgb(tc), e.air ? .35 : .6); ring(st, e.x, h + .006, e.y, r, .075, tc, e.air ? .6 : .95) } else if (e.k === 'b') ring(st, e.x, h, e.y, e.r + .22, .09, tc, .85);
+  if (e.works > 0) works(st, e, .8); if (e.k !== 't') return; const top = topH(e) + floor(e.x, e.y) + (e.dep > 0 && c.para ? e.dep * 3 : 0);
+  if (on(e.s, 'jerusalem')) { st.put('halo', model('halo', () => { const b = new Build(); b.tor(0, 0, 0, .22, .03, PI * 2, '#ffe08a', { rx: PI / 2, seg: 20 }); return b.done(0) }), 'glow', at(null, e.x, top + .12 + sin(t * 4) * .03, e.y), 1, .9, .55); R(r + .1, .06, '#ffe08a', .9) }
+  if (e.banz) R(r + .1, .07, '#ff5a4d', 1); if (e.veh && on(e.s, 'germany')) { R(r + .14, .08, '#ffb347', 1); if (dt && rnd() < .25) smoke(e.x, .2, e.y, .12, '#b9a888') }
+  if (!e.air && on(1 - e.s, 'england')) st.put('fxs', softG(), 'soft', at(null, e.x, h + .02, e.y, e.id, 0, 0, r + .5), ...rgb('#5a3c22'), .95);
+  if (e.ret > 0 || e.dbl) R(r + .1, .07, '#7be0d0', 1); if (!e.reb && on(e.s, 'persia') && c.n >= 3) R(r + .1, .07, '#c58bff', 1); if (e.slow > 0) R(r + .1, .07, '#bfe3ff', 1);
+  if (e.shield > 0) st.put('fxb', ball(), 'bub', at(null, e.x, floor(e.x, e.y) + topH(e) * .45, e.y, 0, 0, 0, e.r + .42, topH(e) * .62, e.r + .42), 1, .85, .45, .9);
+  if (e.rush > 0) { R(r + .1, .06, '#ffb347', .9); if (dt && rnd() < .3 && !e.lock) push({ k: 'spark', x: e.x + j(.5), h: .3 + rnd() * .6, y: e.y + j(.5), vx: -cos(e.hd || 0) * 2, vh: .4, vy: -sin(e.hd || 0) * 2, r: .045, t: .3, c: [1, .7, .28] }) }
+  if (e.stun > 0) for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.1; st.put('fxb', ball(), 'glow', at(null, e.x + cos(a) * .3, top + .1, e.y + sin(a) * .3, 0, 0, 0, .06), 1, .85, .35) } if (e.sick > 0 && dt && rnd() < .12) smoke(e.x + j(.4), .8, e.y + j(.4), .08, '#7ed04b', { a: .5 });
+  if (e.marked > 0) { const q = r + .2 + sin(t * 6) * .05; R(q, .06, '#ff5a4d', 1); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + t; st.put('fxq', sq(), 'ring', at(null, e.x + cos(a) * q, h + .02, e.y + sin(a) * q, -a, 0, 0, .3, 1, .06), ...rgb('#ff5a4d')) } }
+}
+function works(st, e, h) { ring(st, e.x, .06, e.y, e.r + .35, .09, '#ffd166', .9); for (let i = 0; i < 3; i++) { const a = uTime.value * 2.4 + i * 2.1, q = e.r + .35; st.put('fxb', ball(), 'glow', at(null, e.x + cos(a) * q, h, e.y + sin(a) * q, 0, 0, 0, .1), 1, .82, .4) } }
+
+/* ================= one frame ================= */
+let last = new Map(), lastM = null, prevT = 0, slow = 0, frames = 0;
+function rubble(st, r) {
+  const cols = { bc: ['#dccfae', '#b5a98a'], med: ['#bdb6a8', '#928b7e'], nap: ['#d2c39a', '#a99a74'], ww: ['#a2a398', '#77786f'], mod: ['#d4d1c6', '#a6a49b'] }[r.era], k = 'rub' + r.era + (r.r > 1.6 ? 1 : 0);
+  st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y)); if (rnd() < .03) smoke(r.x + j(1), .4, r.y + j(1), .2, '#6f6a63', { t: 2, vh: .6, a: .35 });
+}
+function draw(S, sc, hover, dt) {
+  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = [D.eraOf(0), D.eraOf(1)], key = eras + '|' + vert; if (key !== mapKey) { mapKey = key; buildMap(eras) } setFlagYaw(vert ? -PI / 2 : 0);
+  if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; for (const q of dyn.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } dyn.b.clear() }
+  byId = new Map(); for (const e of m.ents) byId.set(e.id, e);
+  /* anything that vanished with no health left falls over, burns or collapses */
+  for (const [id, e] of last) if (!byId.has(id) && e.hp <= 0) {
+    if (e.tower) { for (let i = 0; i < 4; i++) boom(e.x + j(1.6), e.y + j(1.6), 1.1, ''); dust(e.x, e.y, 2, '#cbbd9c'); for (let i = 0; i < 16; i++) deb(e.x + j(1), 1, e.y + j(1), .1 + rnd() * .1, '#b8ae98', 1.2); shake = .28; continue }
+    const L = CARD(e.f, e.c).L, big = L.v || L.b || L.a; if (e.st && e.st.kam) continue; DEAD.push({ e: Object.assign(Object.create(null), e, { flash: 0, stun: 0, dep: 0, atkT: 0 }), t: big ? .9 : .55, m: big ? .9 : .55 }); const V = vis.get(e); if (V) vis.set(DEAD[DEAD.length - 1].e, { ...V });
+    if (L.b) { dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 8; i++) deb(e.x, .5, e.y, .07, '#8a6a44') } else if (L.a) boom(e.x, e.y, .7, '', airH(e, L) - .3); else if (L.v && F[e.f].era !== 'bc' && F[e.f].era !== 'med' && L.v !== 'fieldgun') boom(e.x, e.y, .8, ''); else dust(e.x, e.y, .3)
+  }
+  last = byId;
+  dyn.begin(); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));
+  if (sc && sc.t !== 'spell') for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) dyn.put('fxq', sq(), 'disc', at(null, x + .5, .03, y + .5), .95, .2, .22, .62);
+  for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p);
+  for (const e of m.ents) { if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; tower(dyn, e, eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
+  for (const d of DEAD) unit(dyn, d.e, 0, { fall: 1 - d.t / d.m }); for (const p of m.shots) if (!(p.wait > 0)) drawShot(dyn, p, dt);
+  for (const s of [0, 1]) {
+    if (on(s, 'israel')) { const h = m.ents.find(e => e.tower === 'hq' && e.s === s); if (h) dyn.put('fxb', ball(), 'bub', at(null, h.x + (s ? -1.5 : 1.5), 0, h.y, 0, 0, 0, 8.4, 5, 8.6), .45, .78, 1, .75 + .15 * sin(now * 5)) }
+    if (on(s, 'samurai')) for (let i = 0; i < 60; i++) { const q = (now * 1.5 + i * .37) % 1; dyn.put('fxb', ball(), 'glow', at(null, ((i * 7.31) % 36) - 2 + (s ? -1 : 1) * (q * 8 - 3), .5 + (i % 5) * .5, (i * 4.77) % 19, 0, 0, 0, .9, .018, .018), .92, .97, 1, sin(q * PI) * .7) }
+  }
+  if (sc && hover.on) {
+    const f = m.p[0].f, ok = D.valid(0, sc, hover.x, hover.y) && m.p[0].sup >= D.cost(0, sc), n = sc.t === 'troop' ? D.count(f, sc) : 1, rad = sc.t === 'spell' ? sc.rad : sc.t === 'bldg' ? sc.r || .9 : n > 1 ? .9 : sc.r || .4, c = ok ? '#ffffff' : '#ff5a5a';
+    dyn.put('fxc', disc(), 'disc', at(null, hover.x, .055, hover.y, 0, 0, 0, rad + .1), ...rgb(c), .7); ring(dyn, hover.x, .06, hover.y, rad + .1, .09, c, 1); if (sc.t !== 'spell') {
+      const s = D.stats(f, sc); if (s.rng >= 1.5) ring(dyn, hover.x, .05, hover.y, s.rng + rad, .06, '#ffffff', .55);
+      const rd = n > 1 ? .3 + .12 * n : 0; for (let k = 0; k < n; k++) { const a = k / n * PI * 2 + .4; unit(dyn, { x: hover.x + cos(a) * rd, y: hover.y + sin(a) * rd, r: sc.r || (sc.t === 'bldg' ? .9 : .35), walk: 0, atkT: 0, hd: 0, aim: 0, s: 0, f, c: sc.id, id: -1 - k, hp: 1, mhp: 1, dep: 0, flash: 0, k: sc.t === 'bldg' ? 'b' : 't' }, 1, { ghost: 1, ok }) }
+    }
+  }
+  drawFx(dyn); dyn.end();
+  cam.position.copy(camPos); if (shake > .004 && !calm && dt) { cam.position.x += j(shake); cam.position.z += j(shake); cam.position.y += j(shake) } cam.updateMatrixWorld(true);
+  gl.setViewport(0, 0, W, H); gl.setScissorTest(false); scene.background = null; gl.setClearColor(shade(THEME[eras[1]].g[1], -.12), 1); gl.render(scene, cam); cam.position.copy(camPos); cam.updateMatrixWorld(true);
+  /* keep it smooth: on a struggling device drop the resolution, then the shadows */
+  const real = now - prevT; prevT = now; if (dt && real < .5 && ++frames > 60) { slow = lerp(slow, real, .03); if (slow > .036 && api.adapt) { frames = 0; slow = .016; if (PR > 1.01) resize(W, H, Math.max(1, PR * .75)); else if (sun.castShadow) { sun.castShadow = false } } }
+}
+
+/* ================= card pictures and army portraits ================= */
+const aScene = new T.Scene(), aSt = new Stage(aScene), aSun = sunL(), aCam = new T.PerspectiveCamera(20, 1, .5, 60), cache = new Map(); aSun.castShadow = true; aSun.shadow.mapSize.set(1024, 1024); aSun.shadow.normalBias = .02; aScene.add(hemi(), aSun, aSun.target);
+function shoot(w, h, bg, eye, look, fov, span) {
+  aCam.fov = fov; aCam.aspect = w / h; aCam.position.set(...eye); aCam.lookAt(...look); aCam.updateProjectionMatrix(); aSun.target.position.set(...look); aSun.position.set(look[0] - 4, 9, look[2] + 6); const c = aSun.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 30; c.updateProjectionMatrix();
+  aSt.end(); const pw = W, ph = H, pr = PR, grow = W * PR < w || H * PR < h; gl.setPixelRatio(1); if (grow) gl.setSize(w, h, false); gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.setScissorTest(true); gl.setClearColor(bg || '#000000', bg ? 1 : 0); gl.render(aScene, aCam); gl.setScissorTest(false);
+  const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cvs, 0, cvs.height - h, w, h, 0, 0, w, h); gl.setPixelRatio(pr); if (grow) gl.setSize(pw, ph, false); return o;
+}
+const ground = (key, fn) => aSt.put(key, model(key, fn), 's', at(null, 0, 0, 0));
+const standGeo = (era, s) => { const b = new Build(); b.cyl(0, -.07, 0, 1, 1.04, .14, THEME[era].g[0], { seg: 40 }); b.cyl(0, -.17, 0, 1.04, .96, .08, TEAM[s], { seg: 40 }); return b.done(0) };
+function cardShot(f, c, s) {
+  const k = f + c.id + s; let o = cache.get(k); if (o) return o; const L = c.L, era = F[f].era; uTime.value = .35; setFlagYaw(-.25); aSt.begin();
+  const e = (x, y) => ({ x, y, r: c.r || (c.t === 'bldg' ? .9 : .35), walk: .9, atkT: 0, hd: .55, aim: .55, s, f, c: c.id, id: 1, hp: 1, mhp: 1, dep: 0, k: c.t === 'bldg' ? 'b' : 't' }), n = c.t === 'troop' && !L.v && !L.cav && !c.air ? Math.min(3, D.count(f, c)) : 1, wide = L.b ? 1.35 : L.a ? 1.4 : L.v ? 1.45 : L.cav ? 1.15 : n > 1 ? 1.2 : .9;
+  ground('cg' + era + s, () => standGeo(era, s)); const G0 = aSt.b.get('scg' + era + s); G0.mesh.instanceMatrix.array.set(at(null, 0, 0, 0, 0, 0, 0, wide, 1, wide).elements, 0);
+  for (const [x, y] of n === 3 ? [[-.54, -.2], [.5, -.26], [.02, .42]] : n === 2 ? [[-.4, -.14], [.4, .16]] : [[0, 0]]) unit(aSt, e(x, y), 1, { art: 1 });
+  const top = L.a ? 1.2 : topH(e(0, 0)) * (L.v || L.b ? 1.03 : 1.08) + (L.sashimono ? .5 : 0), dist = Math.max(top * 1.16 + (n > 1 ? .95 : .62), wide * 2.3) / .36, my = top * .47 - (n > 1 ? .2 : .1); o = shoot(300, 236, null, [dist * .26, my + dist * .34, dist * .9], [0, my, 0], 20, 2.6); cache.set(k, o); return o;
+}
+function portrait(f) {
+  const k = 'por' + f; let o = cache.get(k); if (o) return o; const era = F[f].era, t = THEME[era], cs = Object.values(F[f].cards), men = cs.filter(c => c.t === 'troop' && !c.stealth && !c.fade), hero = men.filter(c => c.L.hero), rest = men.filter(c => !c.L.hero), foot = rest.filter(c => !c.L.v && !c.L.cav && !c.air), big = rest.filter(c => c.L.v || c.L.cav || c.air), def = cs.find(c => c.t === 'bldg'); uTime.value = .35; setFlagYaw(.12); aSt.begin();
+  ground('pg' + era, () => { const b = new Build(); b.box(0, -.1, 0, 60, .2, 40, t.g[0], { r: .001 }); b.box(0, .0, .9, 60, .03, 1.9, t.edge, { r: .001 }); b.box(0, .01, .9, 60, .03, 1.6, t.path, { r: .001 }); return b.done(0) });
+  const S = SCEN[era], R = rng(5); for (let i = 0; i < 26; i++) prop(aSt, S.far[i % S.far.length], -9 + i * .74, -3.2 - R() * 3, R() * 6, 1 + R() * .3); const tc = new T.Color(S.tuft); for (let i = 0; i < 40; i++) prop(aSt, 'tuft', -6 + R() * 12, -1.8 + R() * 1.5, R() * 6, 1, [tc.r, tc.g, tc.b]);
+  const U = (c, x, z, hd) => { const e = { x, y: z, r: c.r || (c.t === 'bldg' ? .9 : .35), walk: x * 2 + .6, atkT: 0, hd, aim: hd, s: 0, f, c: c.id, id: 1, hp: 1, mhp: 1, dep: 0, k: c.t === 'bldg' ? 'b' : 't' }; if (c.air) { aSt.lift = 1; const V = mem(e); V.yaw = hd; V.aim = hd; aircraft(aSt, at(null, x, 1.75, z - .4, -hd, 0, -.25, 1.05), f, c.L, e, [1, 1, 1, 1], 's') } else unit(aSt, e, 1, { art: 1 }) };
+  if (def) U(def, -3.1, -.35, .6); const pick = [...hero.slice(0, 1), ...big.slice(0, 2), ...foot.slice(0, 2)].slice(0, 4), xs = [-1.35, .25, 1.85, 3.3], line = [...foot.slice(0, 2), ...hero.slice(0, 1), ...big].slice(0, 4); line.forEach((c, i) => U(c, xs[i] + (c.L.v ? .15 : 0), c.L.v || c.air ? .1 : .75, .75));
+  o = shoot(1280, 440, shade(t.g[0], .1), [0, 4.1, 13.2], [.05, .86, 0], 14.4, 7); cache.set(k, o); return o;
+}
+/* picture for a tactic. The ones without an object to show come back marked icon: the page draws its symbol on the empty stand */
+function spellShot(v, era, s) {
+  const k = 'sp' + v + era + s; let o = cache.get(k); if (o) return o; aSt.begin(); uTime.value = 0; let icon = false; const sh = (g, x, y, z, rz, q) => aSt.put('sh' + g, shotGeo(g), 's', at(null, x, y, z, 0, rz, 0, q)), glow = (x, y, z, r, c) => aSt.put('fxb', ball(), 'glow', at(null, x, y, z, 0, 0, 0, r), ...c), puff = (x, y, z, r) => aSt.put('fxp', puffG(), 'puff', at(null, x, y, z, x * 5, 0, 0, r), .32, .3, .28, .85);
+  const flames = (x, z, q) => { for (const [dx, y, dz, r, c] of [[0, .16, 0, .21, [.93, .3, .06]], [-.14, .14, .08, .14, [.93, .3, .06]], [.14, .14, .06, .14, [.96, .42, .08]], [0, .36, .02, .15, [1, .52, .1]], [.02, .54, 0, .09, [1, .66, .2]], [0, .15, .16, .12, [1, .8, .32]], [.02, .3, .14, .07, [1, .86, .45]]]) glow(x + dx * q, y * q, z + dz * q, r * q, c) }, burst = () => { for (const [x, y, z, r] of [[-.42, .3, -.2, .26], [.44, .34, -.2, .28], [0, .55, -.3, .32], [-.3, .62, -.25, .2]]) puff(x, y, z, r); flames(0, .1, 1.25); flames(-.36, .1, .75); flames(.38, .08, .8) };
+  const wide = 1.1; ground('cg' + era + s, () => standGeo(era, s)); aSt.b.get('scg' + era + s).mesh.instanceMatrix.array.set(at(null, 0, 0, 0, 0, 0, 0, wide, 1, wide).elements, 0);
+  if (v === 'arrows' || v === 'jav') for (let i = 0; i < 9; i++) sh(v === 'jav' ? 'jav' : 'arrow', -.66 + i * .165 + (i % 2) * .05, .38 + (i % 3) * .3, (i % 3) * .34 - .32, -1.12, 1.6); else if (v === 'missile') { sh('bm', .02, .98, 0, .85, 1.25); glow(-.5, .36, 0, .15, [1, .8, .3]); glow(-.62, .22, 0, .12, [1, .55, .12]); for (const [x, y, q] of [[-.72, .12, .15], [-.5, .1, .13], [-.86, .14, .1]]) aSt.put('fxp', puffG(), 'puff', at(null, x, y, .05, x * 4, 0, 0, q), .93, .92, .9, .9) } else if (v === 'shells') { burst(); sh('shell', -.34, 1.42, .1, -1.15, 1.25); sh('shell', .3, 1.22, .1, -1.15, 1.25) } else if (v === 'fire') { for (const [x, y, z] of [[-.4, .5, .1], [.05, .62, -.15], [.45, .5, .15]]) { sh('arrow', x, y, z, -1.15, 1.5); flames(x + .06, z + .05, .62) } } else if (v === 'spice') { setFlagYaw(-.25); drawZone(aSt, { trade: 1, t: 5, m: 10, x: 0, y: 0, s: 0 }, 0, { m: { p: [{ f: 'voc' }] } }) }
+  else if (v === 'mine') { flames(.32, .1, .28); aSt.put('mound', model('mound', () => { const b = new Build(); blob(b, 0, 0, 0, .4, '#7a5c3a', 3, .35); return b.done(0) }), 's', at(null, 0, 0, 0, 0, 0, 0, 1.9, 1.6, 1.9)); aSt.put('keg', model('keg', () => { const b = new Build(); for (const [x, z, y] of [[-.2, 0, 0], [.2, .06, 0], [0, .0, .36]]) { b.lathe(x, y, z, [[.004, 0], [.15, .01], [.2, .18], [.15, .35], [.004, .36]], '#6a4a2e', { seg: 12 }); for (const q of [.09, .27]) b.tor(x, y + q, z, .18, .016, PI * 2, '#2f2f2c', { rx: PI / 2 }) } b.tube([0, .7, 0], [.1, .86, .02], .012, '#e6d9b8'); return b.done(0) }), 's', at(null, 0, .16, 0)); glow(.11, 1.06, .02, .06, [1, .8, .3]) }
+  else icon = true; o = shoot(300, 236, null, [1.9, 3.1, 6.9], [0, .52, 0], 20, 2.2); o.icon = icon; cache.set(k, o); return o;
+}
+
+const api = {
+  canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, slow })
+};
+return api;
+};
