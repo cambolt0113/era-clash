@@ -8,7 +8,8 @@ A two-lane, real-time card battler. Pick an army from one of five eras of histor
   - Modern Era: Napoleonic France, British Empire, Dutch East India Company, Ottoman Empire
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
-- Every army has its own passive, signature power, an 8-card deck, era-themed map, towers and national flag.
+- Every army has its own passive, signature power, 8 cards, era-themed map, towers and national flag.
+- **Career**: build a deck of 8 (up to 3 cards borrowed from armies of the same era), level cards with coins, climb ranks. **Quick battle** keeps every card at the same level.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `gfx3d.js`, `gfx3d-scene.js` and `vendor/` beside it.
@@ -25,13 +26,13 @@ then open http://localhost:8765.
 
 ## Views
 
-The match can be played sideways or vertically (phone style, your base at the bottom). The setup screen has a View option (Auto, Vertical, Horizontal) and there is a flip button during a match. Auto follows the shape of the screen.
+The match can be played sideways or vertically (phone style, your base at the bottom). The Settings page has a View option (Auto, Vertical, Horizontal) and there is a flip button during a match. Auto follows the shape of the screen.
 
 The rules always use the 32 x 18 sideways map. Only drawing and input change: see `/* ---------- view` in the script (`V` maps a map point to the screen, `vw` a unit). New flat drawing code should go through those helpers; the 3D view has its own camera (`frameCam`).
 
 ## Graphics
 
-The match is drawn in 3D by default. The setup screen has a Graphics option to switch to the older flat drawing, which is also used automatically when a browser has no WebGL. The 3D view only reads the match and never changes it, so rules and balance are the same in both.
+The match is drawn in 3D by default. The Settings page has a Graphics option to switch to the older flat drawing, which is also used automatically when a browser has no WebGL. The 3D view only reads the match and never changes it, so rules and balance are the same in both.
 
 | File | What it holds |
 |---|---|
@@ -56,7 +57,7 @@ The game itself is in `index.html`. The script is one block, in this order:
 | `function step(dt)` | One simulation tick (60 per second): supply, units, towers, projectiles, deaths, win check. |
 | `/* ---------- computer opponent` | The AI (`aiSide`). Works for either side. |
 | `/* ---------- art` | `PAL` (uniform colours), `LOOK` (how each card is drawn), `THEME` (map per era), `NAT` + `natFlag` (national flags), sprite functions, effects, map painting. |
-| `/* ---------- UI` | Hand, supply bar, setup screen, input. |
+| `/* ---------- UI` | Hand, supply bar, menu pages, card sheet, input. |
 
 ### Card fields (in `F`)
 
@@ -72,6 +73,17 @@ To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so
 ### Signature powers (`POW`)
 
 Every army has one power, charged by spending supply (`PNEED`) and used with the button beside the supply bar or the Q key. `on(side, army)` tells whether it is active right now. Units that only a power brings are in `EX`. To add or change one: its entry in `POW`, its effect in `power(s)`, when the computer uses it in `aiPower(s)`, and an icon in `spellIcon`.
+
+### Menu pages
+
+The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `#pg-guide`, `#pg-set`. `go(page)` switches between them (`PAGES` is their order, used by the tab bar and by swiping). Pictures are drawn by `art()` only for the page on screen, so call it after changing a page's HTML.
+
+### Decks, levels and career
+
+- A card's key is `army:card`, such as `rome:legion`. `KC(key)` gives the card. In a match, an army's own cards keep their short id and borrowed ones use the full key; `CARD(f,id)` handles both. A borrowed card keeps its own look but gets the playing army's passive.
+- `atLv(card,level)` gives a copy with health and damage scaled: +2.5% per level, up to 10. Towers follow the deck's average level.
+- `UPC` is the price of each level, `foeLv(rank)` the enemy's level (one more every 3 ranks), `STARTERS` the borrowed cards everyone begins with, `offer` the 3 rewards after a win and `award` the coins.
+- Progress is saved in the browser (`localStorage`, key `ec-save`). Renaming an army or card id drops it from saved decks.
 
 ### Map and rules in brief
 
