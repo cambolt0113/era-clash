@@ -2,13 +2,13 @@
 
 A two-lane, real-time card battler. Pick an army from one of five eras of history and push down two lanes to take the enemy's outposts and HQ.
 
-- **5 eras, 20 armies, 160 cards**
+- **5 eras, 20 armies, 161 cards**
   - Ancient (BC): Sparta, Rome, Qin China, Achaemenid Empire
   - Medieval: Samurai Japan, England, Mongol Empire, Kingdom of Jerusalem
   - Modern Era: Napoleonic France, British Empire, Dutch East India Company, Ottoman Empire
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
-- Every army has its own passive, an 8-card deck, era-themed map, towers and national flag.
+- Every army has its own passive, a deck of 8 cards (Iran has 9), era-themed map, towers and national flag.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a single self-contained web page: no build step, no dependencies beyond two Google Fonts.
@@ -50,7 +50,7 @@ Everything is in `index.html`. The script is one block, in this order:
 
 - `hp`, `dmg`, `hit` (seconds between attacks), `rng` (tiles), `spd` (tiles/second), `n` (squad size), `r` (body radius)
 - `tg`: what it can hit. `'g'` ground, `'x'` ground and air, `'a'` air only, `'B'` buildings only
-- Flags: `air`, `veh`, `sp` (splash radius), `ch` (charge), `av` (damage multiplier vs vehicles), `armor`, `heal`, `aura` (`'rally'` / `'haste'`), `kam` (explodes), `seek` (hunts troops), `flame`, `hero`, `spawn` + `every` (spawner building), `life` (defense lifetime), `intercept` (Iron Dome)
+- Flags: `air`, `veh`, `sp` (splash radius), `ch` (charge), `av` (damage multiplier vs vehicles), `armor`, `heal`, `aura` (`'rally'` / `'haste'`), `kam` (explodes), `seek` (hunts troops), `fade` (drawn washed out until it attacks), `flame`, `hero`, `spawn` + `every` (spawner building), `life` (defense lifetime), `intercept` (Iron Dome)
 - Tactic kinds: `dmg`, `dot`, `shield`, `rush`, `heal`, `regen`, `frost`, `cyber`
 
 To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so it has art.

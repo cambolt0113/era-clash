@@ -178,7 +178,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 </ul></div>
 <div><h3>Supply and cards</h3><ul>
 <li>Supply refills by about 1 every 2.8 seconds, up to 10, and doubles in the final minute.</li>
-<li>You hold 4 cards from an 8-card army deck. A played card goes to the back and the next one comes in.</li>
+<li>You hold 4 cards from your army's deck. A played card goes to the back and the next one comes in.</li>
 <li>Troops and defenses go on your half. Take an enemy outpost and you can also deploy on their side of that lane.</li>
 <li>Tactics can be cast anywhere. They do 35% damage to towers.</li>
 </ul></div>
@@ -363,10 +363,11 @@ const F={
   cyber:Sp('Cyber team',4,{kind:'cyber',rad:3.5,dur:3.5}),
   salvo:Sp('Missile salvo',5,{kind:'dmg',rad:3,dmg:420,delay:1.5}),
   sof:Tr('Special forces',4,{n:2,hp:260,dmg:90,hit:.9,rng:4,spd:1.25,tg:'x',r:.4,av:2})}},
- iran:{era:'mod',name:'Iran',col:'#2e8b57',tac:'Missiles and drones',desc:'A missile force: launchers, tactical and ballistic missiles, and swarms of 1-supply kamikaze drones, screened by militia.',pas:'Missile doctrine: tactics deal 20% more damage',spellMul:1.2,cards:{
+ iran:{era:'mod',name:'Iran',col:'#2e8b57',tac:'Missiles and drones',desc:'A missile force: launchers, tactical and ballistic missiles, 1-supply kamikaze drones and a slow suicide bomber, screened by militia.',pas:'Missile doctrine: tactics deal 20% more damage',spellMul:1.2,cards:{
   militia:Tr('Militia squad',3,{n:6,hp:90,dmg:40,hit:1.1,rng:4,spd:1.15,tg:'x'}),
   sof:Tr('RPG team',4,{n:2,hp:200,dmg:220,hit:2.3,rng:5,spd:1.15,tg:'g',r:.4,av:2}),
   kam:Tr('Kamikaze drone',1,{hp:110,dmg:200,hit:1,rng:.4,spd:2,tg:'g',r:.36,air:1,sp:.7,kam:1,av:9.5,sight:8,seek:1}),
+  bomber:Tr('Suicide bomber',2,{hp:900,dmg:450,hit:1.6,rng:.4,spd:.75,tg:'g',r:.38,sp:1.6,kam:1,sight:7,fade:1}),
   bm:Sp('Ballistic missile',6,{kind:'dmg',rad:3.4,dmg:800,delay:2}),
   tech:Tr('Armed pickup',3,{hp:800,dmg:26,hit:.25,rng:4.5,spd:1.8,tg:'x',r:.6,veh:1}),
   tel:Tr('Missile launcher',5,{hp:680,dmg:250,hit:4.5,rng:10.5,spd:.85,tg:'g',r:.72,sp:1.6,veh:1}),
@@ -439,7 +440,7 @@ function info(f,c){
  if(s.dmg)bits.push(s.rng<1.5?'melee':`range ${s.rng}`);
  if(s.dmg)bits.push(s.tg==='B'?'attacks buildings only':s.tg==='x'?'hits ground and air':s.tg==='a'?'hits air only':'ground only');
  if(c.t==='troop')bits.push(SPD(s.spd)+(c.air?', flies':''));
- if(s.sp)bits.push('splash');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.kam)bits.push('explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
+ if(s.sp)bits.push('splash');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.kam)bits.push(c.fade?'walks to the closest ground unit or building and explodes':'explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
  if(s.heal)bits.push(`heals nearby troops ${s.heal}/s`);if(s.aura==='rally')bits.push('nearby troops +20% damage');if(s.aura==='haste')bits.push('nearby troops attack 30% faster');
  if(s.spawn)bits.push(`adds one unit from ${CARD(f,s.spawn).name} every ${s.every}s`);
  if(s.thorn)bits.push(`hurts melee attackers`);if(s.intercept)bits.push(`intercepts enemy missile and artillery strikes within ${s.intercept} tiles (one every 5s)`);if(s.armor)bits.push(`takes ${Math.round(s.armor*100)}% less damage`);if(c.hero)bits.push('hero');
@@ -754,7 +755,7 @@ const LOOK={
  soviet:{conscript:{h:'ushanka',w:'rifle',pack:1},ppsh:{h:'ssh',w:'smg'},t34:{v:'tank'},katyusha:{v:'rocket'},ot34:{v:'tank',flame:1},il2:{a:'fighter'},maxim:{b:'mgnest'},winter:{sp:'winter'}},
  usmod:{marines:{h:'mod',w:'rifle',vest:1},abrams:{v:'tank',big:1},apache:{a:'heli'},reaper:{a:'uav'},jav:{h:'mod',w:'rpg',vest:1},patriot:{b:'sam'},precision:{sp:'missile'},ac130:{a:'ac130'}},
  china:{pla:{h:'mod',w:'rifle',vest:1},mbt:{v:'tank',big:1},rocket:{v:'rocket'},swarm:{a:'quad'},ad:{b:'sam'},cyber:{sp:'cyber'},salvo:{sp:'missile'},sof:{h:'mod',w:'smg',vest:1}},
- iran:{militia:{h:'cap',w:'rifle'},sof:{h:'mod',w:'rpg',vest:1},kam:{a:'delta'},bm:{sp:'missile'},tech:{v:'pickup'},tel:{v:'tel'},sam:{b:'sam'},fateh:{sp:'missile'}},
+ iran:{militia:{h:'cap',w:'rifle'},sof:{h:'mod',w:'rpg',vest:1},kam:{a:'delta'},bomber:{h:'cap',w:'det',charges:1},bm:{sp:'missile'},tech:{v:'pickup'},tel:{v:'tel'},sam:{b:'sam'},fateh:{sp:'missile'}},
  israel:{golani:{h:'mod',w:'rifle',vest:1},merkava:{v:'tank',big:1},spike:{h:'mod',w:'rpg',vest:1},nlos:{v:'nlos'},hermes:{a:'uav'},idome:{b:'idome'},strike:{sp:'missile'},lora:{sp:'missile'}}
 };
 for(const f of FK)for(const id in F[f].cards){const c=F[f].cards[id];c.id=id;c.L=(LOOK[f]&&LOOK[f][id])||{}}
@@ -869,6 +870,7 @@ function weapon(w,P,a){
   case 'lance':{const x=.66+a*.15;Ln(-.26,-.05,x,-.13,'#d8c49a',.045);Pg([x,-.16,x+.14,-.13,x,-.1],steel);break}
   case 'ji':{const x=.48+a*.15;Ln(-.24,.0,x,-.17,wood,.04);Pg([x,-.2,x+.14,-.18,x,-.13],steel);G.strokeStyle=steel;G.lineWidth=.035;G.beginPath();G.arc(x-.05,-.12,.07,0,Math.PI);G.stroke();break}
   case 'sword':case 'katana':{G.save();G.translate(.1,-.1);G.rotate(-1.25+a*1.8);const L=w==='katana'?.34:.27;Ln(0,0,L,0,steel,w==='katana'?.035:.05);Ln(-.02,-.05,-.02,.05,GOLD,.035);G.restore();break}
+  case 'det':Ln(.1,-.14,.24,-.22,P.cl,.055);Rr(.21,-.3,.06,.12,.02,'#2a2a26');C(.24,-.31,.025,'#e5484d');break;
   case 'rock':if(a>0){Ln(.08,-.16,.3,-.3,P.sk,.06);Ln(-.08,-.16,.18,-.34,P.sk,.06)}else{Ln(-.11,-.16,-.13,-.5,P.sk,.06);Ln(.11,-.16,.13,-.5,P.sk,.06);E(0,-.6,.19,.15,'#8a847a');E(-.05,-.64,.08,.05,'#aaa498')}break;
   case 'club':{G.save();G.translate(.08,-.1);G.rotate(-1.3+a*1.8);Ln(0,0,.25,0,'#6b4423',.055);C(.27,0,.07,'#7a4e2a');G.restore();break}
   case 'fork':{const x=.44+a*.1;Ln(-.22,0,x,-.15,wood,.035);for(const d of[-.06,0,.06])Ln(x,-.15+d,x+.12,-.17+d*1.4,'#9a9a9a',.022);break}
@@ -891,7 +893,7 @@ function weapon(w,P,a){
  }
 }
 function held(e,L,P,a){ /* weapon, raised or lowered toward the target in vertical view */
- const q=e.tilt&&!['drum','mortar','gren','mg','rock'].includes(L.w)?e.tilt*(['sword','katana','club'].includes(L.w)?.3:.62):0;
+ const q=e.tilt&&!['drum','mortar','gren','mg','rock','det'].includes(L.w)?e.tilt*(['sword','katana','club'].includes(L.w)?.3:.62):0;
  if(!q){weapon(L.w,P,a);return}
  G.save();G.translate(0,-.1);G.rotate(q);G.translate(0,.1);weapon(L.w,P,a);G.restore();
 }
@@ -916,6 +918,7 @@ function human(e,L,P,tc,noRing){
  if(L.sashimono){Ln(-.12,-.2,-.12,-.66,'#3a2a1a',.025);natFlag(e.f,-.12,-.66,.27,.18)}
  Rc(-.1+w*.05,.04,.08,.22,L.kilt?P.sk:P.lt);Rc(.03-w*.05,.04,.08,.22,L.kilt?P.sk:P.lt);if(L.kilt){Rr(-.14,-.04,.28,.14,.02,'#2f5a3a');Ln(-.14,.02,.14,.02,'#b3262b',.015);Ln(-.04,-.04,-.04,.1,'#1a2a4a',.015);Ln(.06,-.04,.06,.1,'#1a2a4a',.015)}
  Rr(-.14,-.21,.28,.31,.08,L.cl||P.cl);if(['shako','bearskin','tricorne','bicorne','mitre','bonnet'].includes(L.h)){Ln(-.1,-.19,.1,-.02,P.cl2,.03);Ln(.1,-.19,-.1,-.02,P.cl2,.03)}
+ if(L.charges){Rr(-.13,-.18,.26,.22,.04,'#4a4636');for(const x of[-.085,0,.085])Rr(x-.032,-.15,.064,.15,.02,'#b5482f');Ln(-.1,-.1,.1,-.1,'#1e1e1e',.018);if(e.lock)C(0,-.19,.035,Math.sin(tnow*40)>0?'#ff3b30':'#ffe08a')}
  if(L.vest)Rr(-.12,-.18,.24,.2,.05,P.cl2);
  Rc(-.14,-.02,.28,.05,P.cl2);
  {const o=OL;OL=0;Rr(-.12,-.19,.07,.27,.04,'rgba(255,255,255,.17)');Rr(.06,-.19,.06,.27,.04,'rgba(0,0,0,.14)');OL=o}
@@ -1089,11 +1092,13 @@ function rubble(r){
  for(let i=0;i<16;i++){const a=R()*7,d=R()*r.r*.9;E(r.x+Math.cos(a)*d,r.y+.3+Math.sin(a)*d*.45,.15+R()*.22,.1+R()*.12,cols[i%2])}
  Ln(r.x-.3,r.y+.1,r.x+.5,r.y-.2,'#4a3a2a',.06);
 }
+const washed=(P,t)=>{const o={};for(const k in P){const n=parseInt(P[k].slice(1),16),f=(v,g)=>Math.round(v+(g-v)*t);o[k]='#'+((1<<24)|(f(n>>16,170)<<16)|(f(n>>8&255,166)<<8)|f(n&255,154)).toString(16).slice(1)}return o};
 function drawEnt(e){
  const tc=TEAM[e.s];CUR_F=e.f;
  if(e.tower){OL=.035;OLC=e.flash>0?'#ffffff':(e.s?'#5a1016':'#0f2a66');tower(e);OL=0;OLC='rgba(22,16,12,.62)';return}
- const L=CARD(e.f,e.c).L,P=PAL[e.f];
+ const cd=CARD(e.f,e.c),L=cd.L;let P=PAL[e.f];
  G.save();if(e.dep>0)G.globalAlpha=.8;
+ if(cd.fade&&e.id>0){e.lit=(e.lit||0)+((e.lock?1:0)-(e.lit||0))*.2;P=washed(P,.6*(1-e.lit));G.globalAlpha*=.45+.55*e.lit} /* washed out until it arms */
  if(e.k!=='b'){let z=1.42;if(e.dep>0){const dm=F[e.f].depFast?.5:1,p=clamp(1-e.dep/dm,0,1),q=p-1;z*=.55+.45*(1+2.7*q*q*q+1.7*q*q)}G.translate(e.x,e.y);G.scale(z,z);G.translate(-e.x,-e.y)}
  OL=e.k==='b'?.032:.036;OLC=e.flash>0?'#ffffff':(e.s?'#7a1218':'#123a8a');
  if(e.k==='b')defense(e,L,P,tc);
