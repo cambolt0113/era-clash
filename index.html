@@ -207,7 +207,7 @@ const F={
   skir:Tr('Javelin skirmishers',3,{n:3,hp:70,dmg:62,hit:1.3,rng:4.5,spd:1.3,tg:'x'}),
   ram:Tr('Battering ram',4,{hp:1100,dmg:220,hit:1.5,rng:.6,spd:1,tg:'B',r:.65,veh:1}),
   helot:Tr('Helot levy',2,{n:5,hp:45,dmg:35,hit:1,rng:.6,spd:1.4,tg:'g',r:.3}),
-  wall:Tr('Shield wall',4,{n:4,hp:300,dmg:40,hit:1.2,rng:.7,spd:.8,tg:'g',r:.42,armor:.4}),
+  wall:Tr('Shield wall',4,{n:4,hp:300,dmg:52,hit:1.2,rng:.8,spd:.95,tg:'g',r:.42,armor:.2,brace:.65}),
   watch:Bd('Watchtower',4,{hp:950,dmg:80,hit:1,rng:6.5,tg:'x',life:40}),
   ranks:Sp('Close ranks',2,{kind:'shield',rad:3,dur:6})}},
  rome:{era:'bc',name:'Rome',col:'#a83279',tac:'Legion and engineering',desc:'Disciplined all-rounders backed by siege engines and fortified camps.',pas:'Engineers: defenses have 20% more health and last 20% longer',bldgMul:1.2,cards:{
@@ -417,7 +417,7 @@ function stats(f,c){
  if(c.t==='troop'){hp*=P.hpMul||1;dmg*=P.dmgMul||1;spd*=P.spdMul||1;if(c.veh)spd*=P.vehSpd||1;if(c.air)hp*=P.airHp||1;if(!c.veh&&!c.air&&P.infHaste)hit/=P.infHaste;if(!c.veh&&!c.air&&P.infHp)hp*=P.infHp;if(c.ch&&P.cavHp)hp*=P.cavHp;if(P.rangedMul&&!c.veh&&!c.air&&(c.rng||0)>=3)dmg*=P.rangedMul}
  else if(c.t==='bldg'){hp*=P.bldgMul||1;dmg*=P.defDmg||1}
  const rng=c.rng||0;
- return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
+ return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,brace:c.brace||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
 }
 const count=(f,c)=>{let n=c.n||1;if(F[f].squadPlus&&n>=3)n++;if(F[f].squadAdd&&n>=3)n+=F[f].squadAdd;return n};
 const SPD=v=>v>=1.7?'very fast':v>=1.45?'fast':v>=1.05?'medium':'slow';
@@ -441,7 +441,7 @@ function info(f,c){
  if(s.dmg)bits.push(s.tg==='B'?'attacks buildings only':s.tg==='x'?'hits ground and air':s.tg==='a'?'hits air only':'ground only');
  if(c.t==='troop')bits.push(SPD(s.spd)+(c.air?', flies':''));
  if(s.sp)bits.push('splash');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.kam)bits.push(c.fade?'walks to the closest ground unit or building and explodes':'explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
- if(s.heal)bits.push(`heals nearby troops ${s.heal}/s`);if(s.aura==='rally')bits.push('nearby troops +20% damage');if(s.aura==='haste')bits.push('nearby troops attack 30% faster');
+ if(s.brace)bits.push(`raises shields under ranged fire: takes ${Math.round(s.brace*100)}% less from it but walks at half speed, then fights normally up close`);if(s.heal)bits.push(`heals nearby troops ${s.heal}/s`);if(s.aura==='rally')bits.push('nearby troops +20% damage');if(s.aura==='haste')bits.push('nearby troops attack 30% faster');
  if(s.spawn)bits.push(`adds one unit from ${CARD(f,s.spawn).name} every ${s.every}s`);
  if(s.thorn)bits.push(`hurts melee attackers`);if(s.intercept)bits.push(`intercepts enemy missile and artillery strikes within ${s.intercept} tiles (one every 5s)`);if(s.armor)bits.push(`takes ${Math.round(s.armor*100)}% less damage`);if(c.hero)bits.push('hero');
  if(c.t==='bldg'&&!s.dmg&&!s.spawn)bits.push('blocks and draws attacks');
@@ -542,7 +542,11 @@ function goal(u,tx,ty){
  return[ex,c];
 }
 function hurt(e,a,src,att){
- if(e.hp<=0)return;if(e.shield>0)a*=.5;if(src&&e.veh)a*=src.av||1;
+ if(e.hp<=0)return;
+ if(e.st.brace&&src&&!src.melee&&!e.lock){ /* shot at: the squad raises shields and slows until the shooting stops or it reaches melee */
+  for(const o of S.m.ents)if(o.s===e.s&&o.c===e.c&&!o.lock&&hyp(o.x-e.x,o.y-e.y)<2.5)o.br=1.6;
+  a*=1-e.st.brace}
+if(e.shield>0)a*=.5;if(src&&e.veh)a*=src.av||1;
  if(e.st.armor)a*=1-e.st.armor;
  e.hp-=a;e.flash=.12;if(e.tower==='hq')e.active=true;
  if(att&&e.st.thorn&&src&&src.melee)att.hp-=e.st.thorn;
@@ -583,7 +587,7 @@ function stepTroop(u,dt){
  let [gx,gy]=goal(u,t.x,t.y);
  if(t.tower==='hq'&&!u.air&&(u.x<16)===(t.x<16)&&Math.abs(u.x-t.x)>.8&&Math.abs(u.y-t.y)>1.3){gx=t.x;gy=LY[u.lane]}
  const dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1;
- let v=u.st.spd*(u.rush>0?1.4:1)*(u.slow>0?.5:1);if(u.st.ch&&u.run>2)v*=1.7;
+ let v=u.st.spd*(u.rush>0?1.4:1)*(u.slow>0?.5:1)*(u.br>0?.5:1);if(u.st.ch&&u.run>2)v*=1.7;
  {const ac=Math.min(1,dt*7);u.vx=(u.vx||0)+(dx/dd*v-(u.vx||0))*ac;u.vy=(u.vy||0)+(dy/dd*v-(u.vy||0))*ac}
  let mx=u.vx*dt,my=u.vy*dt;const ml=hyp(mx,my);if(ml>dd){mx*=dd/ml;my*=dd/ml}
  u.x+=mx;u.y+=my;const st=hyp(mx,my);u.run+=st;u.walk=(u.walk||0)+st*9;if(Math.abs(u.vx)>.25)u.face=Math.sign(u.vx);
@@ -623,7 +627,7 @@ function end(){
 function step(dt){
  const m=S.m;idx=new Map(m.ents.map(e=>[e.id,e]));
  m.t+=dt;
- for(const e of m.ents){e.rally=0;e.haste=0;for(const k of['stun','rush','shield','flash','atkT','slow'])if(e[k]>0)e[k]-=dt}
+ for(const e of m.ents){e.rally=0;e.haste=0;for(const k of['stun','rush','shield','flash','atkT','slow','br'])if(e[k]>0)e[k]-=dt}
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&(a.st.aura||a.st.heal))for(const b of m.ents)if(b!==a&&b.s===a.s&&b.k==='t'&&hyp(b.x-a.x,b.y-a.y)<3){if(a.st.aura==='rally')b.rally=1;if(a.st.aura==='haste')b.haste=1;if(a.st.heal&&b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+a.st.heal*dt)}
  m.p.forEach((P,s)=>{let r=(F[P.f].supMul||1)/2.8;if(m.t>=MATCH-60)r*=2;if(s===1)r*=DIFF[S.diff].sup;P.sup=Math.min(10,P.sup+r*dt)});
  const list=m.ents.slice();
@@ -911,7 +915,7 @@ function human(e,L,P,tc,noRing){
  const w=Math.sin(e.walk||0),a=e.atkT>0?e.atkT/.22:0,nc=NAT[e.f]||tc;
  G.save();G.translate(e.x,e.y);const k=L.big?1.28:1;G.scale(k,k);
  E(0,.27,.27,.09,'rgba(0,0,0,.3)');if(!noRing)Ring(0,.27,.31,.115,tc,.075);if(L.hero)Ring(0,.27,.38,.15,GOLD,.04);
- G.scale(e.face||1,1);if(L.lean&&e.run>2)G.rotate(.2);G.translate(0,-Math.abs(w)*(L.lean&&e.run>2?.06:.025));
+ G.scale(e.face||1,1);if(L.lean&&e.run>2)G.rotate(.2);const brace=L.wall&&e.br>0&&!e.lock;if(brace){G.translate(0,.05);G.scale(1,.9)}G.translate(0,-Math.abs(w)*(L.lean&&e.run>2?.06:.025));
  if(L.cloak)Pg([-.12,-.22,-.28,.2,-.02,.16],P.cl2);
  if(L.pack)Rr(-.22,-.2,.1,.22,.03,P.cl2);
  if(L.tanks){Rr(-.26,-.24,.07,.28,.035,'#4a4a42');Rr(-.19,-.24,.07,.28,.035,'#5a5a50')}
@@ -923,7 +927,7 @@ function human(e,L,P,tc,noRing){
  Rc(-.14,-.02,.28,.05,P.cl2);
  {const o=OL;OL=0;Rr(-.12,-.19,.07,.27,.04,'rgba(255,255,255,.17)');Rr(.06,-.19,.06,.27,.04,'rgba(0,0,0,.14)');OL=o}
  C(0,-.31,.1,P.sk);{const o=OL;OL=0;if(!(e.tilt<-.9))C(.055,-.315,.018,'#1a120c');E(-.03,-.355,.04,.02,'rgba(255,255,255,.25)');OL=o}
- L_plume=L.plume||'';helm(L.h,P);held(e,L,P,a);shield(L.sh,P,nc,L.wall);
+ L_plume=L.plume||'';helm(L.h,P);held(e,L,P,a);if(brace){G.translate(-.06,-.12);G.scale(1.25,1.25)}shield(L.sh,P,nc,L.wall);
  G.restore();
 }
 function horseRider(e,L,P,tc,noRing){
