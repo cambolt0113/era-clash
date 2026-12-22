@@ -96,6 +96,11 @@ h2{font-size:26px;margin:0 0 10px}
 #road .pth{position:relative;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#road .pth::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:4px;margin-top:-2px;background:#0e1115;border-radius:2px}
 .nd{position:relative;width:44px;height:44px;border-radius:50%;background:#39424e;font:800 20px/1 "Saira Condensed",Impact,sans-serif;display:grid;place-items:center;padding:0;border:3px solid var(--panel)}.nd .ic{width:22px;height:22px;stroke-width:2.4}.nd.won{background:#2f7d53}.nd.bs{background:#7c1e22}.nd.bs.won{background:#2f7d53}.nd:disabled{color:#77818d;background:#272d35;cursor:default}.nd.bs:disabled{background:#3c2225;color:#a06b6e}.nd.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 #road em{font-style:normal;color:var(--ink);font-weight:600}#road em::after{content:"."}#road small{line-height:1.4}
+.st{display:inline-flex;gap:1px;line-height:1}.st u,.stars u{text-decoration:none;color:#4a5563;font-family:system-ui,sans-serif}.st u.y,.stars u.y{color:var(--gold)}
+#road .nd .st{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);font-size:12px;padding:1px 3px;border-radius:7px;background:var(--panel);color:inherit}#road .pth{margin-bottom:17px}
+#road .goal{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:4px 8px;margin:7px 0 1px}#road .goal>span{display:flex;flex-wrap:wrap;gap:1px 5px;align-items:center;font-size:13px;color:var(--mute)}#road .goal .st{font-size:13px}#road .goal>span:not(.y) .st u{color:#77818d}#road .goal>.y{color:var(--ink)}
+.over .stars{display:flex;gap:6px;font-size:52px;line-height:1}.stars u:nth-child(2){transform:translateY(-6px) scale(1.15)}.stars.pop u.y{animation:stp .45s backwards cubic-bezier(.3,1.6,.6,1)}.stars.pop u:nth-child(2){animation-delay:.25s}.stars.pop u:nth-child(3){animation-delay:.5s}@keyframes stp{from{opacity:0;scale:2.4}}@media(prefers-reduced-motion:reduce){.stars.pop u.y{animation:none}}.wide .over .stars{font-size:30px}
+@media(max-width:559px) and (max-height:620px),(max-height:500px) and (min-width:560px){#road .goal{display:none}}
 .chip:disabled{opacity:.55;cursor:default}.sw{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:36px}.sw input{appearance:none;flex:none;width:46px;height:27px;margin:0;border-radius:14px;background:#0e1115;position:relative;cursor:pointer;transition:background .15s}.sw input::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--mute);transition:transform .15s}.sw input:checked{background:#2f7d53}.sw input:checked::after{transform:translateX(19px);background:#fff}.sw input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}#road .sw b{font-size:17px;color:var(--ink)}#road .sw small{margin-top:2px}
 .tabs.pe{margin:18px 0 0}#sh .dc b{font-size:12px;letter-spacing:-.02em}
 @media(max-width:559px) and (max-height:700px){#pg-battle.lean .mini{display:none}#pg-battle.lean .hero canvas{height:clamp(72px,14vh,150px)}#pg-battle.sand #road{padding:6px 12px}}
@@ -270,6 +275,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 </ul></div>
 <div><h3>Campaign and decks</h3><ul>
 <li>Everyone starts in <b>Ancient</b>. Win five battles and beat the boss to open the next era, all the way to Present day.</li>
+<li>Every campaign battle has <b>3 stars</b>: one for winning, two for taking the enemy HQ, and three for taking it in under 2 minutes. Replay a battle any time to improve your stars.</li>
 <li>Each first win pays coins and lets you pick 1 of 3 rewards: a new card to borrow, or an <b>XP pack</b>. Losing still pays a little and never sets you back.</li>
 <li>XP raises a card's <b>level</b>, up to 10. Each level adds 2.5% health and damage. There are seven kinds: infantry, cavalry, vehicle, aircraft, defense, tactic and hero XP. A card only uses its own kind, and your towers use defense XP.</li>
 <li>Coins buy XP of any kind on the Cards page. The first levels are cheap and the last ones cost a lot. Cards of later eras start at a higher level.</li>
@@ -629,7 +635,7 @@ const lvC=new Map(),atLv=(c,l)=>{
 const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||Math.round(P.al||1)},armyK=s=>lvk(S.m.p[s].al||1);
 /* cards every new player can already borrow, one from each army */
 const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
-const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{},rank:{},prog:{},tut:0,tw:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1}});
+const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{},rank:{},prog:{},stars:{},tut:0,tw:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1}});
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
 /* cards that were replaced: saved decks, levels and rewards move to the new card */
@@ -637,6 +643,7 @@ const RENAMED={'qin:spear':'qin:crane','sparta:ram':'sparta:agoge','france:volt'
 function loadSave(){
  try{const o=JSON.parse((localStorage.getItem('ec-save')||'null').replace(/"(\w+:\w+)"/g,(q,k)=>RENAMED[k]?`"${RENAMED[k]}"`:q));if(o&&o.v===1){SV={...blank(),...o};SV.coins=Math.max(0,Math.floor(+SV.coins||0));for(const k in SV.lv)SV.lv[k]=clamp(Math.floor(+SV.lv[k]||1),1,LVMAX);
   if(SV.pend&&!(F[SV.pend.f]&&Array.isArray(SV.pend.keys)&&SV.pend.keys.length&&SV.pend.keys.every(k=>isXp(k)||KC(k))))SV.pend=null;
+  SV.stars=Object.fromEntries(ERAS.map(([e])=>[e,[0,1,2,3,4,5].map(i=>clamp(Math.floor(+((SV.stars||{})[e]||[])[i]||0),0,3))]));
   SV.xp=Object.fromEntries(Object.keys(XT).map(t=>[t,Math.max(0,Math.floor(+(SV.xp||{})[t]||0))]))}}catch{SV=blank()}
  for(const e in STARTERS)for(const k of STARTERS[e])SV.own[k]=1;
  /* a reward left over from before XP existed: free levels become XP */
@@ -665,11 +672,15 @@ function offer(f){
  const add=k=>{if(k&&!out.includes(k)&&out.length<3)out.push(k)},xp=t=>t&&'xp:'+t;
  add(lock[0]);add(xp(dk[0]));for(const k of shuffle([lock[1],xp(dk.find(t=>t!==dk[0]))]))add(k);for(const t of all)add(xp(t));for(const k of lock)add(k);return shuffle(out)}
 function takeReward(k){const p=SV.pend;if(!p||!p.keys.includes(k))return;if(isXp(k)){const t=k.slice(3);SV.xp[t]=xpOf(t)+p.n}else SV.own[k]=1;SV.pend=null;save()}
+/* stars of a campaign battle: 1 for a win, 2 for taking the HQ, 3 for taking it within STAR_T seconds. SV.stars[era] keeps the best of each battle; battles won before stars existed count as 1 */
+const STAR_T=120,starsOf=m=>m.res!=='win'?0:m.taken[0]<3?1:m.t<=STAR_T?3:2,starAt=(e,i)=>Math.max(i<prog(e)?1:0,(SV.stars[e]||[])[i]||0),starSum=e=>[0,1,2,3,4,5].reduce((a,i)=>a+starAt(e,i),0);
+const starRow=n=>[1,2,3].map(k=>`<u${k<=n?' class="y"':''}>★</u>`).join('');
 function award(){
  const m=S.m;if(m.gain||m.watch)return;
  if(!m.car){if(S.sand)return;const p=quickPay(m.p[0].f,m.p[1].f,m.qd);m.gain={quick:1,coins:Math.round(p*(m.res==='win'?1:m.res==='draw'?.5:.25))+(m.res==='win'?10*m.taken[0]:0)};SV.coins+=m.gain.coins;save();return}
  const f=m.p[0].f,w=m.res==='win',T=m.car,first=w&&(T.endless||T.i===prog(T.era));SV.tut=1;
  m.gain={coins:Math.round((PAY[eraNo(T.era)]*(w?1:m.res==='draw'?.5:.4)+10*m.taken[0])*(w&&!first?.4:1)),first,rank:0,next:null,all:false};
+ if(!T.endless){m.gain.stars=starsOf(m);m.gain.best=starAt(T.era,T.i);if(m.gain.stars>m.gain.best){const l=SV.stars[T.era]||(SV.stars[T.era]=[0,0,0,0,0,0]);l[T.i]=m.gain.stars}}
  if(first){if(T.endless)SV.rank[f]=m.gain.rank=rankOf(f)+1;
   else{SV.prog[T.era]=T.i+1;S.stage=null;if(T.boss){m.gain.coins+=200;const n=ERAS[eraNo(T.era)+1];if(n)m.gain.next=n[0];else m.gain.all=true}}
   const keys=offer(f);if(keys.length)SV.pend={f,keys,n:XPK[eraNo(T.era)]*(T.boss?2:T.endless?.5:1)}}
@@ -2006,7 +2017,7 @@ function hud(){
  {const w=POW[P.f];if(w){const c=(P.pw||0)/needOf(P.f),rdy=c>=1,b=$('power'),t=P.pt>0?'Active: '+Math.ceil(P.pt)+'s':rdy?(S.watch?'Ready':'Tap to use'):Math.floor(c*100)+'% charged';
   put('power',c.toFixed(2)+rdy+t+w.name,()=>{b.style.setProperty('--c',c);b.classList.toggle('rdy',rdy);b.querySelector('small').textContent=t;b.setAttribute('aria-label',`${w.name}: ${t}`)})}}
  const left=m.free?m.t:m.ph==='ot'?MATCH+OT-m.t:MATCH-m.t;txtTo('clock',fmt(left));
- txtTo('phase',m.ph==='ot'?(full?'Sudden death':'Sudden death · double supply'):m.free?'Sandbox':m.t>=MATCH-60||m.rush?'Double supply':'');
+ txtTo('phase',m.car&&!m.car.endless&&m.t<STAR_T?`${full?"3★":"★★★"} until ${fmt(MATCH-STAR_T)}`:m.ph==='ot'?(full?'Sudden death':'Sudden death · double supply'):m.free?'Sandbox':m.t>=MATCH-60||m.rush?'Double supply':'');
  const tk=n=>n+(n===1?' tower':' towers');put('info',m.sel<0||hover.on||S.scr!=='play'||S.paused,v=>$('info').classList.toggle('off',v));
  if(full){htmlTo('w0',`${esc(nm(P.f))}<small>${S.watch?'CPU':'You'} · ${tk(m.taken[0])}</small>`);htmlTo('w1',`${esc(nm(m.p[1].f))}<small>${m.car?'Lv '+m.car.lv:'Enemy'} · ${tk(m.taken[1])}</small>`)}
  else{htmlTo('w0',`${S.watch?'Computer':'You'} · ${esc(F[P.f].name)}<small>Towers taken: ${m.taken[0]}</small>`);
@@ -2075,9 +2086,9 @@ function evenBox(f){const g=SV.sb.foe,on=SV.sb.even==='on',a=on&&F[g]?boost(f,g)
 $('road').addEventListener('change',e=>{if(e.target.id==='even'){SV.sb.even=e.target.checked?'on':'off';save();renderCareer();$('even').focus()}});
 function road(f){
  const era=F[f].era,p=Math.min(STAGES,prog(era)),c=curStage(),T=stageOf(era,c,f),fin=p>=STAGES;
- const nd=i=>`<button class="nd${i===c?' on':''}${i<p?' won':''}${i===5?' bs':''}" data-st="${i}"${i>p?' disabled':''} aria-label="${i===6?'Endless battles':i===5?'Boss battle':'Battle '+(i+1)}${i<p?', won':i>p?', locked':''}"${i===c?' aria-current="step"':''}>${i===6?'∞':i<p?TICK:i===5?CROWN:i+1}</button>`;
- const vs=T.endless?`Rank ${T.rank} · random enemy`:T.boss?`Boss · ${T.boss[3]}`:`Battle ${c+1} · against ${nm(T.foe)}`,note=T.boss?`${T.boss[2]} leads the charge and keeps coming back. The enemy HQ is 25% stronger.`:T.endless?'Enemies get stronger every 3 wins.':c<p?'Already won: replaying pays fewer coins.':T.tw?TWIST[T.tw]:c===0&&era==='bc'?'Your first battle. Tips will guide you.':'Win to move on.';
- return `<div class="pth">${[0,1,2,3,4,5].concat(fin?[6]:[]).map(nd).join('')}</div><div><b>${esc(T.name)}</b><span>Enemy level ${T.lv}</span></div><small><em>${esc(vs)}</em> ${esc(note)}</small>`}
+ const nd=i=>`<button class="nd${i===c?' on':''}${i<p?' won':''}${i===5?' bs':''}" data-st="${i}"${i>p?' disabled':''} aria-label="${i===6?'Endless battles':i===5?'Boss battle':'Battle '+(i+1)}${i<p?`, won, ${starAt(era,i)} of 3 stars`:i>p?', locked':''}"${i===c?' aria-current="step"':''}>${i===6?'∞':i<p?TICK:i===5?CROWN:i+1}${i<6&&i<=p?`<span class="st" aria-hidden="true">${starRow(starAt(era,i))}</span>`:''}</button>`,got=T.endless?0:starAt(era,c),goal=T.endless?'':`<div class="goal" aria-label="Stars">${['Win','Take the HQ','HQ in under '+fmt(STAR_T)].map((t,i)=>`<span class="${got>i?'y':''}"><span class="st">${starRow(i+1).replaceAll('<u>★</u>','')}</span>${t}</span>`).join('')}</div>`;
+ const vs=T.endless?`Rank ${T.rank} · random enemy`:T.boss?`Boss · ${T.boss[3]}`:`Battle ${c+1} · against ${nm(T.foe)}`,note=T.boss?`${T.boss[2]} leads the charge and keeps coming back. The enemy HQ is 25% stronger.`:T.endless?'Enemies get stronger every 3 wins.':c<p?got<3?'Already won: replay it for more stars. It pays fewer coins.':'Already won with 3 stars. Replaying pays fewer coins.':T.tw?TWIST[T.tw]:c===0&&era==='bc'?'Your first battle. Tips will guide you.':'Win to move on.';
+ return `<div class="pth">${[0,1,2,3,4,5].concat(fin?[6]:[]).map(nd).join('')}</div><div><b>${esc(T.name)}</b><span>Enemy level ${T.lv}</span></div>${goal}<small><em>${esc(vs)}</em> ${esc(note)}</small>`}
 $('road').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){S.stage=+b.dataset.st;renderCareer()}});
 /* a random but playable deck: at least four troops, at most two defenses, two tactics and two siege units */
 function mixDeck(){const d=[],n={};for(const k of shuffle(poolOf(S.me))){const c=KC(k),t=c.t==='troop'&&c.tg==='B'?'siege':c.t;if(t!=='troop'&&(n[t]||0)>=2||d.length-(n.troop||0)>=4&&t!=='troop')continue;n[t]=(n[t]||0)+1;d.push(k);if(d.length===8)break}return d}
@@ -2156,7 +2167,7 @@ $('gain').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b
 function showGain(){
  const m=S.m,g=m.gain,pick=g&&m.car&&SV.pend&&m.res==='win'&&!g.got;$('gain').hidden=!g;$('overB').hidden=!!pick;
  $('again').textContent=g&&!g.quick?(g.next?`Enter ${eraName(g.next)}`:m.res==='win'?'Next battle':'Try again'):'Rematch';$('change').textContent=g&&!g.quick||S.sand?'My deck':'Change armies';if(!g)return;if(g.quick){$('gain').innerHTML=`<span class="coins">+${g.coins} coins</span><p>Spend them on XP on the Cards page of the campaign.</p>`;return}
- $('gain').innerHTML=`<span class="coins">+${g.coins} coins</span>${g.next?`<p class="unl">${CROWN}<span><b>${eraName(m.car.era)} conquered!</b> ${ERAS[eraNo(g.next)][1]} is now open.</span></p>`:g.all?`<p class="unl">${CROWN}<span><b>You conquered all of history!</b> Endless battles are open.</span></p>`:''}${pick?`<p><b>Choose a reward:</b></p>${rewards()}`:`<p>${g.got?esc(g.got)+'. ':''}${g.next||g.all?'':g.first?(g.rank?`You reached rank ${g.rank}.`:(q=>`Next: ${esc(q.name)}, enemy level ${q.lv}.`)(stageOf(m.car.era,prog(m.car.era),m.p[0].f))):m.res==='win'?'':'You keep your progress. Level up a card or try another deck.'}</p>`}`;paint($('gain'))}
+ $('gain').innerHTML=`${g.stars!=null&&m.res==='win'?`<div class="stars${g.shown?'':' pop'}" role="img" aria-label="${g.stars} of 3 stars">${starRow(g.stars)}</div><p class="sth">${g.stars===3?`HQ taken in ${fmt(m.t)}. Perfect!`:(g.stars===2?`HQ taken in ${fmt(m.t)}. Take it in under ${fmt(STAR_T)} for 3 stars.`:'Take the enemy HQ for 2 stars.')+(g.best>g.stars?` Your best is ${g.best}.`:'')}</p>`:''}<span class="coins">+${g.coins} coins</span>${g.next?`<p class="unl">${CROWN}<span><b>${eraName(m.car.era)} conquered!</b> ${ERAS[eraNo(g.next)][1]} is now open.</span></p>`:g.all?`<p class="unl">${CROWN}<span><b>You conquered all of history!</b> Endless battles are open.</span></p>`:''}${pick?`<p><b>Choose a reward:</b></p>${rewards()}`:`<p>${g.got?esc(g.got)+'. ':''}${g.next||g.all?'':g.first?(g.rank?`You reached rank ${g.rank}.`:(q=>`Next: ${esc(q.name)}, enemy level ${q.lv}.`)(stageOf(m.car.era,prog(m.car.era),m.p[0].f))):m.res==='win'?'':'You keep your progress. Level up a card or try another deck.'}</p>`}`;g.shown=1;paint($('gain'))}
 function applyView(){
  const v=S.view==='vert'||(S.view!=='horiz'&&innerHeight>innerWidth);
  if(v!==vert){vert=v;PFX=[];DEC=[];hover.on=false}
