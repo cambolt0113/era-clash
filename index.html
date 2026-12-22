@@ -363,14 +363,13 @@ const F={
   cyber:Sp('Cyber team',4,{kind:'cyber',rad:3.5,dur:3.5}),
   salvo:Sp('Missile salvo',5,{kind:'dmg',rad:3,dmg:420,delay:1.5}),
   sof:Tr('Special forces',4,{n:2,hp:260,dmg:90,hit:.9,rng:4,spd:1.25,tg:'x',r:.4,av:2})}},
- iran:{era:'mod',name:'Iran',col:'#2e8b57',tac:'Missiles and drones',desc:'A missile force: launchers, tactical and ballistic missiles, 1-supply kamikaze drones and a slow suicide bomber, screened by militia.',pas:'Missile doctrine: tactics deal 20% more damage',spellMul:1.2,cards:{
+ iran:{era:'mod',name:'Iran',col:'#2e8b57',tac:'Missiles and drones',desc:'A missile force: tactical and ballistic missiles, 1-supply kamikaze drones and a slow suicide bomber, screened by militia.',pas:'Missile doctrine: tactics deal 20% more damage',spellMul:1.2,cards:{
   militia:Tr('Militia squad',3,{n:6,hp:90,dmg:40,hit:1.1,rng:4,spd:1.15,tg:'x'}),
   sof:Tr('RPG team',4,{n:2,hp:200,dmg:220,hit:2.3,rng:5,spd:1.15,tg:'g',r:.4,av:2}),
   kam:Tr('Kamikaze drone',1,{hp:110,dmg:200,hit:1,rng:.4,spd:2,tg:'g',r:.36,air:1,sp:.7,kam:1,av:9.5,sight:8,seek:1}),
   bomber:Tr('Suicide bomber',2,{hp:900,dmg:450,hit:1.6,rng:.4,spd:.75,tg:'g',r:.38,sp:1.6,kam:1,sight:7,fade:1}),
   bm:Sp('Ballistic missile',6,{kind:'dmg',rad:3.4,dmg:800,delay:2}),
   tech:Tr('Armed pickup',3,{hp:800,dmg:26,hit:.25,rng:4.5,spd:1.8,tg:'x',r:.6,veh:1}),
-  tel:Tr('Missile launcher',5,{hp:680,dmg:250,hit:4.5,rng:10.5,spd:.85,tg:'g',r:.72,sp:1.6,veh:1}),
   sam:Bd('SAM site',4,{hp:900,dmg:200,hit:1.2,rng:8,tg:'a',life:40}),
   fateh:Sp('Tactical missile',3,{kind:'dmg',rad:2,dmg:340,delay:1.1})}},
  israel:{era:'mod',name:'Israel',col:'#3f6fb5',tac:'Air defense and precision',desc:'Iron Dome shields the base from enemy strikes while Spike missiles, precision strikes and armour hit back.',pas:'Armour protection: vehicles take 20% less damage',vehArmor:.2,cards:{
@@ -759,7 +758,7 @@ const LOOK={
  soviet:{conscript:{h:'ushanka',w:'rifle',pack:1},ppsh:{h:'ssh',w:'smg'},t34:{v:'tank'},katyusha:{v:'rocket'},ot34:{v:'tank',flame:1},il2:{a:'fighter'},maxim:{b:'mgnest'},winter:{sp:'winter'}},
  usmod:{marines:{h:'mod',w:'rifle',vest:1},abrams:{v:'tank',big:1},apache:{a:'heli'},reaper:{a:'uav'},jav:{h:'mod',w:'rpg',vest:1},patriot:{b:'sam'},precision:{sp:'missile'},ac130:{a:'ac130'}},
  china:{pla:{h:'mod',w:'rifle',vest:1},mbt:{v:'tank',big:1},rocket:{v:'rocket'},swarm:{a:'quad'},ad:{b:'sam'},cyber:{sp:'cyber'},salvo:{sp:'missile'},sof:{h:'mod',w:'smg',vest:1}},
- iran:{militia:{h:'cap',w:'rifle'},sof:{h:'mod',w:'rpg',vest:1},kam:{a:'delta'},bomber:{h:'cap',w:'det',charges:1},bm:{sp:'missile'},tech:{v:'pickup'},tel:{v:'tel'},sam:{b:'sam'},fateh:{sp:'missile'}},
+ iran:{militia:{h:'cap',w:'rifle'},sof:{h:'mod',w:'rpg',vest:1},kam:{a:'delta'},bomber:{h:'cap',w:'det',charges:1},bm:{sp:'missile'},tech:{v:'pickup'},sam:{b:'sam'},fateh:{sp:'missile'}},
  israel:{golani:{h:'mod',w:'rifle',vest:1},merkava:{v:'tank',big:1},spike:{h:'mod',w:'rpg',vest:1},nlos:{v:'nlos'},hermes:{a:'uav'},idome:{b:'idome'},strike:{sp:'missile'},lora:{sp:'missile'}}
 };
 for(const f of FK)for(const id in F[f].cards){const c=F[f].cards[id];c.id=id;c.L=(LOOK[f]&&LOOK[f][id])||{}}

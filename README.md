@@ -2,13 +2,13 @@
 
 A two-lane, real-time card battler. Pick an army from one of five eras of history and push down two lanes to take the enemy's outposts and HQ.
 
-- **5 eras, 20 armies, 161 cards**
+- **5 eras, 20 armies, 160 cards**
   - Ancient (BC): Sparta, Rome, Qin China, Achaemenid Empire
   - Medieval: Samurai Japan, England, Mongol Empire, Kingdom of Jerusalem
   - Modern Era: Napoleonic France, British Empire, Dutch East India Company, Ottoman Empire
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
-- Every army has its own passive, a deck of 8 cards (Iran has 9), era-themed map, towers and national flag.
+- Every army has its own passive, an 8-card deck, era-themed map, towers and national flag.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a single self-contained web page: no build step, no dependencies beyond two Google Fonts.
