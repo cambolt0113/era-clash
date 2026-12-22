@@ -55,6 +55,10 @@ Everything is in `index.html`. The script is one block, in this order:
 
 To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so it has art.
 
+### Signature powers (`POW`)
+
+Each army can have one power, charged by spending supply (`PNEED`) and used with the button beside the supply bar or the Q key. So far only the Ancient armies have one: Lock shields, Siege works, Great Wall, Ten Thousand. To add one: an entry in `POW`, its effect in `power(s)`, when the computer uses it in `aiPower(s)`, and an icon in `spellIcon`.
+
 ### Map and rules in brief
 
 - 32 x 18 tile arena, river at x 15 to 17, crossings at y 4 and y 14.
