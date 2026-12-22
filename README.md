@@ -90,7 +90,7 @@ Every army has one power, charged by spending supply (`PNEED`) and used with the
 The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `#pg-guide`, `#pg-set`. `go(page)` switches between them (`PAGES` is their order, used by the tab bar and by swiping). Pictures are drawn by `art()` only for the page on screen, so call it after changing a page's HTML.
 
 ### Campaign
-- `SV.prog[era]` is the number of battles won in an era (0 to `STAGES`). `opened(era)` says if it is unlocked. `stageOf(era, i, me)` gives battle `i`: enemy army, level, difficulty and twist (`rush`, `fort`, `power`). Battle 6 is the boss (`BOSS`), after that come endless battles by army rank.
+- `SV.prog[era]` is the number of battles won in an era (0 to `STAGES`). `opened(era)` says if it is unlocked. `stageOf(era, i, me)` gives battle `i`: enemy army, level, difficulty and twist (`rush`, `fort`, `power`). Battle 6 is the boss (`BOSS`), and in the Present day era `RIVAL` fixes the enemy for the whole campaign: United States against China, Israel against Iran; after that come endless battles by army rank.
 - `stepBoss` sends the boss's champion down a road for free, again and again. `NAMES` holds the battle names, `TWIST` the text of the twists.
 - `PACE` makes towers weaker in the first three eras and Ancient troops faster, so those matches do not stall. It only applies when both armies are from that era.
 - Cards of later eras start at a higher level (`lvl`), so entering a new era is never hopeless.

@@ -606,7 +606,9 @@ const MATCHUP={sparta:{samurai:.05,france:-.03,germany:.09,usmod:.02,england:-.0
 const boost=(a,b)=>F[a].era===F[b].era?1:Math.max(1,Math.exp(MIGHT[b]-MIGHT[a]+(eraNo(F[a].era)<eraNo(F[b].era)?(MATCHUP[a]||{})[b]||0:-((MATCHUP[b]||{})[a]||0))));
 const TWIST={rush:'Supply refills twice as fast for both sides.',fort:'The enemy starts dug in, with a defense by each road.',power:"The enemy's signature power charges twice as fast."},TWI=['','','rush','fort','power'];
 /* [army, champion card, short name, title]. The second is used when you play the first one's army */
-const BOSS={bc:[['persia','xerxes','Xerxes','King of Kings'],['sparta','champ','Leonidas','Lion of Sparta']],med:[['jerusalem','baldwin','King Baldwin','Crown of Jerusalem'],['england','knight','The Royal Champion','Sword of England']],nap:[['france','napoleon','Napoleon','Emperor of the French'],['britain','wellington','Wellington','The Iron Duke']],ww:[['germany','panzer','Adolf Hitler','Dictator of Nazi Germany','hitler'],['soviet','ot34','The Iron Column','Flame tank column']],mod:[['usmod','abrams','The Armored Brigade','Main battle tanks'],['china','mbt','The Steel Wall','Main battle tanks']]};
+const BOSS={bc:[['persia','xerxes','Xerxes','King of Kings'],['sparta','champ','Leonidas','Lion of Sparta']],med:[['jerusalem','baldwin','King Baldwin','Crown of Jerusalem'],['england','knight','The Royal Champion','Sword of England']],nap:[['france','napoleon','Napoleon','Emperor of the French'],['britain','wellington','Wellington','The Iron Duke']],ww:[['germany','panzer','Adolf Hitler','Dictator of Nazi Germany','hitler'],['soviet','ot34','The Iron Column','Flame tank column']],mod:[['usmod','abrams','The Armored Brigade','Main battle tanks'],['china','mbt','The Steel Wall','Main battle tanks'],['israel','merkava','The Armored Shield','Main battle tanks'],['iran','tech','The Desert Convoy','Armed pickups']]};
+/* Present day campaign: these armies only fight each other, in every battle and at the boss */
+const RIVAL={usmod:'china',china:'usmod',israel:'iran',iran:'israel'};
 const endLv=(e,rk)=>Math.min(LVMAX,3+eraNo(e)+Math.floor((rk-1)/3));
 /* a boss with a villain key (5th entry of BOSS) is a character who taunts the player. He has no card, so nobody can play him. Rules for his lines: vain, wrong and a sore loser, never real quotes, slogans or hate */
 const VILLAIN={hitler:{
@@ -622,10 +624,10 @@ const VILLAIN={hitler:{
 const vilOf=m=>m&&m.boss&&VILLAIN[m.boss.b[4]];
 function taunt(k){const m=S.m,V=vilOf(m);if(!V)return;const u=m.said||(m.said={}),i=u[k]=k in u?(u[k]+1)%V[k].length:Math.random()*V[k].length|0;m.tau={txt:V[k][i],end:m.t+4.8};m.tauN=m.t+26}
 function stageOf(era,i,me){
- const n=eraNo(era),all=FK.filter(k=>F[k].era===era&&k!==me),B=BOSS[era].find(b=>b[0]!==me),L=all.sort((a,b)=>(a===B[0])-(b===B[0]));
+ const n=eraNo(era),all=FK.filter(k=>F[k].era===era&&k!==me),R=RIVAL[me],B=BOSS[era].find(b=>R?b[0]===R:b[0]!==me),L=all.sort((a,b)=>(a===B[0])-(b===B[0]));
  if(i>=STAGES)return{era,i:STAGES,endless:1,foe:null,lv:endLv(era,rankOf(me)),diff:'hard',name:'Endless battles',tw:'',rank:rankOf(me)};
  if(i===5)return{era,i,boss:B,foe:B[0],lv:n?n+3:2,diff:'easy',name:B[2],tw:''};
- return{era,i,foe:L[i%3],lv:n+[1,1,2,2,3][i],diff:!n&&!i?'first':i<2||!n&&i<4?'easy':'normal',name:NAMES[era][i],tw:TWI[i]}}
+ return{era,i,foe:R||L[i%3],lv:n+[1,1,2,2,3][i],diff:!n&&!i?'first':i<2||!n&&i<4?'easy':'normal',name:NAMES[era][i],tw:TWI[i]}}
 const curStage=()=>{const p=Math.min(STAGES,prog(F[S.me].era));return S.stage!=null&&S.stage<=p?S.stage:p};
 /* ---------- levels, decks and rewards ---------- */
 const LVMAX=10,LVUP=.025,TWUP=.05,lvk=l=>1+LVUP*(l-1),UPC=[25,40,70,130,230,400,650,1000,1500],MAXB=3;
@@ -1145,7 +1147,7 @@ const CALM={med:.75};
 function stepBoss(dt){
  const m=S.m,B=m.boss;if(vilOf(m)){if(m.t>m.tauN)taunt('idle');if(!B.low){const h=m.ents.find(e=>e.tower==='hq'&&e.s===1);if(h&&h.hp<h.mhp*.4){B.low=1;taunt('panic')}}}B.t-=dt;if(B.t>0)return;if(m.ents.some(e=>e.boss&&e.hp>0)){B.t=6;return}
  const c=CARD(B.b[0],B.b[1]),outs=m.ents.filter(e=>e.s===0&&e.tower==='out'),lane=(outs[Math.random()*outs.length|0]||{lane:Math.random()*2|0}).lane,e=mk(1,B.b[0],B.b[1],27.2,LY[lane],.8,lane,m.car.lv+1);
- e.boss=B.b[2];if(B.b[4]){e.cmdr=1;taunt(B.n?'back':'ride')}e.hp=e.mhp=clamp(e.hp,1500,2100);e.st={...e.st,dmg:e.st.dmg*(c.cost>6?.75:1)*(CALM[m.car.era]||1)};m.ents.push(e);fx({k:'drop',x:e.x,y:e.y,r:1.4});B.t=c.cost*13;if(B.n)m.ban={s:1,name:B.b[2]+' returns',t:1.6};B.n=(B.n||0)+1;
+ e.boss=B.b[2];if(B.b[4]){e.cmdr=1;taunt(B.n?'back':'ride')}e.hp=e.mhp=clamp(e.hp,1500,2100);e.st={...e.st,dmg:e.st.dmg*(c.cost>6?.75:1)*(CALM[m.car.era]||1)};m.ents.push(e);fx({k:'drop',x:e.x,y:e.y,r:1.4});B.t=Math.max(c.cost,c.veh?6:0)*13;if(B.n)m.ban={s:1,name:B.b[2]+' returns',t:1.6};B.n=(B.n||0)+1;
 }
 
 /* ---------- computer opponent ---------- */
