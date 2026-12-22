@@ -2,14 +2,14 @@
 
 A two-lane, real-time card battler. Pick an army from one of five eras of history and push down two lanes to take the enemy's outposts and HQ.
 
-- **5 eras, 20 armies, 160 cards**
+- **5 eras, 20 armies, 161 cards**
   - Ancient (BC): Sparta, Rome, Qin China, Achaemenid Empire
   - Medieval: Samurai Japan, England, Mongol Empire, Kingdom of Jerusalem
   - Modern Era: Napoleonic France, British Empire, Dutch East India Company, Ottoman Empire
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
-- Every army has its own passive, signature power, 8 cards, era-themed map, towers and national flag.
-- **Campaign**: everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with XP on the way. **Quick battle** keeps every card at the same level and offers the eras you have opened. **Sandbox** lets you try any deck: every army and card of every era, no clock, unlimited supply if you want it.
+- Every army has its own passive, signature power, 8 starting cards (the Mongols have a ninth to swap in), era-themed map, towers and national flag.
+- **Campaign**: everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with XP on the way. Every battle has 3 stars: win (1), take the HQ (2), take it in under 2 minutes (3, `STAR_T`). **Quick battle** keeps every card at the same level and offers the eras you have opened. **Sandbox** lets you try any deck: every army and card of every era, no clock, unlimited supply if you want it.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `gfx3d.js`, `gfx3d-scene.js` and `vendor/` beside it.
@@ -75,6 +75,7 @@ The game itself is in `index.html`. The script is one block, in this order:
 - `hp`, `dmg`, `hit` (seconds between attacks), `rng` (tiles), `spd` (tiles/second), `n` (squad size), `r` (body radius)
 - `tg`: what it can hit. `'g'` ground, `'x'` ground and air, `'a'` air only, `'B'` buildings only
 - Special units: `spot` (balloon: friendly shooters within that radius reach farther), `last` (squad: extra damage per fallen comrade), `ship` (sails the river, a broadside to each side), `boat` (rows across the river), `steal` (supply taken per hit on a tower), `raid` (ignores troops, share of ranged damage avoided at a gallop) with `burn` (damage a second for 3s), `dig` (underground until it reaches a defense or tower, then a fuse of that many seconds), `lim` (a camp stops after that many units).
+- `alt` marks a card that is in the collection but not in the starting deck (see `base`). `conq` makes a hero stronger with every troop he defeats. A boss with a fifth entry in `BOSS` is a character from `VILLAIN`: he has lines but no card.
 - Flags: `air`, `veh`, `sp` (splash radius), `ch` (charge), `av` (damage multiplier vs vehicles), `armor`, `heal`, `aura` (`'rally'` / `'haste'`), `kam` (explodes), `seek` (hunts troops), `fade` (drawn washed out until it attacks), `brace` (share of ranged damage blocked with shields up, at half speed), `stealth` (untargetable until it strikes), `run` (one bombing pass down the lane, this many bombs), `star` (thrown while closing in, melee takes over up close; with `crew` it is the archer on a chariot, who shoots his own targets all the time), `crumble` (seconds until it falls apart), `trample` (damage per second to troops underfoot), `mark` (unarmed, nearby enemies take more damage), `para` (drops anywhere), `flame`, `hero`, `spawn` + `every` (spawner building), `life` (defense lifetime), `intercept` (Iron Dome)
 - Tactic kinds: `dmg`, `dot`, `shield`, `rush`, `heal`, `regen`, `frost`, `cyber`, `plague`, `trade` (pays supply back), `mine`
 
@@ -151,7 +152,8 @@ Aim for every army between about 40% and 60% within its era. Small samples are n
 ## Content notes
 
 - Flags are simplified national flags. Germany uses the Balkenkreuz: never add a swastika (it is illegal in Germany and blocked on Steam there).
-- No real person is depicted fighting except historical leaders as heroes. The "Spirit of Jesus Christ" card is a healing light with a dove, with no figure shown.
+- No real person is depicted fighting except historical leaders as heroes, and Adolf Hitler as the WWII boss. The "Spirit of Jesus Christ" card is a healing light with a dove, with no figure shown.
+- Hitler is only ever the enemy: no card, not playable, not in Quick battle, Sandbox or rewards. His taunts make him look vain and foolish. Never give him real quotes, slogans, hateful lines, a salute, or Nazi symbols on his model or portrait. Check local rules before selling the game in Germany.
 - Art is original and drawn in code. Keep it that way rather than copying any existing game's look.
 
 ## Ideas / next steps

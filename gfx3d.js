@@ -160,6 +160,8 @@ function helm(b, h, P, L) {
     case 'kettle': dome(m, .2); rim(m, .3, .99); break;
     case 'greathelm': b.cyl(0, .97, 0, .185, .2, .34, m); b.cyl(0, 1.15, 0, .12, .185, .05, m); b.box(.17, 1.0, 0, .06, .03, .26, '#15151a', { r: .005 }); b.box(.185, .95, 0, .04, .28, .035, GOLD, { r: .005 }); break;
     case 'fur': dome('#6a4a34', .2); b.tor(0, 1.0, 0, .185, .055, PI * 2, '#c9a46a', { rx: PI / 2 }); b.sph(0, 1.2, 0, .055, '#b3262b', { seg: 8 }); break;
+    case 'khan': b.lathe(0, .98, 0, [[.2, 0], [.19, .08], [.12, .17], [.03, .23], [.004, .36]], GOLD); b.tor(0, 1.0, 0, .19, .06, PI * 2, '#4a3020', { rx: PI / 2 }); b.sph(0, 1.3, 0, .035, RED, { seg: 8 }); b.tube([0, 1.3, 0], [-.16, 1.22, 0], .03, RED, .012); for (const z of [-1, 1]) { b.box(-.06, .87, z * .15, .14, .17, .05, '#4a3020', { r: .02 }); b.tube([.165, .915, z * .02], [.15, .85, z * .085], .014, '#241811') } b.cyl(.13, .83, 0, .055, .012, .15, '#241811', { rz: .25, seg: 8 }); break;
+    case 'peaked': b.sph(-.01, .97, 0, .182, '#2a1e16', { half: .5 }); b.cyl(0, 1.06, 0, .185, .18, .07, '#4a3a28', { seg: 16 }); b.cyl(0, 1.13, 0, .26, .19, .08, '#8a7250', { seg: 16 }); b.box(.2, 1.03, 0, .13, .025, .26, '#1d1a18', { r: .01, rz: -.25 }); b.box(.17, .9, 0, .035, .035, .06, '#1d1a18', { r: .005 }); break;
     case 'spike': b.lathe(0, .97, 0, [[.2, 0], [.19, .08], [.12, .17], [.03, .24], [.004, .4]], m); b.tor(0, .98, 0, .185, .04, PI * 2, '#5a4030', { rx: PI / 2 }); b.box(-.1, .85, 0, .16, .16, .32, '#6b6558', { r: .05 }); break;
     case 'stahl': b.sph(0, .99, 0, .212, m, { half: .55 }); b.cyl(-.01, .92, 0, .2, .25, .1, m, { seg: 16 }); b.sph(.04, .92, 0, .172, P.sk); break;
     case 'jp': dome(m, .205); rim(m, .225, .98); b.box(-.17, .87, 0, .03, .2, .28, P.cl2, { r: .01, rz: -.2 }); b.sph(.2, 1.06, 0, .03, GOLD, { seg: 6 }); break;
@@ -213,7 +215,7 @@ function shieldOn(b, sh, P, nc, x = .27, y = .6, z = -.17, k = 1) {
   else if (sh === 'rect') { b.box(x + .02, y - .05, z, .055, .54, .38, '#a8864f', { r: .02 }); b.box(x + .04, y - .05, z, .04, .1, .39, nc, { r: .01 }); b.sph(x + .05, y - .05, z, .05, '#6f6149') }
   else if (sh) { const c = sh === 'kite' ? nc : sh === 'kiteX' ? '#f4f0e6' : '#26262a', x2 = sh === 'kiteX' ? RED : '#f4f0e6'; b.plate([[-.21, .2], [0, .27], [.21, .2], [.19, -.02], [0, -.4], [-.19, -.02]], .06, c, x + .02, y, z, { bev: .015 }); b.box(x + .055, y - .03, z, .02, .5, .055, x2, { r: .005 }); b.box(x + .055, y + .07, z, .02, .055, .32, x2, { r: .005 }) }
 }
-const ARMOR = { crest: 1, crestW: 1, crestG: 1, galea: 1, murmillo: 1, kabuto: 1, greathelm: 1, spike: 1, cuir: 1, crown: 1, kettle: 1 }, COAT = { shako: 1, bearskin: 1, tricorne: 1, bicorne: 1, mitre: 1, bonnet: 1, bork: 1, turbanS: 1 };
+const ARMOR = { crest: 1, crestW: 1, crestG: 1, galea: 1, murmillo: 1, kabuto: 1, greathelm: 1, spike: 1, cuir: 1, crown: 1, kettle: 1, khan: 1 }, COAT = { shako: 1, bearskin: 1, tricorne: 1, bicorne: 1, mitre: 1, bonnet: 1, bork: 1, turbanS: 1 };
 /* the whole soldier above the hips, without the moving weapon arm(s) */
 function torso(b, f, L, P, rider) {
   const cl = L.cl || P.cl, nc = NAT[f], era = F[f].era, metal = L.h === 'crestG' ? GOLD : P.mt, old = era === 'bc' || era === 'med';
@@ -370,6 +372,8 @@ function sappers(st, base, f, L, e, tint, mat, art) {
   man(st, at(base, -.02, .0, .24, .1, 0, 0, .8), f, L, e, tint, mat, { still: 1 }); man(st, at(base, -.1, -.12, -.2, -.2, 0, 0, .8), f, { ...L, w: '' }, { ...e, walk: 0 }, tint, mat, { still: 1 });
   put('keg', kegGeo, at(base, .52, 0, 0, 0, 0, 0, .82)); const k = .05 + .03 * Math.abs(sin(uTime.value * 23)); if (mat === 's') st.put('fzz', model('fzz', () => { const b = new Build(); b.sph(0, 0, 0, 1, '#ffd257', { seg: 8 }); return b.done(0) }), 's', at(base, .6, .72, .02, 0, 0, 0, k));
 }
+/* the WWII boss stands in the hatch of his tank: cap and brown coat, no badges or armband */
+const VILLAIN_LOOK = { h: 'peaked', cl: '#7a6242' };
 function vehicle(st, base, f, L, e, tint, mat, aim) {
   const P = PAL[f], hull = P.hull || P.cl, dk = shade(hull, -.28), lt = shade(hull, .12), mod = F[f].era === 'mod', a = pose(e).rec, w = (e.walk || 0) * .4, put = (k, fn, m) => st.put(k, model(k, fn), mat, m || base, ...tint), kk = L.v + f + (L.big || '') + (L.flame || '');
   const tyre = (x, z, r = .19) => put('ty' + r, () => { const b = new Build(); b.cyl(0, 0, 0, r, r, .17, '#232325', { rx: PI / 2, seg: 16 }); b.cyl(0, 0, 0, r * .55, r * .55, .18, '#8a8a84', { rx: PI / 2 }); b.box(0, 0, 0, r * .9, .03, .185, '#55554f', { r: .005 }); return b.done(0) }, at(base, x, r, z, 0, -w * 2));
@@ -388,6 +392,7 @@ function vehicle(st, base, f, L, e, tint, mat, aim) {
       b.tube([-.4, .3, -.28], [-.5, .95, -.28], .009, '#222'); if (f === 'soviet') b.box(.02, .2, .4, .16, .16, .02, '#c8102e', { r: .005, rx: -.4 }); return b.done(0)
     }, tm);
     put('g' + kk, () => { const b = new Build(); if (L.flame) { b.tube([0, 0, 0], [.55, 0, 0], .06, '#33332e'); b.cyl(.58, 0, 0, .085, .06, .1, '#222', { rz: -PI / 2 }); b.sph(.66, 0, 0, .05, '#ffb347') } else { const n = L.big ? 1.12 : .86; b.tube([0, 0, 0], [n, 0, 0], .05, dk, .042); b.cyl(n, 0, 0, .065, .065, .14, dk, { rz: PI / 2 }); if (mod) b.cyl(n * .55, 0, 0, .065, .065, .2, dk, { rz: PI / 2 }) } return b.done(0) }, at(tm, .42 - a * (L.flame ? .04 : .32), .17, 0));
+    if (e.cmdr) man(st, at(tm, -.1, -.02, 0, 0, 0, 0, 1.05), f, VILLAIN_LOOK, { walk: 0, id: e.id }, tint, mat, { rider: 1, still: 1 });
     sign(st, f, at(tm, mod ? -.18 : -.28, mod ? .335 : .345, 0, -PI / 2 + 0, 0, -PI / 2, .3)); return;
   }
   if (L.v === 'halftrack') {
