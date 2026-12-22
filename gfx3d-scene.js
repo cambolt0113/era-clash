@@ -322,14 +322,14 @@ function drawZone(st, z, dt, S) {
 /* ================= units ================= */
 let byId = new Map(); const vis = new WeakMap(), mem = e => { let v = vis.get(e); if (!v) { v = { yaw: null, aim: null, lit: 0, br: 0, bank: 0 }; vis.set(e, v) } return v };
 const turn = (a, b, k) => { let d = b - a; d = Math.atan2(sin(d), cos(d)); return a + d * Math.min(1, k) };
-const HI = { b2: 3.3, bomber: 3, ac130: 3, fighter: 2.5, dive: 2.5, kami: 2.3, heli: 2.3, uav: 2.8, quad: 1.7, delta: 2.2 }, SIEGE = { ram: 1, onager: 1, treb: 1, fieldgun: 1, bombard: 1 };
-const AIRZ = { b2: 1.15, bomber: 1.1, ac130: 1.15, fighter: 1, dive: 1, kami: 1, heli: 1, uav: .95, quad: .95, delta: 1.05 };
+const HI = { b2: 3.3, bomber: 3, ac130: 3, fighter: 2.5, dive: 2.5, kami: 2.3, heli: 2.3, uav: 2.8, quad: 1.7, delta: 2.2, bird: 2.1 }, SIEGE = { ram: 1, onager: 1, treb: 1, fieldgun: 1, bombard: 1 };
+const AIRZ = { b2: 1.15, bomber: 1.1, ac130: 1.15, fighter: 1, dive: 1, kami: 1, heli: 1, uav: .95, quad: .95, delta: 1.05, bird: 1.25 };
 /* how big each model is drawn: soldiers are a little larger than life so they read on a phone */
 const sizeOf = (e, L) => size0(e, L) * (e.boss ? 1.25 : 1);
 function size0(e, L) { if (L.b) return clamp(e.r / .85, .8, 1.15); if (L.a) return AIRZ[L.a] * 1.25; if (L.cav) return L.hero ? 1.42 : 1.3; if (L.v === 'elephant') return 1.3; if (L.v === 'chariot') return 1.2; if (SIEGE[L.v]) return L.v === 'treb' ? 1.25 : 1.22; if (L.v) return L.big ? 1.3 : 1.16; return L.hero ? 1.75 : L.big ? 1.66 : 1.46 }
 const BH = { keep: 2.9, wtower: 3.3, camp: 1.5, ger: 1.35, tradefort: 1.7, stakes: .9, stonewall: 1.4, scorpio: 1.2, pill: 1.1, redoubt: 1.3, martello: 1.8, flak: 1.3, atgun: 1, howitzer: 1.2, mgnest: 1.1, idome: 1.5, sam: 1.6, decoy: 1.2 }, TH = { out: { bc: 3.4, med: 3.7, nap: 3.1, ww: 2.8, mod: 3 }, hq: { bc: 4.3, med: 4.4, nap: 4, ww: 3.4, mod: 3.6 } };
 function topH(e) { if (e.tower) return TH[e.tower][D.eraOf(e.s)]; const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'treb') return 2.1 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
-function airH(e, L) { let h = HI[L.a] || 2.4; if (L.a === 'kami' || L.a === 'delta') { const t = byId.get(e.tgt); if (t && e.id > 0) h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 4, .25, 1) } return h }
+function airH(e, L) { let h = HI[L.a] || 2.4; if (L.a === 'kami' || L.a === 'delta') { const t = byId.get(e.tgt); if (t && e.id > 0) h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 4, .25, 1) } if (L.a === 'bird' && e.lock) { const t = byId.get(e.tgt); if (t && t.k !== 'b') h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 3, .55, 1) } return h }
 function muzzle(e) {
   if (e.tower) { const era = D.eraOf(e.s); return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
   if (L.b) return { h: ({ wtower: 2.2, keep: 2.5, martello: 1.5, redoubt: .95, sam: 1, idome: 1.1, howitzer: 1, flak: 1.1 })[L.b] || .6, d: L.b === 'wtower' || L.b === 'keep' ? .5 : 1 }; if (L.a) return { h: airH(e, L) - .1, d: .6 }; if (L.cav) return { h: 1.25 * z, d: .5 }; if (L.v === 'elephant') return { h: 2 * z, d: .3 }; if (L.v === 'onager' || L.v === 'treb') return { h: 1.8, d: .2 }; if (L.v === 'tank') return { h: .76 * z, d: 1.35 * z }; if (L.v) return { h: .85 * z, d: .9 * z }; if (L.w === 'mortar') return { h: .95, d: .6 }; return { h: .76 * z, d: .85 * z }
@@ -365,7 +365,7 @@ function unit(st, e, dt, o = {}) {
     if (e.flash > (V.fl || 0) + .02 && !(V.kick > .3)) V.kick = 1; V.fl = e.flash > 0 ? e.flash : 0; V.kick = Math.max(0, (V.kick || 0) - dt * 7);
   }
   let z = sizeOf(e, L), h = art ? 0 : floor(e.x, e.y), py = 0; if (e.dep > 0) { const p = clamp(1 - e.dep / (e.dep0 || 1), 0, 1), k = p - 1; z *= c.para ? 1 : .5 + .5 * (1 + 2.7 * k * k * k + 1.7 * k * k); if (e.k === 'b' && !c.para) py = -(1 - p) * .9 }
-  if (o.fall != null) { const q = o.fall; mat = 'g1'; tint = [tint[0] * (L.v || L.a || L.b ? .35 : 1), tint[1] * (L.v || L.a || L.b ? .35 : 1), tint[2] * (L.v || L.a || L.b ? .35 : 1), Math.min(1, (1 - q) * 2)] }
+  if (o.fall != null) { const q = o.fall; mat = 'g1'; tint = [tint[0] * (L.v || L.a && L.a !== 'bird' || L.b ? .35 : 1), tint[1] * (L.v || L.a && L.a !== 'bird' || L.b ? .35 : 1), tint[2] * (L.v || L.a && L.a !== 'bird' || L.b ? .35 : 1), Math.min(1, (1 - q) * 2)] }
   const kb = live && e.k === 't' && !L.a && !L.v ? (V.kick || 0) * .11 : 0, B = (y, rz = 0, rx = 0) => at(null, e.x - cos(V.yaw) * kb, h + y + py, e.y - sin(V.yaw) * kb, yaw, rz + kb * 1.4, rx, z);
   if (e.k === 'b' || L.b) { defense(st, at(null, e.x, h + py - (o.fall || 0) * 1.2, e.y, art ? .35 : 0, 0, o.fall ? j(.05) : 0, z), f, L, e, tint, mat, (art ? .5 : am) - (art ? .35 : 0)); return }
   /* bombers and dive bombers: the bomb is seen falling and bursts as the damage is dealt */
@@ -429,7 +429,7 @@ function draw(S, sc, hover, dt) {
   for (const [id, e] of last) if (!byId.has(id) && e.hp <= 0) {
     if (e.tower) { for (let i = 0; i < 4; i++) boom(e.x + j(1.6), e.y + j(1.6), 1.1, ''); dust(e.x, e.y, 2, '#cbbd9c'); for (let i = 0; i < 16; i++) deb(e.x + j(1), 1, e.y + j(1), .1 + rnd() * .1, '#b8ae98', 1.2); shake = .28; continue }
     const L = CARD(e.f, e.c).L, big = L.v || L.b || L.a; if (e.st && e.st.kam) continue; DEAD.push({ e: Object.assign(Object.create(null), e, { flash: 0, stun: 0, dep: 0, atkT: 0, an: null }), t: big ? .9 : .55, m: big ? .9 : .55 }); const V = vis.get(e); if (V) vis.set(DEAD[DEAD.length - 1].e, { ...V });
-    if (L.b) { dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 8; i++) deb(e.x, .5, e.y, .07, '#8a6a44') } else if (L.a) boom(e.x, e.y, .7, '', airH(e, L) - .3); else if (L.v && F[e.f].era !== 'bc' && F[e.f].era !== 'med' && L.v !== 'fieldgun') boom(e.x, e.y, .8, ''); else dust(e.x, e.y, .3)
+    if (L.b) { dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 8; i++) deb(e.x, .5, e.y, .07, '#8a6a44') } else if (L.a === 'bird') { for (let i = 0; i < 16; i++) push({ k: 'snow', x: e.x + j(.6), h: 1.9 + j(.5), y: e.y + j(.6), vx: j(.8), vh: -.9 - rnd() * .5, vy: j(.8), r: .045 + rnd() * .04, t: 1.4 }) } else if (L.a) boom(e.x, e.y, .7, '', airH(e, L) - .3); else if (L.v && F[e.f].era !== 'bc' && F[e.f].era !== 'med' && L.v !== 'fieldgun') boom(e.x, e.y, .8, ''); else dust(e.x, e.y, .3)
   }
   last = byId;
   dyn.begin(); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));

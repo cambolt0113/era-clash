@@ -349,9 +349,9 @@ const F={
   castra:Bd('Fortified camp',5,{hp:800,life:35,spawn:'legion',every:9}),
   scorpio:Bd('Scorpio',4,{hp:750,dmg:125,hit:1.6,rng:7,tg:'g',life:40}),
   pila:Sp('Pila volley',3,{kind:'dmg',rad:2.5,dmg:200,delay:.6})}},
- qin:{era:'bc',name:'Qin China',col:'#c08a1e',tac:'Massed crossbows',desc:'Waves of crossbowmen, chariots and clay warriors. Wins ranged duels, weak to splash.',pas:'Conscription: squads get one extra soldier',squadPlus:1,cards:{
+ qin:{era:'bc',name:'Qin China',col:'#c08a1e',tac:'Massed crossbows',desc:'Waves of crossbowmen, chariots, clay warriors and a pecking war crane. Wins ranged duels, weak to splash.',pas:'Conscription: squads get one extra soldier',squadPlus:1,cards:{
   xbow:Tr('Crossbow corps',4,{n:4,hp:58,dmg:62,hit:1.2,rng:5.5,spd:1.1,tg:'x'}),
-  spear:Tr('Spearmen',3,{n:4,hp:145,dmg:58,hit:1.1,rng:.8,spd:1.15,tg:'g'}),
+  crane:Tr('War crane',2,{hp:340,dmg:42,hit:.8,rng:.8,spd:1.6,tg:'g',r:.42,air:1}),
   chariot:Tr('War chariot',5,{hp:1350,dmg:135,hit:1.2,rng:.9,spd:1.6,tg:'g',r:.65,sp:.8,ch:1,veh:1,star:{rng:5,dmg:50,hit:1.2,crew:1}}),
   ji:Tr('Ji halberdiers',4,{n:3,hp:230,dmg:85,hit:1.3,rng:1,spd:1.1,tg:'g',sp:.6,r:.42}),
   drum:Tr('War drummers',3,{hp:700,dmg:25,hit:1,rng:.8,spd:1.1,tg:'g',r:.5,aura:'haste'}),
@@ -613,7 +613,7 @@ const quickPay=(me,foe,diff)=>Math.round(PAY[Math.min(eraNo(F[me].era),F[foe]?er
 /* XP: every card has a type, and a level costs UPC points of that type's XP. XP comes from win rewards (XPK by era, double after a boss, half in endless battles) or from coins, one for one, cheaper in packs */
 const XT={inf:['Infantry','#e2b36b','M12 3v11M9 14h6M12 14v5M10.500 20.500h3M12 3l-1.500 2.500h3z'],cav:['Cavalry','#d98c5f','M7 20H5l1-3C3 9 6 4 12 4s9 5 6 13l1 3h-2l-2-1c2.500-6 1.500-11-3-11s-5.500 5-3 11z'],veh:['Vehicle','#9fb4c8','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 4v6M12 14v6M4 12h6M14 12h6'],air:['Aircraft','#7cc4ee','M12 3c1 0 1.500 2 1.500 6l7 4v2l-7-2v4l2 2v1.500L12 19.500 8.500 20.500V19l2-2v-4l-7 2v-2l7-4C10.500 5 11 3 12 3z'],def:['Defense','#8fcf9a','M6 20V9M18 20V9M4 20h16M5 4v5h14V4M9.700 4v2.500M14.300 4v2.500M10 20v-4a2 2 0 0 1 4 0v4'],tac:['Tactic','#c79af0','M13 3L5 13.500h6L10 21l8-10.500h-6z'],hero:['Hero','#f2c94c','M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z']};
 const XPK=[60,100,160,250,400],XPACK=[[100,100],[500,450],[1500,1200]];
-const xtOf=k=>{const c=KC(k);return c.t==='tower'||c.t==='bldg'?'def':c.t==='spell'?'tac':c.L.hero?'hero':c.air?'air':c.veh?'veh':c.L.cav||c.L.v?'cav':'inf'},xpOf=t=>SV.xp[t]||0,isXp=k=>k.startsWith('xp:')&&!!XT[k.slice(3)];
+const xtOf=k=>{const c=KC(k);return c.t==='tower'||c.t==='bldg'?'def':c.t==='spell'?'tac':c.L.hero?'hero':c.L.a==='bird'?'cav':c.air?'air':c.veh?'veh':c.L.cav||c.L.v?'cav':'inf'},xpOf=t=>SV.xp[t]||0,isXp=k=>k.startsWith('xp:')&&!!XT[k.slice(3)];
 /* what the next level of a card takes: need XP, have, and the missing part, which coins can fill */
 const nextOf=k=>{const l=lvl(k),max=l>=LVMAX,need=max?0:UPC[l-1],have=xpOf(xtOf(k)),miss=Math.max(0,need-have);return{l,max,need,have,miss,can:!max&&SV.coins>=miss}};
 /* health and damage of your campaign towers: they start level with that era's cards, then every tower card level adds 5% */
@@ -633,7 +633,7 @@ const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
 function loadSave(){
- try{const o=JSON.parse(localStorage.getItem('ec-save')||'null');if(o&&o.v===1){SV={...blank(),...o};SV.coins=Math.max(0,Math.floor(+SV.coins||0));for(const k in SV.lv)SV.lv[k]=clamp(Math.floor(+SV.lv[k]||1),1,LVMAX);
+ try{const o=JSON.parse((localStorage.getItem('ec-save')||'null').replaceAll('"qin:spear"','"qin:crane"'));if(o&&o.v===1){SV={...blank(),...o};SV.coins=Math.max(0,Math.floor(+SV.coins||0));for(const k in SV.lv)SV.lv[k]=clamp(Math.floor(+SV.lv[k]||1),1,LVMAX);
   if(SV.pend&&!(F[SV.pend.f]&&Array.isArray(SV.pend.keys)&&SV.pend.keys.length&&SV.pend.keys.every(k=>isXp(k)||KC(k))))SV.pend=null;
   SV.xp=Object.fromEntries(Object.keys(XT).map(t=>[t,Math.max(0,Math.floor(+(SV.xp||{})[t]||0))]))}}catch{SV=blank()}
  for(const e in STARTERS)for(const k of STARTERS[e])SV.own[k]=1;
@@ -695,7 +695,7 @@ function info(f,c){
  if(s.dmg)bits.push(`${Math.round(s.dmg)} damage every ${s.hit.toFixed(1)}s`);
  if(s.dmg)bits.push(s.rng<1.5?'melee':`range ${s.rng}`);
  if(s.dmg)bits.push(s.tg==='B'?'attacks buildings only':s.tg==='x'?'hits ground and air':s.tg==='a'?'hits air only':'ground only');
- if(c.t==='troop')bits.push(SPD(s.spd)+(c.air?', flies':''));
+ if(c.t==='troop')bits.push(SPD(s.spd)+(c.air?', flies':'')+(c.L&&c.L.a==='bird'?'. Only ranged attackers can hit it':''));
  if(s.sp)bits.push('splash');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.kam)bits.push(c.fade?'walks to the closest ground unit or building and explodes':'explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
  if(s.star&&s.star.crew)bits.push(`crew of two: the spearman strikes up close while the archer shoots ground and air within ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), even on the move`);else if(s.star)bits.push(`throws ninja stars from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then switches to the sword up close`);if(s.stealth)bits.push('cannot be targeted until it strikes, splash still hurts it, first strike deals double damage');if(s.crumble)bits.push(`crumbles to dust within ${s.crumble}s`);if(s.trample)bits.push(`tramples ground troops around it for ${s.trample} damage a second`);if(s.mark)bits.push(`unarmed: enemies within ${s.rng} tiles are marked and take ${Math.round(s.mark*100)}% more damage`);if(c.para)bits.push('parachutes in anywhere on the map');
  if(s.brace)bits.push(`raises shields under ranged fire: takes ${Math.round(s.brace*100)}% less from it but walks at half speed, then fights normally up close`);if(s.heal)bits.push(`heals nearby troops ${s.heal}/s`);if(s.aura==='rally')bits.push('nearby troops +20% damage');if(s.aura==='haste')bits.push('nearby troops attack 30% faster');
@@ -705,7 +705,7 @@ function info(f,c){
  return bits.join(' · ');
 }
 const kind=c=>c.t==='spell'?'s':c.t==='bldg'?'b':c.air?'a':c.veh?'v':'';
-const typeLbl=c=>c.t==='spell'?'Tactic':c.t==='bldg'?'Defense':c.air?'Aircraft':c.veh?'Vehicle':'Troop';
+const typeLbl=c=>c.t==='spell'?'Tactic':c.t==='bldg'?'Defense':c.L&&c.L.a==='bird'?'Bird':c.air?'Aircraft':c.veh?'Vehicle':'Troop';
 
 /* ---------- state ---------- */
 let GFX=null,gdt=0;
@@ -1190,7 +1190,7 @@ const LOOK={
  persia:{immortal:{h:'mask',w:'gspear',sh:'violin',cl:'#2b2136',scales:1},spara:{h:'tiara',w:'spear',sh:'wicker'},archer:{h:'tiara',w:'bow'},elephant:{v:'elephant'},scythe:{v:'chariot',scythe:1,hc:'#e8dcc0'},xerxes:{h:'kidaris',w:'sword',big:1,cloak:1,hero:1,cl:'#6a3fa0'},satrap:{b:'camp'},rain:{sp:'arrows'}},
  sparta:{hop:{h:'crest',w:'spear',sh:'round',cloak:1},champ:{h:'crestG',w:'spear',sh:'round',big:1,cloak:1,hero:1},skir:{h:'cap',w:'jav'},ram:{v:'ram'},helot:{h:'none',w:'club'},wall:{h:'crest',w:'spear',sh:'round',cloak:1,wall:1},watch:{b:'wtower'},ranks:{sp:'shield'}},
  rome:{legion:{h:'galea',w:'sword',sh:'scutum'},cent:{h:'murmillo',w:'sword',sh:'scutum',big:1},sag:{h:'cap',w:'bow'},eq:{cav:1,h:'galea',w:'spear'},onager:{v:'onager'},castra:{b:'camp'},scorpio:{b:'scorpio'},pila:{sp:'jav'}},
- qin:{xbow:{h:'topknot',w:'xbow'},spear:{h:'topknot',w:'spear',sh:'rect'},chariot:{v:'chariot'},ji:{h:'topknot',w:'ji'},drum:{h:'topknot',w:'drum',big:1},wallseg:{b:'stonewall'},xtower:{b:'wtower'},clay:{h:'topknot',w:'spear',clay:1}},
+ qin:{xbow:{h:'topknot',w:'xbow'},crane:{a:'bird'},chariot:{v:'chariot'},ji:{h:'topknot',w:'ji'},drum:{h:'topknot',w:'drum',big:1},wallseg:{b:'stonewall'},xtower:{b:'wtower'},clay:{h:'topknot',w:'spear',clay:1}},
  samurai:{sam:{h:'kabuto',w:'katana',big:1,sashimono:1},ashi:{h:'jingasa',w:'spear',sashimono:1},ninja:{h:'hood',w:'katana',cl:'#1d1d26'},teppo:{h:'jingasa',w:'musket'},kiba:{cav:1,h:'kabuto',w:'katana'},yagura:{b:'wtower'},fire:{sp:'fire'},kiai:{sp:'rush'}},
  england:{longbow:{h:'cap',w:'bow'},maa:{h:'kettle',w:'sword',sh:'kite'},knight:{cav:1,h:'greathelm',w:'lance',sh:'kite'},treb:{v:'treb'},keep:{b:'keep'},stakes:{b:'stakes'},levy:{h:'none',w:'fork'},storm:{sp:'arrows'}},
  mongols:{ha:{cav:1,h:'fur',w:'bow'},lancer:{cav:1,h:'spike',w:'lance'},keshig:{h:'spike',w:'sword',big:1,sh:'round'},mang:{v:'onager'},scout:{cav:1,h:'fur',w:'sword'},ger:{b:'ger'},plague:{sp:'plague'},drums:{sp:'rush'}},
@@ -1472,6 +1472,8 @@ function plane(a,hull,dk,lt,tc,sh){
  const t=tnow;
  const prop=(x,y,r)=>{if(sh)return;G.save();G.globalAlpha*=.45;C(x,y,r,'#e8e8e8');G.restore();G.save();G.translate(x,y);G.rotate(t*40);Ln(0,-r,0,r,'#333',.025);G.restore()};
  switch(a){
+  case 'bird':{const w=.72+Math.sin(t*7)*.24;for(const s of[-1,1]){Pg([.16,s*.05,.2,s*.4*w,.02,s*.86*w,-.16,s*.5*w,-.16,s*.05],sh?hull:'#f6f3ea');Pg([.02,s*.86*w,.16,s*.55*w,-.06,s*.5*w,-.22,s*.66*w],sh?hull:'#23252b')}
+   Ln(-.2,-.04,-.72,-.05,'#33312e',.03);Ln(-.2,.04,-.72,.05,'#33312e',.03);E(-.26,0,.16,.08,sh?hull:'#23252b');E(0,0,.28,.12,sh?hull:'#fbf9f2');Ln(.2,0,.5,0,sh?hull:'#fbf9f2',.08);Ln(.34,0,.5,0,'#23252b',.085);C(.55,0,.07,sh?hull:'#fbf9f2');if(!sh)C(.56,0,.045,'#d23b2f');Ln(.6,0,.82,0,'#c9a13c',.035);break}
   case 'fighter':E(0,0,.48,.085,hull);Rr(-.1,-.48,.22,.96,.08,hull);Rr(-.46,-.17,.1,.34,.03,hull);if(!sh){E(.14,0,.1,.045,'#2a3640');C(.0,-.32,.065,tc);C(.0,.32,.065,tc)}prop(.5,0,.13);break;
   case 'kami':if(!sh){Pg([-.46,-.07,-.95-Math.sin(t*30)*.06,0,-.46,.07],'#ff8a2a');Pg([-.46,-.04,-.75,0,-.46,.04],'#ffe08a')}E(0,0,.48,.09,dk);Rr(-.1,-.48,.22,.96,.08,dk);Rr(-.46,-.17,.1,.34,.03,dk);if(!sh){E(.14,0,.1,.045,'#2a3640');Rc(.02,-.09,.05,.18,'#f1ede3');C(.0,-.32,.065,tc);C(.0,.32,.065,tc);E(.06,0,.26,.075,'#1a1a1a');C(.3,0,.06,'#c33')}prop(.5,0,.13);break;
   case 'dive':E(0,0,.46,.09,hull);Pg([.04,-.06,-.04,-.5,.12,-.5,.16,-.06,.16,.06,.12,.5,-.04,.5,.04,.06],hull);Rr(-.44,-.16,.1,.32,.03,hull);if(!sh){E(.1,0,.11,.05,'#2a3640');C(.04,-.34,.065,tc);C(.04,.34,.065,tc);E(.05,0,.14,.035,'#222')}prop(.48,0,.12);break;
