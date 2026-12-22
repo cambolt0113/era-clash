@@ -245,7 +245,7 @@ function jet(e, t, dt) {
   const an = Math.atan2(t.y - e.y, t.x - e.x), m = muzzle(e), sx = e.x + cos(an) * m.d, sy = e.y + sin(an) * m.d, d = Math.max(.5, hyp(t.x - sx, t.y - sy) - t.r * .4), life = .34;
   for (let n = dt * 110 + rnd(); n > 1; n--) { const q = rnd() * dt / life, w = an + j(.22), v = d / life * (.85 + rnd() * .25); push({ k: 'jet', x: sx + cos(w) * d * q, h: m.h, y: sy + sin(w) * d * q, vx: cos(w) * v, vh: (.45 - m.h) / life, vy: sin(w) * v, r: .3 + rnd() * .1, t: life }) }
 }
-function intercept(d, p) { const h0 = 1.1, h1 = 4; for (let k = 0; k <= 16; k++) { const q = k / 16; smoke(lerp(d.x, p.x, q), lerp(h0, h1, q) + sin(q * PI) * .8, lerp(d.y, p.y, q), .07, '#eeeeee', { t: .5 + q * .7, vh: .05, vx: 0, vy: 0, g: .25 }) } push({ k: 'flash', x: p.x, h: h1, y: p.y, r: 1, t: .18 }); for (let i = 0; i < 12; i++) fire(p.x + j(.7), h1 + j(.7), p.y + j(.7), .18, { vh: j(2) }); for (let i = 0; i < 7; i++) smoke(p.x + j(.5), h1, p.y + j(.5), .25, '#8a8680', { t: 1.3 }) }
+function intercept(d, p) { const h0 = 1.1, h1 = p.h == null ? 4 : Math.max(1.2, p.h); for (let k = 0; k <= 16; k++) { const q = k / 16; smoke(lerp(d.x, p.x, q), lerp(h0, h1, q) + sin(q * PI) * .8, lerp(d.y, p.y, q), .07, '#eeeeee', { t: .5 + q * .7, vh: .05, vx: 0, vy: 0, g: .25 }) } push({ k: 'flash', x: p.x, h: h1, y: p.y, r: 1, t: .18 }); for (let i = 0; i < 12; i++) fire(p.x + j(.7), h1 + j(.7), p.y + j(.7), .18, { vh: j(2) }); for (let i = 0; i < 7; i++) smoke(p.x + j(.5), h1, p.y + j(.5), .25, '#8a8680', { t: 1.3 }) }
 function tick(dt) {
   if (!dt) return; shake *= Math.pow(.002, dt);
   for (const p of P) { p.t -= dt; p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; p.h += (p.vh || 0) * dt; if (p.k === 'deb') { p.vh -= 12 * dt; p.q += (p.s || 0) * dt; if (p.h < p.r) { p.h = p.r; p.vh *= -.3; p.vx *= .5; p.vy *= .5; p.s *= .5 } } else if (p.k === 'puff') { p.r += p.g * dt; const f = Math.pow(.25, dt); p.vx *= f; p.vy *= f; p.vh *= Math.pow(.6, dt) } else if (p.k === 'spark') p.vh -= 6 * dt; else if (p.k === 'snow' && p.h < .03) p.t = 0 }
@@ -295,6 +295,13 @@ function drawShot(st, p, dt) {
 }
 function drawPend(st, p) {
   const q = p.t / p.m, h = .05; st.put('fxc', disc(), 'disc', at(null, p.x, h - .01, p.y, 0, 0, 0, p.rad), 1, .24, .14, .55); ring(st, p.x, h, p.y, p.rad, .09, '#ff5a32', .95); ring(st, p.x, h + .005, p.y, Math.max(.08, p.rad * q), .07, '#ffd0b8', .9);
+  if (p.src) { /* fired from a tower: arcs over the field, nose along its path */
+    const ar = p.v === 'arrows' || p.v === 'jav', ms = p.v === 'missile', ky = ar ? (p.v === 'jav' ? 'jav' : 'arrow') : p.v === 'plague' ? 'stone' : ms ? 'bm' : D.eraOf(p.s) === 'nap' ? 'cball' : 'shell';
+    for (const o of D.inAir(p)) { const d = Math.hypot(o.dx, o.dy) || .001; st.put('sh' + ky, shotGeo(ky), 's', at(null, o.x, o.h, o.y, -Math.atan2(o.dy, o.dx), o.down ? -1.1 : Math.atan2(o.dh, d), 0, ar ? 1.3 : ms ? 1.45 : p.v === 'plague' ? 2.6 : 2));
+      if (p.dot && !o.down) st.put('fxb', ball(), 'glow', at(null, o.x, o.h, o.y, 0, 0, 0, .11), 1, .55, .15);
+      if (ms) { st.put('fxb', ball(), 'glow', at(null, o.x - o.dx / d * .5, o.h - o.dh / d * .5, o.y - o.dy / d * .5, 0, 0, 0, .16), 1, .7, .3); smoke(o.x - o.dx / d * .8, o.h - o.dh / d * .7, o.y - o.dy / d * .8, .14, '#e9e7e1', { vx: 0, vy: 0, vh: 0, t: .75, g: .35 }) } else if (p.v === 'plague') smoke(o.x, o.h, o.y, .15, '#8fae4a', { vx: 0, vy: 0, vh: -.2, t: .6, g: .3 }); else if (!ar && rnd() < .7) smoke(o.x, o.h, o.y, .09, '#cfcac0', { vx: 0, vy: 0, vh: 0, t: .35, g: .25 }) }
+    return;
+  }
   if (q < .5) {
     const k = q / .5, L = vert ? [-.35, .1] : [.35, -.15];
     if (p.v === 'arrows' || p.v === 'jav') for (let i = 0; i < 18; i++) { const a = i * 2.4, d = Math.sqrt((i + .5) / 18) * p.rad * .95, hh = k * 9 + (i % 4) * .4 + .1; st.put('sharrow', shotGeo(p.v === 'jav' ? 'jav' : 'arrow'), 's', at(null, p.x + cos(a) * d + hh * L[0], hh, p.y + sin(a) * d + hh * L[1], -Math.atan2(-L[1], -L[0]), -1.2, 0, 1.25)) }

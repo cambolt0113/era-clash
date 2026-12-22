@@ -9,7 +9,7 @@ A two-lane, real-time card battler. Pick an army from one of five eras of histor
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
 - Every army has its own passive, signature power, 8 cards, era-themed map, towers and national flag.
-- **Campaign**: everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with coins on the way. **Quick battle** keeps every card at the same level and offers the eras you have opened. **Sandbox** lets you try any deck: every army and card of every era, no clock, unlimited supply if you want it.
+- **Campaign**: everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with XP on the way. **Quick battle** keeps every card at the same level and offers the eras you have opened. **Sandbox** lets you try any deck: every army and card of every era, no clock, unlimited supply if you want it.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `gfx3d.js`, `gfx3d-scene.js` and `vendor/` beside it.
@@ -100,13 +100,16 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - `S.sand` is never on together with `S.career`. `opened`, `poolOf` and `maxB` then allow everything; decks live in `SV.sdeck`, settings in `SV.sb`, so the campaign and quick battle are not touched. The enemy brings the sandbox deck built for its army.
 - Match flags: `m.free` (no clock), `m.gold` (unlimited supply and power for you, with a limit on troops on the field), `m.still` (the enemy does nothing).
 
+### Tactics in flight
+- `launch(side, x, y)` finds the side's nearest standing tower; arrows, shells, stones and missiles leave from it and `flight`/`inAir` give their arc to both views. Tactics with `sky:1` (airstrikes) drop from above. Flight time is the card's `delay`, so damage and timing do not depend on distance.
+
 ### Decks, levels and rewards
 
 - A card's key is `army:card`, such as `rome:legion`. `KC(key)` gives the card. In a match, an army's own cards keep their short id and borrowed ones use the full key; `CARD(f,id)` handles both. A borrowed card keeps its own look but gets the playing army's passive.
 - `atLv(card,level)` gives a copy with health and damage scaled: +2.5% per level, up to 10.
 - Tower cards (`TWC`, key `tower:<era>`, one per era) set the level of your outposts and HQ in the campaign: `twk(era, level)`, +5% per level. They are never in a deck. Enemy towers use the enemy's level.
-- `PAY` is the coins for a win in each era and `QPAY` the quick battle multiplier per difficulty. Free levels from rewards stop at `freeTo` (4 in Ancient, 8 in Present day); above that, levels cost coins.
-- `UPC` is the price of each level (cheap first, steep at the end), `endLv(era, rank)` the enemy's level in endless battles (one more every 3 ranks), `STARTERS` the borrowed cards everyone begins with, `offer` the 3 rewards after a win and `award` the coins.
+- `PAY` is the coins for a win in each era and `QPAY` the quick battle multiplier per difficulty. XP types are in `XT`; `xtOf(card)` gives a card's type and `SV.xp` holds the XP. A win reward is a new card or an XP pack (`XPK` by era). `nextOf(card)` says what the next level needs; `upgrade` fills missing XP with coins one for one, `buyXp` sells packs (`XPACK`).
+- `UPC` is the XP each level needs (cheap first, steep at the end), `endLv(era, rank)` the enemy's level in endless battles (one more every 3 ranks), `STARTERS` the borrowed cards everyone begins with, `offer` the 3 rewards after a win and `award` the coins.
 - Progress is saved in the browser (`localStorage`, key `ec-save`). Renaming an army or card id drops it from saved decks.
 
 ### Map and rules in brief
