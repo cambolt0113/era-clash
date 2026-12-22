@@ -1,7 +1,7 @@
 /* Era Clash 3D view, part 2: camera, the map, effects, the frame, and card pictures. Models are in gfx3d.js. */
 window.EraScene = function (kit) {
 'use strict';
-const { T, D, Build, Stage, model, MAT, uTime, at, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, flag, setFlagYaw, clamp, lerp, blob } = kit;
+const { T, D, setLite, Build, Stage, model, MAT, uTime, at, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, flag, setFlagYaw, clamp, lerp, blob } = kit;
 /* the flat map's ground colours, a little richer for daylight */
 const THEME = {}; { const c = new kit.T.Color(), h = {}; for (const e in kit.D.THEME) { const t = { ...kit.D.THEME[e], ...(e === 'bc' ? { g: ['#c0b873', '#b5ad68'], spk: ['#d6cf92', '#8f9150'] } : {}) }, up = (q, sat, lit) => { c.set(q); c.getHSL(h); c.setHSL(h.h, Math.min(1, h.s * sat), Math.min(.92, h.l * lit)); return '#' + c.getHexString() }; const k = { bc: [1.05, 1.02], med: [1.12, 1.04], nap: [1.15, 1.06], ww: [1.12, 1.08], mod: [1.12, 1.02] }[e]; THEME[e] = { ...t, g: t.g.map(q => up(q, ...k)), spk: t.spk.map(q => up(q, ...k)) } } }
 const { F, CARD, PAL, NAT, TEAM, TW, CR, CW, LY, RX0, RX1, TX, TY, shade, on } = D;
@@ -14,7 +14,7 @@ const cvs = document.createElement('canvas');
 const gl = new T.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
 gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.autoClear = true;
 MAT.flag.map.anisotropy = 4;
-const scene = new T.Scene(), dyn = new Stage(scene); let fixed = new Stage(scene);
+const scene = new T.Scene(), dyn = new Stage(scene), still = new T.Group(); let fixed = new Stage(still); scene.add(still); gl.shadowMap.autoUpdate = false;
 const hemi = () => new T.HemisphereLight('#e4f0ff', '#8f7d5c', 1.55), sunL = () => new T.DirectionalLight('#ffeccc', 2.75);
 const sun = sunL(); scene.add(hemi(), sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.intensity = .82;
 const cam = new T.PerspectiveCamera(18, 1, 5, 260);
@@ -40,11 +40,21 @@ function proj(x, h, y) { v3.set(x, h, y).project(cam); return [(v3.x + 1) / 2 * 
 /* canvas fraction -> map point on the ground */
 const ray = new T.Vector3();
 function pick(u, v) { ray.set(u * 2 - 1, 1 - v * 2, .5).unproject(cam).sub(cam.position); const k = -cam.position.y / ray.y; return { x: cam.position.x + ray.x * k, y: cam.position.z + ray.z * k } }
-function resize(w, h, pr) { PR = pr; gl.setPixelRatio(pr); gl.setSize(w, h, false); W = w; H = h; frameCam() }
+function resize(w, h, pr) { base = pr; PR = pr = Math.min(pr, TIERS[tier][0]); gl.setPixelRatio(pr); gl.setSize(w, h, false); W = w; H = h; frameCam() }
 
 /* ================= the map ================= */
 const OX = 7, OZ = 6, GW = TX + OX * 2, GH = TY + OZ * 2, EDGE = .62; /* the painted ground reaches past the arena on every side */
-const groundMat = () => new T.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+/* scenery never moves, so its shadows are drawn once into a picture that the ground reads. Only things that move cost a shadow every frame */
+const BAKE = 32, baked = { value: null }, slant = { value: new T.Vector2() }, SHADE = .82;
+const bakeMat = new T.ShaderMaterial({ uniforms: { k: slant }, side: T.DoubleSide, vertexShader: 'uniform vec2 k;void main(){vec4 p=instanceMatrix*vec4(position,1.);p.xz-=p.y*k;p.y=0.;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' });
+function bakeShadows() {
+  if (!baked.value) baked.rt = new T.WebGLRenderTarget(GW * BAKE, GH * BAKE, { samples: 4, depthBuffer: false }), baked.value = baked.rt.texture;
+  const d = sun.position, t = sun.target.position; slant.value.set((d.x - t.x) / d.y, (d.z - t.z) / d.y);
+  const c = new T.OrthographicCamera(-GW / 2, GW / 2, GH / 2, -GH / 2, 1, 100), s = new T.Scene(); c.position.set(TX / 2, 50, TY / 2); c.up.set(0, 0, -1); c.lookAt(TX / 2, 0, TY / 2); c.updateMatrixWorld(true);
+  const off = [...fixed.b].filter(([k]) => k === 'psc_tuft' || k[0] === 's').map(([, q]) => q.mesh); for (const m of off) m.visible = false;
+  s.overrideMaterial = bakeMat; s.add(still); gl.setRenderTarget(baked.rt); gl.setClearColor('#000000', 0); gl.clear(); gl.render(s, c); gl.setRenderTarget(null); scene.add(still); for (const m of off) m.visible = true;
+}
+const groundMat = () => { const m = new T.MeshLambertMaterial(); m.onBeforeCompile = s => { s.uniforms.uB = baked; s.fragmentShader = 'uniform sampler2D uB;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\nreflectedLight.directDiffuse*=1.-${SHADE}*texture2D(uB,vMapUv).r;`) }; m.customProgramCacheKey = () => 'ecg'; return m };
 const water = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .22, metalness: .05 });
 water.onBeforeCompile = s => {
   s.uniforms.uT = uTime; s.vertexShader = 'varying vec3 wP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=(modelMatrix*vec4(position,1.)).xyz;');
@@ -84,7 +94,7 @@ function paintGround(eras) {
     for (const o of TW[sd]) { const r = o.k === 'hq' ? 2.35 : 1.75, e = eras[sd], col = { bc: '#d9c9a3', med: '#a89c86', nap: '#cdbb93', ww: '#7b6d54', mod: '#9b9a94' }[e]; g.fillStyle = shade(col, -.22); g.beginPath(); g.arc(o.x, o.y, r + .1, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(o.x, o.y, r, 0, 7); g.fill(); g.strokeStyle = shade(col, -.16); g.lineWidth = .035; for (let q = r - .35; q > .8; q -= .35) { g.beginPath(); g.arc(o.x, o.y, q, 0, 7); g.stroke(); for (let i = 0, n = Math.round(q * 9); i < n; i++) { const a = (i + (q * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(o.x + cos(a) * q, o.y + sin(a) * q); g.lineTo(o.x + cos(a) * (q + .35), o.y + sin(a) * (q + .35)); g.stroke() } } }
     g.restore();
   }
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy()); return t;
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(K < 22 ? 2 : 4, gl.capabilities.getMaxAnisotropy()); return t;
 }
 /* --- scenery models --- */
 const M = {
@@ -99,7 +109,7 @@ const M = {
   bush: () => { const b = new Build(); blob(b, 0, .2, 0, .3, '#4f8f40', 1); blob(b, .26, .16, .08, .22, '#5c9e4b', 2); blob(b, -.22, .15, .1, .22, '#468338', 3); return b.done(.4) },
   hedge: () => { const b = new Build(); for (let i = 0; i < 5; i++) blob(b, -.8 + i * .4, .24, (i % 2) * .06, .31, i % 2 ? '#4a8238' : '#568f42', i); return b.done(.5) },
   rock: () => { const b = new Build(); blob(b, 0, .12, 0, .26, '#a39c8c', 7, .7); blob(b, .24, .07, .1, .15, '#8f897a', 8, .7); return b.done(.3) },
-  tuft: () => { const b = new Build(); for (let i = 0; i < 6; i++) { const a = i * 1.05, r = .07; b.add(new T.CylinderGeometry(.002, .022, .2 + (i % 3) * .05, 3), '#ffffff', cos(a) * r, .1, sin(a) * r, { rz: -cos(a) * .4, rx: sin(a) * .4 }) } return b.done(.22) },
+  tuft: () => { const b = new Build(); for (let i = 0; i < 6; i++) { const a = i * 1.05, r = .07; b.add(new T.CylinderGeometry(.002, .022, .2 + (i % 3) * .05, 3, 1, true), '#ffffff', cos(a) * r, .1, sin(a) * r, { rz: -cos(a) * .4, rx: sin(a) * .4 }) } return b.done(.22) },
   flower: () => { const b = new Build(); for (const [x, z, h] of [[0, 0, .2], [.13, .06, .15], [-.08, .12, .17]]) { b.cyl(x, h / 2, z, .01, .012, h, '#4f8a3e', { seg: 4 }); b.sph(x, h, z, .045, '#ffffff', { seg: 6, vs: 4, sy: .7 }); b.sph(x, h + .025, z, .02, '#f2c94c', { seg: 5, vs: 4 }) } return b.done(0) },
   column: () => { const b = new Build(), c = '#e9e0cc'; b.box(0, .06, 0, .5, .12, .5, c, { r: .02 }); b.cyl(0, .5, 0, .15, .17, .8, c, { seg: 10 }); b.add(new T.CylinderGeometry(.15, .15, .7, 10), c, .55, .15, .2, { rz: PI / 2, ry: .4 }); b.box(.98, .12, .02, .3, .2, .3, c, { r: .02, ry: .5 }); return b.done(.5) },
   hay: () => { const b = new Build(); b.cyl(0, .3, 0, .3, .3, .5, '#dcb95c', { rx: PI / 2, seg: 16 }); for (const r of [.1, .2]) b.tor(0, .3, .25, r, .012, PI * 2, '#b8933c'); b.tor(0, .3, 0, .3, .015, PI * 2, '#b8933c'); return b.done(.4) },
@@ -117,7 +127,7 @@ const M = {
   e_ww: () => { const b = new Build(); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) b.box(-.25 + i * .5 + j * .22, .09 + j * .16, 0, .48, .18, .28, j ? '#b9a777' : '#a99768', { r: .08 }); return b.done(.3) },
   e_mod: () => { const b = new Build(); b.plate([[-.18, 0], [.18, 0], [.08, .18], [.06, .42], [-.06, .42], [-.08, .18]], .94, '#c6c4bb', 0, 0, 0); b.box(0, .3, .085, .5, .07, .01, '#d8a93a', { r: .003 }); b.box(0, .3, -.085, .5, .07, .01, '#d8a93a', { r: .003 }); return b.done(.35) }
 };
-const prop = (st, k, x, z, ry = 0, s = 1, tint = [1, 1, 1], y = 0) => st.put('sc_' + k, model('sc_' + k, M[k]), 's', at(null, x, y, z, ry, 0, 0, s), ...tint);
+const prop = (st, k, x, z, ry = 0, s = 1, tint = [1, 1, 1], y = 0) => st.put('sc_' + k, model('sc_' + k, M[k]), st === fixed ? 'p' : 's', at(null, x, y, z, ry, 0, 0, s), ...tint);
 const SCEN = {
   bc: { far: ['cypress', 'olive', 'cypress', 'olive', 'column'], near: ['rock', 'tuft', 'tuft', 'column'], tuft: '#a9a550' }, med: { far: ['oak', 'pine', 'oak', 'pine'], near: ['rock', 'flower', 'bush', 'flower'], tuft: '#6fae4e' },
   nap: { far: ['round', 'oak', 'hay', 'round', 'hedge'], near: ['flower', 'hay', 'bush', 'flower'], tuft: '#8fb85c' }, ww: { far: ['dead', 'pine', 'dead', 'crates', 'pine'], near: ['crater', 'wire', 'hedgehog', 'rock'], tuft: '#7b8450' }, mod: { far: ['palm', 'shrub', 'palm', 'drums', 'crates'], near: ['shrub', 'rock', 'shrub', 'drums'], tuft: '#b3a566' }
@@ -135,8 +145,9 @@ function bridge(st, era, s, cy) {
 const arch = x => x > 14.5 && x < 17.5 ? .05 + .2 * sin((x - 14.5) / 3 * PI) : .0;
 const floor = (x, y) => Math.abs(y - (Math.abs(y - CR[0]) < Math.abs(y - CR[1]) ? CR[0] : CR[1])) < CW + .2 ? arch(x) : 0;
 function buildMap(eras) {
-  for (const o of land) { scene.remove(o); o.geometry.dispose(); if (o.material !== water) { o.material.map?.dispose(); o.material.dispose() } } land = []; for (const q of fixed.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } fixed = new Stage(scene); fixed.begin(); mills = [];
-  const add = (geo, mat, rec = true) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; scene.add(m); land.push(m); return m }, tex = paintGround(eras);
+  for (const o of land) { scene.remove(o); o.geometry.dispose(); if (o.material !== water) { o.material.map?.dispose(); o.material.dispose() } } land = []; for (const q of fixed.b.values()) { still.remove(q.mesh); q.mesh.dispose() } fixed = new Stage(still); fixed.begin(); mills = [];
+  /* drawn after everything that stands on it, so hidden ground costs nothing */
+  const add = (geo, mat, rec = true, order = 1) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; m.renderOrder = order; scene.add(m); land.push(m); return m }, tex = paintGround(eras);
   /* two banks of ground with a river cut between them; the bank edge wanders */
   const wob = (z, s) => 1.12 + .13 * sin(z * 1.1 + s * 2) + .07 * sin(z * 2.7 + s), mat = groundMat(); mat.map = tex;
   for (let s = 0; s < 2; s++) {
@@ -144,10 +155,10 @@ function buildMap(eras) {
     for (let i = 0; i <= N; i++) { const z = -OZ + i / N * GH, e = 16 + (s ? 1 : -1) * (wob(z, s) + .16); P.push(far, 0, z, e, 0, z); for (const x of [far, e]) U.push((x + OX) / GW, 1 - (z + OZ) / GH); if (i) { const a = i * 2; s ? I.push(a, a - 1, a + 1, a, a - 2, a - 1) : I.push(a, a + 1, a - 1, a, a - 1, a - 2) } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I); const m = add(g, mat); m.material.side = T.DoubleSide;
     for (let i = 0; i < N * 2; i++) { const z = -OZ + i / N / 2 * GH, z2 = -OZ + (i + 1) / N / 2 * GH, d = s ? 1 : -1, row = z => { const w = wob(z, s); return [[16 + d * (w + .34), .012, z], [16 + d * (w + .1), -.02, z], [16 + d * (w - .22), -.5, z]] }, a = row(s ? z2 : z), b = row(s ? z : z2); for (let k = 0; k < 2; k++) for (const [q, c] of [[a[k], k ? c0 : c0], [b[k], c0], [b[k + 1], k ? c1 : c0], [a[k], c0], [b[k + 1], k ? c1 : c0], [a[k + 1], k ? c1 : c0]]) { bank.push(...q); bc.push(c.r, c.g, c.b); bn.push(-d * (k ? .6 : .15), k ? .8 : 1, 0) } }
-    const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bank, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(bn, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(bc, 3)); add(bg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
+    const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bank, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(bn, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(bc, 3)); add(bg, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
   }
   const w = new T.PlaneGeometry(3.2, GH); w.rotateX(-PI / 2); w.translate(16, -.26, TY / 2); add(w, water);
-  for (let s = 0; s < 2; s++) { const p = new T.PlaneGeometry(60, 120); p.rotateX(-PI / 2); p.translate(s ? 47.6 : -15.6, -.04, TY / 2); add(p, new T.MeshStandardMaterial({ color: shade(THEME[eras[s]].g[1], -.12), roughness: 1 })) }
+  for (let s = 0; s < 2; s++) { const p = new T.PlaneGeometry(60, 120); p.rotateX(-PI / 2); p.translate(s ? 47.6 : -15.6, -.04, TY / 2); add(p, new T.MeshLambertMaterial({ color: shade(THEME[eras[s]].g[1], -.12) }), false, 2) }
   for (const cy of CR) for (let s = 0; s < 2; s++) bridge(fixed, eras[s], s, cy);
   for (let s = 0; s < 2; s++) {
     const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), x0 = s ? 17.6 : 0, hx = s ? TX - 2.6 : 2.6, X = q => s ? TX - q : q;
@@ -160,15 +171,17 @@ function buildMap(eras) {
     for (let i = 0; i < 46; i++) { const x = X(-5 + R() * 18.5), z = i % 2 ? -1.4 - R() * 3.8 : TY + 1.5 + R() * 3.6; out(x, z, i) } for (let i = 0; i < 34; i++) out(X(-1.5 - R() * 4.5), -3 + R() * 24, i);
     if (e === 'nap') for (const [x, z] of [[X(8.5), -2], [X(-2.6), 3.2]]) { prop(fixed, 'mill', x, z, vert ? PI : -PI / 2, 1.05); mills.push([x, z]) }
   }
-  fixed.end();
+  fixed.end(); bakeShadows();
 }
 
 /* ================= particles ================= */
 let P = [], DEC = [], DEAD = []; const col = {}, rgb = h => col[h] || (col[h] = (c => [c.r, c.g, c.b])(new T.Color(h)));
-const ball = () => model('fxb', () => { const b = new Build(); b.add(new T.IcosahedronGeometry(1, 2), '#ffffff'); return b.done(0) }), puffG = () => model('fxp', () => { const b = new Build(); blob(b, 0, 0, 0, 1, '#ffffff', 3); return b.done(0) }), bit = () => model('fxd', () => { const b = new Build(); b.box(0, 0, 0, 1.6, 1.1, 1.3, '#ffffff', { r: .2 }); return b.done(0) }), disc = () => model('fxc', () => { const g = new T.CircleGeometry(1, 40); g.rotateX(-PI / 2); return g }), sq = () => model('fxq', () => { const g = new T.PlaneGeometry(1, 1); g.rotateX(-PI / 2); return g }), softG = () => model('fxs', () => { const g = new T.PlaneGeometry(2, 2); g.rotateX(-PI / 2); return g });
+const ball = () => model('fxb', () => { const b = new Build(); b.add(new T.IcosahedronGeometry(1, 2), '#ffffff'); return b.done(0) }), puffG = () => model('fxp', () => { const b = new Build(); blob(b, 0, 0, 0, 1, '#ffffff', 3); return b.done(0) }), bit = () => model('fxd', () => { const b = new Build(); b.box(0, 0, 0, 1.6, 1.1, 1.3, '#ffffff', { r: .001 }); return b.done(0) }), disc = () => model('fxc', () => { const g = new T.CircleGeometry(1, 40); g.rotateX(-PI / 2); return g }), sq = () => model('fxq', () => { const g = new T.PlaneGeometry(1, 1); g.rotateX(-PI / 2); return g }), softG = () => model('fxs', () => { const g = new T.PlaneGeometry(2, 2); g.rotateX(-PI / 2); return g });
 const ringG = k => model('rg' + k, () => { const g = new T.RingGeometry(1 - k / 100, 1, 44); g.rotateX(-PI / 2); return g });
 function ring(st, x, h, y, r, w, c, a = 1) { const k = clamp(Math.round(w / r * 50) * 2, 2, 60); st.put('rg' + k, ringG(k), 'ring', at(null, x, h, y, 0, 0, 0, r), ...rgb(c), a) }
-function push(p) { p.m = p.t; P.push(p); if (P.length > 900) P.splice(0, P.length - 900) }
+/* smoke is see-through and piles up, which is the slowest thing to draw: the thicker it already is, the less is added */
+let puffs = 0;
+function push(p) { if (p.k === 'puff') { if (puffs > 60 && rnd() < (puffs - 60) / 110) return; puffs++ } p.m = p.t; P.push(p); if (P.length > 900) P.splice(0, P.length - 900) }
 const j = k => (rnd() - .5) * k;
 const smoke = (x, h, y, r, c, o = {}) => push({ k: 'puff', x, h, y, vx: j(.5), vh: .35 + rnd() * .3, vy: j(.5), r, g: .5, t: .8 + rnd() * .5, c: rgb(c), a: .5, q: rnd() * 6, ...o });
 const fire = (x, h, y, r, o = {}) => push({ k: 'fire', x, h, y, vx: j(1.2), vh: .8 + rnd(), vy: j(1.2), r, t: .28 + rnd() * .22, ...o });
@@ -236,7 +249,7 @@ function intercept(d, p) { const h0 = 1.1, h1 = 4; for (let k = 0; k <= 16; k++)
 function tick(dt) {
   if (!dt) return; shake *= Math.pow(.002, dt);
   for (const p of P) { p.t -= dt; p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; p.h += (p.vh || 0) * dt; if (p.k === 'deb') { p.vh -= 12 * dt; p.q += (p.s || 0) * dt; if (p.h < p.r) { p.h = p.r; p.vh *= -.3; p.vx *= .5; p.vy *= .5; p.s *= .5 } } else if (p.k === 'puff') { p.r += p.g * dt; const f = Math.pow(.25, dt); p.vx *= f; p.vy *= f; p.vh *= Math.pow(.6, dt) } else if (p.k === 'spark') p.vh -= 6 * dt; else if (p.k === 'snow' && p.h < .03) p.t = 0 }
-  P = P.filter(p => p.t > 0); for (const d of DEC) d.t -= dt; DEC = DEC.filter(d => d.t > 0); for (const d of DEAD) d.t -= dt; DEAD = DEAD.filter(d => d.t > 0);
+  P = P.filter(p => p.t > 0); puffs = 0; for (const p of P) if (p.k === 'puff') puffs++; for (const d of DEC) d.t -= dt; DEC = DEC.filter(d => d.t > 0); for (const d of DEAD) d.t -= dt; DEAD = DEAD.filter(d => d.t > 0);
 }
 function drawFx(st) {
   for (const p of P) {
@@ -248,7 +261,7 @@ function drawFx(st) {
       case 'flash': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (1.25 - q * .5)), 1, .93, .66, q * .6); break;
       case 'spark': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (.4 + .6 * q)), ...p.c); break;
       case 'snow': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r), 1, 1, 1, .9); break;
-      case 'deb': st.put('fxd', bit(), 's', at(null, p.x, p.h, p.y, p.q, p.q, 0, p.r * Math.min(1, q * 3)), ...p.c); break;
+      case 'deb': st.put('fxd', bit(), 'p', at(null, p.x, p.h, p.y, p.q, p.q, 0, p.r * Math.min(1, q * 3)), ...p.c); break;
       case 'ring': { const r = p.r * (1.1 - q * .55); st.put('rg' + 20, ringG(20), 'ring', at(null, p.x, p.h + floor(p.x, p.y), p.y, 0, 0, 0, r), ...p.c, q); break }
       case 'imp': st.put('imp', starG(), 'ring', facing(p.x, p.h, p.y, p.r * (1.15 - q * .45), p.q), ...p.c, Math.min(1, q * 2)); break;
       case 'stick': { const t = byId.get(p.id); if (t) { p.x = t.x + p.ox; p.y = t.y + p.oy } if (p.pk !== 'star' || t) st.put('sh' + p.pk, shotGeo(p.pk), 's', at(null, p.x, p.h, p.y, p.q, -.18, 0, p.s * Math.min(1, q * 4))); break }
@@ -375,14 +388,34 @@ function status(st, e, S, dt) {
 function works(st, e, h) { ring(st, e.x, .06, e.y, e.r + .35, .09, '#ffd166', .9); for (let i = 0; i < 3; i++) { const a = uTime.value * 2.4 + i * 2.1, q = e.r + .35; st.put('fxb', ball(), 'glow', at(null, e.x + cos(a) * q, h, e.y + sin(a) * q, 0, 0, 0, .1), 1, .82, .4) } }
 
 /* ================= one frame ================= */
-let last = new Map(), lastM = null, prevT = 0, slow = 0, frames = 0;
+let last = new Map(), lastM = null;
+/* The first time a model or effect is shown the graphics chip has to load it, which would stutter mid battle. So everything both decks can bring is loaded in the first frame, far below the map */
+let fresh = false, light = false, nogo = { c: null, t: 0, l: [] }, shTick = 0;
+function warm(m) {
+  const Y = -400, put = (k, g, mat) => dyn.put(k, g, mat, at(null, 0, Y, 0), 1, 1, 1, 1);
+  for (const s of [0, 1]) for (const id of m.p[s].q) { const f = m.p[s].f, c = CARD(f, id); if (c.t === 'spell') continue; const e = { x: -300, y: -300, r: c.r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c: c.id, id: 1, hp: 1, mhp: 1, dep: 0, k: c.t === 'bldg' ? 'b' : 't' }; if (id.includes(':')) e.c = id; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) }
+  for (const k in SHOT) put('sh' + k, shotGeo(k), 's'); for (const k of [2, 4, 6, 8, 10, 12, 20]) put('rg' + k, ringG(k), 'ring');
+  put('fxp', puffG(), 'puff'); put('fxb', ball(), 'glow'); put('fxb', ball(), 'bub'); put('fxd', bit(), 'p'); put('fxc', disc(), 'disc'); put('fxq', sq(), 'disc'); put('fxs', softG(), 'soft'); put('slash', crescent(), 'ring'); put('imp', starG(), 'ring'); put('tail', tail(), 'glow');
+}
+/* Keeping it smooth: each step is lighter than the one before. [picture sharpness, redraw shadows every n frames, 0 = no shadows] */
+const TIERS = [[2, 1], [1.6, 1], [1.35, 1], [1.35, 2], [1.1, 2], [1, 2], [1, 0]], QK = 'ec-quality';
+let tier = 0, base = 1, paceN = 0, paceT = 0, skip = 0, trial = null, locked = false;
+try { const q = JSON.parse(localStorage.getItem(QK)); if (q && Date.now() - q.t < 864e5) tier = clamp(q.l | 0, 0, TIERS.length - 1) } catch { }
+const same = (a, b) => Math.min(base, TIERS[a][0]) === Math.min(base, TIERS[b][0]) && TIERS[a][1] === TIERS[b][1];
+function setTier(l) { tier = l; sun.castShadow = TIERS[l][1] > 0; resize(W, H, base); skip = 12; paceN = paceT = 0; try { localStorage.setItem(QK, JSON.stringify({ l, t: Date.now() })) } catch { } }
+/* real: seconds since the last picture. Below about 50 a second it steps down until it is smooth. If even the lightest step is no faster, the drawing is not what holds it back (a phone saving power shows 30 a second whatever we do), so the good picture comes back */
+function pace(real) {
+  if (!api.adapt || locked || real > .25) return; if (skip > 0) { skip--; return } paceN++; paceT += real; if (paceN < 45) return; const avg = paceT / paceN; paceN = paceT = 0;
+  if (avg < .0202) { trial = null; return } let n = tier + 1; while (n < TIERS.length && same(n, tier)) n++; if (avg > .034 && n < TIERS.length - 2) n++;
+  if (!trial) trial = { from: tier, avg }; if (n < TIERS.length) setTier(n); else { locked = true; if (avg > trial.avg * .88) setTier(trial.from) }
+}
 function rubble(st, r) {
   const cols = { bc: ['#dccfae', '#b5a98a'], med: ['#bdb6a8', '#928b7e'], nap: ['#d2c39a', '#a99a74'], ww: ['#a2a398', '#77786f'], mod: ['#d4d1c6', '#a6a49b'] }[r.era], k = 'rub' + r.era + (r.r > 1.6 ? 1 : 0);
   st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y)); if (rnd() < .03) smoke(r.x + j(1), .4, r.y + j(1), .2, '#6f6a63', { t: 2, vh: .6, a: .35 });
 }
 function draw(S, sc, hover, dt) {
   const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = [D.eraOf(0), D.eraOf(1)], key = eras + '|' + vert; if (key !== mapKey) { mapKey = key; buildMap(eras) } setFlagYaw(vert ? -PI / 2 : 0);
-  if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; for (const q of dyn.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } dyn.b.clear() }
+  if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; for (const q of dyn.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } dyn.b.clear(); fresh = true; light = K < 22 } setLite(light);
   byId = new Map(); for (const e of m.ents) byId.set(e.id, e);
   /* anything that vanished with no health left falls over, burns or collapses */
   for (const [id, e] of last) if (!byId.has(id) && e.hp <= 0) {
@@ -392,7 +425,10 @@ function draw(S, sc, hover, dt) {
   }
   last = byId;
   dyn.begin(); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));
-  if (sc && sc.t !== 'spell') for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) dyn.put('fxq', sq(), 'disc', at(null, x + .5, .03, y + .5), .95, .2, .22, .62);
+  if (fresh) warm(m); if (sc && sc.t !== 'spell') { /* where the picked card may not go: worked out four times a second, not every frame */
+    if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
+    for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
+  }
   for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p);
   for (const e of m.ents) { if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; tower(dyn, e, eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
   for (const d of DEAD) unit(dyn, d.e, 0, { fall: 1 - d.t / d.m }); for (const p of m.shots) if (!(p.wait > 0)) drawShot(dyn, p, dt);
@@ -407,18 +443,16 @@ function draw(S, sc, hover, dt) {
       const rd = n > 1 ? .3 + .12 * n : 0; for (let k = 0; k < n; k++) { const a = k / n * PI * 2 + .4; unit(dyn, { x: hover.x + cos(a) * rd, y: hover.y + sin(a) * rd, r: sc.r || (sc.t === 'bldg' ? .9 : .35), walk: 0, atkT: 0, hd: 0, aim: 0, s: 0, f: sc.f || f, c: sc.id, id: -1 - k, hp: 1, mhp: 1, dep: 0, flash: 0, k: sc.t === 'bldg' ? 'b' : 't' }, 1, { ghost: 1, ok }) }
     }
   }
-  drawFx(dyn); dyn.end();
+  drawFx(dyn); dyn.end(); fresh = false; setLite(false);
   cam.position.copy(camPos); if (shake > .004 && !calm && dt) { cam.position.x += j(shake); cam.position.z += j(shake); cam.position.y += j(shake) } cam.updateMatrixWorld(true);
-  gl.setViewport(0, 0, W, H); gl.setScissorTest(false); scene.background = null; gl.setClearColor(shade(THEME[eras[1]].g[1], -.12), 1); gl.render(scene, cam); cam.position.copy(camPos); cam.updateMatrixWorld(true);
-  /* keep it smooth: on a struggling device drop the resolution, then the shadows */
-  const real = now - prevT; prevT = now; if (dt && real < .5 && ++frames > 60) { slow = lerp(slow, real, .03); if (slow > .036 && api.adapt) { frames = 0; slow = .016; if (PR > 1.01) resize(W, H, Math.max(1, PR * .75)); else if (sun.castShadow) { sun.castShadow = false } } }
+  gl.setViewport(0, 0, W, H); gl.setScissorTest(false); scene.background = null; gl.setClearColor(shade(THEME[eras[1]].g[1], -.12), 1); const every = TIERS[tier][1]; if (every && ++shTick % every === 0) gl.shadowMap.needsUpdate = true; gl.render(scene, cam); cam.position.copy(camPos); cam.updateMatrixWorld(true);
 }
 
 /* ================= card pictures and army portraits ================= */
 const aScene = new T.Scene(), aSt = new Stage(aScene), aSun = sunL(), aCam = new T.PerspectiveCamera(20, 1, .5, 60), cache = new Map(); aSun.castShadow = true; aSun.shadow.mapSize.set(1024, 1024); aSun.shadow.normalBias = .02; aScene.add(hemi(), aSun, aSun.target);
 function shoot(w, h, bg, eye, look, fov, span) {
   aCam.fov = fov; aCam.aspect = w / h; aCam.position.set(...eye); aCam.lookAt(...look); aCam.updateProjectionMatrix(); aSun.target.position.set(...look); aSun.position.set(look[0] - 4, 9, look[2] + 6); const c = aSun.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 30; c.updateProjectionMatrix();
-  aSt.end(); const pw = W, ph = H, pr = PR, grow = W * PR < w || H * PR < h; gl.setPixelRatio(1); if (grow) gl.setSize(w, h, false); gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.setScissorTest(true); gl.setClearColor(bg || '#000000', bg ? 1 : 0); gl.render(aScene, aCam); gl.setScissorTest(false);
+  aSt.end(); const pw = W, ph = H, pr = PR, grow = W * PR < w || H * PR < h; gl.setPixelRatio(1); if (grow) gl.setSize(w, h, false); gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.setScissorTest(true); gl.setClearColor(bg || '#000000', bg ? 1 : 0); gl.shadowMap.needsUpdate = true; gl.render(aScene, aCam); gl.setScissorTest(false);
   const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cvs, 0, cvs.height - h, w, h, 0, 0, w, h); gl.setPixelRatio(pr); if (grow) gl.setSize(pw, ph, false); return o;
 }
 const ground = (key, fn) => aSt.put(key, model(key, fn), 's', at(null, 0, 0, 0));
@@ -449,7 +483,7 @@ function spellShot(v, era, s) {
 }
 
 const api = {
-  canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, slow })
+  canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
 };
 return api;
 };

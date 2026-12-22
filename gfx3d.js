@@ -10,6 +10,8 @@ const PI = Math.PI, sin = Math.sin, cos = Math.cos, rnd = Math.random, clamp = (
 
 /* ================= model builder ================= */
 const _c = new T.Color(), _v = new T.Vector3(), _up = new T.Vector3(0, 1, 0), _q = new T.Quaternion(), _m = new T.Matrix4(), _e = new T.Euler(), _s = new T.Vector3();
+/* On a phone a soldier is about 40 pixels tall, so there the battle uses lighter models. Card pictures and big screens keep the full ones */
+let lite = false; const fewer = (n, k, m) => lite ? Math.max(m, Math.round(n * k)) : n;
 class Build {
   constructor() { this.p = []; this.n = []; this.c = [] }
   add(g, col, x = 0, y = 0, z = 0, o = {}) {
@@ -22,15 +24,15 @@ class Build {
     g.dispose(); return this;
   }
   /* rounded box centred on x,y,z: length (x), height (y), width (z) */
-  box(x, y, z, l, h, w, col, o = {}) { const r = Math.min(o.r ?? .04, l / 2.05, h / 2.05, w / 2.05); return this.add(r < .021 || r * 2 < .05 ? new T.BoxGeometry(l, h, w) : new T.RoundedBoxGeometry(l, h, w, r > .09 ? 2 : 1, r), col, x, y, z, o) }
-  cyl(x, y, z, rt, rb, h, col, o = {}) { return this.add(new T.CylinderGeometry(rt, rb, h, o.seg || (Math.max(rt, rb) < .1 ? 7 : 13)), col, x, y, z, o) }
-  sph(x, y, z, r, col, o = {}) { return this.add(new T.SphereGeometry(r, o.seg || (r < .07 ? 6 : r < .3 ? 11 : 16), o.vs || (r < .07 ? 4 : r < .3 ? 8 : 11), 0, PI * 2, 0, o.half ? PI * (o.half === true ? .5 : o.half) : PI), col, x, y, z, o) }
-  tor(x, y, z, R, r, arc, col, o = {}) { return this.add(new T.TorusGeometry(R, r, r < .03 ? 4 : 6, o.seg || 14, arc), col, x, y, z, o) }
+  box(x, y, z, l, h, w, col, o = {}) { const r = Math.min(o.r ?? .04, l / 2.05, h / 2.05, w / 2.05); return this.add(r < .021 || r * 2 < .05 || lite && r < .075 ? new T.BoxGeometry(l, h, w) : new T.RoundedBoxGeometry(l, h, w, r > .09 && !lite ? 2 : 1, r), col, x, y, z, o) }
+  cyl(x, y, z, rt, rb, h, col, o = {}) { return this.add(new T.CylinderGeometry(rt, rb, h, fewer(o.seg || (Math.max(rt, rb) < .1 ? 7 : 13), .65, Math.min(o.seg || 5, 5))), col, x, y, z, o) }
+  sph(x, y, z, r, col, o = {}) { return this.add(new T.SphereGeometry(r, fewer(o.seg || (r < .07 ? 6 : r < .3 ? 11 : 16), .72, 5), fewer(o.vs || (r < .07 ? 4 : r < .3 ? 8 : 11), .64, 3), 0, PI * 2, 0, o.half ? PI * (o.half === true ? .5 : o.half) : PI), col, x, y, z, o) }
+  tor(x, y, z, R, r, arc, col, o = {}) { return this.add(new T.TorusGeometry(R, r, r < .03 ? lite ? 3 : 4 : fewer(6, .7, 4), fewer(o.seg || 14, .7, 7), arc), col, x, y, z, o) }
   /* revolve [[radius,height],...] round the vertical axis */
-  lathe(x, y, z, pts, col, o = {}) { return this.add(new T.LatheGeometry(pts.map(p => new T.Vector2(Math.max(p[0], .0005), p[1])), o.seg || 18), col, x, y, z, o) }
+  lathe(x, y, z, pts, col, o = {}) { return this.add(new T.LatheGeometry(pts.map(p => new T.Vector2(Math.max(p[0], .0005), p[1])), fewer(o.seg || 18, .65, 8)), col, x, y, z, o) }
   /* round bar between two points */
   tube(a, b, r, col, r2) {
-    const d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), g = new T.CylinderGeometry(r2 ?? r, r, L, r < .03 ? 5 : 8);
+    const d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), g = new T.CylinderGeometry(r2 ?? r, r, L, r < .03 ? lite ? 3 : 5 : lite ? 5 : 8);
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(_up, d.normalize()));
     return this.add(g, col, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
   }
@@ -51,8 +53,8 @@ class Build {
 function blob(b, x, y, z, r, col, seed = 1, sy = .9) {
   const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = r * (1 + .13 * sin(X * 5.1 + seed * 3) + .1 * sin(Y * 6.3 + seed) + .1 * sin(Z * 5.7 + seed * 2)); p.setXYZ(i, X * k, Y * k * sy, Z * k) } g.computeVertexNormals(); return b.add(g, col, x, y, z);
 }
-const LIB = new Map();
-const model = (key, fn) => { let g = LIB.get(key); if (!g) { g = fn(); LIB.set(key, g) } return g };
+const FULL = new Map(), LITE = new Map(), setLite = v => { lite = v };
+const model = (key, fn) => { const lib = lite ? LITE : FULL; let g = lib.get(key); if (!g) { g = fn(); lib.set(key, g) } return g };
 
 /* ================= materials ================= */
 const uTime = { value: 0 };
@@ -61,14 +63,16 @@ function solid(o = {}) {
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rimL=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);outgoingLight+=rimL*(.10+.55*diffuseColor.rgb);\n#include <opaque_fragment>') };
   return m;
 }
+/* scenery: the same look from a cheaper material */
+const plain = () => { const m = new T.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rimL=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);outgoingLight+=rimL*(.10+.55*diffuseColor.rgb);\n#include <opaque_fragment>') }; m.customProgramCacheKey = () => 'ecp'; return m };
 const flagTex = (() => {
   const c = document.createElement('canvas'); c.width = 640; c.height = 512; const g = c.getContext('2d'), k = Object.keys(F);
   k.forEach((f, i) => D.paintFlag(g, f, (i % 5) * 128, (i / 5 | 0) * 128, 128, 86)); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 })();
 const MAT = {
-  s: solid(), g1: solid({ transparent: true }), g2: solid({ transparent: true, opacity: .5 }),
+  s: solid(), p: plain(), g1: solid({ transparent: true }), g2: solid({ transparent: true, opacity: .5 }),
   glow: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, depthWrite: false }), bub: new T.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false }),
-  puff: new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, transparent: true, depthWrite: false }),
+  puff: new T.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
   ring: new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   disc: new T.MeshBasicMaterial({ transparent: true, opacity: .36, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
   soft: new T.MeshBasicMaterial({
@@ -88,17 +92,18 @@ for (const k in FADE) {
   }; m.customProgramCacheKey = () => 'ec' + k;
 }
 MAT.s.customProgramCacheKey = () => 'ecs'; MAT.flag.customProgramCacheKey = () => 'ecf';
-const NOSHADOW = { bub: 1,  glow: 1, puff: 1, ring: 1, disc: 1, soft: 1, g1: 1, g2: 1 };
+const NOSHADOW = { p: 1, bub: 1, glow: 1, puff: 1, ring: 1, disc: 1, soft: 1, g1: 1, g2: 1 };
 
 /* ================= instanced batches ================= */
+const send = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true };
 class Stage {
   constructor(scene) { this.scene = scene || new T.Scene(); this.b = new Map() }
   put(key, geo, mat, m, r = 1, g = 1, b = 1, a = 1) {
     const id = mat + key; let q = this.b.get(id);
     if (!q || q.n >= q.cap) {
-      const cap = q ? q.cap * 2 : 8; let own = geo; if (FADE[mat]) { own = new T.BufferGeometry(); for (const k in geo.attributes) if (k !== 'aA') own.setAttribute(k, geo.attributes[k]); if (geo.index) own.setIndex(geo.index); own.setAttribute('aA', new T.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1).setUsage(T.DynamicDrawUsage)) }
+      const cap = q ? q.cap * 2 : 16; let own = geo; if (FADE[mat]) { own = new T.BufferGeometry(); for (const k in geo.attributes) if (k !== 'aA') own.setAttribute(k, geo.attributes[k]); if (geo.index) own.setIndex(geo.index); own.setAttribute('aA', new T.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1).setUsage(T.DynamicDrawUsage)) }
       const mesh = new T.InstancedMesh(own, MAT[mat], cap); mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
-      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.instanceColor.setUsage(T.DynamicDrawUsage); mesh.frustumCulled = false; mesh.castShadow = !NOSHADOW[mat] && key !== 'sc_tuft'; mesh.receiveShadow = mat === 's';
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.instanceColor.setUsage(T.DynamicDrawUsage); mesh.frustumCulled = false; mesh.castShadow = !NOSHADOW[mat]; mesh.receiveShadow = mat === 's';
       mesh.renderOrder = mat === 'disc' || mat === 'soft' ? 1 : mat === 'ring' ? 2 : mat === 'puff' ? 4 : mat === 'bub' ? 5 : mat === 'glow' ? 4 : mat[0] === 'g' ? 3 : 0;
       if (q) { mesh.instanceMatrix.array.set(q.mesh.instanceMatrix.array); mesh.instanceColor.array.set(q.mesh.instanceColor.array); if (FADE[mat]) own.attributes.aA.array.set(q.mesh.geometry.attributes.aA.array); this.scene.remove(q.mesh); q.mesh.dispose() }
       q = { mesh, cap, n: q ? q.n : 0, a: FADE[mat] ? own.attributes.aA : null }; this.b.set(id, q); this.scene.add(mesh);
@@ -106,7 +111,8 @@ class Stage {
     m.toArray(q.mesh.instanceMatrix.array, q.n * 16); const c = q.mesh.instanceColor.array, i = q.n * 3; c[i] = r; c[i + 1] = g; c[i + 2] = b; if (q.a) q.a.array[q.n] = a; q.n++;
   }
   begin() { for (const q of this.b.values()) q.n = 0; pool = 0 }
-  end() { for (const q of this.b.values()) { q.mesh.count = q.n; q.mesh.visible = q.n > 0; q.mesh.instanceMatrix.needsUpdate = true; q.mesh.instanceColor.needsUpdate = true; if (q.a) q.a.needsUpdate = true } }
+  /* only what is on screen this frame is sent to the graphics chip */
+  end() { for (const q of this.b.values()) { q.mesh.count = q.n; q.mesh.visible = q.n > 0; if (!q.n) continue; send(q.mesh.instanceMatrix, q.n * 16); send(q.mesh.instanceColor, q.n * 3); if (q.a) send(q.a, q.n) } }
 }
 /* scratch matrices, reused each frame */
 const POOL = []; let pool = 0;
@@ -228,7 +234,7 @@ function torso(b, f, L, P, rider) {
   if (!TWOHAND[L.w] && L.w) { const g = [.17, .56, -.23]; b.tube([0, .72, -.22], [.03, .6, -.29], .074, cl); b.tube([.03, .6, -.29], g, .062, cl); b.sph(g[0], g[1], g[2], .065, P.sk, { seg: 8, vs: 6 }) }
   if (L.wall === 2) shieldOn(b, L.sh, P, nc, .36, .6, 0, 1.45); else shieldOn(b, L.sh, P, nc, .27, L.wall ? .56 : .6, -.17, L.wall ? 1.22 : 1);
 }
-const lkey = (f, L) => f + (L.clay ? 'c' : '') + [L.h, L.w, L.sh, L.cl, L.plume, L.cloak, L.pack, L.vest, L.charges, L.kilt, L.tanks, L.wall, L.surcoat, L.hero, L.sashimono].join();
+const keys = new WeakMap(), lkey = (f, L) => { let o = keys.get(L); if (!o) keys.set(L, o = {}); return o[f] || (o[f] = lookKey(f, L)) }, lookKey = (f, L) => f + (L.clay ? 'c' : '') + [L.h, L.w, L.sh, L.cl, L.plume, L.cloak, L.pack, L.vest, L.charges, L.kilt, L.tanks, L.wall, L.surcoat, L.hero, L.sashimono].join();
 const MOVE = {};
 function man(st, base, f, L, e, tint, mat = 's', o = {}) {
   const P = L.clay ? CLAY : PAL[f], k = lkey(f, L), an = pose(e), p = an.p, w = sin(e.walk || 0), mv = o.still ? 0 : 1, empty = EMPTIES[L.w] && !an.loaded;
@@ -449,6 +455,6 @@ function tower(st, e, era, aim, tint, tm) {
 /* the rest (camera, map, effects, frame loop, card pictures) is in gfx3d-scene.js; it extends this same closure through `kit` */
 let flagYaw = 0;
 const yawOf = m => Math.atan2(-m.elements[2], m.elements[0]);
-const kit = { T, D, Build, Stage, model, MAT, uTime, at, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
+const kit = { T, D, setLite, Build, Stage, model, MAT, uTime, at, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
 return window.EraScene(kit);
 };

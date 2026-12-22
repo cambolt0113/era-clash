@@ -38,11 +38,20 @@ The match is drawn in 3D by default. The Settings page has a Graphics option to 
 |---|---|
 | `gfx3d.js` | The models, built in code from simple shapes: soldiers (`helm`, `arms`, `shieldOn`, `torso`), horses, vehicles, aircraft, defenses, towers and HQs. They read `PAL` and `LOOK` from `index.html`, so a new card using existing parts gets its 3D look for free. Models face +X. |
 | `gfx3d-scene.js` | Camera, ground, river, bridges, scenery per era (`SCEN`), shots, effects, unit states, the frame loop (`draw`), card pictures and army portraits. |
-| `vendor/three.min.js` | three.js, trimmed to the parts used. A new three.js class has to be added to the bundle first. |
+| `vendor/three.min.js` | three.js r188, trimmed to the parts used. A new three.js class has to be added to the bundle first (esbuild, one entry file that re-exports the classes, `--format=iife --global-name=THREE`). |
 
 Attacks: `attackPose` in `gfx3d-scene.js` follows each unit's real attack timer, so the wind-up ends and the blow lands on the tick the damage is dealt. `swipe` draws the slash or thrust, `melee` and `arrive` the hit, `SHZ` and `TAIL` set how big shots and their trails are. Trails and slashes are bluish for the player and reddish for the enemy. A new weapon needs its motion (`return 'swing' / 'thrust' / 'shoot' / 'throw'` in `arms`) and, if it stabs, an entry in `STAB`.
 
-Health bars, labels and taps stay on the flat canvas on top (`overlay3`). On a slow device the 3D view lowers its resolution, then turns shadows off.
+Health bars, labels and taps stay on the flat canvas on top (`overlay3`).
+
+### Keeping it fast
+
+- `loop` in `index.html` runs the rules 60 times a second and draws only when something changed, so 120 Hz screens do no extra work. `hud` only touches the page when a value changes (`txtTo`, `htmlTo`, `put`).
+- Scenery never moves: `bakeShadows` draws its shadows once into a picture the ground reads. Only `dyn` models cast live shadows. Scenery uses the cheaper material `p`, units use `s`.
+- On phone-sized maps the battle uses lighter models (`setLite`). Card pictures and big screens keep the full ones.
+- `warm` loads every model and effect of both decks in the first frame, so nothing stutters when it first appears. A new kind of shot or effect should be added there.
+- `pace` watches the real frame time. Below about 50 frames a second it steps through `TIERS` (sharpness, then shadows) and remembers the step for a day (`ec-quality`).
+- Smoke is limited in `push`, because layers of see-through smoke are the slowest thing to draw.
 
 ## How the code is laid out
 
