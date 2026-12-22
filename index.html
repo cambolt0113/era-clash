@@ -91,9 +91,10 @@ h2{font-size:26px;margin:0 0 10px}
 #road .pth{position:relative;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#road .pth::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:4px;margin-top:-2px;background:#0e1115;border-radius:2px}
 .nd{position:relative;width:44px;height:44px;border-radius:50%;background:#39424e;font:800 20px/1 "Saira Condensed",Impact,sans-serif;display:grid;place-items:center;padding:0;border:3px solid var(--panel)}.nd .ic{width:22px;height:22px;stroke-width:2.4}.nd.won{background:#2f7d53}.nd.bs{background:#7c1e22}.nd.bs.won{background:#2f7d53}.nd:disabled{color:#77818d;background:#272d35;cursor:default}.nd.bs:disabled{background:#3c2225;color:#a06b6e}.nd.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 #road em{font-style:normal;color:var(--ink);font-weight:600}#road em::after{content:"."}#road small{line-height:1.4}
-.chip:disabled{opacity:.55;cursor:default}.tabs.pe{margin:18px 0 0}#sh .dc b{font-size:12px;letter-spacing:-.02em}
-@media(max-width:559px) and (max-height:700px){#pg-battle.sand #road,#pg-battle.sand .mini{display:none}#pg-battle.sand .hero canvas{height:clamp(76px,20vh,150px)}}
-@media(max-height:500px) and (min-width:560px){.seg button{font-size:14px;padding:0 4px}#pg-battle.sand #road{display:none}#pg-battle.sand .opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}#pg-battle.sand select{min-height:38px;padding-block:4px}}
+.chip:disabled{opacity:.55;cursor:default}.sw{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:36px}.sw input{appearance:none;flex:none;width:46px;height:27px;margin:0;border-radius:14px;background:#0e1115;position:relative;cursor:pointer;transition:background .15s}.sw input::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--mute);transition:transform .15s}.sw input:checked{background:#2f7d53}.sw input:checked::after{transform:translateX(19px);background:#fff}.sw input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}#road .sw b{font-size:17px;color:var(--ink)}#road .sw small{margin-top:2px}
+.tabs.pe{margin:18px 0 0}#sh .dc b{font-size:12px;letter-spacing:-.02em}
+@media(max-width:559px) and (max-height:700px){#pg-battle.sand .mini{display:none}#pg-battle.sand .hero canvas{height:clamp(72px,14vh,150px)}#pg-battle.sand #road{padding:6px 12px}}
+@media(max-height:500px) and (min-width:560px){.seg button{font-size:14px;padding:0 4px}#pg-battle.sand{gap:5px 12px}#pg-battle.sand #road{padding:3px 12px}#pg-battle.sand .hero{grid-row:1/6}#pg-battle.sand .seg{padding:2px}#pg-battle.sand .go{min-height:46px}#pg-battle.sand .opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}#pg-battle.sand select{min-height:34px;padding-block:2px}}
 #dkB{margin:0 0 14px;justify-content:flex-start}#dkB[hidden]{display:none}@media(max-width:359px){.seg button{font-size:13px;padding:0 2px}}
 .chip .lk{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px}
 .unl{display:flex;align-items:center;gap:10px;background:#f2c94c1f;border:1px solid var(--gold);border-radius:12px;padding:8px 14px;text-align:left}.unl .ic{flex:none;width:28px;height:28px;color:var(--gold)}
@@ -268,7 +269,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <li>Your deck has 8 cards. Up to <b>3</b> can be borrowed from other armies of the same era. They get your army's bonus.</li>
 <li>Beating an era's boss also opens its <b>endless battles</b>.</li>
 <li><b>Quick battle</b> keeps every card at the same level and lets you borrow any card, with any era you have opened. It earns no rewards.</li>
-<li><b>Sandbox</b> lets you try any deck: every army, every card from every era, no clock and unlimited supply if you want it. Nothing you do there changes your campaign.</li>
+<li><b>Sandbox</b> lets you try any deck: every army, every card from every era, no clock, and unlimited supply if you want it. Turn on <b>Even out eras</b> for a fair fight between armies of different times. Nothing you do there changes your campaign.</li>
 <li>Your progress is saved in this browser on this device.</li>
 </ul></div>
 <div><h3>Combat</h3><ul>
@@ -578,6 +579,11 @@ const PACE={bc:{hp:.6,dmg:.6,spd:1.2},med:{hp:.75,dmg:.75},nap:{hp:.75,dmg:.7}};
  SV.prog holds how many battles of each era are won. Cards of a later era start at a higher level (eraNo+1). */
 const STAGES=6,eraNo=e=>ERAS.findIndex(q=>q[0]===e),eraName=e=>ERAS[eraNo(e)][1].replace(' (BC)',''),prog=e=>SV.prog[e]||0,opened=e=>!!(S&&S.sand)||eraNo(e)<=0||prog(ERAS[eraNo(e)-1][0])>=STAGES;
 const NAMES={bc:['Raid at dawn','The river crossing','War on two roads','The fortified camp','March on the palace'],med:['Banners on the hill','The burning bridge','Harvest raid','The stone walls','The last ford'],nap:['Shots at the border','Smoke in the valley','Forced march','The gun battery','Road to the capital'],ww:['Breakthrough','The winter road','Fuel race','The bunker line','Race to the bridge'],mod:['Border alert','Drone watch','Supply race','The defended base','Final approach']};
+/* "Even out eras" in the sandbox: how strong each army is against armies of other eras, on a log scale. The weaker side gets exp(difference) times the health and damage, towers and tactics included. Tuned with computer matches (see README) */
+const MIGHT={sparta:.07,rome:.02,qin:0,persia:.01,samurai:.04,england:.08,mongols:.11,jerusalem:.05,france:.09,britain:.11,voc:.08,ottoman:.09,germany:.17,japan:.29,usww:.3,soviet:.3,usmod:.32,china:.31,iran:.26,israel:.27};
+/* corrections for single match-ups, older army first: positive helps the older one */
+const MATCHUP={sparta:{samurai:.05,france:.04,germany:.09,usmod:.02,england:-.08,britain:-.02,japan:-.02,china:.04,voc:.14,usww:.06,iran:.05,soviet:.06,israel:.07},rome:{samurai:.03,france:.05,germany:.02,england:-.02,japan:-.11,china:.07,mongols:-.09,voc:-.06,usww:.04,iran:.03,jerusalem:-.02,ottoman:.03,soviet:.04},qin:{samurai:-.02,france:-.02,germany:.18,usmod:.06,england:-.13,britain:-.12,japan:.06,china:.1,mongols:-.07,usww:.06,jerusalem:-.02,ottoman:-.15,soviet:.04,israel:.1},persia:{samurai:.06,france:.06,germany:.03,usmod:.06,england:-.03,britain:-.04,japan:-.02,voc:-.1,usww:.02,iran:.04,jerusalem:.08,ottoman:-.05,soviet:-.04},samurai:{germany:.06,usmod:-.05,britain:-.03,japan:-.04,voc:.07,usww:.02,iran:-.06,israel:-.04},england:{france:.08,germany:.08,usmod:.04,china:.07,voc:.09,usww:.04,iran:-.06,ottoman:.02,soviet:.1},mongols:{france:.05,germany:.11,usmod:-.09,britain:.03,japan:-.06,voc:.08,usww:-.02,iran:-.03,soviet:.02},jerusalem:{france:-.02,germany:-.03,britain:-.05,japan:.06,china:-.02,ottoman:-.09,soviet:.04,israel:.1},france:{germany:.05,usmod:-.03,japan:-.09,china:.06,usww:-.02,iran:-.03,soviet:-.02,israel:.06},britain:{germany:.08,usmod:-.05,japan:.04,china:.04,usww:.02,iran:.02,soviet:.02,israel:.08},voc:{usmod:.06,japan:-.12,usww:-.03,iran:-.07,soviet:.04,israel:-.16},ottoman:{germany:.07,usmod:.16,japan:-.05,china:.04,iran:-.02,soviet:.04,israel:.2},germany:{usmod:-.02,china:-.04,israel:.1},japan:{usmod:.05,china:.08,iran:.16,israel:-.06},usww:{usmod:.1,china:.02,iran:.1,israel:-.07},soviet:{usmod:-.03,israel:-.03}};
+const boost=(a,b)=>F[a].era===F[b].era?1:Math.max(1,Math.exp(MIGHT[b]-MIGHT[a]+(eraNo(F[a].era)<eraNo(F[b].era)?(MATCHUP[a]||{})[b]||0:-((MATCHUP[b]||{})[a]||0))));
 const TWIST={rush:'Supply refills twice as fast for both sides.',fort:'The enemy starts dug in, with a defense by each road.',power:"The enemy's signature power charges twice as fast."},TWI=['','','rush','fort','power'];
 /* [army, champion card, short name, title]. The second is used when you play the first one's army */
 const BOSS={bc:[['persia','xerxes','Xerxes','King of Kings'],['sparta','champ','Leonidas','Lion of Sparta']],med:[['jerusalem','baldwin','King Baldwin','Crown of Jerusalem'],['england','knight','The Royal Champion','Sword of England']],nap:[['france','napoleon','Napoleon','Emperor of the French'],['britain','wellington','Wellington','The Iron Duke']],ww:[['germany','panzer','The Armored Spearhead','Heavy tank column'],['soviet','ot34','The Iron Column','Flame tank column']],mod:[['usmod','abrams','The Armored Brigade','Main battle tanks'],['china','mbt','The Steel Wall','Main battle tanks']]};
@@ -596,12 +602,12 @@ const lvC=new Map(),atLv=(c,l)=>{
  const k=lvk(l),n=v=>v>=20?Math.round(v*k):Math.round(v*k*10)/10;o={...c};
  for(const q of['hp','dmg','dps','heal','trample','gain'])if(c[q])o[q]=n(c[q]);
  if(c.star)o.star={...c.star,dmg:n(c.star.dmg)};
- if(['shield','rush','cyber','frost'].includes(c.kind))o.dur=n(c.dur);
+ if(['shield','rush','cyber','frost'].includes(c.kind))o.dur=Math.round(c.dur*Math.min(k,lvk(LVMAX))*10)/10;
  lvC.set(id,o);return o};
 const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||Math.round(P.al||1)},armyK=s=>lvk(S.m.p[s].al||1);
 /* cards every new player can already borrow, one from each army */
 const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
-const blank=()=>({v:1,mode:'career',coins:100,lv:{},own:{},deck:{},qdeck:{},rank:{},prog:{},tut:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',lv:1}});
+const blank=()=>({v:1,mode:'career',coins:100,lv:{},own:{},deck:{},qdeck:{},rank:{},prog:{},tut:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1}});
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
 function loadSave(){
@@ -682,7 +688,7 @@ function newMatch(){
  PFX=[];DEC=[];const m={t:0,ph:'main',nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:[0,0],sel:-1,res:null,played:[0,0],ai:[{t:2.5,lane:null},{t:2,lane:null}],
   p:[S.me,foe].map(f=>({f,sup:5,q:shuffle(Object.keys(F[f].cards))}))};
  const dk=deckOf(S.me,car);m.p[0].q=shuffle(dk.map(k=>home(S.me,k)?k.split(':')[1]:k));
- if(sb){m.free=1;m.gold=sb.energy==='free';m.still=sb.diff==='still';m.diff=m.still?'easy':sb.diff;m.p[1].q=shuffle(deckOf(foe,false).map(k=>home(foe,k)?k.split(':')[1]:k));m.p[0].al=m.p[1].al=sb.lv;sb.me=S.me}
+ if(sb){m.free=1;m.gold=sb.energy==='free';m.still=sb.diff==='still';m.diff=m.still?'easy':sb.diff;m.p[1].q=shuffle(deckOf(foe,false).map(k=>home(foe,k)?k.split(':')[1]:k));[[0,S.me,foe],[1,foe,S.me]].forEach(([s,a,b])=>{const k=sb.even==='on'?boost(a,b):1;m.p[s].al=k>1?1+(k*lvk(sb.lv)-1)/LVUP:sb.lv;if(k>1.02)m.evn=`${nm(a)} ${s?'gets':'get'} +${Math.round((k-1)*100)}% health and damage`});sb.me=S.me}
  if(car){m.car=st;m.diff=st.diff;m.rush=st.tw==='rush';m.quick=st.tw==='power';m.p[0].lv=Object.fromEntries(dk.map(k=>[k,lvl(k)]));m.p[0].al=dk.reduce((a,k)=>a+lvl(k),0)/8;m.p[1].al=m.car.lv}
  if(!sb)SV.last=S.me;save();const same=F[S.me].era===F[foe].era,pc=m.pace=same&&PACE[F[foe].era]||{},hpk=(s,hq)=>(pc.hp||1)*(s&&st&&st.boss?hq?1.25:1.1:1),tk=[0,1].map(s=>lvk(m.p[s].al||1));
  TW.forEach((list,s)=>list.forEach(o=>{const hq=o.k==='hq';m.ents.push({id:m.nid++,s,f:m.p[s].f,c:'',k:'b',tower:o.k,lane:hq?-1:(o.y<9?0:1),x:o.x,y:o.y,r:hq?1.9:1.4,hp:Math.round((hq?2400:1300)*tk[s]*hpk(s,hq)),mhp:Math.round((hq?2400:1300)*tk[s]*hpk(s,hq)),active:!hq,air:false,veh:false,dep:0,cdl:0,tgt:0,stun:0,flash:0,
@@ -691,7 +697,7 @@ function newMatch(){
  if(st){if(st.tw==='fort'){const d=Object.keys(F[foe].cards).map(k=>[k,F[foe].cards[k]]).filter(([,c])=>c.t==='bldg').sort((a,b)=>(b[1].dmg||0)/(b[1].hit||1)-(a[1].dmg||0)/(a[1].hit||1)),k=(d.find(([,c])=>c.dmg&&c.tg!=='a')||d[0])[0];for(const y of[6.8,11.2]){const e=mk(1,foe,k,21.5,y,0,y<9?0:1);e.hp=e.mhp=Math.round(e.hp*.7);e.st={...e.st,life:70};m.ents.push(e)}m.p[1].sup=1}
   if(st.boss){m.boss={t:24,b:st.boss};m.ban={s:1,name:st.boss[2],t:3}}
   if(st.era==='bc'&&st.i===0&&!SV.tut){m.tut={i:0,t:0};const w=k=>{const c=CARD(S.me,k);return c.t!=='troop'||c.tg==='B'?1:0};m.p[0].q.sort((a,b)=>w(a)-w(b))}}
- coach();buildHand(true);show();
+ coach();buildHand(true);show();if(m.evn){say(m.evn);msgT=4}
  $('play').scrollIntoView({block:'start'});
 }
 function mk(s,f,id,x,y,dep,lane,lv){ /* a borrowed card keeps its own army's look but gets the bonus of the army that plays it */
@@ -1920,6 +1926,10 @@ function rewards(){const p=SV.pend;return p?`<div class="rew">${p.keys.map(k=>{c
 const eraChips=pe=>`<div class="tabs pe">${ERAS.map(([e,n])=>`<button class="chip" data-pe="${e}" aria-pressed="${e===pe}">${n}</button>`).join('')}</div>`;
 const LOCK='<svg class="ic lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',CROWN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4 15l-1-8 5 4 4-6 4 6 5-4-1 8z"/></svg>',TICK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 /* the campaign path of the era your army is from */
+/* the sandbox switch: with it on, the weaker of two armies from different eras gets more health and damage */
+function evenBox(f){const g=SV.sb.foe,on=SV.sb.even==='on',a=on&&F[g]?boost(f,g):1,b=on&&F[g]?boost(g,f):1,k=Math.max(a,b),pc=Math.round((k-1)*100);
+ return `<label class="sw"><input type="checkbox" id="even"${on?' checked':''}><span><b>Even out eras</b><small>${!on?'Off: later eras are much stronger, like in real life.':!F[g]?'A random opponent always comes from your era, so nothing changes.':F[f].era===F[g].era?'Both armies are from the same era, so nothing changes.':pc<2?'These two are already an even match.':`${esc(nm(a>b?f:g))}: +${pc}% health and damage.`}</small></span></label>`}
+$('road').addEventListener('change',e=>{if(e.target.id==='even'){SV.sb.even=e.target.checked?'on':'off';save();renderCareer();$('even').focus()}});
 function road(f){
  const era=F[f].era,p=Math.min(STAGES,prog(era)),c=curStage(),T=stageOf(era,c,f),fin=p>=STAGES;
  const nd=i=>`<button class="nd${i===c?' on':''}${i<p?' won':''}${i===5?' bs':''}" data-st="${i}"${i>p?' disabled':''} aria-label="${i===6?'Endless battles':i===5?'Boss battle':'Battle '+(i+1)}${i<p?', won':i>p?', locked':''}"${i===c?' aria-current="step"':''}>${i===6?'∞':i<p?TICK:i===5?CROWN:i+1}</button>`;
@@ -1940,7 +1950,7 @@ function renderCareer(){
  const p=$('pend');p.hidden=!SV.pend||!car;p.innerHTML=SV.pend?`<h2 style="margin:0">Choose a reward</h2>${rewards()}`:'';
  const avg=(dk.reduce((a,k)=>a+lvl(k),0)/8).toFixed(1),era=ERAS.find(q=>q[0]===F[f].era)[1];
  $('heroT').innerHTML=`<span><b>${esc(F[f].name)}</b><small>${esc(era)} · ${esc(F[f].tac)}</small></span><u>Change</u>`;
- $('road').innerHTML=car?road(f):S.sand?'<div><b>Sandbox</b><span>No clock, no rewards</span></div><small>Try any deck from any era. The enemy brings the deck you built for its army.</small>':'';
+ $('road').innerHTML=car?road(f):S.sand?evenBox(f):'';
  $('mini').innerHTML=dk.map(k=>`<canvas data-c="${k}" width="150" height="118" aria-hidden="true"></canvas>`).join('');
  $('miniT').textContent=car?`Your deck · average level ${avg}`:S.sand?`Your sandbox deck · cards at level ${SV.sb.lv}`:'Your deck · all cards at the same level';
  $('nav').querySelector('[data-p=cards]').classList.toggle('dot',car&&dk.some(k=>lvl(k)<LVMAX&&SV.coins>=UPC[lvl(k)-1]));
@@ -2015,7 +2025,7 @@ function place(e){const m=S.m;if(!m||S.scr!=='play'||S.paused||m.sel<0)return;co
 
 $('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b){S.era=b.dataset.era;renderSetup()}});
 $('facs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){if(F[b.dataset.f].era!==F[S.me].era)S.stage=null;S.me=b.dataset.f;renderSetup();$('facs').querySelector(`[data-f="${S.me}"]`).focus()}});
-$('foe').addEventListener('change',e=>{if(S.sand){SV.sb.foe=e.target.value;save()}else S.foe=e.target.value});
+$('foe').addEventListener('change',e=>{if(S.sand){SV.sb.foe=e.target.value;save();renderCareer()}else S.foe=e.target.value});
 $('sSup').addEventListener('change',e=>{SV.sb.energy=e.target.value;save()});$('sLv').addEventListener('change',e=>{SV.sb.lv=+e.target.value;save();renderCareer()});
 $('diff').addEventListener('change',e=>{if(S.sand){SV.sb.diff=e.target.value;save()}else S.diff=e.target.value});
 $('mode').addEventListener('change',e=>S.watch=e.target.value==='watch');
@@ -2073,7 +2083,7 @@ function boot(d){
  window.claude?.hot?.snapshot?.(()=>({S}));
  requestAnimationFrame(loop);
 }
-window.__ec={get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos,get SV(){return SV},deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
+window.__ec={get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos,get SV(){return SV},MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
