@@ -1055,11 +1055,12 @@ function step(dt){
  else if(m.ph==='ot'&&m.t>=MATCH+OT)end();
  if(!m.res){if(m.boss)stepBoss(dt);ai(dt)}
 }
-/* a boss's champion charges down a road for free, again and again */
+/* a boss's champion charges down a road for free, again and again. CALM lowers the champion's damage in an era: the Medieval one charges on horseback for double damage */
+const CALM={med:.75};
 function stepBoss(dt){
  const m=S.m,B=m.boss;B.t-=dt;if(B.t>0)return;if(m.ents.some(e=>e.boss&&e.hp>0)){B.t=6;return}
  const c=CARD(B.b[0],B.b[1]),outs=m.ents.filter(e=>e.s===0&&e.tower==='out'),lane=(outs[Math.random()*outs.length|0]||{lane:Math.random()*2|0}).lane,e=mk(1,B.b[0],B.b[1],27.2,LY[lane],.8,lane,m.car.lv+1);
- e.boss=B.b[2];e.hp=e.mhp=clamp(e.hp,1500,2100);if(c.cost>6)e.st={...e.st,dmg:e.st.dmg*.75};m.ents.push(e);fx({k:'drop',x:e.x,y:e.y,r:1.4});B.t=c.cost*13;if(B.n)m.ban={s:1,name:B.b[2]+' returns',t:1.6};B.n=(B.n||0)+1;
+ e.boss=B.b[2];e.hp=e.mhp=clamp(e.hp,1500,2100);e.st={...e.st,dmg:e.st.dmg*(c.cost>6?.75:1)*(CALM[m.car.era]||1)};m.ents.push(e);fx({k:'drop',x:e.x,y:e.y,r:1.4});B.t=c.cost*13;if(B.n)m.ban={s:1,name:B.b[2]+' returns',t:1.6};B.n=(B.n||0)+1;
 }
 
 /* ---------- computer opponent ---------- */
