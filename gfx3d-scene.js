@@ -329,7 +329,7 @@ function muzzle(e) {
 }
 /* Works out how far through its attack a unit is, from the real attack timer: it winds up before the blow, the blow lands on the
    very tick the damage is dealt, then it recovers. Read by the models through e.an (see REST in gfx3d.js). */
-const STAB = { spear: 1, pike: 1, lance: 1, bayonet: 1, musketb: 1, fork: 1, rifle: 1 }, sm = q => q * q * (3 - 2 * q);
+const STAB = { spear: 1, gspear: 1, pike: 1, lance: 1, bayonet: 1, musketb: 1, fork: 1, rifle: 1 }, sm = q => q * q * (3 - 2 * q);
 function attackPose(e, V, dt, L) {
   const A = V.an || (V.an = { p: 0, rec: 0, up: 0, aimed: e.k === 'b' ? 1 : 0, loaded: true, melee: false, since: 9, prev: 0, n: 0 }), st = e.st, hit = st.hit || 1, eng = L && (L.v === 'onager' || L.v === 'treb');
   if (e.atkT > A.prev + .01) { A.since = 0; A.n++; if (L && st.rng < 1.5 && !(e.thr > 0)) swipe(e, L, A) } else A.since += dt; A.prev = e.atkT > 0 ? e.atkT : 0;
@@ -369,7 +369,7 @@ function unit(st, e, dt, o = {}) {
   if (L.v === 'chariot') { chariot(st, B(0, 0, (o.fall || 0) * 1.2), f, L, e, tint, mat); return } if (L.v === 'elephant') { elephant(st, B(0, 0, (o.fall || 0) * 1.4), f, L, e, tint, mat); return } if (SIEGE[L.v]) { siege(st, B(-(o.fall || 0) * .8), f, L, e, tint, mat); return }
   if (L.v) { vehicle(st, B(-(o.fall || 0) * .7, 0, o.fall ? .12 : 0), f, L, e, tint, mat, art ? .25 : am - yaw); return }
   if (L.wall) { V.br = lerp(V.br, e.br > 0 ? 1 : 0, Math.min(1, dt * 8)); if (V.br > .5) { L = wallL.get(L0); if (!L) { L = { ...L0, wall: 2 }; wallL.set(L0, L) } } }
-  if (c.star && e.id > 0 && live && (e.thr > 0 || !e.lock && e.seen > 0)) { L = wallL.get(L0); if (!L) { L = { ...L0, w: 'star' }; wallL.set(L0, L) } }
+  if (c.star && !c.star.crew && e.id > 0 && live && (e.thr > 0 || !e.lock && e.seen > 0)) { L = wallL.get(L0); if (!L) { L = { ...L0, w: 'star' }; wallL.set(L0, L) } }
   man(st, B(0, (o.fall || 0) * 1.5), f, L, e, tint, mat, { lean: L.lean && !art ? (e.lock ? .1 : .26) : V.br > .5 ? .16 : 0 });
 }
 const pickE = e => ({ walk: e.walk, an: e.an, id: e.id, lock: e.lock });
@@ -412,7 +412,7 @@ function pace(real) {
 }
 function rubble(st, r) {
   const cols = { bc: ['#dccfae', '#b5a98a'], med: ['#bdb6a8', '#928b7e'], nap: ['#d2c39a', '#a99a74'], ww: ['#a2a398', '#77786f'], mod: ['#d4d1c6', '#a6a49b'] }[r.era], k = 'rub' + r.era + (r.r > 1.6 ? 1 : 0);
-  st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y)); if (rnd() < .03) smoke(r.x + j(1), .4, r.y + j(1), .2, '#6f6a63', { t: 2, vh: .6, a: .35 });
+  st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y));
 }
 function draw(S, sc, hover, dt) {
   const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = [D.eraOf(0), D.eraOf(1)], key = eras + '|' + vert; if (key !== mapKey) { mapKey = key; buildMap(eras) } setFlagYaw(vert ? -PI / 2 : 0);

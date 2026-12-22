@@ -137,6 +137,7 @@ function helm(b, h, P, L) {
     case 'murmillo': dome(m, .205); rim(m, .32, .99); b.box(.12, .92, 0, .14, .16, .27, '#5f656e'); b.prof([[-.18, 0], [.16, 0], [.12, .17], [-.12, .19]], .05, RED, 0, 1.12, 0); break;
     case 'crown': dome('#8d939b', .2); b.cyl(0, 1.03, 0, .2, .2, .07, GOLD); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; b.cyl(cos(a) * .19, 1.1, sin(a) * .19, .004, .035, .1, GOLD, { seg: 6 }) } break;
     case 'tiara': dome('#e8dcc0', .2); b.box(-.05, .87, 0, .3, .2, .36, '#e8dcc0', { r: .08 }); b.sph(.03, .95, 0, .165, P.sk); b.cyl(-.04, 1.17, 0, .03, .1, .12, '#e8dcc0'); b.cyl(0, 1.02, 0, .202, .202, .04, P.cl2); break;
+    case 'mask': b.sph(-.01, .98, 0, .205, '#17141c'); b.box(-.06, .84, 0, .3, .22, .38, '#17141c', { r: .09 }); b.box(.12, .95, 0, .12, .25, .24, GOLD, { r: .05 }); for (const z of [-.06, .06]) b.box(.182, .985, z, .012, .03, .065, '#0c0a10', { r: .004 }); b.box(.19, .94, 0, .03, .09, .03, '#f0d070', { r: .01 }); b.box(.183, .87, 0, .012, .015, .09, '#0c0a10', { r: .004 }); b.cyl(0, 1.07, 0, .195, .205, .05, GOLD); b.cyl(0, 1.14, 0, .02, .14, .13, '#17141c'); b.sph(0, 1.22, 0, .035, GOLD, { seg: 8 }); break;
     case 'kidaris': b.cyl(0, 1.2, 0, .2, .175, .3, GOLD); b.cyl(0, 1.09, 0, .185, .185, .05, '#8a6a1a'); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; b.sph(cos(a) * .19, 1.36, sin(a) * .19, .035, GOLD, { seg: 7, vs: 5 }) } b.box(.1, .83, 0, .12, .2, .22, '#2a1e16', { r: .05 }); break;
     case 'bicorne': b.prof([[-.13, 0], [.13, 0], [0, .24]], .5, '#17171b', 0, 1.05, 0, { bev: .03 }); b.sph(.09, 1.17, .12, .035, '#c33', { seg: 8 }); b.box(.07, 1.09, 0, .1, .03, .5, GOLD, { r: .01 }); break;
     case 'shako': b.cyl(0, 1.17, 0, .185, .165, .27, '#1c1c20'); b.cyl(0, 1.3, 0, .192, .19, .035, '#2b2b32'); b.tor(0, 1.27, 0, .185, .014, PI * 2, GOLD, { rx: PI / 2 }); b.box(.15, 1.05, 0, .14, .025, .28, '#111', { r: .01 }); b.sph(.17, 1.17, 0, .045, GOLD, { seg: 8, sx: .5 }); b.cyl(.1, 1.41, 0, .035, .025, .18, L.plume || '#f1ede3'); break;
@@ -173,7 +174,7 @@ function arms(b, w, P, cl, empty) {
   const two = (r, l) => { arm(R, [r[0] - .12, r[1] - .08, .26], r); arm(Lf, [l[0] - .16, l[1] - .09, -.2], l) };
   const pole = (x1, x2, y, z, c = WOOD, t = .025) => b.tube([x1, y - .03, z], [x2, y + .03, z], t, c), tip = (x, y, z, l = .26) => b.add(new T.CylinderGeometry(.002, .07, l, 6), STEEL, x + l / 2, y + .035, z, { rz: -PI / 2, sz: .5 });
   switch (w) {
-    case 'spear': case 'lance': { const n = w === 'lance' ? 1.25 : .92; arm(R, [-.1, .0, .3], [.12, .08, .28]); pole(-.55, n, .08, .28, w === 'lance' ? '#dcc9a0' : WOOD, w === 'lance' ? .032 : .025); tip(n, .08, .28); if (w === 'lance') b.box(n - .25, .12, .28, .2, .13, .015, RED, { r: .005 }); return 'thrust' }
+    case 'gspear': case 'spear': case 'lance': { const n = w === 'lance' ? 1.25 : .92; arm(R, [-.1, .0, .3], [.12, .08, .28]); pole(-.55, n, .08, .28, w === 'lance' ? '#dcc9a0' : WOOD, w === 'lance' ? .032 : .025); tip(n, .08, .28); if (w === 'gspear') { b.sph(-.55, .08, .28, .06, GOLD, { seg: 10 }); b.cyl(n - .06, .08, .28, .04, .04, .07, GOLD, { rz: PI / 2 }) } if (w === 'lance') b.box(n - .25, .12, .28, .2, .13, .015, RED, { r: .005 }); return 'thrust' }
     case 'ji': two([.05, .02, .2], [.35, .06, .1]); pole(-.5, .9, .05, .16); tip(.9, .05, .16); b.tor(.86, .08, .16, .11, .022, PI, STEEL, { rz: PI, sz: .6 }); return 'thrust';
     case 'fork': two([.05, .0, .2], [.35, .03, .1]); pole(-.4, .7, .02, .16); for (const z of [-.07, 0, .07]) b.tube([.68, .05, .16 + z], [.9, .06, .16 + z * 1.2], .014, '#9a9a9a'); return 'thrust';
     case 'sword': arm(R, [.08, -.04, .28], [.26, .02, .27]); b.box(.3, .03, .27, .05, .05, .17, GOLD, { r: .015 }); b.prof([[0, -.05], [.5, -.045], [.64, .005], [.5, .055], [0, .05]], .03, STEEL, .32, .04, .27, { rz: .04 }); return 'swing';
@@ -204,6 +205,7 @@ const TWOHAND = { ji: 1, fork: 1, katana: 1, bow: 1, xbow: 1, rock: 1, star: 1, 
 function shieldOn(b, sh, P, nc, x = .27, y = .6, z = -.17, k = 1) {
   if (sh === 'round') { b.sph(x - .1, y, z, .3 * k, P.mt, { half: .36, rz: -PI / 2, sy: .62, seg: 20 }); b.tor(x + .015, y, z, .24 * k, .022, PI * 2, shade(P.mt, -.25), { ry: PI / 2 }); b.sph(x + .02, y, z, .16 * k, nc, { half: .4, rz: -PI / 2, sy: .55 }); b.sph(x + .09, y, z, .035, GOLD, { seg: 8 }) }
   else if (sh === 'scutum') { b.box(x + .02, y - .05, z, .06, .66, .42, nc, { r: .03 }); for (const d of [-.31, .31]) b.box(x + .03, y - .05 + d, z, .07, .04, .43, GOLD, { r: .01 }); b.box(x + .055, y - .05, z, .02, .5, .04, GOLD, { r: .005 }); b.sph(x + .05, y - .05, z, .075, GOLD) }
+  else if (sh === 'violin') { for (const d of [-.17, .17]) { b.sph(x - .06, y + d, z, .25 * k, '#5b2a86', { half: .4, rz: -PI / 2, sy: .5, seg: 18 }); b.tor(x + .02, y + d, z, .2 * k, .024, PI * 2, GOLD, { ry: PI / 2 }) } b.box(x + .06, y, z, .03, .2, .2, '#5b2a86', { r: .01 }); b.sph(x + .08, y, z, .06, GOLD, { seg: 10 }) }
   else if (sh === 'wicker') { b.box(x + .02, y - .02, z, .06, .8, .46, '#c09c5e', { r: .02 }); for (let i = 0; i < 6; i++) b.box(x + .045, y - .35 + i * .13, z, .04, .03, .47, '#8f6d3a', { r: .008 }); b.box(x + .05, y - .02, z, .04, .1, .47, nc, { r: .01 }) }
   else if (sh === 'rect') { b.box(x + .02, y - .05, z, .055, .54, .38, '#a8864f', { r: .02 }); b.box(x + .04, y - .05, z, .04, .1, .39, nc, { r: .01 }); b.sph(x + .05, y - .05, z, .05, '#6f6149') }
   else if (sh) { const c = sh === 'kite' ? nc : sh === 'kiteX' ? '#f4f0e6' : '#26262a', x2 = sh === 'kiteX' ? RED : '#f4f0e6'; b.plate([[-.21, .2], [0, .27], [.21, .2], [.19, -.02], [0, -.4], [-.19, -.02]], .06, c, x + .02, y, z, { bev: .015 }); b.box(x + .055, y - .03, z, .02, .5, .055, x2, { r: .005 }); b.box(x + .055, y + .07, z, .02, .055, .32, x2, { r: .005 }) }
@@ -217,6 +219,7 @@ function torso(b, f, L, P, rider) {
   if (L.surcoat || L.sh === 'kiteX' && !L.hero) { b.box(.155, .56, 0, .015, .34, .07, RED, { r: .004 }); b.box(.155, .62, 0, .015, .07, .24, RED, { r: .004 }); b.box(-.155, .56, 0, .015, .34, .07, RED, { r: .004 }); b.box(-.155, .62, 0, .015, .07, .24, RED, { r: .004 }) }
   if (!rider && old && !L.kilt) b.cyl(0, .36, 0, .2, .27, .2, L.clay ? P.cl2 : ARMOR[L.h] ? P.cl2 : cl, { seg: 12, sx: .85 });
   if (!rider && COAT[L.h] && !L.kilt) b.cyl(-.02, .35, 0, .19, .245, .18, cl, { seg: 12, sx: .85 });
+  if (L.scales) { b.box(.01, .62, 0, .33, .3, .44, GOLD, { r: .1 }); for (let i = 0; i < 3; i++) b.box(.012, .53 + i * .08, 0, .345, .018, .4, '#a87c1e', { r: .005 }); b.cyl(0, .27, 0, .215, .29, .3, cl, { seg: 14, sx: .88 }); b.cyl(0, .135, 0, .292, .296, .035, GOLD, { seg: 14, sx: .88 }); for (const z of [-1, 1]) b.sph(0, .78, z * .22, .105, GOLD, { sy: .75 }) }
   if (L.kilt) { b.cyl(0, .35, 0, .19, .27, .2, '#2f5a3a', { seg: 14, sx: .9 }); b.cyl(0, .33, 0, .245, .25, .03, RED, { seg: 14, sx: .9 }) }
   b.box(0, .41, 0, .31, .07, .41, P.cl2, { r: .03 }); b.box(.155, .41, 0, .03, .06, .08, GOLD, { r: .01 });
   if (COAT[L.h]) for (const s of [-1, 1]) for (const x of [-.15, .15]) b.box(x, .6, 0, .02, .46, .055, P.cl2, { rx: s * .75, r: .005 });
@@ -304,7 +307,10 @@ function chariot(st, base, f, L, e, tint, mat) {
   }), mat, base, ...tint);
   for (const z of [-.46, .46]) wheel(st, base, -.5, .34, z, .32, w * .8, tint, mat);
   { const p = pose(e).p; if (p) base = at(base, p > 0 ? p * .2 : p * .08, 0, 0) }
-  man(st, at(base, -.42, .18, .17, 0, 0, 0, .82), f, { h: L.scythe ? 'tiara' : 'topknot', w: 'spear' }, e, tint, mat, { rider: 1 }); man(st, at(base, -.62, .18, -.17, 0, 0, 0, .82), f, { h: L.scythe ? 'tiara' : 'topknot', w: 'bow' }, e, tint, mat, { rider: 1 });
+  /* the crew: a spearman in front who strikes with the chariot's own attack, and an archer behind him who turns to his own target */
+  const h = L.scythe ? 'tiara' : 'topknot', since = e.bt == null || !D.S.m ? 9 : D.S.m.t - e.bt, on = since < 1.6, rec = since < .3 ? (1 - since / .3) ** 2 : 0, look = on ? (e.lock ? e.aim : e.hd) - e.ba : -.25;
+  man(st, at(base, -.3, .18, -.19, 0, 0, 0, .92), f, { h, w: 'spear' }, e, tint, mat, { rider: 1 });
+  man(st, at(base, -.74, .34, .2, look, 0, 0, .95), f, { h, w: 'bow', cl: L.scythe ? '#c9a24a' : '#8d3b2e' }, { id: e.id, walk: 0, lock: 1, an: { p: 0, rec, up: 0, aimed: 1, loaded: since > .55, melee: false } }, tint, mat, { rider: 1 });
 }
 /* ================= siege engines and field guns ================= */
 function siege(st, base, f, L, e, tint, mat) {

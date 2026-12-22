@@ -74,7 +74,7 @@ The game itself is in `index.html`. The script is one block, in this order:
 
 - `hp`, `dmg`, `hit` (seconds between attacks), `rng` (tiles), `spd` (tiles/second), `n` (squad size), `r` (body radius)
 - `tg`: what it can hit. `'g'` ground, `'x'` ground and air, `'a'` air only, `'B'` buildings only
-- Flags: `air`, `veh`, `sp` (splash radius), `ch` (charge), `av` (damage multiplier vs vehicles), `armor`, `heal`, `aura` (`'rally'` / `'haste'`), `kam` (explodes), `seek` (hunts troops), `fade` (drawn washed out until it attacks), `brace` (share of ranged damage blocked with shields up, at half speed), `stealth` (untargetable until it strikes), `run` (one bombing pass down the lane, this many bombs), `star` (thrown while closing in, melee takes over up close), `crumble` (seconds until it falls apart), `trample` (damage per second to troops underfoot), `mark` (unarmed, nearby enemies take more damage), `para` (drops anywhere), `flame`, `hero`, `spawn` + `every` (spawner building), `life` (defense lifetime), `intercept` (Iron Dome)
+- Flags: `air`, `veh`, `sp` (splash radius), `ch` (charge), `av` (damage multiplier vs vehicles), `armor`, `heal`, `aura` (`'rally'` / `'haste'`), `kam` (explodes), `seek` (hunts troops), `fade` (drawn washed out until it attacks), `brace` (share of ranged damage blocked with shields up, at half speed), `stealth` (untargetable until it strikes), `run` (one bombing pass down the lane, this many bombs), `star` (thrown while closing in, melee takes over up close; with `crew` it is the archer on a chariot, who shoots his own targets all the time), `crumble` (seconds until it falls apart), `trample` (damage per second to troops underfoot), `mark` (unarmed, nearby enemies take more damage), `para` (drops anywhere), `flame`, `hero`, `spawn` + `every` (spawner building), `life` (defense lifetime), `intercept` (Iron Dome)
 - Tactic kinds: `dmg`, `dot`, `shield`, `rush`, `heal`, `regen`, `frost`, `cyber`, `plague`, `trade` (pays supply back), `mine`
 
 To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so it has art. A new kind of helmet, weapon, vehicle or building needs drawing twice: in `gfx3d.js` for 3D and in the art section of `index.html` for the flat view.
@@ -105,6 +105,8 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 ### Map and rules in brief
 
 - 32 x 18 tile arena, river at x 15 to 17, crossings at y 4 and y 14.
+- Walking: `goal` picks the next point (straight there, or over a bridge using its full width) and `around` steers past buildings. `findWay` only runs when the straight way is `blocked`. A troop that is walled in squeezes past its own defense or attacks the enemy one. In `separate`, troops slip past comrades who stand and fight, and siege units push past enemies they cannot fight.
+- Archers on foot have less health than any infantry of the first two eras, but hit harder.
 - Troops keep the lane they were placed in, take that lane's outpost, then follow the path to the HQ.
 - Outposts only shoot their own half plus a middle band; the HQ wakes when hit or when an outpost falls.
 - Supply: 1 per 2.8 s up to 10, doubled in the last minute. 3 minutes plus 1 minute of sudden death.
