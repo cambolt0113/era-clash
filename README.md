@@ -9,7 +9,7 @@ A two-lane, real-time card battler. Pick an army from one of five eras of histor
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
 - Every army has its own passive, signature power, 8 cards, era-themed map, towers and national flag.
-- **Career**: build a deck of 8 (up to 3 cards borrowed from armies of the same era), level cards with coins, climb ranks. **Quick battle** keeps every card at the same level.
+- **Campaign**: everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with coins on the way. **Quick battle** keeps every card at the same level and offers the eras you have opened.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `gfx3d.js`, `gfx3d-scene.js` and `vendor/` beside it.
@@ -87,11 +87,19 @@ Every army has one power, charged by spending supply (`PNEED`) and used with the
 
 The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `#pg-guide`, `#pg-set`. `go(page)` switches between them (`PAGES` is their order, used by the tab bar and by swiping). Pictures are drawn by `art()` only for the page on screen, so call it after changing a page's HTML.
 
-### Decks, levels and career
+### Campaign
+- `SV.prog[era]` is the number of battles won in an era (0 to `STAGES`). `opened(era)` says if it is unlocked. `stageOf(era, i, me)` gives battle `i`: enemy army, level, difficulty and twist (`rush`, `fort`, `power`). Battle 6 is the boss (`BOSS`), after that come endless battles by army rank.
+- `stepBoss` sends the boss's champion down a road for free, again and again. `NAMES` holds the battle names, `TWIST` the text of the twists.
+- `PACE` makes towers weaker in the first three eras and Ancient troops faster, so those matches do not stall. It only applies when both armies are from that era.
+- Cards of later eras start at a higher level (`lvl`), so entering a new era is never hopeless.
+- `coach` and `TIPS` run the first battle's tips, once (`SV.tut`). The enemy waits until the basics are read.
+- For testing, `__ec.unlock()` in the browser console opens every era.
+
+### Decks, levels and rewards
 
 - A card's key is `army:card`, such as `rome:legion`. `KC(key)` gives the card. In a match, an army's own cards keep their short id and borrowed ones use the full key; `CARD(f,id)` handles both. A borrowed card keeps its own look but gets the playing army's passive.
 - `atLv(card,level)` gives a copy with health and damage scaled: +2.5% per level, up to 10. Towers follow the deck's average level.
-- `UPC` is the price of each level, `foeLv(rank)` the enemy's level (one more every 3 ranks), `STARTERS` the borrowed cards everyone begins with, `offer` the 3 rewards after a win and `award` the coins.
+- `UPC` is the price of each level, `endLv(era, rank)` the enemy's level in endless battles (one more every 3 ranks), `STARTERS` the borrowed cards everyone begins with, `offer` the 3 rewards after a win and `award` the coins.
 - Progress is saved in the browser (`localStorage`, key `ec-save`). Renaming an army or card id drops it from saved decks.
 
 ### Map and rules in brief
