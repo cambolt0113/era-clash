@@ -331,11 +331,11 @@ const DIFF={first:{think:1.6,sup:.72,push:9.5},easy:{think:1.2,sup:.9,push:9.5},
 const ERAS=[['bc','Ancient (BC)'],['med','Medieval'],['nap','Modern Era'],['ww','WWII'],['mod','Present day']];
 const Tr=(name,cost,o)=>({t:'troop',name,cost,...o}),Bd=(name,cost,o)=>({t:'bldg',name,cost,...o}),Sp=(name,cost,o)=>({t:'spell',name,cost,...o});
 const F={
- sparta:{era:'bc',name:'Sparta',col:'#b3412f',tac:'Phalanx',desc:'Tough heavy infantry that grinds forward. Few ranged options.',pas:'Bronze discipline: troops have 20% more health',hpMul:1.2,cards:{
-  hop:Tr('Hoplite phalanx',5,{n:4,hp:200,dmg:78,hit:1.2,rng:.8,spd:1.05,tg:'g',r:.42}),
-  champ:Tr('Leonidas',5,{hp:1450,dmg:185,hit:1.2,rng:.9,spd:1.1,tg:'g',r:.58,aura:'rally',hero:1}),
-  skir:Tr('Javelin skirmishers',3,{n:3,hp:52,dmg:68,hit:1.3,rng:4.5,spd:1.3,tg:'x'}),
-  ram:Tr('Battering ram',4,{hp:1000,dmg:220,hit:1.5,rng:.6,spd:1,tg:'B',r:.65,veh:1}),
+ sparta:{era:'bc',name:'Sparta',col:'#b3412f',tac:'Phalanx',desc:'Tough heavy infantry, elite swordsmen and a camp that trains more. Few ranged options and no siege engines.',pas:'Bronze discipline: troops have 20% more health',hpMul:1.2,cards:{
+  hop:Tr('Sacred Band of Thebes',5,{n:4,hp:180,dmg:80,hit:1.1,rng:.8,spd:1.15,tg:'g',r:.42}),
+  champ:Tr('Leonidas',6,{hp:1450,dmg:205,hit:1.2,rng:.9,spd:1.1,tg:'g',r:.58,aura:'rally',hero:1}),
+  skir:Tr('Javelin throwers',2,{n:3,hp:32,dmg:68,hit:1.3,rng:4.5,spd:1.3,tg:'x'}),
+  agoge:Bd('Training camp',6,{hp:600,life:40,spawn:'wall',every:5,lim:4}),
   helot:Tr('Helot levy',2,{n:5,hp:60,dmg:35,hit:1,rng:.6,spd:1.4,tg:'g',r:.3}),
   wall:Tr('Shield wall',4,{n:4,hp:275,dmg:52,hit:1.2,rng:.8,spd:.95,tg:'g',r:.42,armor:.2,brace:.65}),
   watch:Bd('Watchtower',4,{hp:950,dmg:80,hit:1,rng:6.5,tg:'x',life:40}),
@@ -632,8 +632,10 @@ const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],me
 const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{},rank:{},prog:{},tut:0,tw:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1}});
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
+/* cards that were replaced: saved decks, levels and rewards move to the new card */
+const RENAMED={'qin:spear':'qin:crane','sparta:ram':'sparta:agoge'};
 function loadSave(){
- try{const o=JSON.parse((localStorage.getItem('ec-save')||'null').replaceAll('"qin:spear"','"qin:crane"'));if(o&&o.v===1){SV={...blank(),...o};SV.coins=Math.max(0,Math.floor(+SV.coins||0));for(const k in SV.lv)SV.lv[k]=clamp(Math.floor(+SV.lv[k]||1),1,LVMAX);
+ try{const o=JSON.parse((localStorage.getItem('ec-save')||'null').replace(/"(qin:spear|sparta:ram)"/g,(q,k)=>`"${RENAMED[k]}"`));if(o&&o.v===1){SV={...blank(),...o};SV.coins=Math.max(0,Math.floor(+SV.coins||0));for(const k in SV.lv)SV.lv[k]=clamp(Math.floor(+SV.lv[k]||1),1,LVMAX);
   if(SV.pend&&!(F[SV.pend.f]&&Array.isArray(SV.pend.keys)&&SV.pend.keys.length&&SV.pend.keys.every(k=>isXp(k)||KC(k))))SV.pend=null;
   SV.xp=Object.fromEntries(Object.keys(XT).map(t=>[t,Math.max(0,Math.floor(+(SV.xp||{})[t]||0))]))}}catch{SV=blank()}
  for(const e in STARTERS)for(const k of STARTERS[e])SV.own[k]=1;
@@ -690,7 +692,7 @@ function info(f,c){
  }
  const s=stats(f,c),n=count(f,c),bits=[];
  if(s.run)return `Troop · ${s.hp} health · ${SPD(s.spd)}, flies · one pass down its lane, dropping up to ${s.run} bunker busters on defenses, vehicles and towers (${Math.round(s.dmg)} damage each, towers take 35%), then leaves · cannot be targeted until the first bomb falls`;
- bits.push(c.t==='bldg'?`Defense, lasts ${Math.round(s.life)}s`:`Troop${n>1?' ×'+n:''}`);
+ bits.push(c.t==='bldg'?c.lim?'Defense':`Defense, lasts ${Math.round(s.life)}s`:`Troop${n>1?' ×'+n:''}`);
  bits.push(`${s.hp} health`);
  if(s.dmg)bits.push(`${Math.round(s.dmg)} damage every ${s.hit.toFixed(1)}s`);
  if(s.dmg)bits.push(s.rng<1.5?'melee':`range ${s.rng}`);
@@ -699,7 +701,7 @@ function info(f,c){
  if(s.sp)bits.push('splash');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.kam)bits.push(c.fade?'walks to the closest ground unit or building and explodes':'explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
  if(s.star&&s.star.crew)bits.push(`crew of two: the spearman strikes up close while the archer shoots ground and air within ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), even on the move`);else if(s.star)bits.push(`throws ninja stars from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then switches to the sword up close`);if(s.stealth)bits.push('cannot be targeted until it strikes, splash still hurts it, first strike deals double damage');if(s.crumble)bits.push(`crumbles to dust within ${s.crumble}s`);if(s.trample)bits.push(`tramples ground troops around it for ${s.trample} damage a second`);if(s.mark)bits.push(`unarmed: enemies within ${s.rng} tiles are marked and take ${Math.round(s.mark*100)}% more damage`);if(c.para)bits.push('parachutes in anywhere on the map');
  if(s.brace)bits.push(`raises shields under ranged fire: takes ${Math.round(s.brace*100)}% less from it but walks at half speed, then fights normally up close`);if(s.heal)bits.push(`heals nearby troops ${s.heal}/s`);if(s.aura==='rally')bits.push('nearby troops +20% damage');if(s.aura==='haste')bits.push('nearby troops attack 30% faster');
- if(s.spawn)bits.push(`adds one unit from ${CARD(f,s.spawn).name} every ${s.every}s`);
+ if(s.spawn)bits.push(`adds one unit from ${CARD(c.f||f,s.spawn).name} every ${s.every}s${c.lim?`, ${c.lim} in all, then packs up`:''}`);
  if(s.thorn)bits.push(`hurts melee attackers`);if(s.intercept)bits.push(`intercepts enemy missile and artillery strikes within ${s.intercept} tiles (one every 5s)`);if(s.armor)bits.push(`takes ${Math.round(s.armor*100)}% less damage`);if(c.hero)bits.push('hero');
  if(c.t==='bldg'&&!s.dmg&&!s.spawn)bits.push('blocks and draws attacks');
  return bits.join(' · ');
@@ -983,7 +985,7 @@ function stepBldg(b,dt){
  if(b.dep>0){b.dep-=dt;return}
  if(b.icd>0)b.icd-=dt;
  if(b.st.life){b.hp-=b.mhp/b.st.life*dt;if(b.hp<=0)return}
- if(b.st.spawn&&!(b.stun>0)){b.spT-=dt;if(b.spT<=0){b.spT=b.st.every;const d=b.s?-1:1;m.ents.push(mk(b.s,b.f,b.st.spawn,b.x+d*(b.r+.55),b.y+(Math.random()-.5)*.4,0,b.y<9?0:1,b.lv))}}
+ if(b.st.spawn&&!(b.stun>0)){b.spT-=dt;if(b.spT<=0){b.spT=b.st.every;const d=b.s?-1:1;m.ents.push(mk(b.s,b.f,b.st.spawn,b.x+d*(b.r+.55),b.y+(Math.random()-.5)*.4,0,b.y<9?0:1,b.lv));b.out=(b.out||0)+1;const lim=CARD(b.f,b.c).lim;if(lim&&b.out>=lim){b.spT=1e9;b.st.life=Math.min(b.st.life,1.5)}}}
  if(!b.st.dmg||(b.tower==='hq'&&!b.active)||b.stun>0)return;
  b.cdl-=dt;let t=byId(b.tgt);
  const reach=e=>b.tower!=='out'||(b.lane===0?e.y<=10:e.y>=8);
@@ -1188,7 +1190,7 @@ const PAL={
 };
 const LOOK={
  persia:{immortal:{h:'mask',w:'gspear',sh:'violin',cl:'#2b2136',scales:1},spara:{h:'tiara',w:'spear',sh:'wicker'},archer:{h:'tiara',w:'bow'},elephant:{v:'elephant'},scythe:{v:'chariot',scythe:1,hc:'#e8dcc0'},xerxes:{h:'kidaris',w:'sword',big:1,cloak:1,hero:1,cl:'#6a3fa0'},satrap:{b:'camp'},rain:{sp:'arrows'}},
- sparta:{hop:{h:'crest',w:'spear',sh:'round',cloak:1},champ:{h:'crestG',w:'spear',sh:'round',big:1,cloak:1,hero:1},skir:{h:'cap',w:'jav'},ram:{v:'ram'},helot:{h:'none',w:'club'},wall:{h:'crest',w:'spear',sh:'round',cloak:1,wall:1},watch:{b:'wtower'},ranks:{sp:'shield'}},
+ sparta:{hop:{h:'crestW',w:'sword',sh:'round',big:1,cl:'#ece5d3',cloak:1},champ:{h:'crestG',w:'spear',sh:'round',big:1,cloak:1,hero:1},skir:{h:'cap',w:'jav'},agoge:{b:'camp',train:1},helot:{h:'none',w:'club'},wall:{h:'crest',w:'spear',sh:'round',cloak:1,wall:1},watch:{b:'wtower'},ranks:{sp:'shield'}},
  rome:{legion:{h:'galea',w:'sword',sh:'scutum'},cent:{h:'murmillo',w:'sword',sh:'scutum',big:1},sag:{h:'cap',w:'bow'},eq:{cav:1,h:'galea',w:'spear'},onager:{v:'onager'},castra:{b:'camp'},scorpio:{b:'scorpio'},pila:{sp:'jav'}},
  qin:{xbow:{h:'topknot',w:'xbow'},crane:{a:'bird'},chariot:{v:'chariot'},ji:{h:'topknot',w:'ji'},drum:{h:'topknot',w:'drum',big:1},wallseg:{b:'stonewall'},xtower:{b:'wtower'},clay:{h:'topknot',w:'spear',clay:1}},
  samurai:{sam:{h:'kabuto',w:'katana',big:1,sashimono:1},ashi:{h:'jingasa',w:'spear',sashimono:1},ninja:{h:'hood',w:'katana',cl:'#1d1d26'},teppo:{h:'jingasa',w:'musket'},kiba:{cav:1,h:'kabuto',w:'katana'},yagura:{b:'wtower'},fire:{sp:'fire'},kiai:{sp:'rush'}},
@@ -1282,6 +1284,7 @@ let L_plume='';function helm(h,P){
  switch(h){
   case 'crest':dome(m);Rc(.03,-.34,.07,.11,m);G.strokeStyle=RED;G.lineWidth=.08;G.lineCap='round';G.beginPath();G.moveTo(-.14,-.36);G.quadraticCurveTo(-.02,-.62,.11,-.44);G.stroke();break;
   case 'galea':dome(m);Rc(-.13,-.345,.26,.03,m);Ln(0,-.45,-.03,-.55,RED,.06);break;
+  case 'crestW':dome(m);Rc(.03,-.34,.07,.11,m);G.strokeStyle='#f4f0e4';G.lineWidth=.09;G.lineCap='round';G.beginPath();G.moveTo(-.16,-.36);G.quadraticCurveTo(-.02,-.66,.12,-.44);G.stroke();break;
   case 'crestG':dome(GOLD);Rc(.03,-.34,.07,.11,GOLD);G.strokeStyle=RED;G.lineWidth=.1;G.lineCap='round';G.beginPath();G.moveTo(-.16,-.36);G.quadraticCurveTo(-.02,-.68,.13,-.44);G.stroke();break;
   case 'murmillo':dome(m,.12);E(0,-.33,.2,.04,m);Rr(-.03,-.6,.06,.26,.03,RED);Rr(.0,-.35,.12,.08,.02,'#5a5f66');break;
   case 'crown':dome('#9aa0a8',.12);Pg([-.12,-.4,-.12,-.48,-.07,-.43,-.02,-.5,.03,-.43,.08,-.5,.12,-.43,.12,-.4],GOLD);break;
