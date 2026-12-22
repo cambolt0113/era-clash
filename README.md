@@ -8,7 +8,7 @@ A two-lane, real-time card battler. Pick an army from one of five eras of histor
   - Modern Era: Napoleonic France, British Empire, Dutch East India Company, Ottoman Empire
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
-- Every army has its own passive, an 8-card deck, era-themed map, towers and national flag.
+- Every army has its own passive, signature power, an 8-card deck, era-themed map, towers and national flag.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a single self-contained web page: no build step, no dependencies beyond two Google Fonts.
@@ -57,7 +57,7 @@ To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so
 
 ### Signature powers (`POW`)
 
-Each army can have one power, charged by spending supply (`PNEED`) and used with the button beside the supply bar or the Q key. So far only the Ancient armies have one: Lock shields, Siege works, Great Wall, Ten Thousand. To add one: an entry in `POW`, its effect in `power(s)`, when the computer uses it in `aiPower(s)`, and an icon in `spellIcon`.
+Every army has one power, charged by spending supply (`PNEED`) and used with the button beside the supply bar or the Q key. `on(side, army)` tells whether it is active right now. Units that only a power brings are in `EX`. To add or change one: its entry in `POW`, its effect in `power(s)`, when the computer uses it in `aiPower(s)`, and an icon in `spellIcon`.
 
 ### Map and rules in brief
 
