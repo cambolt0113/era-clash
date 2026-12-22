@@ -237,7 +237,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <div class="opts">
 <label id="foeL">Opponent<select id="foe"></select></label>
 <label id="diffL">Difficulty<select id="diff"><option value="still" id="still">Stands still</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
-<label id="supL">Your supply<select id="sSup"><option value="free">Unlimited</option><option value="normal">Normal</option></select></label>
+<label id="supL">Your supply<select id="sSup"><option value="normal">Normal</option><option value="free">Unlimited</option></select></label>
 <label id="lvL">Card level<select id="sLv"><option value="1">Level 1</option><option value="3">Level 3</option><option value="5">Level 5</option><option value="8">Level 8</option><option value="10">Level 10</option></select></label>
 <label id="modeL">Who plays<select id="mode"><option value="play">I play</option><option value="watch">Watch computer vs computer</option></select></label>
 </div>
@@ -601,7 +601,7 @@ const lvC=new Map(),atLv=(c,l)=>{
 const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||Math.round(P.al||1)},armyK=s=>lvk(S.m.p[s].al||1);
 /* cards every new player can already borrow, one from each army */
 const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
-const blank=()=>({v:1,mode:'career',coins:100,lv:{},own:{},deck:{},qdeck:{},rank:{},prog:{},tut:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',sup:'free',lv:1}});
+const blank=()=>({v:1,mode:'career',coins:100,lv:{},own:{},deck:{},qdeck:{},rank:{},prog:{},tut:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',lv:1}});
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
 function loadSave(){
@@ -682,7 +682,7 @@ function newMatch(){
  PFX=[];DEC=[];const m={t:0,ph:'main',nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:[0,0],sel:-1,res:null,played:[0,0],ai:[{t:2.5,lane:null},{t:2,lane:null}],
   p:[S.me,foe].map(f=>({f,sup:5,q:shuffle(Object.keys(F[f].cards))}))};
  const dk=deckOf(S.me,car);m.p[0].q=shuffle(dk.map(k=>home(S.me,k)?k.split(':')[1]:k));
- if(sb){m.free=1;m.gold=sb.sup==='free';m.still=sb.diff==='still';m.diff=m.still?'easy':sb.diff;m.p[1].q=shuffle(deckOf(foe,false).map(k=>home(foe,k)?k.split(':')[1]:k));m.p[0].al=m.p[1].al=sb.lv;sb.me=S.me}
+ if(sb){m.free=1;m.gold=sb.energy==='free';m.still=sb.diff==='still';m.diff=m.still?'easy':sb.diff;m.p[1].q=shuffle(deckOf(foe,false).map(k=>home(foe,k)?k.split(':')[1]:k));m.p[0].al=m.p[1].al=sb.lv;sb.me=S.me}
  if(car){m.car=st;m.diff=st.diff;m.rush=st.tw==='rush';m.quick=st.tw==='power';m.p[0].lv=Object.fromEntries(dk.map(k=>[k,lvl(k)]));m.p[0].al=dk.reduce((a,k)=>a+lvl(k),0)/8;m.p[1].al=m.car.lv}
  if(!sb)SV.last=S.me;save();const same=F[S.me].era===F[foe].era,pc=m.pace=same&&PACE[F[foe].era]||{},hpk=(s,hq)=>(pc.hp||1)*(s&&st&&st.boss?hq?1.25:1.1:1),tk=[0,1].map(s=>lvk(m.p[s].al||1));
  TW.forEach((list,s)=>list.forEach(o=>{const hq=o.k==='hq';m.ents.push({id:m.nid++,s,f:m.p[s].f,c:'',k:'b',tower:o.k,lane:hq?-1:(o.y<9?0:1),x:o.x,y:o.y,r:hq?1.9:1.4,hp:Math.round((hq?2400:1300)*tk[s]*hpk(s,hq)),mhp:Math.round((hq?2400:1300)*tk[s]*hpk(s,hq)),active:!hq,air:false,veh:false,dep:0,cdl:0,tgt:0,stun:0,flash:0,
@@ -1891,7 +1891,7 @@ function renderSetup(){
  const fs=FK.filter(k=>F[k].era===S.era);if(F[S.me].era!==S.era)S.me=fs[0];
  $('facs').innerHTML=fs.map(k=>{const a=F[k];return `<button class="fac" data-f="${k}" aria-pressed="${S.me===k}"><canvas class="por" data-p="${k}" aria-hidden="true"></canvas><h3><i style="background:${a.col}"></i>${esc(a.name)}</h3>${S.career&&rankOf(k)>1?`<span class="rk">Rank ${rankOf(k)}</span>`:''}<span class="tac">${esc(a.tac)}</span><p>${esc(a.desc)}</p><p class="pas">${esc(a.pas)}</p>${POW[k]?`<p class="pow"><b>${esc(POW[k].name)}</b>: ${esc(POW[k].d)}</p>`:''}<ul>${Object.values(a.cards).map(c=>`<li title="${esc(info(k,c))}">${esc(c.name)}<b>${c.cost}</b></li>`).join('')}</ul></button>`}).join('');
  const opts=[`<option value="random">Random</option>`].concat(ERAS.filter(([e])=>opened(e)).map(([e,n])=>`<optgroup label="${n}">${FK.filter(k=>F[k].era===e).map(k=>`<option value="${k}">${esc(F[k].name)}</option>`).join('')}</optgroup>`));
- $('foe').innerHTML=opts.join('');$('still').hidden=$('still').disabled=!S.sand;$('foe').value=S.sand?SV.sb.foe:S.foe;$('diff').value=S.sand?SV.sb.diff:S.diff;$('sSup').value=SV.sb.sup;$('sLv').value=SV.sb.lv;$('mode').value=S.watch?'watch':'play';$('view').value=S.view||'auto';
+ $('foe').innerHTML=opts.join('');$('still').hidden=$('still').disabled=!S.sand;$('foe').value=S.sand?SV.sb.foe:S.foe;$('diff').value=S.sand?SV.sb.diff:S.diff;$('sSup').value=SV.sb.energy==='free'?'free':'normal';$('sLv').value=SV.sb.lv;$('mode').value=S.watch?'watch':'play';$('view').value=S.view||'auto';
  if(S.sand)SV.sb.me=S.me;renderCareer();
 }
 /* ---------- first battle tips ----------
@@ -2016,7 +2016,7 @@ function place(e){const m=S.m;if(!m||S.scr!=='play'||S.paused||m.sel<0)return;co
 $('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b){S.era=b.dataset.era;renderSetup()}});
 $('facs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){if(F[b.dataset.f].era!==F[S.me].era)S.stage=null;S.me=b.dataset.f;renderSetup();$('facs').querySelector(`[data-f="${S.me}"]`).focus()}});
 $('foe').addEventListener('change',e=>{if(S.sand){SV.sb.foe=e.target.value;save()}else S.foe=e.target.value});
-$('sSup').addEventListener('change',e=>{SV.sb.sup=e.target.value;save()});$('sLv').addEventListener('change',e=>{SV.sb.lv=+e.target.value;save();renderCareer()});
+$('sSup').addEventListener('change',e=>{SV.sb.energy=e.target.value;save()});$('sLv').addEventListener('change',e=>{SV.sb.lv=+e.target.value;save();renderCareer()});
 $('diff').addEventListener('change',e=>{if(S.sand){SV.sb.diff=e.target.value;save()}else S.diff=e.target.value});
 $('mode').addEventListener('change',e=>S.watch=e.target.value==='watch');
 $('go').addEventListener('click',newMatch);
