@@ -251,7 +251,7 @@ const F={
  samurai:{era:'med',name:'Samurai Japan',col:'#d0463b',tac:'Duelists',desc:'Hard-hitting warriors, gunpowder foot soldiers and unseen ninja. Short on staying power.',pas:'Bushido training: troops deal 20% more damage',dmgMul:1.2,cards:{
   sam:Tr('Samurai',4,{hp:1250,dmg:200,hit:1.1,rng:.9,spd:1.25,tg:'g',r:.5}),
   ashi:Tr('Ashigaru spearmen',3,{n:4,hp:150,dmg:50,hit:1.1,rng:.9,spd:1.15,tg:'g'}),
-  ninja:Tr('Ninja',4,{n:2,hp:210,dmg:75,hit:.9,rng:.9,spd:1.55,tg:'g',r:.36,stealth:1}),
+  ninja:Tr('Ninja',4,{n:2,hp:210,dmg:75,hit:.9,rng:.9,spd:1.55,tg:'g',r:.36,stealth:1,star:{rng:4,dmg:42,hit:1}}),
   teppo:Tr('Arquebusiers',4,{n:2,hp:125,dmg:150,sp:.5,hit:2.2,rng:5.5,spd:1.05,tg:'x'}),
   kiba:Tr('Mounted samurai',5,{hp:1150,dmg:150,hit:1.2,rng:.9,spd:1.6,tg:'g',r:.55,ch:1}),
   yagura:Bd('Yagura tower',4,{hp:850,dmg:75,hit:1,rng:6.5,tg:'x',life:40}),
@@ -435,7 +435,7 @@ function stats(f,c){
  if(c.t==='troop'){hp*=P.hpMul||1;dmg*=P.dmgMul||1;spd*=P.spdMul||1;if(c.veh)spd*=P.vehSpd||1;if(c.air)hp*=P.airHp||1;if(!c.veh&&!c.air&&P.infHaste)hit/=P.infHaste;if(!c.veh&&!c.air&&P.infHp)hp*=P.infHp;if(c.ch&&P.cavHp)hp*=P.cavHp;if(P.rangedMul&&!c.veh&&!c.air&&(c.rng||0)>=3)dmg*=P.rangedMul}
  else if(c.t==='bldg'){hp*=P.bldgMul||1;dmg*=P.defDmg||1}
  const rng=c.rng||0;
- return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,brace:c.brace||0,stealth:!!c.stealth,crumble:c.crumble||0,trample:c.trample||0,mark:c.mark||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
+ return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,brace:c.brace||0,stealth:!!c.stealth,star:c.star?{...c.star,dmg:c.star.dmg*(P.dmgMul||1)}:null,crumble:c.crumble||0,trample:c.trample||0,mark:c.mark||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
 }
 const count=(f,c)=>{let n=c.n||1;if(F[f].squadPlus&&n>=3)n++;if(F[f].squadAdd&&n>=3)n+=F[f].squadAdd;return n};
 const SPD=v=>v>=1.7?'very fast':v>=1.45?'fast':v>=1.05?'medium':'slow';
@@ -462,7 +462,7 @@ function info(f,c){
  if(s.dmg)bits.push(s.tg==='B'?'attacks buildings only':s.tg==='x'?'hits ground and air':s.tg==='a'?'hits air only':'ground only');
  if(c.t==='troop')bits.push(SPD(s.spd)+(c.air?', flies':''));
  if(s.sp)bits.push('splash');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.kam)bits.push(c.fade?'walks to the closest ground unit or building and explodes':'explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
- if(s.stealth)bits.push('cannot be targeted until it strikes, splash still hurts it, first strike deals double damage');if(s.crumble)bits.push(`crumbles to dust within ${s.crumble}s`);if(s.trample)bits.push(`tramples ground troops around it for ${s.trample} damage a second`);if(s.mark)bits.push(`unarmed: enemies within ${s.rng} tiles are marked and take ${Math.round(s.mark*100)}% more damage`);if(c.para)bits.push('parachutes in anywhere on the map');
+ if(s.star)bits.push(`throws ninja stars from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then switches to the sword up close`);if(s.stealth)bits.push('cannot be targeted until it strikes, splash still hurts it, first strike deals double damage');if(s.crumble)bits.push(`crumbles to dust within ${s.crumble}s`);if(s.trample)bits.push(`tramples ground troops around it for ${s.trample} damage a second`);if(s.mark)bits.push(`unarmed: enemies within ${s.rng} tiles are marked and take ${Math.round(s.mark*100)}% more damage`);if(c.para)bits.push('parachutes in anywhere on the map');
  if(s.brace)bits.push(`raises shields under ranged fire: takes ${Math.round(s.brace*100)}% less from it but walks at half speed, then fights normally up close`);if(s.heal)bits.push(`heals nearby troops ${s.heal}/s`);if(s.aura==='rally')bits.push('nearby troops +20% damage');if(s.aura==='haste')bits.push('nearby troops attack 30% faster');
  if(s.spawn)bits.push(`adds one unit from ${CARD(f,s.spawn).name} every ${s.every}s`);
  if(s.thorn)bits.push(`hurts melee attackers`);if(s.intercept)bits.push(`intercepts enemy missile and artillery strikes within ${s.intercept} tiles (one every 5s)`);if(s.armor)bits.push(`takes ${Math.round(s.armor*100)}% less damage`);if(c.hero)bits.push('hero');
@@ -614,6 +614,12 @@ a.aim=Math.atan2(t.y-a.y,t.x-a.x);a.atkT=.22;
  if(a.st.rng>=1.5){const pk=a.pk||(a.pk=pkOf(a)),oy=a.tower?-1.2:a.air?-.2:-.15;era=a.tower?eraOf(a.s):'',nb=TWBURST[era]||1;for(let b=0;b<nb;b++)m.shots.push({x:a.x,y:a.y,oy,tid:t.id,tx:t.x,ty:t.y,dmg:dmg/nb,sp:a.st.sp,v:TWSPD[era]||PKSPD[pk]||15,pk,wait:b*.075,tw:era?1:0,d0:Math.max(.5,hyp(t.x-a.x,t.y-a.y)),s:a.s,src});if(GUN[pk])fx({k:'flash',x:a.x+Math.cos(a.aim)*a.r*.9,y:a.y+Math.sin(a.aim)*a.r*.9,up:oy,a:a.aim,r:pk==='bullet'||pk==='ball'?.14:.24});if(pk==='ball'||pk==='cball')for(let i=0,[X,Y]=V(a.x,a.y),an=VA(a.aim);i<(pk==='cball'?5:2);i++)pushP({k:'smoke',x:X+Math.cos(an)*(a.r+.2),y:Y+oy+Math.sin(an)*(a.r+.2),vx:Math.cos(an)*.4+(Math.random()-.5)*.3,vy:-.15,r:pk==='cball'?.25:.14,g:.45,t:1.1,m:1.1,c:'#eeeeea'})}
  else{if(a.st.sp)blast(a.s,t.x,t.y,a.st.sp,dmg,src);else hurt(t,dmg,src,a);fx({k:'hit',x:t.x,y:t.y,r:.3,t:.15,m:.15,c:'#ffffff'})}
 }
+/* thrown on the move while closing in; the sword takes over in melee range */
+function throwStar(u,t){
+ let dmg=u.st.star.dmg*(u.rally?1.2:1);if(u.st.stealth){if(!(u.seen>0))dmg*=2;u.seen=2.5}
+ u.atkT=.22;u.thr=.35;const src={s:u.s,av:1,tg:u.st.tg,melee:false,pk:'star'};
+ S.m.shots.push({x:u.x,y:u.y,oy:-.2,tid:t.id,tx:t.x,ty:t.y,dmg,sp:0,v:PKSPD.star,pk:'star',wait:0,d0:Math.max(.5,hyp(t.x-u.x,t.y-u.y)),s:u.s,src});
+}
 function stepTroop(u,dt){
  if(u.dep>0){u.dep-=dt;return}
  if(u.st.crumble&&(u.hp-=u.mhp/u.st.crumble*dt)<=0)return;
@@ -632,6 +638,7 @@ function stepTroop(u,dt){
   if(u.cdl<=0){u.cdl=u.st.hit/((u.rush>0?1.4:1)*(u.haste?1.3:1))*(u.slow>0?2:1);attack(u,t)}
   return;
  }
+ if(u.st.star&&d<=u.st.star.rng&&u.cdl<=0){u.cdl=u.st.star.hit/((u.rush>0?1.4:1)*(u.haste?1.3:1))*(u.slow>0?2:1);throwStar(u,t)}
  if(u.lock&&d>u.st.rng+.6)u.lock=0;
  let [gx,gy]=goal(u,t.x,t.y);
  if(t.tower==='hq'&&!u.air&&(u.x<16)===(t.x<16)&&Math.abs(u.x-t.x)>.8&&Math.abs(u.y-t.y)>1.3){gx=t.x;gy=LY[u.lane]}
@@ -676,7 +683,7 @@ function end(){
 function step(dt){
  const m=S.m;idx=new Map(m.ents.map(e=>[e.id,e]));
  m.t+=dt;
- for(const e of m.ents){e.rally=0;e.haste=0;for(const k of['stun','rush','shield','flash','atkT','slow','br','seen','had','marked','works','kb'])if(e[k]>0)e[k]-=dt;if(e.kb>0)shove(e,dt);if(e.works>0)e.hp=Math.min(e.mhp,e.hp+e.mhp*.15/POW.rome.dur*dt)}
+ for(const e of m.ents){e.rally=0;e.haste=0;for(const k of['stun','rush','shield','flash','atkT','slow','br','seen','had','marked','works','kb','thr'])if(e[k]>0)e[k]-=dt;if(e.kb>0)shove(e,dt);if(e.works>0)e.hp=Math.min(e.mhp,e.hp+e.mhp*.15/POW.rome.dur*dt)}
  if(m.ban&&(m.ban.t-=dt)<=0)m.ban=null;
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&(a.st.aura||a.st.heal))for(const b of m.ents)if(b!==a&&b.s===a.s&&b.k==='t'&&hyp(b.x-a.x,b.y-a.y)<3){if(a.st.aura==='rally')b.rally=1;if(a.st.aura==='haste')b.haste=1;if(a.st.heal&&b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+a.st.heal*dt)}
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.mark)for(const b of m.ents)if(b.s!==a.s&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<a.st.rng+b.r){b.marked=.2;b.markBy=a.st.mark}
@@ -846,7 +853,7 @@ const PKW={bow:'arrow',jav:'jav',xbow:'bolt',rifle:'bullet',musket:'ball',musket
 const PKV={tank:'tshell',halftrack:'bullet',jeep:'bullet',pickup:'bullet',rocket:'arocket',tel:'bm',nlos:'missile',onager:'stone',treb:'stone',fieldgun:'cball',bombard:'cball'};
 const PKA={fighter:'bullet',heli:'bullet',uav:'missile',quad:'bullet'};
 const PKB={wtower:'arrow',keep:'arrow',scorpio:'bolt',flak:'bullet',atgun:'tshell',howitzer:'mshell',pill:'bullet',mgnest:'bullet',sam:'missile',check:'bullet',redoubt:'cball',martello:'cball',idome:'missile'};
-const PKSPD={arrow:15,jav:13,bolt:18,bullet:28,tshell:22,mshell:9,stone:8,rocket:14,arocket:10,missile:16,bm:9,ball:24,cball:12,bomb:9};
+const PKSPD={star:14,arrow:15,jav:13,bolt:18,bullet:28,tshell:22,mshell:9,stone:8,rocket:14,arocket:10,missile:16,bm:9,ball:24,cball:12,bomb:9};
 const ARC={bm:1,cball:.35,bomb:.9,mshell:1,stone:1,arocket:1,arrow:.35,jav:.4};
 const GUN={bm:1,ball:1,cball:1,bullet:1,tshell:1,mshell:1,rocket:1,arocket:1,missile:1};
 /* what outposts and HQs fire in each era: shot art, shot speed, and shots per burst (a burst shares one hit's damage) */
@@ -970,6 +977,7 @@ function weapon(w,P,a){
  }
 }
 function held(e,L,P,a){ /* weapon, raised or lowered toward the target in vertical view */
+ if(e.st&&e.st.star&&!e.lock&&(e.thr>0||e.seen>0)){G.save();G.translate(.2+(e.thr>0?.12:0),-.14);G.rotate(tnow*8);for(let i=0;i<4;i++){G.rotate(Math.PI/2);Pg([0,-.05,.15,0,0,.05],'#d9dde2')}G.restore();return}
  const q=e.tilt&&!['drum','mortar','gren','mg','rock','det'].includes(L.w)?e.tilt*(['sword','katana','club'].includes(L.w)?.3:.62):0;
  if(!q){weapon(L.w,P,a);return}
  G.save();G.translate(0,-.1);G.rotate(q);G.translate(0,.1);weapon(L.w,P,a);G.restore();
@@ -1285,6 +1293,7 @@ function drawShot(p){
  switch(p.pk){
   case 'arrow':Ln(p.x-ux*.3,y-uy*.3,p.x,y,'#6b4a2a',.03);Pg([p.x+ux*.08,y+uy*.08,p.x-uy*.04,y+ux*.04,p.x+uy*.04,y-ux*.04],'#ddd');Ln(p.x-ux*.3,y-uy*.3,p.x-ux*.22,y-uy*.22,'#f1ede3',.06);break;
   case 'jav':Ln(p.x-ux*.45,y-uy*.45,p.x,y,'#7a5a35',.035);break;
+  case 'star':{G.save();G.translate(p.x,y);G.rotate(tnow*26);for(let i=0;i<4;i++){G.rotate(Math.PI/2);Pg([0,-.07,.21,0,0,.07],'#d9dde2')}C(0,0,.045,'#2a2a32');G.restore();break}
   case 'ball':C(p.x,y,.05,'#222');break;
   case 'cball':C(p.x,y,.11,'#1e1e1e');C(p.x-.03,y-.03,.04,'#555');break;
   case 'bomb':C(p.x,y,.08,'#222');C(p.x+.05,y-.07,.03,'#ffb347');break;
