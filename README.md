@@ -39,6 +39,8 @@ The match is drawn in 3D by default. The setup screen has a Graphics option to s
 | `gfx3d-scene.js` | Camera, ground, river, bridges, scenery per era (`SCEN`), shots, effects, unit states, the frame loop (`draw`), card pictures and army portraits. |
 | `vendor/three.min.js` | three.js, trimmed to the parts used. A new three.js class has to be added to the bundle first. |
 
+Attacks: `attackPose` in `gfx3d-scene.js` follows each unit's real attack timer, so the wind-up ends and the blow lands on the tick the damage is dealt. `swipe` draws the slash or thrust, `melee` and `arrive` the hit, `SHZ` and `TAIL` set how big shots and their trails are. Trails and slashes are bluish for the player and reddish for the enemy. A new weapon needs its motion (`return 'swing' / 'thrust' / 'shoot' / 'throw'` in `arms`) and, if it stabs, an entry in `STAB`.
+
 Health bars, labels and taps stay on the flat canvas on top (`overlay3`). On a slow device the 3D view lowers its resolution, then turns shadows off.
 
 ## How the code is laid out

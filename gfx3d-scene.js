@@ -177,6 +177,7 @@ const dust = (x, y, r, c = '#d6c8a6') => { for (let i = 0; i < 7; i++) { const a
 const mark = (x, y, r, t, c, a = .6) => { DEC.push({ x, y, r, t, m: t, c: rgb(c), a }); if (DEC.length > 90) DEC.shift() };
 function boom(x, y, r, v, h = 0) {
   if (v === 'flame') return;
+  if (v === 'sweep') { push({ k: 'ring', x, h: .1, y, r: r * 1.3, t: .3, c: [1, .95, .8], w: .2 }); dust(x, y, r); imp(x, .9, y, .7, '#ffffff', .16); spk(x, .8, y, 6, 7, '#fff0c0'); return }
   if (v === 'plague') { dust(x, y, r); for (let i = 0; i < 26; i++) { const a = rnd() * 7, d = rnd() * r; smoke(x + cos(a) * d, .3 + rnd() * .5, y + sin(a) * d, .22 + rnd() * .22, '#86d455', { vh: .1, t: 2 + rnd() * 1.5, g: .15, a: .42 }) } return }
   if (v === 'arrows' || v === 'jav') { dust(x, y, r); for (let i = 0; i < 12; i++) { const a = rnd() * 7, d = Math.sqrt(rnd()) * r; DEC.push({ k: 'arrow', x: x + cos(a) * d, y: y + sin(a) * d, q: rnd() * 6, t: 4 + rnd() * 2, m: 6 }) } return }
   if (v === 'stone') { dust(x, y, r * 1.3); for (let i = 0; i < 8; i++) deb(x, .2, y, .06 + rnd() * .06, i % 2 ? '#8a847a' : '#a39c8c', .7); mark(x, y, r * .7, 6, '#6b5538', .5); shake = Math.max(shake, .04 * r); return }
@@ -185,18 +186,52 @@ function boom(x, y, r, v, h = 0) {
   for (let i = 0; i < n * .8; i++) { const a = rnd() * 7, d = rnd() * r * .6; smoke(x + cos(a) * d, h + .3 + rnd() * .3, y + sin(a) * d, .16 + r * .13, i % 3 ? '#6f6a63' : '#8f8a82', { vh: .8 + rnd() * .8, t: 1 + rnd() * .7, a: .55 }) }
   if (!h) { for (let i = 0; i < 4 + r * 4; i++) deb(x, .2, y, .04 + rnd() * .05, i % 2 ? '#3a332b' : '#7a6748'); mark(x, y, Math.max(.4, r * .72), 8, '#1c1712', .5) } shake = Math.max(shake, Math.min(.16, .06 * r));
 }
-const FXR = { bullet: .15, ball: .16 };
+/* attack effects: whose blow it was shows in the tint (blue yours, red theirs) */
+const OWN = ['#cfe6ff', '#ffd0c4'], SHOTC = ['#a5d3ff', '#ffa28c'];
+const flat = p => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Array(p.length / 3 * 2).fill(0), 2)); return g };
+const crescent = () => model('slash', () => { const p = [], n = 16, A = 1.1, o = q => { const a = lerp(-A, A, q), r = 1 - .4 * sin(q * PI); return [[cos(a), 0, sin(a)], [cos(a) * r, 0, sin(a) * r]] }; for (let i = 0; i < n; i++) { const [a, b] = o(i / n), [c, d] = o((i + 1) / n); p.push(...a, ...b, ...c, ...b, ...d, ...c) } return flat(p) });
+const starG = () => model('imp', () => { const p = [], n = 6; for (let i = 0; i < n * 2; i++) { const a = i / n * PI, b = (i + 1) / n * PI, r0 = i % 2 ? .34 : i % 4 ? .8 : 1, r1 = i % 2 ? (i + 1) % 4 ? .8 : 1 : .34; p.push(0, 0, 0, cos(a) * r0, sin(a) * r0, 0, cos(b) * r1, sin(b) * r1, 0) } return flat(p) });
+const tail = () => model('tail', () => { const b = new Build(); b.add(new T.CylinderGeometry(1, .02, 1, 6), '#ffffff', -.5, 0, 0, { rz: -PI / 2 }); return b.done(0) });
+const bbM = new T.Matrix4(), bbS = new T.Vector3(), bbQ = new T.Quaternion(), bbZ = new T.Vector3(0, 0, 1);
+/* a flat shape turned to the camera and pulled towards it, so the body it hits does not hide it */
+function facing(x, h, y, r, roll) { v3.set(0, 0, 1).applyQuaternion(cam.quaternion); return bbM.compose(v3.multiplyScalar(.9).add(bbS.set(x, h, y)), bbQ.setFromAxisAngle(bbZ, roll).premultiply(cam.quaternion), bbS.set(r, r, r)) }
+const imp = (x, h, y, r, c, t = .13) => push({ k: 'imp', x, h, y, r, c: rgb(c), q: rnd() * 3, t });
+const spk = (x, h, y, n, v, c, r = .05) => { for (let i = 0; i < n; i++) push({ k: 'spark', x, h, y, vx: j(v), vh: 1 + rnd() * v * .45, vy: j(v), r, t: .2 + rnd() * .12, c: rgb(c) }) };
+const hard = e => e && (e.k === 'b' || e.tower || e.veh);
+const airAt = e => e && e.air ? topH(e) - .5 : 0, midH = e => e.air ? topH(e) - .5 : topH(e) * (e.k === 'b' ? .45 : .55);
+const EXPL = { tshell: .45, cball: .5, mshell: .6, rocket: .7, arocket: .6, missile: .6, bm: .8, bomb: .6, stone: .55 };
+/* a shot arriving */
+function arrive(p) {
+  const t = byId.get(p.tid), a = Math.atan2(p.ty - p.y, p.tx - p.x), rr = t ? Math.min(t.r, 1.2) * .7 : 0, x = p.tx - cos(a) * rr, y = p.ty - sin(a) * rr, h = t ? midH(t) : .3;
+  if (EXPL[p.pk]) { if (!p.sp) boom(x, y, EXPL[p.pk] * (p.tw ? .8 : 1), p.pk === 'stone' ? 'stone' : '', airAt(t)); return }
+  const by = byId.get(p.aid); if (t && t.air && by && !by.tower && CARD(by.f, by.c).L.b === 'flak') { const X = x + j(.7), Y = y + j(.7); imp(X, h, Y, .5, '#ffd27a'); for (let i = 0; i < 5; i++) smoke(X + j(.3), h + j(.3), Y + j(.3), .15, '#3d3c3a', { t: .9, vh: .1, a: .7 }); return }
+  if (p.pk === 'bullet') { imp(x, h, y, .24, '#ffe08a', .08); spk(x, h, y, 2, 4, '#ffd880', .04); if (hard(t) && rnd() < .4) smoke(x, h, y, .07, '#cfc8ba', { t: .4 }); return }
+  if (p.pk === 'ball') { imp(x, h, y, .4, '#ffe9b0', .12); spk(x, h, y, 4, 5, '#ffd880'); smoke(x, h, y, .1, '#d8d0c0', { t: .5 }); return }
+  imp(x, h, y, p.pk === 'bolt' ? .55 : .36, '#ffffff'); spk(x, h, y, 3, 4, '#fff1c8', .04); push({ k: 'stick', pk: p.pk, x, h, y, q: -a, s: p.tw ? 1.5 : 1.3, t: .55, id: p.tid, ox: t ? x - t.x : 0, oy: t ? y - t.y : 0 });
+}
+/* a blow landing in hand to hand fighting */
+function melee(o) {
+  const a = byId.get(o.aid), t = byId.get(o.tid), an = a ? Math.atan2(o.y - a.y, o.x - a.x) : 0, rr = t ? Math.min(t.r, 1.4) * .75 : .2, x = o.x - cos(an) * rr, y = o.y - sin(an) * rr, h = t ? Math.min(topH(t) * .55, 1.3) : .8, big = o.dmg >= 130, c = a && !a.tower && CARD(a.f, a.c).L;
+  imp(x, h, y, big ? .72 : .48, hard(t) ? '#ffd98a' : '#ffffff', big ? .17 : .13); spk(x, h, y, big ? 7 : 4, big ? 7 : 5, '#fff0c0');
+  if (c && c.v === 'ram') { dust(x, y, .9, '#cbbd9c'); for (let i = 0; i < 6; i++) deb(x, h, y, .06 + rnd() * .05, '#a39c8c', .8); shake = Math.max(shake, .06) } else if (hard(t)) for (let i = 0; i < 3; i++) deb(x, h, y, .035 + rnd() * .025, t.veh ? '#55584e' : '#a39c8c', .5);
+}
+const FXR = { bullet: .22, ball: .32, cball: .62, tshell: .62, mshell: .5 };
 function fx(o) {
   switch (o.k) {
-    case 'boom': boom(o.x, o.y, o.r, o.v); break;
-    case 'hit': for (let i = 0; i < 4; i++) push({ k: 'spark', x: o.x, h: .7 + rnd() * .3, y: o.y, vx: j(5), vh: 1 + rnd() * 2, vy: j(5), r: .045, t: .2, c: [1, .93, .7] }); break;
+    case 'boom': boom(o.x, o.y, o.r, o.v); break; case 'land': arrive(o.p); break;
+    case 'hit': melee(o); break;
     case 'puff': dust(o.x, o.y, o.r, '#8a8a92'); break;
     case 'ring': push({ k: 'ring', x: o.x, h: .08, y: o.y, r: o.r, t: .6, c: rgb(o.c), w: .1 }); break;
     case 'drop': push({ k: 'ring', x: o.x, h: .07, y: o.y, r: o.r + .5, t: .42, c: [1, 1, 1], w: .1 }); dust(o.x, o.y, o.r); break;
-    case 'flash': { const a = byId.get(o.aid), m = a ? muzzle(a) : { h: .8, d: .6 }, x = a ? a.x + cos(o.a) * m.d : o.x, y = a ? a.y + sin(o.a) * m.d : o.y, r = FXR[o.pk] || .3; push({ k: 'muz', x, h: m.h, y, q: -o.a, r, t: .07 }); if (o.pk === 'ball' || o.pk === 'cball') for (let i = 0; i < (o.pk === 'cball' ? 7 : 3); i++) smoke(x, m.h, y, o.pk === 'cball' ? .16 : .09, '#f0efe9', { vx: cos(o.a) * 1.3 + j(.6), vy: sin(o.a) * 1.3 + j(.6), vh: .3, t: 1.1, a: .5 }); else if (o.pk !== 'bullet') for (let i = 0; i < 3; i++) smoke(x, m.h, y, .1, '#cfcbc2', { vx: cos(o.a) + j(.6), vy: sin(o.a) + j(.6), t: .6 }) }
+    case 'flash': { const a = byId.get(o.aid), m = a ? muzzle(a) : { h: .8, d: .6 }, x = a ? a.x + cos(o.a) * m.d : o.x, y = a ? a.y + sin(o.a) * m.d : o.y, r = FXR[o.pk] || .45; push({ k: 'muz', x, h: m.h, y, q: -o.a, r, t: o.pk === 'bullet' ? .07 : .11 }); if (o.pk === 'ball' || o.pk === 'cball') for (let i = 0; i < (o.pk === 'cball' ? 7 : 3); i++) smoke(x, m.h, y, o.pk === 'cball' ? .19 : .12, '#f0efe9', { vx: cos(o.a) * 1.3 + j(.6), vy: sin(o.a) * 1.3 + j(.6), vh: .3, t: 1.1, a: .5 }); else if (o.pk !== 'bullet') for (let i = 0; i < 3; i++) smoke(x, m.h, y, .1, '#cfcbc2', { vx: cos(o.a) + j(.6), vy: sin(o.a) + j(.6), t: .6 }) }
   }
 }
-function flame(a, t) { const an = Math.atan2(t.y - a.y, t.x - a.x), m = muzzle(a), sx = a.x + cos(an) * m.d, sy = a.y + sin(an) * m.d, d = hyp(t.x - sx, t.y - sy); for (let i = 0; i < 9; i++) { const q = rnd(); fire(sx + cos(an) * d * q + j(.25 * q), lerp(m.h, .4, q), sy + sin(an) * d * q + j(.25 * q), .07 + q * .17, { vx: cos(an) * 3, vy: sin(an) * 3, vh: .5, t: .2 + q * .15 }) } if (rnd() < .4) smoke(t.x, .7, t.y, .15, '#5f5a55'); if (rnd() < .15) mark(t.x, t.y, .55, 5, '#1c1712', .5) }
+/* each burst scorches the target; the jet itself streams for as long as the thrower keeps firing */
+function flame(a, t) { for (let i = 0; i < 4; i++) fire(t.x + j(t.r * 1.6), .25 + rnd() * .5, t.y + j(t.r * 1.6), .16 + rnd() * .14, { vx: j(.8), vy: j(.8), t: .4 + rnd() * .2 }); if (rnd() < .5) smoke(t.x + j(.5), .9, t.y + j(.5), .17, '#5f5a55'); if (rnd() < .2) mark(t.x, t.y, .6, 5, '#1c1712', .5) }
+function jet(e, t, dt) {
+  const an = Math.atan2(t.y - e.y, t.x - e.x), m = muzzle(e), sx = e.x + cos(an) * m.d, sy = e.y + sin(an) * m.d, d = Math.max(.5, hyp(t.x - sx, t.y - sy) - t.r * .4), life = .34;
+  for (let n = dt * 110 + rnd(); n > 1; n--) { const q = rnd() * dt / life, w = an + j(.22), v = d / life * (.85 + rnd() * .25); push({ k: 'jet', x: sx + cos(w) * d * q, h: m.h, y: sy + sin(w) * d * q, vx: cos(w) * v, vh: (.45 - m.h) / life, vy: sin(w) * v, r: .3 + rnd() * .1, t: life }) }
+}
 function intercept(d, p) { const h0 = 1.1, h1 = 4; for (let k = 0; k <= 16; k++) { const q = k / 16; smoke(lerp(d.x, p.x, q), lerp(h0, h1, q) + sin(q * PI) * .8, lerp(d.y, p.y, q), .07, '#eeeeee', { t: .5 + q * .7, vh: .05, vx: 0, vy: 0, g: .25 }) } push({ k: 'flash', x: p.x, h: h1, y: p.y, r: 1, t: .18 }); for (let i = 0; i < 12; i++) fire(p.x + j(.7), h1 + j(.7), p.y + j(.7), .18, { vh: j(2) }); for (let i = 0; i < 7; i++) smoke(p.x + j(.5), h1, p.y + j(.5), .25, '#8a8680', { t: 1.3 }) }
 function tick(dt) {
   if (!dt) return; shake *= Math.pow(.002, dt);
@@ -209,12 +244,17 @@ function drawFx(st) {
     switch (p.k) {
       case 'puff': st.put('fxp', puffG(), 'puff', at(null, p.x, p.h, p.y, p.q, 0, 0, p.r), ...p.c, Math.min(1, q * 1.6) * p.a); break;
       case 'fire': { const c = q > .66 ? [1, .93, .55] : q > .33 ? [1, .62, .16] : [.86, .27, .07]; st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (.35 + .75 * q)), ...c, .92); break }
+      case 'jet': { const g = 1 - q, c = g < .22 ? [1, .9, .5] : g < .6 ? [1, .58, .12] : [.92, .3, .06]; st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (.22 + g * .85)), ...c, .88 - g * .35); break }
       case 'flash': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (1.25 - q * .5)), 1, .93, .66, q * .6); break;
       case 'spark': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * (.4 + .6 * q)), ...p.c); break;
       case 'snow': st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r), 1, 1, 1, .9); break;
       case 'deb': st.put('fxd', bit(), 's', at(null, p.x, p.h, p.y, p.q, p.q, 0, p.r * Math.min(1, q * 3)), ...p.c); break;
       case 'ring': { const r = p.r * (1.1 - q * .55); st.put('rg' + 20, ringG(20), 'ring', at(null, p.x, p.h + floor(p.x, p.y), p.y, 0, 0, 0, r), ...p.c, q); break }
-      case 'muz': st.put('fxb', ball(), 'glow', at(null, p.x + cos(p.q) * p.r, p.h, p.y - sin(p.q) * p.r, p.q, 0, 0, p.r * 1.5 * q, p.r * .5, p.r * .5), 1, .9, .5, .95); st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * .5), 1, 1, .9); break;
+      case 'imp': st.put('imp', starG(), 'ring', facing(p.x, p.h, p.y, p.r * (1.15 - q * .45), p.q), ...p.c, Math.min(1, q * 2)); break;
+      case 'stick': { const t = byId.get(p.id); if (t) { p.x = t.x + p.ox; p.y = t.y + p.oy } if (p.pk !== 'star' || t) st.put('sh' + p.pk, shotGeo(p.pk), 's', at(null, p.x, p.h, p.y, p.q, -.18, 0, p.s * Math.min(1, q * 4))); break }
+      case 'slash': { const g = 1 - q; st.put('slash', crescent(), 'ring', at(null, p.x, p.h, p.y, p.q + p.d * (.95 - g * 1.7), 0, vert ? 0 : .12, p.r * (.9 + g * .15)), ...p.c, Math.min(1, q * 1.7) * .95); break }
+      case 'stab': { const g = 1 - q; st.put('tail', tail(), 'glow', at(null, p.x + cos(p.q) * p.r * (.55 + .45 * Math.min(1, g * 2)), p.h, p.y - sin(p.q) * p.r * (.55 + .45 * Math.min(1, g * 2)), p.q, 0, 0, p.r * 1.05, .085, .15), ...p.c, Math.min(1, q * 1.9)); break }
+      case 'muz': if (p.r > .22) st.put('imp', starG(), 'ring', facing(p.x + cos(p.q) * p.r, p.h, p.y - sin(p.q) * p.r, p.r * (1 + q * .6), p.x), 1, .78, .3, Math.min(1, q * 1.6)); st.put('fxb', ball(), 'glow', at(null, p.x + cos(p.q) * p.r, p.h, p.y - sin(p.q) * p.r, p.q, 0, 0, p.r * 1.5 * q, p.r * .5, p.r * .5), 1, .9, .5, .95); st.put('fxb', ball(), 'glow', at(null, p.x, p.h, p.y, 0, 0, 0, p.r * .38), 1, .93, .6); break;
     }
   }
   for (const d of DEC) { const q = clamp(d.t / d.m * 2.2, 0, 1); if (d.k === 'arrow') st.put('sharrow', shotGeo('arrow'), 's', at(null, d.x, .2 * q, d.y, d.q, -1.15, 0, 1)); else st.put('fxs', softG(), 'soft', at(null, d.x, .022, d.y, d.x, 0, 0, d.r * 1.25), ...d.c, q * d.a) }
@@ -230,11 +270,13 @@ const SHOT = {
   bm: b => { b.tube([-.55, 0, 0], [.3, 0, 0], .12, '#f1f0ea'); nose(b, .3, .34, .12, '#c93636'); for (const r of [0, PI / 2]) b.box(-.48, 0, 0, .2, .48, .02, '#a5a49e', { rx: r, r: .004 }) }, shell: b => { b.lathe(0, 0, 0, [[.004, -.26], [.1, -.24], [.11, .05], [.004, .32]], '#4a4a44', { rz: -PI / 2 }); b.tor(-.1, 0, 0, .108, .014, PI * 2, '#c9963e', { ry: PI / 2 }) }, dbomb: b => { b.lathe(0, 0, 0, [[.004, -.3], [.12, -.2], [.16, .08], [.004, .36]], '#50564a', { rz: -PI / 2 }); for (const r of [0, PI / 2]) b.box(-.34, 0, 0, .18, .34, .02, '#383c33', { rx: r, r: .004 }) }
 }; SHOT.arocket = SHOT.rocket;
 const shotGeo = k => model('sh' + k, () => { const b = new Build(); SHOT[k](b); return b.done(0) });
-const SHZ = { arrow: 1.15, jav: 1, stone: 1.2, missile: 1.15, ball: 1.2 }, info = new WeakMap();
+const SHZ = { arrow: 1.8, jav: 1.6, bolt: 1.6, star: 1.6, stone: 1.45, missile: 1.3, rocket: 1.25, arocket: 1.15, ball: 1.5, cball: 1.25, bomb: 1.4, mshell: 1.35 }, TAIL = { arrow: [1.5, .085], jav: [1.4, .1], bolt: [1.8, .11], star: [1, .1], ball: [1.8, .085], cball: [1.5, .19], stone: [1.4, .2], bomb: [1, .13], mshell: [1.2, .12], bullet: [1.5, .07], tshell: [2.2, .14] }, info = new WeakMap();
 function drawShot(st, p, dt) {
-  let q = info.get(p); if (!q) { const a = byId.get(p.aid), t = byId.get(p.tid), m = a ? muzzle(a) : { h: 1, d: .5 }; q = { h0: m.h, d: m.d, h1: t ? topH(t) * .55 : .5 }; info.set(p, q) }
+  let q = info.get(p); if (!q) { const a = byId.get(p.aid), t = byId.get(p.tid), m = a ? muzzle(a) : { h: 1, d: .5 }; q = { h0: m.h, d: m.d, h1: t ? midH(t) : .5 }; info.set(p, q) }
   const d0 = p.d0 || 1, left = hyp(p.tx - p.x, p.ty - p.y), g = clamp(1 - left / d0, 0, 1); if (d0 - left < q.d * .8 && left > .2) return; const an = Math.atan2(p.ty - p.y, p.tx - p.x), arc = (D.ARC[p.pk] || 0) * Math.min(3.4, d0 * .4), h = lerp(q.h0, q.h1, g) + sin(PI * g) * arc, sl = Math.atan2((q.h1 - q.h0) / d0 + PI * cos(PI * g) * arc / d0, 1), s = (SHZ[p.pk] || 1) * (p.tw ? 1.35 : 1), m = at(null, p.x, h, p.y, p.pk === 'star' ? uTime.value * 26 : -an, p.pk === 'star' ? .3 : sl, 0, s);
-  if (p.pk === 'bullet' || p.pk === 'tshell') { const b = p.pk === 'bullet', w = b ? .028 : .06; st.put('fxb', ball(), 'glow', at(null, p.x, h, p.y, -an, sl, 0, b ? .34 : .42, w, w), 1, b ? .88 : .75, b ? .42 : .38); return }
+  /* a tapering streak behind the shot in its owner's colour shows where it came from and where it is going */
+  const tl = TAIL[p.pk]; if (tl) { const k = p.tw ? 1.3 : 1; st.put('tail', tail(), 'glow', at(null, p.x, h, p.y, -an, sl, 0, Math.min(tl[0] * k, Math.max(.1, d0 - left - q.d * .5)), tl[1] * k, tl[1] * k), ...rgb(SHOTC[p.s]), .8) }
+  if (p.pk === 'bullet' || p.pk === 'tshell') { const b = p.pk === 'bullet', w = b ? .045 : .09; st.put('fxb', ball(), 'glow', at(null, p.x, h, p.y, -an, sl, 0, b ? .34 : .42, w, w), 1, b ? .88 : .75, b ? .42 : .38); return }
   st.put('sh' + p.pk, shotGeo(p.pk), 's', m); const back = { x: p.x - cos(an) * .4, y: p.y - sin(an) * .4, h: h - sl * .4 };
   if (p.pk === 'rocket' || p.pk === 'arocket' || p.pk === 'missile' || p.pk === 'bm') { const f = p.pk === 'bm' ? .16 : .09; st.put('fxb', ball(), 'glow', at(m, p.pk === 'bm' ? -.66 : -.42, 0, 0, 0, 0, 0, f * (1.6 + rnd()), f, f), 1, .72, .25); if (dt && rnd() < dt * 50) smoke(back.x, back.h, back.y, p.pk === 'bm' ? .12 : .07, '#e9e7e1', { vx: 0, vy: 0, vh: .1, t: .7, g: .22, a: .5 }) }
 }
@@ -271,32 +313,52 @@ function muzzle(e) {
   if (e.tower) { const era = D.eraOf(e.s); return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
   if (L.b) return { h: ({ wtower: 2.2, keep: 2.5, martello: 1.5, redoubt: .95, sam: 1, idome: 1.1, howitzer: 1, flak: 1.1 })[L.b] || .6, d: L.b === 'wtower' || L.b === 'keep' ? .5 : 1 }; if (L.a) return { h: airH(e, L) - .1, d: .6 }; if (L.cav) return { h: 1.25 * z, d: .5 }; if (L.v === 'elephant') return { h: 2 * z, d: .3 }; if (L.v === 'onager' || L.v === 'treb') return { h: 1.8, d: .2 }; if (L.v === 'tank') return { h: .76 * z, d: 1.35 * z }; if (L.v) return { h: .85 * z, d: .9 * z }; if (L.w === 'mortar') return { h: .95, d: .6 }; return { h: .76 * z, d: .85 * z }
 }
+/* Works out how far through its attack a unit is, from the real attack timer: it winds up before the blow, the blow lands on the
+   very tick the damage is dealt, then it recovers. Read by the models through e.an (see REST in gfx3d.js). */
+const STAB = { spear: 1, pike: 1, lance: 1, bayonet: 1, musketb: 1, fork: 1, rifle: 1 }, sm = q => q * q * (3 - 2 * q);
+function attackPose(e, V, dt, L) {
+  const A = V.an || (V.an = { p: 0, rec: 0, up: 0, aimed: e.k === 'b' ? 1 : 0, loaded: true, melee: false, since: 9, prev: 0, n: 0 }), st = e.st, hit = st.hit || 1, eng = L && (L.v === 'onager' || L.v === 'treb');
+  if (e.atkT > A.prev + .01) { A.since = 0; A.n++; if (L && st.rng < 1.5 && !(e.thr > 0)) swipe(e, L, A) } else A.since += dt; A.prev = e.atkT > 0 ? e.atkT : 0;
+  const near = e.k === 'b' ? !!e.tgt : !!e.lock, cd = near && !(e.stun > 0) ? Math.max(0, e.cdl) : 9, wind = Math.min(.34, hit * .34), back = Math.min(.26, hit * .26), s = A.since;
+  A.p = s < .09 ? 1 : s < .09 + back ? 1 - sm((s - .09) / back) : cd < .07 ? 1 - cd / .035 : cd < wind + .07 ? -sm(1 - (cd - .07) / wind) : 0;
+  A.rec = s < .3 ? (1 - s / .3) ** 2 : 0; A.up = cd < .09 && s > .2 ? 1 - cd / .09 : s < .25 ? 1 : Math.max(0, 1 - (s - .25) / Math.min(1.6, hit * .45)); if (s > 8 && cd > .09) A.up = 0;
+  A.loaded = eng ? A.up <= 0 : s > Math.min(.55, hit * .45); A.melee = st.rng < 1.5; A.aimed += ((near ? 1 : 0) - A.aimed) * Math.min(1, dt * 9); if (e.k === 'b') A.aimed = 1; e.an = A;
+}
+function swipe(e, L, A) {
+  if (L.a || SIEGE[L.v]) return; const t = byId.get(e.tgt), a = t ? Math.atan2(t.y - e.y, t.x - e.x) : e.aim || 0, z = sizeOf(e, L), c = rgb(OWN[e.s]), h = floor(e.x, e.y) + (L.cav ? 1.3 : .72) * z;
+  if (L.v === 'elephant' || L.v === 'chariot') push({ k: 'slash', x: e.x, h: .6, y: e.y, q: -a, r: e.r + .8, d: A.n % 2 ? 1 : -1, c, t: .22 });
+  else if (STAB[L.w]) push({ k: 'stab', x: e.x, h, y: e.y, q: -a, r: (L.w === 'pike' ? 1.45 : 1.15) * z, c, t: .16 }); else if (L.w && L.w !== 'drum') push({ k: 'slash', x: e.x, h, y: e.y, q: -a, r: (L.w === 'ji' ? 1.1 : .92) * z, d: L.cav || L.w === 'ji' ? A.n % 2 ? 1 : -1 : 1, c, t: .18 });
+}
 const wallL = new WeakMap();
 /* o: ghost (placement preview), art (card picture), fall (0..1 dying) */
 function unit(st, e, dt, o = {}) {
   const c = CARD(e.f, e.c), L0 = c.L, f = e.f, V = mem(e), art = o.art, live = !art && !o.ghost; let L = L0, tint = [1, 1, 1, 1], mat = 's';
   const lk = e.lock || SIEGE[L.v] && e.atkT > 0, face = L.a || L.v && !SIEGE[L.v] && L.v !== 'elephant' && L.v !== 'chariot' ? e.hd : lk ? e.aim : e.hd, w = face ?? (e.s ? PI : 0), aim = e.aim ?? (e.s ? PI : 0);
-  if (V.yaw == null) { V.yaw = w; V.aim = aim } const y0 = V.yaw; V.yaw = turn(V.yaw, w, dt * 10); V.aim = turn(V.aim, lk || e.k === 'b' ? aim : w, dt * 11); const yaw = -V.yaw, am = -V.aim;
+  if (live && dt && e.st) { attackPose(e, V, dt, L); if (e.st.flame && V.an.since < e.st.hit + .1 && e.lock) { const t = byId.get(e.tgt); if (t) jet(e, t, dt) } } if (V.yaw == null) { V.yaw = w; V.aim = aim } const y0 = V.yaw; V.yaw = turn(V.yaw, w, dt * 10); V.aim = turn(V.aim, lk || e.k === 'b' ? aim : w, dt * 11); const yaw = -V.yaw, am = -V.aim;
   if (c.fade && live) { V.lit += ((e.lock ? 1 : 0) - V.lit) * Math.min(1, dt * 9); const a = lerp(.42, 1, V.lit); if (a < .97) { mat = 'g1'; tint = [lerp(1.15, 1, V.lit), lerp(1.15, 1, V.lit), lerp(1.15, 1, V.lit), a] } }
   if (c.stealth && live) { V.lit += ((e.seen > 0 ? 1 : 0) - V.lit) * Math.min(1, dt * 9); const a = lerp(e.s && !D.S.watch ? c.run ? .26 : .18 : .5, 1, V.lit); if (a < .97) { mat = 'g1'; tint = [1, 1, 1, a] } }
   if (o.ghost) { mat = 'g1'; tint = o.ok ? [1.1, 1.1, 1.15, .62] : [1.5, .6, .6, .4] }
   if (live) {
-    const mul = (r, g, b) => { tint[0] *= r; tint[1] *= g; tint[2] *= b }; if (e.sick > 0) mul(.72, 1.12, .62); if (e.slow > 0) mul(.78, .98, 1.3); if (e.stun > 0 && e.k === 't') mul(.62, .64, .74); if (e.banz) mul(1.35, .82, .76); if (e.works > 0) mul(1.12, 1.06, .8); if (e.flash > 0) mul(2.1, 2.0, 2.0);
+    const mul = (r, g, b) => { tint[0] *= r; tint[1] *= g; tint[2] *= b }; if (e.sick > 0) mul(.72, 1.12, .62); if (e.slow > 0) mul(.78, .98, 1.3); if (e.stun > 0 && e.k === 't') mul(.62, .64, .74); if (e.banz) mul(1.35, .82, .76); if (e.works > 0) mul(1.12, 1.06, .8); if (e.flash > 0) mul(1.8, 1.7, 1.7);
+    /* a knock back when struck */
+    if (e.flash > (V.fl || 0) + .02 && !(V.kick > .3)) V.kick = 1; V.fl = e.flash > 0 ? e.flash : 0; V.kick = Math.max(0, (V.kick || 0) - dt * 7);
   }
   let z = sizeOf(e, L), h = art ? 0 : floor(e.x, e.y), py = 0; if (e.dep > 0) { const p = clamp(1 - e.dep / (e.dep0 || 1), 0, 1), k = p - 1; z *= c.para ? 1 : .5 + .5 * (1 + 2.7 * k * k * k + 1.7 * k * k); if (e.k === 'b' && !c.para) py = -(1 - p) * .9 }
   if (o.fall != null) { const q = o.fall; mat = 'g1'; tint = [tint[0] * (L.v || L.a || L.b ? .35 : 1), tint[1] * (L.v || L.a || L.b ? .35 : 1), tint[2] * (L.v || L.a || L.b ? .35 : 1), Math.min(1, (1 - q) * 2)] }
-  const B = (y, rz = 0, rx = 0) => at(null, e.x, h + y + py, e.y, yaw, rz, rx, z);
+  const kb = live && e.k === 't' && !L.a && !L.v ? (V.kick || 0) * .11 : 0, B = (y, rz = 0, rx = 0) => at(null, e.x - cos(V.yaw) * kb, h + y + py, e.y - sin(V.yaw) * kb, yaw, rz + kb * 1.4, rx, z);
   if (e.k === 'b' || L.b) { defense(st, at(null, e.x, h + py - (o.fall || 0) * 1.2, e.y, art ? .35 : 0, 0, o.fall ? j(.05) : 0, z), f, L, e, tint, mat, (art ? .5 : am) - (art ? .35 : 0)); return }
+  /* bombers and dive bombers: the bomb is seen falling and bursts as the damage is dealt */
+  if (live && (L.a === 'bomber' || L.a === 'dive') && e.lock && e.cdl > 0 && e.cdl < .5) { const t = byId.get(e.tgt), q = 1 - e.cdl / .5; if (t) for (let i = 0; i < (L.a === 'bomber' ? 3 : 1); i++) st.put('shdbomb', shotGeo('dbomb'), 's', at(null, lerp(e.x, t.x, q) + (i - 1) * .35 * (L.a === 'bomber'), Math.max(.15, (airH(e, L) - .4) * (1 - q * q) + i * .12), lerp(e.y, t.y, q) + (i % 2) * .3, yaw, -.4 - q, 0, L.a === 'dive' ? 1.2 : .9)) }
   if (L.a) { const H0 = art ? .45 : airH(e, L), bob = art ? 0 : sin(uTime.value * 1.8 + e.id) * .05; V.bank = lerp(V.bank, clamp(Math.atan2(sin(V.yaw - y0), cos(V.yaw - y0)) / Math.max(dt, .004) * .35, -.6, .6), Math.min(1, dt * 5)); aircraft(st, at(null, e.x, h + H0 * (1 - (o.fall || 0)) + bob, e.y, yaw + (o.fall || 0) * 2, L.a === 'heli' && !art ? -.12 : o.fall ? -.6 * o.fall : 0, V.bank + (o.fall || 0) * 1.5, z), f, L, e, tint, mat); return }
   if (c.para && e.dep > 0 && !o.ghost) { py = e.dep * 3; const q = at(null, e.x + sin(e.dep * 4 + e.id) * .1, h + py + 1.2, e.y, 0, 0, sin(e.dep * 3 + e.id) * .08); st.put('chute', model('chute', () => { const b = new Build(); b.sph(0, .75, 0, .72, '#ece6d2', { half: .5, seg: 12, sy: .75 }); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; b.tube([cos(a) * .7, .76, sin(a) * .7], [0, -.05, 0], .008, '#d8d2be'); b.box(cos(a) * .36, 1.12, sin(a) * .36, .5, .02, .05, '#c9c2a8', { ry: -a, rz: -.62 }) } return b.done(0) }), 's', q) }
-  if (L.cav) { horseman(st, B(0, o.fall ? 0 : 0, (o.fall || 0) * 1.45), f, L, { ...pickE(e), atkT: e.atkT }, tint, mat); return }
+  if (L.cav) { horseman(st, B(0, o.fall ? 0 : 0, (o.fall || 0) * 1.45), f, L, pickE(e), tint, mat); return }
   if (L.v === 'chariot') { chariot(st, B(0, 0, (o.fall || 0) * 1.2), f, L, e, tint, mat); return } if (L.v === 'elephant') { elephant(st, B(0, 0, (o.fall || 0) * 1.4), f, L, e, tint, mat); return } if (SIEGE[L.v]) { siege(st, B(-(o.fall || 0) * .8), f, L, e, tint, mat); return }
   if (L.v) { vehicle(st, B(-(o.fall || 0) * .7, 0, o.fall ? .12 : 0), f, L, e, tint, mat, art ? .25 : am - yaw); return }
   if (L.wall) { V.br = lerp(V.br, e.br > 0 ? 1 : 0, Math.min(1, dt * 8)); if (V.br > .5) { L = wallL.get(L0); if (!L) { L = { ...L0, wall: 2 }; wallL.set(L0, L) } } }
   if (c.star && e.id > 0 && live && (e.thr > 0 || !e.lock && e.seen > 0)) { L = wallL.get(L0); if (!L) { L = { ...L0, w: 'star' }; wallL.set(L0, L) } }
   man(st, B(0, (o.fall || 0) * 1.5), f, L, e, tint, mat, { lean: L.lean && !art ? (e.lock ? .1 : .26) : V.br > .5 ? .16 : 0 });
 }
-const pickE = e => ({ walk: e.walk, atkT: e.atkT, id: e.id, lock: e.lock });
+const pickE = e => ({ walk: e.walk, an: e.an, id: e.id, lock: e.lock });
 function status(st, e, S, dt) {
   const c = CARD(e.f, e.c), h = floor(e.x, e.y) + .035, tc = TEAM[e.s], hide = c && c.stealth && e.s && !S.watch && !(e.seen > 0), r = e.r + .14, R = (q, w, col, a) => ring(st, e.x, h + .012, e.y, q, w, col, a), t = uTime.value;
   if (e.tower) { if (e.works > 0) works(st, e, 1.2); return } if (!hide && e.k === 't') { st.put('fxc', disc(), 'disc', at(null, e.x, h, e.y, 0, 0, 0, r), ...rgb(tc), e.air ? .35 : .6); ring(st, e.x, h + .006, e.y, r, .075, tc, e.air ? .6 : .95) } else if (e.k === 'b') ring(st, e.x, h, e.y, e.r + .22, .09, tc, .85);
@@ -325,14 +387,14 @@ function draw(S, sc, hover, dt) {
   /* anything that vanished with no health left falls over, burns or collapses */
   for (const [id, e] of last) if (!byId.has(id) && e.hp <= 0) {
     if (e.tower) { for (let i = 0; i < 4; i++) boom(e.x + j(1.6), e.y + j(1.6), 1.1, ''); dust(e.x, e.y, 2, '#cbbd9c'); for (let i = 0; i < 16; i++) deb(e.x + j(1), 1, e.y + j(1), .1 + rnd() * .1, '#b8ae98', 1.2); shake = .28; continue }
-    const L = CARD(e.f, e.c).L, big = L.v || L.b || L.a; if (e.st && e.st.kam) continue; DEAD.push({ e: Object.assign(Object.create(null), e, { flash: 0, stun: 0, dep: 0, atkT: 0 }), t: big ? .9 : .55, m: big ? .9 : .55 }); const V = vis.get(e); if (V) vis.set(DEAD[DEAD.length - 1].e, { ...V });
+    const L = CARD(e.f, e.c).L, big = L.v || L.b || L.a; if (e.st && e.st.kam) continue; DEAD.push({ e: Object.assign(Object.create(null), e, { flash: 0, stun: 0, dep: 0, atkT: 0, an: null }), t: big ? .9 : .55, m: big ? .9 : .55 }); const V = vis.get(e); if (V) vis.set(DEAD[DEAD.length - 1].e, { ...V });
     if (L.b) { dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 8; i++) deb(e.x, .5, e.y, .07, '#8a6a44') } else if (L.a) boom(e.x, e.y, .7, '', airH(e, L) - .3); else if (L.v && F[e.f].era !== 'bc' && F[e.f].era !== 'med' && L.v !== 'fieldgun') boom(e.x, e.y, .8, ''); else dust(e.x, e.y, .3)
   }
   last = byId;
   dyn.begin(); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));
   if (sc && sc.t !== 'spell') for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) dyn.put('fxq', sq(), 'disc', at(null, x + .5, .03, y + .5), .95, .2, .22, .62);
   for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p);
-  for (const e of m.ents) { if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; tower(dyn, e, eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
+  for (const e of m.ents) { if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; tower(dyn, e, eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
   for (const d of DEAD) unit(dyn, d.e, 0, { fall: 1 - d.t / d.m }); for (const p of m.shots) if (!(p.wait > 0)) drawShot(dyn, p, dt);
   for (const s of [0, 1]) {
     if (on(s, 'israel')) { const h = m.ents.find(e => e.tower === 'hq' && e.s === s); if (h) dyn.put('fxb', ball(), 'bub', at(null, h.x + (s ? -1.5 : 1.5), 0, h.y, 0, 0, 0, 8.4, 5, 8.6), .45, .78, 1, .75 + .15 * sin(now * 5)) }
