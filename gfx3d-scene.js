@@ -1,7 +1,7 @@
 /* Era Clash 3D view, part 2: camera, the map, effects, the frame, and card pictures. Models are in gfx3d.js. */
 window.EraScene = function (kit) {
 'use strict';
-const { T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, flag, setFlagYaw, clamp, lerp, blob } = kit;
+const { T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, setFlagYaw, clamp, lerp, blob } = kit;
 /* the flat map's ground colours, a little richer for daylight */
 const THEME = {}; { const c = new kit.T.Color(), h = {}; for (const e in kit.D.THEME) { const t = { ...kit.D.THEME[e], ...(e === 'bc' ? { g: ['#c0b873', '#b5ad68'], spk: ['#d6cf92', '#8f9150'] } : {}) }, up = (q, sat, lit) => { c.set(q); c.getHSL(h); c.setHSL(h.h, Math.min(1, h.s * sat), Math.min(.92, h.l * lit)); return '#' + c.getHexString() }; const k = { bc: [1.05, 1.02], med: [1.12, 1.04], nap: [1.15, 1.06], ww: [1.12, 1.08], mod: [1.12, 1.02] }[e]; THEME[e] = { ...t, g: t.g.map(q => up(q, ...k)), spk: t.spk.map(q => up(q, ...k)) } } }
 const { F, CARD, PAL, NAT, TEAM, TW, CR, CW, LY, RX0, RX1, TX, TY, shade, on } = D;
@@ -328,10 +328,10 @@ const AIRZ = { b2: 1.15, bomber: 1.1, ac130: 1.15, fighter: 1, dive: 1, kami: 1,
 const sizeOf = (e, L) => size0(e, L) * (e.boss ? 1.25 : 1);
 function size0(e, L) { if (L.b) return clamp(e.r / .85, .8, 1.15); if (L.a) return AIRZ[L.a] * 1.25; if (L.cav) return L.hero ? 1.42 : 1.3; if (L.v === 'elephant') return 1.3; if (L.v === 'chariot') return 1.2; if (SIEGE[L.v]) return L.v === 'treb' ? 1.25 : 1.22; if (L.v) return L.big ? 1.3 : 1.16; return L.hero ? 1.75 : L.big ? 1.66 : 1.46 }
 const BH = { keep: 2.9, wtower: 3.3, camp: 1.5, ger: 1.35, tradefort: 1.7, stakes: .9, stonewall: 1.4, scorpio: 1.2, pill: 1.1, redoubt: 1.3, martello: 1.8, flak: 1.3, atgun: 1, howitzer: 1.2, mgnest: 1.1, idome: 1.5, sam: 1.6, decoy: 1.2 }, TH = { out: { bc: 3.4, med: 3.7, nap: 3.1, ww: 2.8, mod: 3 }, hq: { bc: 4.3, med: 4.4, nap: 4, ww: 3.4, mod: 3.6 } };
-function topH(e) { if (e.tower) return TH[e.tower][D.eraOf(e.s)]; const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + (L.a === 'balloon' ? 2.4 : .5); if (L.v === 'ship') return 2.1 * z; if (e.under) return .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'treb') return 2.1 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
+function topH(e) { if (e.tower) { const q = homeOf(e.f, e.tower === 'hq'); if (q) return q.h } if (e.tower) return TH[e.tower][D.eraOf(e.s)]; const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + (L.a === 'balloon' ? 2.4 : .5); if (L.v === 'ship') return 2.1 * z; if (e.under) return .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'treb') return 2.1 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
 function airH(e, L) { let h = HI[L.a] || 2.4; if (L.a === 'kami' || L.a === 'delta') { const t = byId.get(e.tgt); if (t && e.id > 0) h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 4, .25, 1) } if (L.a === 'bird' && e.lock) { const t = byId.get(e.tgt); if (t && t.k !== 'b') h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 3, .55, 1) } return h }
 function muzzle(e) {
-  if (e.tower) { const era = D.eraOf(e.s); return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
+  if (e.tower) { const era = D.eraOf(e.s), q = homeOf(e.f, e.tower === 'hq'); if (q) return { h: (q.at ? q.at[0] : q.top) + { bc: 1, med: .8, nap: .4, ww: .5, mod: .6 }[era], d: era === 'bc' || era === 'med' ? .5 : 1.05 }; return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
   if (L.b) return { h: ({ wtower: 2.2, keep: 2.5, martello: 1.5, redoubt: .95, sam: 1, idome: 1.1, howitzer: 1, flak: 1.1 })[L.b] || .6, d: L.b === 'wtower' || L.b === 'keep' ? .5 : 1 }; if (L.a) return { h: airH(e, L) - .1, d: .6 }; if (L.cav) return { h: 1.25 * z, d: .5 }; if (L.v === 'elephant') return { h: 2 * z, d: .3 }; if (L.v === 'onager' || L.v === 'treb') return { h: 1.8, d: .2 }; if (L.v === 'tank') return { h: .76 * z, d: 1.35 * z }; if (L.v) return { h: .85 * z, d: .9 * z }; if (L.w === 'mortar') return { h: .95, d: .6 }; return { h: .76 * z, d: .85 * z }
 }
 /* Works out how far through its attack a unit is, from the real attack timer: it winds up before the blow, the blow lands on the
@@ -471,11 +471,11 @@ function shoot(w, h, bg, eye, look, fov, span) {
 const ground = (key, fn) => aSt.put(key, model(key, fn), 's', at(null, 0, 0, 0));
 const standGeo = (era, s) => { const b = new Build(); b.cyl(0, -.07, 0, 1, 1.04, .14, THEME[era].g[0], { seg: 40 }); b.cyl(0, -.17, 0, 1.04, .96, .08, TEAM[s], { seg: 40 }); return b.done(0) };
 /* picture of an era's outpost, for its tower card */
-function towerShot(f, era, s) {
-  const k = 'tw' + f + era + s; let o = cache.get(k); if (o) return o; uTime.value = .35; setFlagYaw(-.25); aSt.begin();
+function towerShot(f, era, s, hq) {
+  const k = 'tw' + f + era + s + (hq ? 'q' : ''); let o = cache.get(k); if (o) return o; uTime.value = .35; setFlagYaw(-.25); aSt.begin();
   ground('cg' + era + s, () => standGeo(era, s)); aSt.b.get('scg' + era + s).mesh.instanceMatrix.array.set(at(null, 0, 0, 0, 0, 0, 0, 1.75, 1, 1.75).elements, 0);
-  tower(aSt, { x: 0, y: 0, s, f, tower: 'out', hp: 1, mhp: 1, active: true }, era, .55, [1, 1, 1, 1], 0);
-  const top = era === 'bc' ? 3.5 : era === 'med' ? 3.3 : 2.4, my = top * .43, dist = Math.max(top * 1.2 + .6, 4.1) / .36; o = shoot(300, 236, null, [dist * .26, my + dist * .34, dist * .9], [0, my, 0], 20, 3.4); cache.set(k, o); return o;
+  tower(aSt, { x: 0, y: 0, s, f, tower: hq ? 'hq' : 'out', hp: 1, mhp: 1, active: true }, era, .55, [1, 1, 1, 1], 0);
+  const top = hq ? 4.6 : era === 'bc' ? 3.5 : era === 'med' ? 3.3 : 2.4, my = top * .43, dist = Math.max(top * 1.2 + .6, 4.1) / .36; o = shoot(300, 236, null, [dist * .26, my + dist * .34, dist * .9], [0, my, 0], 20, 3.4); cache.set(k, o); return o;
 }
 function cardShot(f, c, s) {
   if (c.t === 'tower') return towerShot(f, c.era, s); const k = f + c.id + s; let o = cache.get(k); if (o) return o; const L = c.L, era = F[f].era; uTime.value = .35; setFlagYaw(-.25); aSt.begin();
@@ -503,7 +503,7 @@ function spellShot(v, era, s) {
 }
 
 const api = {
-  canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
+  canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, towerShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
 };
 return api;
 };

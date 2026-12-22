@@ -154,6 +154,7 @@ Aim for every army between about 40% and 60% within its era. Small samples are n
 - Flags are simplified national flags. Germany uses the Balkenkreuz: never add a swastika (it is illegal in Germany and blocked on Steam there).
 - No real person is depicted fighting except historical leaders as heroes, and Adolf Hitler as the WWII boss. The "Spirit of Jesus Christ" card is a healing light with a dove, with no figure shown.
 - Hitler is only ever the enemy: no card, not playable, not in Quick battle, Sandbox or rewards. His taunts make him look vain and foolish. Never give him real quotes, slogans, hateful lines, a salute, or Nazi symbols on his model or portrait. Check local rules before selling the game in Germany.
+- Each army's outposts and HQ look like its homeland: `HOMES` in `gfx3d.js` (3D) and `HOME2` in `index.html` (simple 2D view). They are pictures only, rules never read them.
 - Art is original and drawn in code. Keep it that way rather than copying any existing game's look.
 
 ## Ideas / next steps
