@@ -7,7 +7,7 @@
 <script src="vendor/three.min.js"></script>
 <script src="gfx3d.js"></script>
 <script src="gfx3d-scene.js"></script>
-<meta name="claude:search" content="A playable prototype of a two-lane real-time strategy card battler. Fight a campaign that starts in ancient times and unlocks medieval, modern era, WWII and present day by beating a boss in each. Pick a historical army, build a deck of eight, level cards with coins, and place troops, defenses and tactics on a 3D arena to destroy enemy outposts and HQ. The first battle has short tips. A quick battle keeps all cards at the same level. Plays sideways on a computer or upright on a phone, in the genre of tower-battle card games.">
+<meta name="claude:search" content="A playable prototype of a two-lane real-time strategy card battler. Fight a campaign that starts in ancient times and unlocks medieval, modern era, WWII and present day by beating a boss in each. Pick a historical army, build a deck of eight, level cards with coins, and place troops, defenses and tactics on a 3D arena to destroy enemy outposts and HQ. The first battle has short tips. A quick battle keeps all cards at the same level and a sandbox lets you try any deck. Plays sideways on a computer or upright on a phone, in the genre of tower-battle card games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ header{padding:0 max(4vw,16px);position:sticky;top:0;z-index:3;background:var(--
 #nav .dot::after{content:"";position:absolute;top:5px;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--panel)}
 .pg{animation:pg .18s ease-out}@keyframes pg{from{opacity:0;transform:translateX(var(--from,0))}}
 #pg-battle{max-width:640px;margin:0 auto;display:grid;gap:14px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:4px}.seg button{background:none;border-radius:9px;min-height:44px;font-weight:800;color:var(--mute)}.seg [aria-pressed=true]{background:var(--card);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-radius:12px;padding:4px}.seg button{background:none;border-radius:9px;min-height:44px;font-weight:800;color:var(--mute)}.seg [aria-pressed=true]{background:var(--card);color:var(--ink)}
 .hero{position:relative;padding:0;border-radius:16px;overflow:hidden;background:var(--card);display:block;width:100%;text-align:left}
 .hero canvas{display:block;width:100%;height:clamp(130px,24vh,240px);object-fit:cover}
 #heroT{position:absolute;inset:auto 0 0;padding:30px 14px 10px;background:linear-gradient(transparent,#0d1014e6);display:flex;align-items:end;justify-content:space-between;gap:10px}
@@ -91,7 +91,11 @@ h2{font-size:26px;margin:0 0 10px}
 #road .pth{position:relative;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#road .pth::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:4px;margin-top:-2px;background:#0e1115;border-radius:2px}
 .nd{position:relative;width:44px;height:44px;border-radius:50%;background:#39424e;font:800 20px/1 "Saira Condensed",Impact,sans-serif;display:grid;place-items:center;padding:0;border:3px solid var(--panel)}.nd .ic{width:22px;height:22px;stroke-width:2.4}.nd.won{background:#2f7d53}.nd.bs{background:#7c1e22}.nd.bs.won{background:#2f7d53}.nd:disabled{color:#77818d;background:#272d35;cursor:default}.nd.bs:disabled{background:#3c2225;color:#a06b6e}.nd.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 #road em{font-style:normal;color:var(--ink);font-weight:600}#road em::after{content:"."}#road small{line-height:1.4}
-.chip:disabled{opacity:.55;cursor:default}.chip .lk{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px}
+.chip:disabled{opacity:.55;cursor:default}.tabs.pe{margin:18px 0 0}#sh .dc b{font-size:12px;letter-spacing:-.02em}
+@media(max-width:559px) and (max-height:700px){#pg-battle.sand #road,#pg-battle.sand .mini{display:none}#pg-battle.sand .hero canvas{height:clamp(76px,20vh,150px)}}
+@media(max-height:500px) and (min-width:560px){.seg button{font-size:14px;padding:0 4px}#pg-battle.sand #road{display:none}#pg-battle.sand .opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}#pg-battle.sand select{min-height:38px;padding-block:4px}}
+#dkB{margin:0 0 14px;justify-content:flex-start}#dkB[hidden]{display:none}@media(max-width:359px){.seg button{font-size:13px;padding:0 2px}}
+.chip .lk{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px}
 .unl{display:flex;align-items:center;gap:10px;background:#f2c94c1f;border:1px solid var(--gold);border-radius:12px;padding:8px 14px;text-align:left}.unl .ic{flex:none;width:28px;height:28px;color:var(--gold)}
 #coach{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(94%,430px);background:#0d1014eb;border:2px solid var(--gold);border-radius:14px;padding:12px 14px 4px;text-align:center;pointer-events:none;animation:pg .2s ease-out}#coach[hidden]{display:none}#coachT{margin:0;font-size:17px;line-height:1.35}#coachX{pointer-events:auto;padding:6px 12px;min-height:40px}
 [data-tip="0"] #hand .cd{animation:tip 1s infinite alternate}[data-tip="2"] .sbar{animation:tip 1s infinite alternate}@keyframes tip{to{box-shadow:0 0 0 4px var(--gold)}}
@@ -222,17 +226,19 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 </div>
 <div class="pg" id="pg-cards" hidden>
 <div class="hd"><h2 id="dkN"></h2><button class="lnk" data-go="army">Change army</button></div>
-<div id="deck"><p class="sub" id="dkT"></p><div class="dks" id="dks"></div><div id="pool"></div></div>
+<div id="deck"><p class="sub" id="dkT"></p><div class="acts" id="dkB" hidden><button class="btn" data-mk="mix">Random deck</button><button class="btn" data-mk="own">Army's own deck</button></div><div class="dks" id="dks"></div><div id="pool"></div></div>
 </div>
 <div class="pg" id="pg-battle">
-<div class="seg" id="modes"><button data-m="career">Campaign</button><button data-m="quick">Quick battle</button></div>
+<div class="seg" id="modes"><button data-m="career">Campaign</button><button data-m="quick">Quick battle</button><button data-m="sandbox">Sandbox</button></div>
 <div id="pend" hidden></div>
 <button class="hero" data-go="army"><canvas id="heroC" width="640" height="220" aria-hidden="true"></canvas><span id="heroT"></span></button>
 <div id="road"></div>
 <button class="mini" data-go="cards" aria-label="Open your deck"><span id="mini"></span><b id="miniT"></b></button>
 <div class="opts">
 <label id="foeL">Opponent<select id="foe"></select></label>
-<label id="diffL">Difficulty<select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+<label id="diffL">Difficulty<select id="diff"><option value="still" id="still">Stands still</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+<label id="supL">Your supply<select id="sSup"><option value="free">Unlimited</option><option value="normal">Normal</option></select></label>
+<label id="lvL">Card level<select id="sLv"><option value="1">Level 1</option><option value="3">Level 3</option><option value="5">Level 5</option><option value="8">Level 8</option><option value="10">Level 10</option></select></label>
 <label id="modeL">Who plays<select id="mode"><option value="play">I play</option><option value="watch">Watch computer vs computer</option></select></label>
 </div>
 <button class="go" id="go">Battle</button>
@@ -262,6 +268,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <li>Your deck has 8 cards. Up to <b>3</b> can be borrowed from other armies of the same era. They get your army's bonus.</li>
 <li>Beating an era's boss also opens its <b>endless battles</b>.</li>
 <li><b>Quick battle</b> keeps every card at the same level and lets you borrow any card, with any era you have opened. It earns no rewards.</li>
+<li><b>Sandbox</b> lets you try any deck: every army, every card from every era, no clock and unlimited supply if you want it. Nothing you do there changes your campaign.</li>
 <li>Your progress is saved in this browser on this device.</li>
 </ul></div>
 <div><h3>Combat</h3><ul>
@@ -294,7 +301,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <div class="fit"><div class="stage">
 <canvas id="cv" aria-label="Battle arena"></canvas>
 <div id="coach" hidden><p id="coachT" aria-live="polite"></p><button class="lnk" id="coachX">Skip tips</button></div>
-<div class="over" id="paused" hidden><h2>Paused</h2><div><button class="btn hot" id="resume">Resume</button><button class="btn" id="quit2">Quit match</button></div></div>
+<div class="over" id="paused" hidden><h2>Paused</h2><div><button class="btn hot" id="resume">Resume</button><button class="btn" id="redo" hidden>Restart</button><button class="btn" id="quit2">Quit match</button></div></div>
 <div class="over" id="over" hidden><h2 id="overT">Victory</h2><p id="overP"></p><div id="gain" hidden></div><div id="overB"><button class="btn hot" id="again">Rematch</button><button class="btn" id="change">Change armies</button></div></div>
 </div></div>
 <div class="sup"><span id="scount">5</span><div class="sbar"><i id="sfill"></i><u id="sseg"></u></div><button class="pw" id="power" hidden><canvas width="88" height="88" aria-hidden="true"></canvas><span><b></b><small></small></span></button></div>
@@ -424,7 +431,7 @@ const F={
   fortress:Bd('Ottoman fortress',5,{hp:1500,dmg:95,hit:1.6,rng:7,tg:'g',sp:.6,life:45,r:1}),
   mine:Sp("Sappers' mine",2,{kind:'mine',rad:2,dmg:520,dur:45})}},
  germany:{era:'ww',name:'Germany (1940s)',col:'#6b7280',tac:'Armoured assault',desc:'Heavy tanks backed by machine guns. Slow to start, brutal once it rolls.',pas:'Mechanised: vehicles move 20% faster',vehSpd:1.2,cards:{
-  panzer:Tr('Heavy tank',8,{hp:3650,dmg:370,hit:2.2,rng:4.5,spd:.85,tg:'g',r:.8,sp:.8,veh:1}),
+  panzer:Tr('Heavy tank',7,{hp:3700,dmg:380,hit:2.2,rng:4.5,spd:.65,tg:'g',r:.8,sp:.8,veh:1}),
   rifle:Tr('Rifle squad',3,{n:4,hp:102,dmg:40,hit:1.1,rng:4.5,spd:1.1,tg:'x'}),
   mg:Tr('Machine-gun team',4,{hp:335,dmg:22,hit:.2,rng:4.5,spd:1,tg:'x',r:.45,sp:.5}),
   ht:Tr('Halftrack',4,{hp:1000,dmg:25,hit:.25,rng:4,spd:1.55,tg:'x',r:.65,veh:1}),
@@ -569,7 +576,7 @@ const PACE={bc:{hp:.6,dmg:.6,spd:1.2},med:{hp:.75,dmg:.75},nap:{hp:.75,dmg:.7}};
 /* ---------- campaign ----------
  Everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era and that era's endless battles.
  SV.prog holds how many battles of each era are won. Cards of a later era start at a higher level (eraNo+1). */
-const STAGES=6,eraNo=e=>ERAS.findIndex(q=>q[0]===e),eraName=e=>ERAS[eraNo(e)][1].replace(' (BC)',''),prog=e=>SV.prog[e]||0,opened=e=>eraNo(e)<=0||prog(ERAS[eraNo(e)-1][0])>=STAGES;
+const STAGES=6,eraNo=e=>ERAS.findIndex(q=>q[0]===e),eraName=e=>ERAS[eraNo(e)][1].replace(' (BC)',''),prog=e=>SV.prog[e]||0,opened=e=>!!(S&&S.sand)||eraNo(e)<=0||prog(ERAS[eraNo(e)-1][0])>=STAGES;
 const NAMES={bc:['Raid at dawn','The river crossing','War on two roads','The fortified camp','March on the palace'],med:['Banners on the hill','The burning bridge','Harvest raid','The stone walls','The last ford'],nap:['Shots at the border','Smoke in the valley','Forced march','The gun battery','Road to the capital'],ww:['Breakthrough','The winter road','Fuel race','The bunker line','Race to the bridge'],mod:['Border alert','Drone watch','Supply race','The defended base','Final approach']};
 const TWIST={rush:'Supply refills twice as fast for both sides.',fort:'The enemy starts dug in, with a defense by each road.',power:"The enemy's signature power charges twice as fast."},TWI=['','','rush','fort','power'];
 /* [army, champion card, short name, title]. The second is used when you play the first one's army */
@@ -594,7 +601,7 @@ const lvC=new Map(),atLv=(c,l)=>{
 const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||Math.round(P.al||1)},armyK=s=>lvk(S.m.p[s].al||1);
 /* cards every new player can already borrow, one from each army */
 const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
-const blank=()=>({v:1,mode:'career',coins:100,lv:{},own:{},deck:{},qdeck:{},rank:{},prog:{},tut:0,pend:null,last:null});
+const blank=()=>({v:1,mode:'career',coins:100,lv:{},own:{},deck:{},qdeck:{},rank:{},prog:{},tut:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',sup:'free',lv:1}});
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
 function loadSave(){
@@ -603,13 +610,15 @@ function loadSave(){
  for(const e in STARTERS)for(const k of STARTERS[e])SV.own[k]=1;save();
 }
 const lvl=k=>Math.max(SV.lv[k]||1,eraNo(F[KC(k).f].era)+1),rankOf=f=>SV.rank[f]||1;
-const home=(f,k)=>k.startsWith(f+':'),poolOf=f=>FK.filter(a=>F[a].era===F[f].era).flatMap(a=>Object.keys(F[a].cards).map(id=>a+':'+id));
+/* Sandbox (S.sand, never together with S.career): every army, every card of every era, no limit on borrowed cards. Decks are kept apart in SV.sdeck, settings in SV.sb */
+const home=(f,k)=>k.startsWith(f+':'),poolOf=f=>FK.filter(a=>S&&S.sand||F[a].era===F[f].era).flatMap(a=>Object.keys(F[a].cards).map(id=>a+':'+id));
 /* car: career decks can only borrow recruited cards; quick battle decks can borrow any */
 const usable=(f,k,car)=>home(f,k)||!car||!!SV.own[k];
+const deckBox=car=>car?SV.deck:S.sand?SV.sdeck:SV.qdeck,maxB=()=>S.sand?8:MAXB;
 function deckOf(f,car){
- const d=(car?SV.deck:SV.qdeck)[f],pool=poolOf(f);
- return Array.isArray(d)&&d.length===8&&new Set(d).size===8&&d.every(k=>pool.includes(k)&&usable(f,k,car))&&d.filter(k=>!home(f,k)).length<=MAXB?d:pool.filter(k=>home(f,k))}
-function setDeck(f,car,out,into){(car?SV.deck:SV.qdeck)[f]=deckOf(f,car).map(k=>k===out?into:k);save()}
+ const d=deckBox(car)[f],pool=poolOf(f);
+ return Array.isArray(d)&&d.length===8&&new Set(d).size===8&&d.every(k=>pool.includes(k)&&usable(f,k,car))&&d.filter(k=>!home(f,k)).length<=maxB()?d:Object.keys(F[f].cards).map(id=>f+':'+id)}
+function setDeck(f,car,out,into){deckBox(car)[f]=deckOf(f,car).map(k=>k===out?into:k);save()}
 function upgrade(k){const l=lvl(k),c=UPC[l-1];if(l>=LVMAX||SV.coins<c)return false;SV.coins-=c;SV.lv[k]=l+1;save();return true}
 /* three rewards to choose from after a win: a card to recruit, a level for a card in the deck, and one more of either */
 function offer(f){
@@ -664,17 +673,18 @@ let GFX=null,gdt=0;
 let S,idx=new Map(),drag=null,hover={on:false,x:0,y:0},needShow=false,msgT=0;
 const saved3d=()=>{try{return localStorage.getItem('ec-gfx')!=='2d'}catch{return true}};
 const savedView=()=>{try{return localStorage.getItem('ec-view')||'auto'}catch{return'auto'}};
-const fresh=()=>{const me=SV.last&&F[SV.last]&&opened(F[SV.last].era)?SV.last:'sparta';return{scr:'setup',era:F[me].era,me,stage:null,career:SV.mode!=='quick',foe:'random',diff:'normal',page:'battle',view:savedView(),paused:false,m:null}};
+const fresh=()=>{const sand=SV.mode==='sandbox',me=sand&&F[SV.sb.me]?SV.sb.me:SV.last&&F[SV.last]&&opened(F[SV.last].era)?SV.last:'sparta';return{scr:'setup',era:F[me].era,me,stage:null,career:!sand&&SV.mode!=='quick',sand,foe:'random',diff:'normal',page:'battle',view:savedView(),paused:false,m:null}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const TW=[[{k:'out',x:6,y:4},{k:'out',x:6,y:14},{k:'hq',x:2.6,y:9}],[{k:'out',x:26,y:4},{k:'out',x:26,y:14},{k:'hq',x:29.4,y:9}]];
 function newMatch(){
- const car=S.career&&!S.watch,st=car?stageOf(F[S.me].era,curStage(),S.me):null;let foe=st?st.foe||'random':S.foe;
+ const car=S.career&&!S.watch,st=car?stageOf(F[S.me].era,curStage(),S.me):null;sb=S.sand?SV.sb:null;let foe=st?st.foe||'random':sb?sb.foe:S.foe;
  if(foe==='random'){const o=FK.filter(k=>F[k].era===F[S.me].era&&k!==S.me);foe=o[Math.random()*o.length|0]}
  PFX=[];DEC=[];const m={t:0,ph:'main',nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:[0,0],sel:-1,res:null,played:[0,0],ai:[{t:2.5,lane:null},{t:2,lane:null}],
   p:[S.me,foe].map(f=>({f,sup:5,q:shuffle(Object.keys(F[f].cards))}))};
  const dk=deckOf(S.me,car);m.p[0].q=shuffle(dk.map(k=>home(S.me,k)?k.split(':')[1]:k));
+ if(sb){m.free=1;m.gold=sb.sup==='free';m.still=sb.diff==='still';m.diff=m.still?'easy':sb.diff;m.p[1].q=shuffle(deckOf(foe,false).map(k=>home(foe,k)?k.split(':')[1]:k));m.p[0].al=m.p[1].al=sb.lv;sb.me=S.me}
  if(car){m.car=st;m.diff=st.diff;m.rush=st.tw==='rush';m.quick=st.tw==='power';m.p[0].lv=Object.fromEntries(dk.map(k=>[k,lvl(k)]));m.p[0].al=dk.reduce((a,k)=>a+lvl(k),0)/8;m.p[1].al=m.car.lv}
- SV.last=S.me;save();const same=F[S.me].era===F[foe].era,pc=m.pace=same&&PACE[F[foe].era]||{},hpk=(s,hq)=>(pc.hp||1)*(s&&st&&st.boss?hq?1.25:1.1:1),tk=[0,1].map(s=>lvk(m.p[s].al||1));
+ if(!sb)SV.last=S.me;save();const same=F[S.me].era===F[foe].era,pc=m.pace=same&&PACE[F[foe].era]||{},hpk=(s,hq)=>(pc.hp||1)*(s&&st&&st.boss?hq?1.25:1.1:1),tk=[0,1].map(s=>lvk(m.p[s].al||1));
  TW.forEach((list,s)=>list.forEach(o=>{const hq=o.k==='hq';m.ents.push({id:m.nid++,s,f:m.p[s].f,c:'',k:'b',tower:o.k,lane:hq?-1:(o.y<9?0:1),x:o.x,y:o.y,r:hq?1.9:1.4,hp:Math.round((hq?2400:1300)*tk[s]*hpk(s,hq)),mhp:Math.round((hq?2400:1300)*tk[s]*hpk(s,hq)),active:!hq,air:false,veh:false,dep:0,cdl:0,tgt:0,stun:0,flash:0,
   st:{dmg:(hq?60:48)*tk[s]*(pc.dmg||1),hit:hq?1:.8,rng:hq?7:7.5,tg:'x',sp:0,av:1,sight:7.5,life:0,spawn:'',thorn:0},g:hq?'HQ':''})}));
  S.m=m;S.scr='play';S.paused=false;
@@ -704,6 +714,7 @@ function valid(s,c,x,y){
 }
 function play(s,i,x,y){
  const m=S.m,P=m.p[s],id=P.q[i],c=CARD(P.f,id);
+ if(m.gold&&!s&&c.t!=='spell'&&m.ents.filter(e=>!e.s&&!e.tower).length>70)return 'The field is full. Wait for the troops to advance';
  const pay=cost(s,c);if(P.sup<pay)return 'Not enough supply';
  if(!valid(s,c,x,y))return "Can't deploy there";
  P.sup-=pay;P.pw=Math.min(needOf(P.f),(P.pw||0)+pay*(s&&m.quick?2:1));
@@ -959,7 +970,7 @@ function step(dt){
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&(a.st.aura||a.st.heal))for(const b of m.ents)if(b!==a&&b.s===a.s&&b.k==='t'&&hyp(b.x-a.x,b.y-a.y)<3){if(a.st.aura==='rally')b.rally=1;if(a.st.aura==='haste')b.haste=1;if(a.st.heal&&b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+a.st.heal*dt)}
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.mark)for(const b of m.ents)if(b.s!==a.s&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<a.st.rng+b.r){b.marked=.2;b.markBy=a.st.mark}
  for(const a of m.ents)if(a.sick>0){a.sick-=dt;a.hp-=a.sickD*dt;if(a.gen<3)for(const b of m.ents)if(b!==a&&b.s===a.s&&hyp(b.x-a.x,b.y-a.y)<a.r+b.r+.55)infect(b,{dps:a.sickD,dur:a.sickL},a.gen+1)}
- m.p.forEach((P,s)=>{let r=(F[P.f].supMul||1)/2.8;if(m.t>=MATCH-60||m.rush)r*=2;if(s===1)r*=DIFF[m.diff||S.diff].sup;if(P.pt>0)P.pt-=dt;P.sup=Math.min(10,P.sup+r*dt)});
+ m.p.forEach((P,s)=>{let r=(F[P.f].supMul||1)/2.8;if(m.t>=MATCH-60&&!m.free||m.rush)r*=2;if(s===1)r*=DIFF[m.diff||S.diff].sup;if(P.pt>0)P.pt-=dt;P.sup=Math.min(10,P.sup+r*dt);if(m.gold&&!s){P.sup=10;if(!(P.pt>0))P.pw=needOf(P.f)}});
  for(const s of[0,1])if(on(s,'samurai'))for(const e of m.ents)if(e.s!==s&&e.k==='t'&&e.dep<=0){e.kx=(s?-1:1)*(e.air?2.4:e.veh||e.r>.7?1.3:2.1);e.ky=0;shove(e,dt);e.hp-=100*armyK(s)/POW.samurai.dur*dt}
  const list=m.ents.slice();
  for(const e of list)if(e.hp>0)(e.k==='b'?stepBldg:stepTroop)(e,dt);
@@ -988,7 +999,7 @@ function step(dt){
    if(e.k==='t'&&on(e.s,'persia')&&!e.reb&&CARD(e.f,e.c).n>=3){const q=mk(e.s,e.f,e.c,e.x,e.y,.5,e.lane,e.lv);q.hp=q.mhp/2;q.reb=1;m.ents.push(q);fx({k:'ring',x:e.x,y:e.y,r:.8,c:'#c58bff'})}}}
  m.ents=m.ents.filter(e=>!e.dead);
  if(m.res)return;
- if(m.ph==='main'&&m.t>=MATCH){if(m.taken[0]!==m.taken[1])end();else{m.ph='ot';say('Sudden death: the next tower wins')}}
+ if(m.free);else if(m.ph==='main'&&m.t>=MATCH){if(m.taken[0]!==m.taken[1])end();else{m.ph='ot';say('Sudden death: the next tower wins')}}
  else if(m.ph==='ot'&&m.t>=MATCH+OT)end();
  if(!m.res){if(m.boss)stepBoss(dt);ai(dt)}
 }
@@ -1050,6 +1061,7 @@ function aiPower(s){
 }
 function ai(dt){const m=S.m;if(S.watch)aiSide(0,dt);aiSide(1,dt)}
 function aiSide(s,dt){
+ if(s&&S.m.still)return;
  const m=S.m,A=m.ai[s],o=1-s;A.t-=dt;if(A.t>0)return;if(s&&m.tut&&m.tut.i<3)return;const D=DIFF[s?m.diff||S.diff:'normal'];A.t=D.think*(.7+Math.random()*.6);aiPower(s);
  const X=v=>s?v:TX-v;
  const P=m.p[s],f=P.f,hand=[0,1,2,3].map(i=>({i,c:CARD(f,P.q[i])})),aff=hand.filter(h=>cost(s,h.c)<=P.sup);
@@ -1853,8 +1865,8 @@ function hud(){
  txtTo('scount',Math.floor(P.sup));put('sfill',(P.sup/10).toFixed(3),v=>$('sfill').style.transform=`scaleX(${v})`);
  {const w=POW[P.f];if(w){const c=(P.pw||0)/needOf(P.f),rdy=c>=1,b=$('power'),t=P.pt>0?'Active: '+Math.ceil(P.pt)+'s':rdy?(S.watch?'Ready':'Tap to use'):Math.floor(c*100)+'% charged';
   put('power',c.toFixed(2)+rdy+t+w.name,()=>{b.style.setProperty('--c',c);b.classList.toggle('rdy',rdy);b.querySelector('small').textContent=t;b.setAttribute('aria-label',`${w.name}: ${t}`)})}}
- const left=m.ph==='ot'?MATCH+OT-m.t:MATCH-m.t;txtTo('clock',fmt(left));
- txtTo('phase',m.ph==='ot'?(full?'Sudden death':'Sudden death · double supply'):m.t>=MATCH-60||m.rush?'Double supply':'');
+ const left=m.free?m.t:m.ph==='ot'?MATCH+OT-m.t:MATCH-m.t;txtTo('clock',fmt(left));
+ txtTo('phase',m.ph==='ot'?(full?'Sudden death':'Sudden death · double supply'):m.free?'Sandbox':m.t>=MATCH-60||m.rush?'Double supply':'');
  const tk=n=>n+(n===1?' tower':' towers');put('info',m.sel<0||hover.on||S.scr!=='play'||S.paused,v=>$('info').classList.toggle('off',v));
  if(full){htmlTo('w0',`${esc(nm(P.f))}<small>${S.watch?'CPU':'You'} · ${tk(m.taken[0])}</small>`);htmlTo('w1',`${esc(nm(m.p[1].f))}<small>${m.car?'Lv '+m.car.lv:'Enemy'} · ${tk(m.taken[1])}</small>`)}
  else{htmlTo('w0',`${S.watch?'Computer':'You'} · ${esc(F[P.f].name)}<small>Towers taken: ${m.taken[0]}</small>`);
@@ -1879,8 +1891,8 @@ function renderSetup(){
  const fs=FK.filter(k=>F[k].era===S.era);if(F[S.me].era!==S.era)S.me=fs[0];
  $('facs').innerHTML=fs.map(k=>{const a=F[k];return `<button class="fac" data-f="${k}" aria-pressed="${S.me===k}"><canvas class="por" data-p="${k}" aria-hidden="true"></canvas><h3><i style="background:${a.col}"></i>${esc(a.name)}</h3>${S.career&&rankOf(k)>1?`<span class="rk">Rank ${rankOf(k)}</span>`:''}<span class="tac">${esc(a.tac)}</span><p>${esc(a.desc)}</p><p class="pas">${esc(a.pas)}</p>${POW[k]?`<p class="pow"><b>${esc(POW[k].name)}</b>: ${esc(POW[k].d)}</p>`:''}<ul>${Object.values(a.cards).map(c=>`<li title="${esc(info(k,c))}">${esc(c.name)}<b>${c.cost}</b></li>`).join('')}</ul></button>`}).join('');
  const opts=[`<option value="random">Random</option>`].concat(ERAS.filter(([e])=>opened(e)).map(([e,n])=>`<optgroup label="${n}">${FK.filter(k=>F[k].era===e).map(k=>`<option value="${k}">${esc(F[k].name)}</option>`).join('')}</optgroup>`));
- $('foe').innerHTML=opts.join('');$('foe').value=S.foe;$('diff').value=S.diff;$('mode').value=S.watch?'watch':'play';$('view').value=S.view||'auto';
- renderCareer();
+ $('foe').innerHTML=opts.join('');$('still').hidden=$('still').disabled=!S.sand;$('foe').value=S.sand?SV.sb.foe:S.foe;$('diff').value=S.sand?SV.sb.diff:S.diff;$('sSup').value=SV.sb.sup;$('sLv').value=SV.sb.lv;$('mode').value=S.watch?'watch':'play';$('view').value=S.view||'auto';
+ if(S.sand)SV.sb.me=S.me;renderCareer();
 }
 /* ---------- first battle tips ----------
  Shown once. The enemy waits until the first troops are out and the basics are read */
@@ -1905,6 +1917,7 @@ function cell(k,o={}){
  const sub=o.sub||[car&&ok?'Level '+l:'',far?nm(c.f):car?'':typeLbl(c)].filter(Boolean).join(' · ');
  return `<button class="dc${far?' br':''}${ok||o.plain?'':' lock'}" style="--c:${F[c.f].col}" data-k="${k}"${o.off?' disabled':''}><em>${c.cost}</em>${can?'<span class="up" title="You can afford the next level">▲</span>':''}<canvas data-c="${k}" width="150" height="118" aria-hidden="true"></canvas><b>${esc(c.name)}</b><small>${esc(sub)}</small></button>`}
 function rewards(){const p=SV.pend;return p?`<div class="rew">${p.keys.map(k=>{const u=usable(p.f,k,true);return cell(k,{plain:1,sub:u?`Free level: ${lvl(k)} to ${lvl(k)+1}`:`New card: ${nm(KC(k).f)}`})}).join('')}</div>`:''}
+const eraChips=pe=>`<div class="tabs pe">${ERAS.map(([e,n])=>`<button class="chip" data-pe="${e}" aria-pressed="${e===pe}">${n}</button>`).join('')}</div>`;
 const LOCK='<svg class="ic lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',CROWN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4 15l-1-8 5 4 4-6 4 6 5-4-1 8z"/></svg>',TICK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 /* the campaign path of the era your army is from */
 function road(f){
@@ -1913,20 +1926,23 @@ function road(f){
  const vs=T.endless?`Rank ${T.rank} · random enemy`:T.boss?`Boss · ${T.boss[3]}`:`Battle ${c+1} · against ${nm(T.foe)}`,note=T.boss?`${T.boss[2]} leads the charge and keeps coming back. The enemy HQ is 25% stronger.`:T.endless?'Enemies get stronger every 3 wins.':c<p?'Already won: replaying pays fewer coins.':T.tw?TWIST[T.tw]:c===0&&era==='bc'?'Your first battle. Tips will guide you.':'Win to move on.';
  return `<div class="pth">${[0,1,2,3,4,5].concat(fin?[6]:[]).map(nd).join('')}</div><div><b>${esc(T.name)}</b><span>Enemy level ${T.lv}</span></div><small><em>${esc(vs)}</em> ${esc(note)}</small>`}
 $('road').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){S.stage=+b.dataset.st;renderCareer()}});
+/* a random but playable deck: at least four troops, at most two defenses, two tactics and two siege units */
+function mixDeck(){const d=[],n={};for(const k of shuffle(poolOf(S.me))){const c=KC(k),t=c.t==='troop'&&c.tg==='B'?'siege':c.t;if(t!=='troop'&&(n[t]||0)>=2||d.length-(n.troop||0)>=4&&t!=='troop')continue;n[t]=(n[t]||0)+1;d.push(k);if(d.length===8)break}return d}
 function renderCareer(){
- const f=S.me,car=S.career,dk=deckOf(f,car),pool=poolOf(f),n=dk.filter(k=>!home(f,k)).length,rest=pool.filter(k=>!dk.includes(k)),by=(a,b)=>KC(a).cost-KC(b).cost;
- document.querySelectorAll('#modes [data-m]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='career')===car));
- $('coins').hidden=!car;$('coins').textContent=SV.coins+' coins';$('modeL').hidden=$('foeL').hidden=$('diffL').hidden=car;$('dkN').textContent=F[f].name+' deck';
- $('dkT').textContent=(car?'Tap a card to level it up or swap it. ':'Every card is at the same level here. Tap a card to swap it. ')+`Borrowed ${n} of ${MAXB}. Average cost ${(dk.reduce((a,k)=>a+KC(k).cost,0)/8).toFixed(1)}.`+(svOk?'':' This browser is not saving, so progress will be lost when you close the page.');
+ const f=S.me,car=S.career,dk=deckOf(f,car),pool=poolOf(f),n=dk.filter(k=>!home(f,k)).length,by=(a,b)=>KC(a).cost-KC(b).cost;let rest=pool.filter(k=>!dk.includes(k));
+ document.querySelectorAll('#modes [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(car?'career':S.sand?'sandbox':'quick')));
+ $('coins').hidden=!car;$('coins').textContent=SV.coins+' coins';$('supL').hidden=$('lvL').hidden=!S.sand;$('modeL').hidden=car||S.sand;$('foeL').hidden=$('diffL').hidden=car;$('dkN').textContent=F[f].name+' deck';
+ $('dkT').textContent=(S.sand?'Any card from any army and era. Tap a card to swap it. ':car?'Tap a card to level it up or swap it. ':'Every card is at the same level here. Tap a card to swap it. ')+(S.sand?'':`Borrowed ${n} of ${MAXB}. `)+`Average cost ${(dk.reduce((a,k)=>a+KC(k).cost,0)/8).toFixed(1)}.`+(svOk?'':' This browser is not saving, so progress will be lost when you close the page.');
  $('dks').innerHTML=dk.map(k=>cell(k)).join('');
+ $('dkB').hidden=!S.sand;$('pg-battle').classList.toggle('sand',!!S.sand);const pe=S.sand?S.pera||(S.pera=F[f].era):'';if(pe)rest=rest.filter(k=>F[KC(k).f].era===pe);
  const has=rest.filter(k=>usable(f,k,car)).sort(by),no=rest.filter(k=>!usable(f,k,car)).sort(by);
- $('pool').innerHTML=(has.length?`<h3>${car?'Ready to use':'More cards from this era'} (${has.length})</h3><div class="dks">${has.map(k=>cell(k)).join('')}</div>`:'')+(no.length?`<h3>Win battles to recruit (${no.length})</h3><div class="dks">${no.map(k=>cell(k)).join('')}</div>`:'');
+ $('pool').innerHTML=(pe?eraChips(pe):'')+(has.length?`<h3>${car?'Ready to use':pe?eraName(pe)+' cards':'More cards from this era'} (${has.length})</h3><div class="dks">${has.map(k=>cell(k)).join('')}</div>`:'')+(no.length?`<h3>Win battles to recruit (${no.length})</h3><div class="dks">${no.map(k=>cell(k)).join('')}</div>`:'');
  const p=$('pend');p.hidden=!SV.pend||!car;p.innerHTML=SV.pend?`<h2 style="margin:0">Choose a reward</h2>${rewards()}`:'';
  const avg=(dk.reduce((a,k)=>a+lvl(k),0)/8).toFixed(1),era=ERAS.find(q=>q[0]===F[f].era)[1];
  $('heroT').innerHTML=`<span><b>${esc(F[f].name)}</b><small>${esc(era)} · ${esc(F[f].tac)}</small></span><u>Change</u>`;
- $('road').innerHTML=car?road(f):'';
+ $('road').innerHTML=car?road(f):S.sand?'<div><b>Sandbox</b><span>No clock, no rewards</span></div><small>Try any deck from any era. The enemy brings the deck you built for its army.</small>':'';
  $('mini').innerHTML=dk.map(k=>`<canvas data-c="${k}" width="150" height="118" aria-hidden="true"></canvas>`).join('');
- $('miniT').textContent=car?`Your deck · average level ${avg}`:'Your deck · all cards at the same level';
+ $('miniT').textContent=car?`Your deck · average level ${avg}`:S.sand?`Your sandbox deck · cards at level ${SV.sb.lv}`:'Your deck · all cards at the same level';
  $('nav').querySelector('[data-p=cards]').classList.toggle('dot',car&&dk.some(k=>lvl(k)<LVMAX&&SV.coins>=UPC[lvl(k)-1]));
  $('nav').querySelector('[data-p=battle]').classList.toggle('dot',car&&!!SV.pend);
  $('go').textContent='Battle';go(S.page||'battle');
@@ -1939,36 +1955,42 @@ function growth(f,c,l){
  return Object.keys(a).filter(k=>a[k]).map(k=>[k,sh(a[k]),sh(b[k])])}
 const sheet=$('sheet'),openSheet=h=>{$('sh').innerHTML=h;paint($('sh'));if(!sheet.open)sheet.showModal();sheet.scrollTop=0};
 function openCard(k){
- const f=S.me,car=S.career,c=KC(k),l=car?lvl(k):1,ok=usable(f,k,car),inD=deckOf(f,car).includes(k),up=UPC[l-1],max=l>=LVMAX;
+ const f=S.me,car=S.career,c=KC(k),l=car?lvl(k):S.sand?SV.sb.lv:1,ok=usable(f,k,car),inD=deckOf(f,car).includes(k),up=UPC[l-1],max=l>=LVMAX;
  openSheet(`<div class="top"><canvas data-c="${k}" aria-hidden="true"></canvas><div><h3 id="shT">${esc(c.name)}</h3><p>${typeLbl(c)} · ${c.cost} supply · ${esc(F[c.f].name)}${car&&ok?`<br><b style="color:var(--ink)">Level ${l}${max?' (highest)':' of '+LVMAX}</b>`:''}</p></div></div>
 <div class="lvs">${growth(f,c,l).map(([n,a,b])=>`<div><span>${n}</span><b>${a}${car&&ok&&!max?` <i>→ ${b}</i>`:''}</b></div>`).join('')}</div>
 <p>${esc(info(f,atLv(c,l)))}</p>${ok?'':'<p><b style="color:var(--gold)">Not recruited yet.</b> Win campaign battles in this era and pick it as a reward.</p>'}
 <div class="acts">${car&&ok&&!max?`<button class="btn hot" data-up="${k}"${SV.coins<up?' disabled':''}>${SV.coins<up?`Need ${up-SV.coins} more coins`:`Level up · ${up} coins`}</button>`:''}${ok?`<button class="btn" data-swap="${k}">${inD?'Swap out':'Put in deck'}</button>`:''}<button class="btn" data-x>Close</button></div>`)}
 function openSwap(k){
- const f=S.me,car=S.career,dk=deckOf(f,car),inD=dk.includes(k),n=dk.filter(q=>!home(f,q)).length,full3=(out,into)=>n-(home(f,out)?0:1)+(home(f,into)?0:1)>MAXB;
- const list=inD?poolOf(f).filter(q=>!dk.includes(q)&&usable(f,q,car)):dk,off=q=>inD?full3(k,q):full3(q,k);
- openSheet(`<h3 id="shT">${inD?`Swap ${esc(KC(k).name)} for`:`Put ${esc(KC(k).name)} in place of`}</h3>${list.some(off)?`<p>You can borrow ${MAXB} cards at most.</p>`:''}<div class="dks" style="margin-top:14px" data-from="${k}">${list.map(q=>cell(q,{off:off(q),noup:1})).join('')}</div>${list.length?'':'<p>No other cards yet. Win campaign battles to recruit some.</p>'}<div class="acts"><button class="btn" data-x>Cancel</button></div>`)}
+ const f=S.me,car=S.career,dk=deckOf(f,car),inD=dk.includes(k),n=dk.filter(q=>!home(f,q)).length,full3=(out,into)=>n-(home(f,out)?0:1)+(home(f,into)?0:1)>maxB();
+ const pe=inD&&S.sand?S.pera||F[f].era:'',list=inD?poolOf(f).filter(q=>!dk.includes(q)&&usable(f,q,car)&&(!pe||F[KC(q).f].era===pe)):dk,off=q=>inD?full3(k,q):full3(q,k);
+ openSheet(`<h3 id="shT">${inD?`Swap ${esc(KC(k).name)} for`:`Put ${esc(KC(k).name)} in place of`}</h3>${list.some(off)?`<p>You can borrow ${MAXB} cards at most.</p>`:''}${pe?eraChips(pe):''}<div class="dks" style="margin-top:14px" data-from="${k}">${list.map(q=>cell(q,{off:off(q),noup:1})).join('')}</div>${list.length?'':'<p>No other cards yet. Win campaign battles to recruit some.</p>'}<div class="acts"><button class="btn" data-x>Cancel</button></div>`)}
 $('sh').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset,car=S.career;
  if('x' in d)sheet.close();
+ else if(d.pe){S.pera=d.pe;openSwap(b.closest('#sh').querySelector('[data-from]').dataset.from)}
  else if(d.up){if(upgrade(d.up)){renderCareer();openCard(d.up)}}
  else if(d.swap)openSwap(d.swap);
  else if(d.k){const a=b.closest('[data-from]').dataset.from,inD=deckOf(S.me,car).includes(a);setDeck(S.me,car,inD?a:d.k,inD?d.k:a);sheet.close();renderCareer()}
- else if('wipe' in d){const q=SV.qdeck;SV={...blank(),qdeck:q};save();loadSave();Object.assign(S,{me:'sparta',era:'bc',foe:'random',stage:null,career:true});sheet.close();renderSetup()}});
+ else if('wipe' in d){const {qdeck,sdeck,sb}=SV;SV={...blank(),qdeck,sdeck,sb};save();loadSave();Object.assign(S,{me:'sparta',era:'bc',foe:'random',stage:null,career:true,sand:false});sheet.close();renderSetup()}});
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
-$('deck').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openCard(b.dataset.k)});
+$('deck').addEventListener('click',e=>{const q=e.target.closest('[data-pe],[data-mk]');if(q){const d=q.dataset;if(d.pe)S.pera=d.pe;else{if(d.mk==='own')delete SV.sdeck[S.me];else SV.sdeck[S.me]=mixDeck();save()}renderCareer();return}
+ const b=e.target.closest('[data-k]');if(b)openCard(b.dataset.k)});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)});
 $('setup').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 /* swipe sideways to turn the page */
 {let sw=null;const el=$('setup');el.addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.touches.length===1&&!e.target.closest('select')?[t.clientX,t.clientY,performance.now()]:null},{passive:true});
  el.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw[0],dy=t.clientY-sw[1];if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&performance.now()-sw[2]<600){const p=PAGES[PAGES.indexOf(S.page)+(dx<0?1:-1)];if(p)go(p)}sw=null},{passive:true})}
 $('reset').addEventListener('click',()=>openSheet(`<h3 id="shT">Start over?</h3><p>You go back to the first Ancient battle. This erases your campaign, coins, card levels, recruited cards and campaign decks on this device. It cannot be undone.</p><div class="acts"><button class="btn" data-x>Keep my progress</button><button class="btn" style="background:var(--foe);color:#fff" data-wipe>Erase and start over</button></div>`));
-$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.career=b.dataset.m==='career';SV.mode=b.dataset.m;if(S.career)S.watch=false;save();renderSetup()}});
+function setMode(q){
+ const was=S.sand;S.career=q==='career';S.sand=q==='sandbox';SV.mode=q;if(q!=='quick')S.watch=false;
+ if(S.sand&&!was){S.me=F[SV.sb.me]?SV.sb.me:S.me;S.pera=null}else if(was&&!S.sand){SV.sb.me=S.me;S.me=SV.last&&F[SV.last]&&opened(F[SV.last].era)?SV.last:'sparta';S.stage=null}
+ S.era=F[S.me].era;save();renderSetup()}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){setMode(b.dataset.m)}});
 $('pend').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){takeReward(b.dataset.k);renderCareer()}});
 $('gain').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k,u=usable(SV.pend.f,k,true);takeReward(k);S.m.gain.got=`${KC(k).name} ${u?`is now level ${lvl(k)}`:'can now join your deck'}`;showGain()}});
 function showGain(){
  const m=S.m,g=m.gain,pick=g&&SV.pend&&m.res==='win'&&!g.got;$('gain').hidden=!g;$('overB').hidden=!!pick;
- $('again').textContent=g?(g.next?`Enter ${eraName(g.next)}`:m.res==='win'?'Next battle':'Try again'):'Rematch';$('change').textContent=g?'My deck':'Change armies';if(!g)return;
+ $('again').textContent=g?(g.next?`Enter ${eraName(g.next)}`:m.res==='win'?'Next battle':'Try again'):'Rematch';$('change').textContent=g||S.sand?'My deck':'Change armies';if(!g)return;
  $('gain').innerHTML=`<span class="coins">+${g.coins} coins</span>${g.next?`<p class="unl">${CROWN}<span><b>${eraName(m.car.era)} conquered!</b> ${ERAS[eraNo(g.next)][1]} is now open.</span></p>`:g.all?`<p class="unl">${CROWN}<span><b>You conquered all of history!</b> Endless battles are open.</span></p>`:''}${pick?`<p><b>Choose a reward:</b></p>${rewards()}`:`<p>${g.got?esc(g.got)+'. ':''}${g.next||g.all?'':g.first?(g.rank?`You reached rank ${g.rank}.`:(q=>`Next: ${esc(q.name)}, enemy level ${q.lv}.`)(stageOf(m.car.era,prog(m.car.era),m.p[0].f))):m.res==='win'?'':'You keep your progress. Level up a card or try another deck.'}</p>`}`;paint($('gain'))}
 function applyView(){
  const v=S.view==='vert'||(S.view!=='horiz'&&innerHeight>innerWidth);
@@ -1980,7 +2002,7 @@ function setView(v){S.view=v;try{localStorage.setItem('ec-view',v)}catch{}$('vie
 function show(){
  applyView();
  document.body.classList.toggle('playing',S.scr!=='setup');$('setup').hidden=S.scr!=='setup';$('play').hidden=S.scr==='setup';
- $('over').hidden=S.scr!=='over';$('paused').hidden=!(S.scr==='play'&&S.paused);
+ $('over').hidden=S.scr!=='over';$('paused').hidden=!(S.scr==='play'&&S.paused);$('redo').hidden=!S.sand;
  $('pauseBtn').querySelector('span').textContent=S.paused?'Resume':'Pause';$('pauseBtn').setAttribute('aria-label',S.paused?'Resume':'Pause');
  if(S.scr==='over'){const m=S.m;$('overT').textContent=m.res==='win'?'Victory':m.res==='lose'?'Defeat':'Draw';
   $('overP').textContent=`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`+(m.byHp?' Decided on remaining tower health.':'')+(m.gain?'':` Cards played: ${m.played[0]}.`);showGain()}
@@ -1993,8 +2015,9 @@ function place(e){const m=S.m;if(!m||S.scr!=='play'||S.paused||m.sel<0)return;co
 
 $('eras').addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(b){S.era=b.dataset.era;renderSetup()}});
 $('facs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){if(F[b.dataset.f].era!==F[S.me].era)S.stage=null;S.me=b.dataset.f;renderSetup();$('facs').querySelector(`[data-f="${S.me}"]`).focus()}});
-$('foe').addEventListener('change',e=>S.foe=e.target.value);
-$('diff').addEventListener('change',e=>S.diff=e.target.value);
+$('foe').addEventListener('change',e=>{if(S.sand){SV.sb.foe=e.target.value;save()}else S.foe=e.target.value});
+$('sSup').addEventListener('change',e=>{SV.sb.sup=e.target.value;save()});$('sLv').addEventListener('change',e=>{SV.sb.lv=+e.target.value;save();renderCareer()});
+$('diff').addEventListener('change',e=>{if(S.sand){SV.sb.diff=e.target.value;save()}else S.diff=e.target.value});
 $('mode').addEventListener('change',e=>S.watch=e.target.value==='watch');
 $('go').addEventListener('click',newMatch);
 $('hand').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(!b||S.scr!=='play'||S.paused)return;const i=+b.dataset.i,m=S.m;drag={i,was:m.sel===i};m.sel=i;buildHand()});
@@ -2013,7 +2036,7 @@ cv.addEventListener('pointerleave',()=>{if(!drag)hover.on=false});
 const togglePause=()=>{if(S.scr!=='play')return;S.paused=!S.paused;show()};
 $('pauseBtn').addEventListener('click',togglePause);$('resume').addEventListener('click',togglePause);
 const quit=p=>{S.scr='setup';S.paused=false;S.m=null;S.page=typeof p==='string'?p:'battle';show();renderSetup();scrollTo(0,0)};
-$('quitBtn').addEventListener('click',quit);$('quit2').addEventListener('click',quit);$('change').addEventListener('click',()=>quit(S.career&&!S.watch?'cards':'army'));
+$('quitBtn').addEventListener('click',quit);$('quit2').addEventListener('click',quit);$('redo').addEventListener('click',newMatch);$('change').addEventListener('click',()=>quit(S.sand||S.career&&!S.watch?'cards':'army'));
 $('again').addEventListener('click',()=>{const n=S.m&&S.m.gain&&S.m.gain.next;if(!n)return newMatch();S.era=n;S.me=FK.find(k=>F[k].era===n);S.stage=null;SV.last=S.me;save();quit('army')});
 const usePower=()=>{const m=S.m;if(!m||S.scr!=='play'||S.paused||S.watch)return;const w=POW[m.p[0].f];if(w&&!power(0))say(`${w.name}: ${w.d}. Spend supply to charge it.`)};
 $('power').addEventListener('click',usePower);
@@ -2043,7 +2066,7 @@ function loop(now){
 }
 let paced=false,drawn=0;
 function boot(d){
- loadSave();S=d&&d.S&&d.S.scr?d.S:fresh();if(S.career==null)S.career=SV.mode!=='quick';
+ loadSave();S=d&&d.S&&d.S.scr?d.S:fresh();if(S.career==null)S.career=SV.mode==='career';
  if(S.scr!=='setup'&&!S.m)S.scr='setup';
  if(S.scr==='play')S.paused=true;
  set3d(saved3d());renderSetup();show();

@@ -9,7 +9,7 @@ A two-lane, real-time card battler. Pick an army from one of five eras of histor
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
 - Every army has its own passive, signature power, 8 cards, era-themed map, towers and national flag.
-- **Campaign**: everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with coins on the way. **Quick battle** keeps every card at the same level and offers the eras you have opened.
+- **Campaign**: everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with coins on the way. **Quick battle** keeps every card at the same level and offers the eras you have opened. **Sandbox** lets you try any deck: every army and card of every era, no clock, unlimited supply if you want it.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `gfx3d.js`, `gfx3d-scene.js` and `vendor/` beside it.
@@ -94,6 +94,10 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - Cards of later eras start at a higher level (`lvl`), so entering a new era is never hopeless.
 - `coach` and `TIPS` run the first battle's tips, once (`SV.tut`). The enemy waits until the basics are read.
 - For testing, `__ec.unlock()` in the browser console opens every era.
+
+### Sandbox
+- `S.sand` is never on together with `S.career`. `opened`, `poolOf` and `maxB` then allow everything; decks live in `SV.sdeck`, settings in `SV.sb`, so the campaign and quick battle are not touched. The enemy brings the sandbox deck built for its army.
+- Match flags: `m.free` (no clock), `m.gold` (unlimited supply and power for you, with a limit on troops on the field), `m.still` (the enemy does nothing).
 
 ### Decks, levels and rewards
 
