@@ -492,6 +492,24 @@ function portrait(f) {
   if (def) U(def, -3.1, -.35, .6); const pick = [...hero.slice(0, 1), ...big.slice(0, 2), ...foot.slice(0, 2)].slice(0, 4), xs = [-1.35, .25, 1.85, 3.3], line = [...foot.slice(0, 2), ...hero.slice(0, 1), ...big].slice(0, 4); line.forEach((c, i) => U(c, xs[i] + (c.L.v ? .15 : 0), c.L.v || c.air ? .1 : .75, .75));
   o = shoot(1280, 440, shade(t.g[0], .1), [0, 4.1, 13.2], [.05, .86, 0], 14.4, 7); cache.set(k, o); return o;
 }
+/* the campaign map of one era as a little landscape. T: the era's battles (TALE), p: how many are won. Won battles show your outpost, the others the enemy's; the last one is the boss's HQ. The camera never moves, so SPOT in index.html can place its buttons by percent */
+const WAY = [[-7.2, 5.3], [-3.6, 5.1], [.9, 4.5], [5.2, 3.6], [4.6, .1], [.4, -.4], [-4.3, -1.0]], WILD = [2.9, -4.3];
+function mapShot(era, T0, p) {
+  const k = 'map' + era + p; let o = cache.get(k); if (o) return o; const fut = era === 'fut', t = fut ? null : THEME[era], R = rng(era.charCodeAt(0) * 7 + era.length); uTime.value = .35; setFlagYaw(-.12); aSt.begin();
+  const way = []; if (!fut) { let a = WAY[0]; for (let i = 1; i < WAY.length; i++) { const b = WAY[i], c = [(a[0] + b[0]) / 2 + (i % 2 ? .3 : -.3), (a[1] + b[1]) / 2 + (i === 4 ? 0 : .35)], A = a; for (let s = 0; s < 24; s++) { const u = s / 24, v = 1 - u; way.push([v * v * A[0] + 2 * u * v * c[0] + u * u * b[0], v * v * A[1] + 2 * u * v * c[1] + u * u * b[1]]) } a = b } way.push(a) }
+  ground('mg' + era, () => {
+    const b = new Build(); b.box(0, -.1, 0, 60, .2, 50, fut ? '#3a2b5e' : t.g[0], { r: .001 }); if (!fut) { const q = rng(11); for (let i = 0; i < 26; i++) b.cyl(-11 + q() * 22, .001 + i * .0001, -10 + q() * 17, 1 + q() * 1.4, 1 + q() * 1.4, .004, i % 2 ? t.g[1] : shade(t.g[0], .06), { seg: 18 }) } else for (let i = -8; i < 9; i++) { b.box(i * 1.6, .004, 0, .03, .01, 40, '#6a4fa8', { r: 0 }); b.box(0, .004, i * 1.6, 40, .01, .03, '#6a4fa8', { r: 0 }) }
+    way.forEach(([x, z], i) => { b.cyl(x, .012, z, .62, .62, .02, t.edge, { seg: 14 }); b.cyl(x, .024, z, .48, .48, .02, t.path, { seg: 14 }) }); return b.done(0)
+  });
+  const put = (x, z, f, s, hq) => { aSt.lift = 0; tower(aSt, { x, y: z, s, f, tower: hq ? 'hq' : 'out', hp: 1, mhp: 1, active: true }, fut ? 'mod' : era, s ? 1.9 : -1.2, [1, 1, 1, 1], 0) };
+  if (fut) { put(0, -2.6, 'curator', p ? 0 : 1, true); put(-4.4, -.8, 'curator', p ? 0 : 1); put(4.4, -.8, 'curator', p ? 0 : 1); put(0, 5.2, 'scouts', 0, true); return done() }
+  const busy = []; T0.forEach((q, i) => { const [x, z] = WAY[i + 1], hq = i === 5, a = [x, z - (hq ? 2.6 : 2)]; put(...a, i < p ? q[0] : q[1], i < p ? 0 : 1, hq); busy.push([...a, hq ? 2.7 : 2], [x, z, 1.2]) }); busy.push([...WILD, 2.4]);
+  aSt.put('rift', model('rift', () => { const b = new Build(); b.tor(0, 1.5, 0, 1.15, .16, PI * 2, '#a566ff', { seg: 32 }); b.cyl(0, 1.5, 0, 1.05, 1.05, .04, '#3a1d6b', { rx: PI / 2, seg: 30 }); b.tor(0, 1.5, .04, .7, .05, PI * 2, '#d9b3ff', { seg: 28 }); b.tor(0, 1.5, .04, .38, .04, PI * 2, '#f0dcff', { seg: 24 }); b.box(0, .14, 0, 1.7, .28, .8, '#6d6a78', { r: .04 }); return b.done(0) }), 's', at(null, ...[WILD[0], 0, WILD[1]]));
+  const S = SCEN[era], free = (x, z, r) => way.every(q => hyp(q[0] - x, q[1] - z) > r) && busy.every(q => hyp(q[0] - x, q[1] - z) > q[2] * .8 + r * .35), tc = new T.Color(S.tuft);
+  for (let i = 0; i < 90; i++) { const x = -10 + R() * 20, z = -11 + R() * 17; if (free(x, z, 1)) prop(aSt, S.far[i % S.far.length], x, z, R() * 6, .85 + R() * .35) } for (let i = 0; i < 120; i++) { const x = -9 + R() * 18, z = -7 + R() * 14; if (free(x, z, .7)) prop(aSt, i % 4 ? 'tuft' : S.near[i % S.near.length], x, z, R() * 6, 1, i % 4 || S.near[i % S.near.length] === 'tuft' ? [tc.r, tc.g, tc.b] : [1, 1, 1]) }
+  return done();
+  function done() { o = shoot(1000, 750, fut ? '#1c1230' : shade(t.g[0], .1), [0, 21, 16.5], [0, 0, .2], 30, 13); o.at = [...WAY.slice(1), WILD, [0, 2.2]].map(([x, z]) => { v3.set(x, 0, z).project(aCam); return [+((v3.x + 1) * 50).toFixed(1), +((1 - v3.y) * 50).toFixed(1)] }); cache.set(k, o); return o }
+}
 /* picture for a tactic. The ones without an object to show come back marked icon: the page draws its symbol on the empty stand */
 function spellShot(v, era, s) {
   const k = 'sp' + v + era + s; let o = cache.get(k); if (o) return o; aSt.begin(); uTime.value = 0; let icon = false; const sh = (g, x, y, z, rz, q) => aSt.put('sh' + g, shotGeo(g), 's', at(null, x, y, z, 0, rz, 0, q)), glow = (x, y, z, r, c) => aSt.put('fxb', ball(), 'glow', at(null, x, y, z, 0, 0, 0, r), ...c), puff = (x, y, z, r) => aSt.put('fxp', puffG(), 'puff', at(null, x, y, z, x * 5, 0, 0, r), .32, .3, .28, .85);
@@ -503,7 +521,7 @@ function spellShot(v, era, s) {
 }
 
 const api = {
-  canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, towerShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
+  canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, towerShot, mapShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
 };
 return api;
 };

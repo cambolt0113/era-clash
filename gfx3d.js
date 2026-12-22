@@ -66,7 +66,7 @@ function solid(o = {}) {
 /* scenery: the same look from a cheaper material */
 const plain = () => { const m = new T.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rimL=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);outgoingLight+=rimL*(.10+.55*diffuseColor.rgb);\n#include <opaque_fragment>') }; m.customProgramCacheKey = () => 'ecp'; return m };
 const flagTex = (() => {
-  const c = document.createElement('canvas'); c.width = 640; c.height = 512; const g = c.getContext('2d'), k = Object.keys(F);
+  const c = document.createElement('canvas'); c.width = 640; c.height = 640; const g = c.getContext('2d'), k = Object.keys(F);
   k.forEach((f, i) => D.paintFlag(g, f, (i % 5) * 128, (i / 5 | 0) * 128, 128, 86)); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 })();
 const MAT = {
@@ -264,8 +264,8 @@ function man(st, base, f, L, e, tint, mat = 's', o = {}) {
 }
 function flagGeo(f, plain) {
   return model((plain ? 'sg' : 'fl') + f, () => {
-    const g = new T.PlaneGeometry(1, .66, plain ? 1 : 10, plain ? 1 : 2); g.translate(plain ? 0 : .5, plain ? 0 : -.33, 0); const i = Object.keys(F).indexOf(f), u = g.attributes.uv, x0 = (i % 5) / 5, y1 = 1 - (i / 5 | 0) / 4;
-    for (let k = 0; k < u.count; k++) u.setXY(k, x0 + .004 + u.getX(k) * .192, y1 - (128 / 512) * (86 / 128) * (1 - u.getY(k)) * .98 - .002); return g
+    const g = new T.PlaneGeometry(1, .66, plain ? 1 : 10, plain ? 1 : 2); g.translate(plain ? 0 : .5, plain ? 0 : -.33, 0); const i = Object.keys(F).indexOf(f), u = g.attributes.uv, x0 = (i % 5) / 5, y1 = 1 - (i / 5 | 0) / 5;
+    for (let k = 0; k < u.count; k++) u.setXY(k, x0 + .004 + u.getX(k) * .192, y1 - (128 / 640) * (86 / 128) * (1 - u.getY(k)) * .98 - .002); return g
   });
 }
 const flag = (st, f, m, mat) => { if (mat && mat !== 's') return; st.put('fl' + f, flagGeo(f), 'flag', m) };
@@ -516,6 +516,14 @@ const tail = [[-.12, 0], [.12, 0], [.12, .34], [0, .2], [-.12, .34]], tails = (b
 const colm = (b, x, y, z, h, r, col, cap) => { b.cyl(x, y + h / 2, z, r * .86, r, h, col, { seg: 10 }); b.box(x, y + h, z, r * 2.7, .08, r * 2.7, cap || col, { r: .015 }) };
 const star5 = (r, q = .42) => Array.from({ length: 10 }, (_, i) => { const a = PI / 2 + i * PI / 5, k = i % 2 ? r * q : r; return [cos(a) * k, sin(a) * k] });
 const HOMES = {
+  scouts: {
+    o: { top: 1.3, h: 3, fl: [-.85, 1.2, -.8, .95], fn(b, tc) { b.cyl(0, .55, 0, 1.15, 1.35, 1.1, '#dfe9ea', { seg: 6 }); b.cyl(0, .6, 0, 1.28, 1.3, .16, '#3fe0cf', { seg: 6 }); b.cyl(0, 1.05, 0, 1.22, 1.22, .1, tc, { seg: 6 }); b.cyl(0, 1.22, 0, 1.3, 1.24, .16, '#f4f7f7', { seg: 6 }) } },
+    q: { at: [.4, 1.5], h: 4.4, fl: [-1.5, .3, 1.1, 1.1], fn(b, tc) { b.cyl(0, .16, 0, 1.95, 2.0, .32, '#cfdadb', { seg: 8 }); b.cyl(0, .2, 0, 2.02, 2.04, .1, tc, { seg: 8 }); for (const s of [-1, 1]) { b.box(s * 1.35, .8, -.5, .5, 1.0, .9, '#dfe9ea', { r: .05 }); b.box(s * 1.35, .9, -.03, .3, .1, .04, '#3fe0cf', { r: 0 }) } b.tor(0, 2.05, -.5, 1.45, .2, PI * 2, '#e8f0f0', { seg: 40 }); b.tor(0, 2.05, -.4, 1.26, .07, PI * 2, '#3fe0cf', { seg: 40 }); b.cyl(0, 2.05, -.5, 1.22, 1.22, .05, '#1c6f78', { rx: PI / 2, seg: 32 }); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; b.box(cos(a) * 1.0, 2.05 + sin(a) * 1.0, -.45, .06, .2, .05, '#f4f7f7', { rz: a + PI / 2, r: 0 }) } b.tube([0, 2.05, -.43], [0, 2.85, -.43], .045, '#f2c94c'); b.tube([0, 2.05, -.43], [.5, 1.75, -.43], .055, '#f2c94c') } }
+  },
+  curator: {
+    o: { top: 1.3, h: 3, fl: [-.85, 1.2, -.8, .95], fn(b, tc) { fr(b, 0, 0, 0, 2.5, 2.3, 2.0, 1.8, 1.1, '#4a2f78'); for (const s of [-1, 1]) for (const x of [-.8, 0, .8]) b.box(x, .5, s * 1.0, .16, .8, .12, '#c9a0ff', { r: .02 }); b.box(0, 1.06, 0, 2.1, .1, 1.9, tc, { r: .01 }); b.box(0, 1.2, 0, 2.3, .18, 2.1, '#efe8fa', { r: .02 }) } },
+    q: { at: [.5, 1.55], h: 4.2, fl: [-1.5, 1.6, -.4, 1.05], fn(b, tc) { const w = '#f1ecfa', v = '#5b3a8c', g = '#c9a0ff'; b.box(0, .08, 0, 3.9, .16, 3.7, '#3a2a55', { r: .02 }); for (let i = 0; i < 4; i++) b.box(0, .1 + i * .11, 1.8 - i * .13, 2.6, .12, .5, w, { r: .01 }); b.box(0, .3, -.2, 3.6, .4, 2.7, '#d9d0ea', { r: .02 }); b.box(0, 1.05, -.4, 3.3, 1.2, 2.0, v, { r: .02 }); for (let i = 0; i < 8; i++) colm(b, -1.55 + i * .443, .48, .85, 1.14, .1, w); b.box(0, 1.72, 0, 3.6, .16, 2.5, w, { r: .02 }); b.box(0, 1.84, 0, 3.64, .07, 2.54, tc, { r: .01 }); b.box(0, 1.88, 0, 3.54, .06, 2.44, w, { r: .01 }); b.prof([[-1.7, 0], [1.7, 0], [0, .55]], .3, g, 0, 1.88, 1.05); b.sph(0, 1.88, -.4, 1.05, '#a98be0', { half: true, sy: .95, seg: 26 }); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; b.tube([cos(a) * 1.05, 1.95, -.4 + sin(a) * 1.05], [cos(a) * .55, 2.75, -.4 + sin(a) * .55], .03, w) } b.tor(0, 3.05, -.4, .62, .05, PI * 2, g, { rx: PI / 2, seg: 24 }); b.sph(0, 3.2, -.4, .22, '#f0dcff') } }
+  },
   rome: {
     o: { top: 2, h: 3.4, sg: [1.3, 1.08, .72], fn(b, tc) { const c = '#b8694c', w = '#e9dcc0'; b.box(0, .16, 0, 2.4, .32, 2.4, w, { r: .03 }); b.box(0, 1.05, 0, 2.0, 1.6, 2.0, c, { r: .02 }); for (const x of [-1, 1]) for (const z of [-1, 1]) b.box(x * .95, 1.05, z * .95, .26, 1.6, .26, w, { r: .02 }); on3(b, rnA(.34, .62), 1.0, 1.0, .34, [-.48, .48], '#3a231b'); b.box(0, 1.76, 0, 2.12, .1, 2.12, tc, { r: .02 }); b.box(0, 1.92, 0, 2.36, .16, 2.36, w, { r: .03 }); merl(b, 1.16, 1.16, 2, 5, w) } },
     q: { at: [.36, 1.72], h: 3.9, fl: [0, 2.95, -.45, 1.1], fn(b, tc) { const c = '#e6d8ba', br = '#c08a66', rf = '#b4573a'; for (let i = 0; i < 3; i++) b.box(0, .07 + i * .12, .05, 3.5 - i * .24, .14, 3.7 - i * .24, shade(c, -.05 * i), { r: .02 }); b.cyl(0, 1.2, -.45, 1.36, 1.36, 1.7, br, { seg: 28 }); for (const y of [.95, 1.5, 2.04]) b.cyl(0, y, -.45, 1.42, 1.42, .09, c, { seg: 28 }); b.cyl(0, 2.16, -.45, 1.2, 1.3, .2, '#cdbb98', { seg: 28 }); b.sph(0, 2.2, -.45, 1.18, '#cdbb98', { half: true, sy: .62, seg: 24 }); b.cyl(0, 2.92, -.45, .24, .28, .08, '#8d7a5c', { seg: 16 }); b.box(0, 1.76, .82, 2.7, .2, 1.1, c, { r: .02 }); b.box(0, 1.9, .82, 2.76, .09, 1.14, tc, { r: .01 }); for (let i = 0; i < 6; i++) colm(b, -1.2 + i * .48, .36, 1.22, 1.28, .11, '#f6efdd'); b.prof([[-1.5, 0], [1.5, 0], [0, .62]], 1.2, rf, 0, 1.94, .8); b.prof([[-1.2, .05], [1.2, .05], [0, .5]], 1.26, c, 0, 1.94, .8); b.prof(rnA(.5, .95), .06, '#4a3220', 0, .36, .92) } }
