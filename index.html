@@ -458,6 +458,17 @@ const F={
   balian:Tr('Balian of Ibelin',4,{hp:1100,dmg:160,hit:1.1,rng:.9,spd:1.15,tg:'g',r:.52,armor:.2,hero:1}),
   castle:Bd('Crusader castle',5,{hp:1600,dmg:90,hit:1,rng:7,tg:'x',life:45,r:1}),
   spirit:Sp('Spirit of Jesus Christ',2,{kind:'regen',rad:3.5,heal:220,dur:5})}},
+ vikings:{era:'med',name:'Vikings',col:'#7f93a6',tac:'Raids from the sea',desc:'Berserkers, shield maidens and longships that row raiders across the river. Fierce up close and hardest to stop when wounded.',pas:'No fear of death: troops below half health deal 30% more damage',valh:1.3,cards:{
+  ragnar:Tr('Ragnar Lothbrok',5,{hp:1450,dmg:195,hit:1.1,rng:.9,spd:1.25,tg:'g',r:.56,aura:'rally',steal:.25,hero:1}),
+  maiden:Tr('Shield maidens',4,{n:3,hp:245,dmg:76,hit:1.1,rng:.8,spd:1.2,tg:'g',r:.4,armor:.1,star:{rng:4,dmg:40,hit:1.5,jav:1}}),
+  bers:Tr('Berserkers',4,{n:2,hp:510,dmg:132,hit:1.1,rng:.8,spd:1.5,tg:'g',r:.44,rage:.6}),
+  bow:Tr('Norse bowmen',3,{n:3,hp:57,dmg:73,hit:1.2,rng:5,spd:1.15,tg:'x'}),
+  ship:Tr('Longship raid',5,{hp:1000,dmg:0,hit:1,rng:0,spd:0,tg:'g',r:.85,veh:1,ship:1,spawn:'raider',every:4.5,lim:8}),
+  seer:Tr('Seeress',3,{hp:540,dmg:76,hit:1.4,rng:5,spd:1.05,tg:'x',r:.4,hex:.25}),
+  ring:Bd('Ring fort',4,{hp:1150,dmg:68,hit:1,rng:6,tg:'x',life:40}),
+  thor:Sp("Thor's hammer",3,{kind:'dmg',rad:2.3,dmg:175,delay:.8,zap:1.2,sky:1}),
+  raider:Tr('Viking raiders',3,{alt:1,n:4,hp:125,dmg:50,hit:1,rng:.7,spd:1.35,tg:'g',r:.32,boat:1}),
+  rune:Bd('Runestone',3,{alt:1,hp:900,life:40,aura:'rally'})}},
  france:{era:'nap',name:'Napoleonic France',col:'#2b4a9a',tac:'Grande Armée',desc:'Massed line infantry, the Old Guard, heavy cavalry and the best artillery of the age, with a spotter balloon overhead and the Emperor in command.',pas:'Grande Armée: troops deal 10% more damage',dmgMul:1.1,cards:{
   line:Tr('Line infantry',3,{n:4,hp:90,dmg:40,hit:1.6,rng:5,spd:1.1,tg:'x'}),
   guard:Tr('Old Guard grenadiers',5,{n:3,hp:185,dmg:50,hit:1.5,rng:4.5,spd:1.05,tg:'x',armor:.1,last:.45}),
@@ -590,6 +601,7 @@ const POW={
  england:{name:'Agincourt Mud',sp:'mud',dur:9,d:'the ground turns to mud for 9s: enemy ground troops everywhere crawl at under half speed'},
  mongols:{name:'Feigned Retreat',need:32,sp:'feign',dur:0,d:'every troop falls back taking half damage, then turns and charges: faster, with a double-strength first hit'},
  jerusalem:{name:'True Cross',sp:'cross',dur:5,d:'for 5s none of your troops can die'},
+ vikings:{name:'Valhalla',need:26,sp:'valhalla',dur:10,d:'for 10s every troop of yours who falls takes the enemies around with them: 90 damage each'},
  france:{name:'Levée en Masse',need:40,sp:'levee',dur:10,d:'for 10s every troop card costs 2 less supply'},
  britain:{name:'Rolling Volley',need:20,sp:'volley',dur:6,d:'every musket and rifle fires its next 4 shots in quick succession'},
  voc:{name:'Buy Them Out',need:36,sp:'gold',dur:0,d:'the 2 enemy foot soldiers closest to your base take your gold and switch sides. Heroes cannot be bought'},
@@ -641,7 +653,7 @@ function stats(f,c){
  if(c.t==='troop'){hp*=P.hpMul||1;dmg*=P.dmgMul||1;spd*=P.spdMul||1;if(c.veh)spd*=P.vehSpd||1;if(c.air){hp*=P.airHp||1;dmg*=P.airDmg||1}if(!c.veh&&!c.air&&P.infHaste)hit/=P.infHaste;if(!c.veh&&!c.air&&P.infHp)hp*=P.infHp;if(c.ch&&P.cavHp)hp*=P.cavHp;if(P.rangedMul&&!c.veh&&!c.air&&(c.rng||0)>=3)dmg*=P.rangedMul}
  else if(c.t==='bldg'){hp*=P.bldgMul||1;dmg*=P.defDmg||1}
  const rng=c.rng||0;
- return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,sweep:c.sweep||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,brace:c.brace||0,stealth:!!c.stealth,run:c.run||0,star:c.star?{...c.star,dmg:c.star.dmg*(P.dmgMul||1)}:null,ship:c.ship||0,spot:c.spot||0,dig:c.dig||0,boat:c.boat||0,conq:c.conq||0,steal:c.steal||0,raid:c.raid||0,burn:c.burn||0,last:c.last||0,crumble:c.crumble||0,trample:c.trample||0,mark:c.mark||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
+ return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,sweep:c.sweep||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,brace:c.brace||0,stealth:!!c.stealth,run:c.run||0,star:c.star?{...c.star,dmg:c.star.dmg*(P.dmgMul||1)}:null,ship:c.ship||0,spot:c.spot||0,dig:c.dig||0,boat:c.boat||0,hex:c.hex||0,rage:c.rage||0,conq:c.conq||0,steal:c.steal||0,raid:c.raid||0,burn:c.burn||0,last:c.last||0,crumble:c.crumble||0,trample:c.trample||0,mark:c.mark||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
 }
 const count=(f,c)=>{let n=c.n||1;if(F[f].squadPlus&&n>=3)n++;if(F[f].squadAdd&&n>=3)n+=F[f].squadAdd;return n};
 /* How quick an era's battles are. Early armies hit towers softly, so their towers are weaker and Ancient troops march faster. Only used when both sides are from that era */
@@ -694,9 +706,9 @@ const LEARN=['kill','dmg','use','near'],KNOW=.8,taleKey=(e,i)=>TALE[e][i][0]+':'
 /* in the campaign the battle decides which army you lead. Endless battles are the exception */
 function lead(){if(!S.career||S.watch)return;const e=F[S.me].era,i=curStage();if(i<STAGES)S.me=TALE[e][i][0];S.era=e}
 /* "Even out eras" in the sandbox: how strong each army is against armies of other eras, on a log scale. The weaker side gets exp(difference) times the health and damage, towers and tactics included. Tuned with computer matches (see README) */
-const MIGHT={sparta:.07,rome:.02,qin:0,persia:.01,samurai:.04,england:.08,mongols:.11,jerusalem:.05,france:.05,britain:.11,voc:-.04,ottoman:.09,germany:.17,japan:.29,usww:.3,soviet:.3,usmod:.32,china:.31,iran:.26,israel:.27};
+const MIGHT={sparta:.07,rome:.02,qin:0,persia:.01,samurai:.04,england:.08,mongols:.11,jerusalem:.05,vikings:.02,france:.05,britain:.11,voc:-.04,ottoman:.09,germany:.17,japan:.29,usww:.3,soviet:.3,usmod:.32,china:.31,iran:.26,israel:.27};
 /* corrections for single match-ups, older army first: positive helps the older one */
-const MATCHUP={sparta:{samurai:.05,france:-.03,germany:.09,usmod:.02,england:-.08,britain:-.02,japan:-.02,china:.04,voc:.14,usww:.06,iran:.05,soviet:.06,israel:.07,ottoman:-.05},rome:{samurai:.03,france:.05,germany:.02,england:-.02,japan:-.11,china:.07,mongols:-.09,voc:-.06,usww:.04,iran:.03,jerusalem:-.02,ottoman:.03,soviet:.04},qin:{samurai:-.02,france:.06,germany:.18,usmod:.06,england:-.13,britain:-.12,japan:.06,china:.1,mongols:-.07,usww:.06,jerusalem:-.02,ottoman:-.05,soviet:.04,israel:.1},persia:{samurai:.06,france:.02,germany:.03,usmod:.06,england:-.03,britain:-.04,japan:-.02,voc:-.05,usww:.02,iran:.04,jerusalem:.08,ottoman:.07,soviet:-.04},samurai:{germany:.06,usmod:-.05,britain:-.03,japan:-.04,voc:.02,usww:.02,iran:-.06,israel:-.04,france:.05},england:{france:.08,germany:.08,usmod:.04,china:.07,voc:.09,usww:.04,iran:-.06,ottoman:.02,soviet:.1},mongols:{france:.11,germany:.11,usmod:-.09,britain:.03,japan:-.06,voc:.13,usww:-.02,iran:-.03,soviet:.02,ottoman:.03},jerusalem:{france:.02,germany:-.03,britain:-.05,japan:.06,china:-.02,soviet:.04,israel:.1,voc:.1},france:{germany:.05,usmod:-.06,japan:-.04,china:.02,usww:-.07,iran:-.08,soviet:-.02,israel:.01},britain:{germany:.08,usmod:-.05,japan:.04,china:.04,usww:.02,iran:.02,soviet:.02,israel:.08},voc:{usmod:.02,japan:-.04,usww:-.03,iran:-.04,soviet:-.02,israel:-.11,germany:.11,china:-.05},ottoman:{germany:.07,usmod:.16,japan:-.01,china:.01,iran:.02,israel:.14},germany:{usmod:-.02,china:-.04,israel:.1},japan:{usmod:.05,china:.08,iran:.16,israel:-.06},usww:{usmod:.1,china:.02,iran:.1,israel:-.07},soviet:{usmod:-.03,israel:-.03}};
+const MATCHUP={sparta:{vikings:-.04,samurai:.05,france:-.03,germany:.09,usmod:.02,england:-.08,britain:-.02,japan:-.02,china:.04,voc:.14,usww:.06,iran:.05,soviet:.06,israel:.07,ottoman:-.05},rome:{samurai:.03,france:.05,germany:.02,england:-.02,japan:-.11,china:.07,mongols:-.09,voc:-.06,usww:.04,iran:.03,jerusalem:-.02,ottoman:.03,soviet:.04},qin:{vikings:.01,samurai:-.02,france:.06,germany:.18,usmod:.06,england:-.13,britain:-.12,japan:.06,china:.1,mongols:-.07,usww:.06,jerusalem:-.02,ottoman:-.05,soviet:.04,israel:.1},persia:{vikings:.05,samurai:.06,france:.02,germany:.03,usmod:.06,england:-.03,britain:-.04,japan:-.02,voc:-.05,usww:.02,iran:.04,jerusalem:.08,ottoman:.07,soviet:-.04},samurai:{germany:.06,usmod:-.05,britain:-.03,japan:-.04,voc:.02,usww:.02,iran:-.06,israel:-.04,france:.05},england:{france:.08,germany:.08,usmod:.04,china:.07,voc:.09,usww:.04,iran:-.06,ottoman:.02,soviet:.1},mongols:{france:.11,germany:.11,usmod:-.09,britain:.03,japan:-.06,voc:.13,usww:-.02,iran:-.03,soviet:.02,ottoman:.03},jerusalem:{france:.02,germany:-.03,britain:-.05,japan:.06,china:-.02,soviet:.04,israel:.1,voc:.1},france:{germany:.05,usmod:-.06,japan:-.04,china:.02,usww:-.07,iran:-.08,soviet:-.02,israel:.01},britain:{germany:.08,usmod:-.05,japan:.04,china:.04,usww:.02,iran:.02,soviet:.02,israel:.08},voc:{usmod:.02,japan:-.04,usww:-.03,iran:-.04,soviet:-.02,israel:-.11,germany:.11,china:-.05},ottoman:{germany:.07,usmod:.16,japan:-.01,china:.01,iran:.02,israel:.14},germany:{usmod:-.02,china:-.04,israel:.1},japan:{usmod:.05,china:.08,iran:.16,israel:-.06},usww:{usmod:.1,china:.02,iran:.1,israel:-.07},soviet:{usmod:-.03,israel:-.03},vikings:{france:.02,germany:.04,usmod:-.01,britain:-.02,japan:-.06,voc:.12,usww:-.02,iran:.05,ottoman:-.06,soviet:.01,israel:-.03}};
 const boost=(a,b)=>F[a].era===F[b].era?1:Math.max(1,Math.exp(MIGHT[b]-MIGHT[a]+(eraNo(F[a].era)<eraNo(F[b].era)?(MATCHUP[a]||{})[b]||0:-((MATCHUP[b]||{})[a]||0))));
 /* how fast the enemy's supply comes in, per story battle, from computer matches: the aim is 55 to 80% wins for a computer player, about 50% at a boss */
 const EASE={bc3:.85,bc4:.95,bc5:.97,med2:.77,med3:.94,med4:.93,nap2:.89,nap3:1.5,nap4:.82,nap5:.84,ww2:1.12,ww3:.94,ww4:.72,ww5:.9,mod2:.91,mod3:1.4,mod4:.92,mod6:.78},HOLD=90,CAMPT=120,TWIST={sky:'Only their towers can shoot upward.',night:'Keep your HQ standing for 1:30.',camp:'Destroy the war camp within 2 minutes.',rush:'Supply refills twice as fast for both sides.',fort:'The enemy starts dug in, with a defense by each road.',power:"The enemy's signature power charges twice as fast."};
@@ -753,7 +765,7 @@ const lvC=new Map(),atLv=(c,l)=>{
  lvC.set(id,o);return o};
 const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||Math.round(P.al||1)},armyK=s=>lvk(S.m.p[s].al||1);
 /* cards every new player can already borrow, one from each army */
-const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
+const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp','vikings:maiden'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
 const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{},rank:{},prog:{},stars:{},learn:{},seen:{},fin:0,tut:0,tw:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1},cq:{me:'sparta',len:'long',diff:'normal',riv:3}});
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
@@ -803,6 +815,7 @@ const HAB={
  'jerusalem:baldwin':['Healing king','heals nearby troops 25 health per second'],
  'jerusalem:balian':['Defender','he and nearby troops take 25% less damage'],
  'mongols:khan':['Growing horde','a horse archer joins him after every second troop he defeats'],
+ 'vikings:ragnar':['Sons of Ragnar','when he falls, three berserkers arrive to avenge him'],
  'france:napoleon':['Grand battery','his cannons shell the nearest enemy every 10 seconds'],
  'britain:wellington':['Hold the line','nearby troops take half damage for 3 seconds, every 9 seconds'],
  'ottoman:suleiman':['Royal treasury','gives you 1 extra supply every 4.5 seconds while he is alive']};
@@ -830,7 +843,7 @@ const SPD=v=>v>=1.7?'very fast':v>=1.45?'fast':v>=1.05?'medium':'slow';
 function info(f,c){
  const mul=F[f].spellMul||1;
  if(c.t==='spell'){
-  if(c.kind==='dmg')return `Tactic. Hits a ${c.rad}-tile radius for ${Math.round(c.dmg*mul)} damage after ${c.delay}s. Towers take 35%.`;
+  if(c.kind==='dmg')return `Tactic. Hits a ${c.rad}-tile radius for ${Math.round(c.dmg*mul)} damage after ${c.delay}s${c.zap?` and stuns every troop in it for ${c.zap}s`:''}. Towers take 35%.`;
   if(c.kind==='dot')return `Tactic. Burns a ${c.rad}-tile radius for ${Math.round(c.dmg*mul)} damage over ${c.dur}s.`;
   if(c.kind==='shield')return `Tactic. Your troops in the area take half damage for ${c.dur}s.`;
   if(c.kind==='heal')return `Tactic. Heals your troops in the area by ${c.heal}.`;
@@ -845,6 +858,7 @@ function info(f,c){
  const s=stats(f,c),n=count(f,c),bits=[];
  if(s.spot)return `Balloon · ${s.hp} health · floats along behind your army, unarmed · your cannons within ${s.spot} tiles shoot 2.5 tiles farther and your other shooters 1 tile farther. Towers are not affected · only ranged attackers can hit it`;
  if(s.dig)return `Troop · ${s.hp} health · digs under everything, even the river, and nothing can hit it below ground · comes up beside the nearest enemy defense or tower and blows up a powder keg ${s.dig}s later: ${Math.round(s.dmg)} damage, towers take 35% · kill the diggers before the fuse burns down to stop it`;
+ if(s.ship&&s.spawn)return `Ship · ${s.hp} health · drops anchor in the river and sends out two ${CARD(f,s.spawn).name} every ${s.every}s, ${c.lim} in all: ${CARD(f,s.spawn).hp} health, ${CARD(f,s.spawn).dmg} damage each. They row ashore anywhere, no bridge needed · unarmed · only ranged attackers and tactics can hit the ship`;
  if(s.ship)return `Ship · ${s.hp} health · sails up and down the river between the bridges for ${s.crumble}s · fires a broadside to each side of the river: ${Math.round(s.dmg)} splash damage every ${s.hit.toFixed(1)}s, range ${s.rng}, ground only · only ranged attackers and tactics can hit it`;
  if(s.run)return `Troop · ${s.hp} health · ${SPD(s.spd)}, flies · one pass down its lane, dropping up to ${s.run} bunker busters on defenses, vehicles and towers (${Math.round(s.dmg)} damage each, towers take 35%), then leaves · cannot be targeted until the first bomb falls`;
  bits.push(c.t==='bldg'?c.lim?'Defense':`Defense, lasts ${Math.round(s.life)}s`:`Troop${n>1?' ×'+n:''}`);
@@ -854,7 +868,7 @@ function info(f,c){
  if(s.dmg)bits.push(s.tg==='B'?'attacks buildings only':s.tg==='x'?'hits ground and air':s.tg==='a'?'hits air only':'ground only');
  if(c.t==='troop')bits.push(SPD(s.spd)+(c.air?', flies':'')+(c.L&&c.L.a==='bird'?'. Only ranged attackers can hit it':''));
  if(s.sp)bits.push('splash');if(s.sweep)bits.push('slow, heavy axe swing that hits every ground enemy in front');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.kam)bits.push(c.fade?'walks to the closest ground unit or building and explodes':'explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
- if(s.star&&s.star.crew)bits.push(`crew of two: the spearman strikes up close while the archer shoots ground and air within ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), even on the move`);else if(s.star)bits.push(`throws ninja stars from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then switches to the sword up close`);if(s.stealth)bits.push('cannot be targeted until it strikes, splash still hurts it, first strike deals double damage');if(s.crumble)bits.push(`crumbles to dust within ${s.crumble}s`);if(s.trample)bits.push(`tramples ground troops around it for ${s.trample} damage a second`);if(s.last)bits.push(`last stand: each one that falls gives the others ${Math.round(s.last*100)}% more damage`);if(s.boat)bits.push('rows across the river anywhere, no bridge needed');if(s.steal)bits.push(`every hit on a tower steals ${s.steal} supply`);if(s.raid)bits.push(`rides past troops to reach cannons, defenses and towers, and sets them on fire (${s.burn} damage a second for 3s) · takes ${Math.round(s.raid*100)}% less from shots while galloping`);if(s.mark)bits.push(`unarmed: enemies within ${s.rng} tiles are marked and take ${Math.round(s.mark*100)}% more damage`);if(c.para)bits.push('parachutes in anywhere on the map');
+ if(s.star&&s.star.crew)bits.push(`crew of two: the spearman strikes up close while the archer shoots ground and air within ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), even on the move`);else if(s.star)bits.push(s.star.jav?`throws spears from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then fights with sword and shield`:`throws ninja stars from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then switches to the sword up close`);if(s.stealth)bits.push('cannot be targeted until it strikes, splash still hurts it, first strike deals double damage');if(s.crumble)bits.push(`crumbles to dust within ${s.crumble}s`);if(s.trample)bits.push(`tramples ground troops around it for ${s.trample} damage a second`);if(s.last)bits.push(`last stand: each one that falls gives the others ${Math.round(s.last*100)}% more damage`);if(s.rage)bits.push(`rage: the more they are hurt, the faster they strike, up to ${Math.round(s.rage*100)}%`);if(s.hex)bits.push(`her curse makes enemy troops within 4 tiles deal ${Math.round(s.hex*100)}% less damage`);if(s.boat)bits.push('rows across the river anywhere, no bridge needed');if(s.steal)bits.push(`every hit on a tower steals ${s.steal} supply`);if(s.raid)bits.push(`rides past troops to reach cannons, defenses and towers, and sets them on fire (${s.burn} damage a second for 3s) · takes ${Math.round(s.raid*100)}% less from shots while galloping`);if(s.mark)bits.push(`unarmed: enemies within ${s.rng} tiles are marked and take ${Math.round(s.mark*100)}% more damage`);if(c.para)bits.push('parachutes in anywhere on the map');
  if(s.brace)bits.push(`raises shields under ranged fire: takes ${Math.round(s.brace*100)}% less from it but walks at half speed, then fights normally up close`);if(s.heal)bits.push(`heals nearby troops ${s.heal}/s`);if(s.aura==='rally')bits.push('nearby troops +20% damage');if(s.conq)bits.push(`conqueror: every troop he defeats heals him ${Math.round(s.conq*100)}% and adds ${Math.round(s.conq*100)}% damage, up to 5 times`);if(s.aura==='haste')bits.push('nearby troops attack 30% faster');
  if(s.spawn)bits.push(`adds one unit from ${CARD(c.f||f,s.spawn).name} every ${s.every}s${c.lim?`, ${c.lim} in all, then packs up`:''}`);
  if(s.thorn)bits.push(`hurts melee attackers`);if(s.intercept)bits.push(`intercepts enemy missile and artillery strikes within ${s.intercept} tiles (one every 5s)`);if(s.armor)bits.push(`takes ${Math.round(s.armor*100)}% less damage`);if(c.hero)bits.push('hero');
@@ -981,6 +995,7 @@ function power(s){
  else if(P.f==='samurai'){for(const e of m.ents)if(e.s!==s&&e.k==='t'&&hit(e)){e.lock=0;e.run=0}}
  else if(P.f==='mongols')for(const e of men){e.ret=1.6;e.lock=0;e.tgt=0}
  else if(P.f==='jerusalem')for(const e of men)fx({k:'ring',x:e.x,y:e.y,r:.9,c:'#ffe08a'});
+ else if(P.f==='vikings')for(const e of men)fx({k:'ring',x:e.x,y:e.y,r:.9,c:'#ffb347'});
  else if(P.f==='britain'){for(const e of men)if(!e.veh&&!e.air&&e.st.rng>=3){e.vol=4;e.cdl=Math.min(e.cdl,.15*Math.random())}}
  else if(P.f==='voc')for(const e of buyable(s).slice(0,2)){e.s=s;if(Q){e.go=Q.flag[s];e.post=0}e.tgt=0;e.lock=0;e.run=0;e.vx=e.vy=0;fx({k:'ring',x:e.x,y:e.y,r:1.1,c:'#f2c94c'})}
  else if(P.f==='ottoman'){for(const e of m.ents)if(e.s!==s&&e.k==='b'&&(!Q||(e.tower||e.st.dmg)&&hit(e)))m.pend.push({s,x:e.x,y:e.y,rad:1.3,dmg:(e.tower?110:450)*armyK(s),t:.7,m:.7,v:'shells',n:1,hit:e.id,stun:w.dur,src:launch(s,e.x,e.y)})}
@@ -1011,7 +1026,7 @@ function inAir(p){
  return out}
 function cast(s,f,c,x,y){
  const m=S.m,mul=F[f].spellMul||1,src=['dmg','dot','plague'].includes(c.kind)&&!c.sky?launch(s,x,y):null;
- if(c.kind==='dmg')m.pend.push({s,x,y,rad:c.rad,dmg:c.dmg*mul,t:c.delay,m:c.delay,v:c.L.sp,src,n:c.id==='salvo'?4:0});
+ if(c.kind==='dmg')m.pend.push({s,x,y,rad:c.rad,dmg:c.dmg*mul,t:c.delay,m:c.delay,v:c.L.sp,src,n:c.id==='salvo'?4:0,zap:c.zap||0});
  else if(c.kind==='dot')m.pend.push({s,x,y,rad:c.rad,dmg:0,t:.5,m:.5,v:'arrows',src,dot:{s,x,y,rad:c.rad,dps:c.dmg*mul/c.dur,t:c.dur,m:c.dur}});
  else if(c.kind==='cyber'){for(const e of m.ents)if(e.s!==s&&e.k==='b'&&hyp(e.x-x,e.y-y)<=c.rad+e.r)e.stun=Math.max(e.stun||0,c.dur);m.fx&&0;fx({k:'ring',x,y,r:c.rad,t:.7,m:.7,c:'#3ef0a0'})}
  else if(c.kind==='plague')m.pend.push({s,x,y,rad:c.rad,dmg:c.dmg*mul,t:c.delay,m:c.delay,v:'plague',src,plague:{dps:c.dps*mul,dur:c.dur}});
@@ -1137,7 +1152,7 @@ function swing(a,t,dmg,src){
 }
 function attack(a,t){
  if(a.st.mark)return;
- const m=S.m;let dmg=a.st.dmg*(a.rally?1.2:1);if(a.banz)dmg*=1.75;if(a.fury)dmg*=1+a.fury*a.st.last;if(a.cq)dmg*=1+a.cq*a.st.conq;if(a.stand>0)dmg*=2;if(a.dbl){a.dbl=0;dmg*=2}
+ const m=S.m;let dmg=a.st.dmg*(a.rally?1.2:1);if(a.banz)dmg*=1.75;if(a.fury)dmg*=1+a.fury*a.st.last;if(a.cq)dmg*=1+a.cq*a.st.conq;if(a.stand>0)dmg*=2;if(a.dbl){a.dbl=0;dmg*=2}if(a.hexed>0)dmg*=1-a.hexBy;if(F[m.p[a.s].f].valh&&a.k==='t'&&a.hp<a.mhp*.5)dmg*=F[m.p[a.s].f].valh;
  if(a.st.stealth){if(!(a.seen>0)){dmg*=2;fx({k:'puff',x:a.x,y:a.y,r:.5})}a.seen=2.5}
 a.aim=Math.atan2(t.y-a.y,t.x-a.x);a.atkT=.22;
  if(a.st.ch&&a.run>2){dmg*=2;fx({k:'ring',x:t.x,y:t.y,r:.7,t:.3,m:.3,c:'#ffd166'})}
@@ -1152,7 +1167,12 @@ a.aim=Math.atan2(t.y-a.y,t.x-a.x);a.atkT=.22;
 function loot(a,t){const m=S.m,A=m.p[a.s],B=m.p[t.s],q=Math.min(a.st.steal,B.sup);if(q<=0)return;B.sup-=q;A.sup=Math.min(10,A.sup+q);if(!(a.lt>m.t)){a.lt=m.t+.9;fx({k:'ring',x:a.x,y:a.y,r:.7,t:.5,m:.5,c:'#f2c94c'})}}
 /* a ship tacks between the bridges; each side of the hull aims and reloads on its own */
 function stepShip(u,dt){
- const m=S.m;u.tack??=u.s?-1:1;if(u.y>=SHY[1])u.tack=-1;else if(u.y<=SHY[0])u.tack=1;
+ const m=S.m;
+ if(u.st.spawn){ /* a raiding ship lies at anchor between the bridges, lets its crew off in pairs, and leaves when it is empty */
+  u.x=16;u.vy=0;u.hd=u.s?-Math.PI/2:Math.PI/2;if(u.out==null){u.out=0;u.spT=1.2}if((u.spT-=dt)>0)return;const c=CARD(u.f,u.c),d=u.s?-1:1;if(u.out>=c.lim){u.hp=0;u.left=1;return}
+  u.spT=u.st.every;for(const q of[-.5,.5]){const e=mk(u.s,u.f,u.st.spawn,16+d*.75,u.y+q,.35,u.y<9?0:1,u.lv);e.hd=u.s?Math.PI:0;m.ents.push(e);u.out++}
+  if(u.out>=c.lim)u.spT=2.5;return}
+ u.tack??=u.s?-1:1;if(u.y>=SHY[1])u.tack=-1;else if(u.y<=SHY[0])u.tack=1;
  const v=u.st.spd*(u.rush>0?1.4:1)*(u.slow>0?.5:1);u.vy=(u.vy??0)+(u.tack*v-(u.vy??0))*Math.min(1,dt*1.5);u.y+=u.vy*dt;u.x=16;
  {const th=u.tack*Math.PI/2;let df=Math.atan2(Math.sin(th-u.hd),Math.cos(th-u.hd));if(Math.abs(df)>3)df=u.s?3:-3;u.hd+=df*Math.min(1,dt*1.8)}
  u.guns??=[.6,1.1];
@@ -1181,9 +1201,9 @@ function stepDig(u,dt){
 }
 /* thrown on the move while closing in; the sword takes over in melee range */
 function throwStar(u,t){
- let dmg=u.st.star.dmg*(u.rally?1.2:1);if(u.st.stealth){if(!(u.seen>0))dmg*=2;u.seen=2.5}
- u.atkT=.22;u.thr=.35;const src={s:u.s,av:1,tg:u.st.tg,melee:false,pk:'star'};
- S.m.shots.push({aid:u.id,x:u.x,y:u.y,oy:-.2,tid:t.id,tx:t.x,ty:t.y,dmg,sp:0,v:PKSPD.star,pk:'star',wait:0,d0:Math.max(.5,hyp(t.x-u.x,t.y-u.y)),s:u.s,src});
+ const pk=u.st.star.jav?'jav':'star';let dmg=u.st.star.dmg*(u.rally?1.2:1)*(u.hexed>0?1-u.hexBy:1);if(u.st.stealth){if(!(u.seen>0))dmg*=2;u.seen=2.5}
+ u.atkT=.22;u.thr=.35;const src={s:u.s,av:1,tg:u.st.tg,melee:false,pk};
+ S.m.shots.push({aid:u.id,x:u.x,y:u.y,oy:-.2,tid:t.id,tx:t.x,ty:t.y,dmg,sp:0,v:PKSPD[pk],pk,wait:0,d0:Math.max(.5,hyp(t.x-u.x,t.y-u.y)),s:u.s,src});
 }
 /* the archer riding in a chariot picks his own target and shoots whatever the spearman is doing */
 function crewBow(u,dt){
@@ -1237,7 +1257,7 @@ function stepTroop(u,dt){
   const clear=u.st.rng>=1.5&&d>1&&!u.air&&onRiver(u,.5)&&S.m.ents.some(e=>e!==u&&e.s===u.s&&e.k==='t'&&!e.air&&!e.lock&&hyp(e.x-u.x,e.y-u.y)<2.2&&(e.x-u.x)*(u.s?1:-1)>0); /* shooters keep walking off the bridge when others wait behind */
   if(!clear){u.vx=(u.vx||0)*.6;u.vy=(u.vy||0)*.6}if(Math.abs(t.x-u.x)>.05)u.face=Math.sign(t.x-u.x);
   if(!u.lock){u.lock=1;u.cdl=Math.max(u.cdl,u.st.hit*.35)}
-  if(u.cdl<=0){u.cdl=u.st.hit/((u.rush>0?1.4:1)*(u.haste?1.3:1))*(u.slow>0?2:1);if(u.vol>0){u.vol--;u.cdl=.25}attack(u,t)}
+  if(u.cdl<=0){u.cdl=u.st.hit/((u.rush>0?1.4:1)*(u.haste?1.3:1)*(1+u.st.rage*(1-Math.max(0,u.hp)/u.mhp)))*(u.slow>0?2:1);if(u.vol>0){u.vol--;u.cdl=.25}attack(u,t)}
   if(!clear)return;
  }
  if(u.st.star&&!u.st.star.crew&&d<=u.st.star.rng&&u.cdl<=0){u.cdl=u.st.star.hit/((u.rush>0?1.4:1)*(u.haste?1.3:1))*(u.slow>0?2:1);throwStar(u,t)}
@@ -1303,10 +1323,11 @@ function stepHab(e,dt){
 function step(dt){
  const m=S.m;idx=new Map(m.ents.map(e=>[e.id,e]));if(m.cq)m.solid=m.ents.filter(e=>e.k==='b').concat(TERR);
  m.t+=dt;
- for(const e of m.ents){e.rally=0;e.haste=0;for(const k of['stun','rush','shield','flash','atkT','slow','br','seen','had','marked','works','kb','thr','burn','spot','guard'])if(e[k]>0)e[k]-=dt;if(e.kb>0)shove(e,dt);if(e.burn>0&&e.hp>0){e.hp-=e.burnD*dt*(e.tower?TSP:1);if(e.tower==='hq')e.active=true}if(e.works>0)e.hp=Math.min(e.mhp,e.hp+e.mhp*.15/POW.rome.dur*dt)}
+ for(const e of m.ents){e.rally=0;e.haste=0;for(const k of['stun','rush','shield','flash','atkT','slow','br','seen','had','marked','works','kb','thr','burn','spot','guard','hexed'])if(e[k]>0)e[k]-=dt;if(e.kb>0)shove(e,dt);if(e.burn>0&&e.hp>0){e.hp-=e.burnD*dt*(e.tower?TSP:1);if(e.tower==='hq')e.active=true}if(e.works>0)e.hp=Math.min(e.mhp,e.hp+e.mhp*.15/POW.rome.dur*dt)}
  if(m.ban&&(m.ban.t-=dt)<=0)m.ban=null;
- for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&(a.st.aura||a.st.heal))for(const b of m.ents)if(b!==a&&b.s===a.s&&b.k==='t'&&hyp(b.x-a.x,b.y-a.y)<3){if(a.st.aura==='rally')b.rally=1;if(a.st.aura==='haste')b.haste=1;if(a.st.heal&&b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+a.st.heal*dt)}
+ for(const a of m.ents)if(a.dep<=0&&(a.st.aura||a.st.heal))for(const b of m.ents)if(b!==a&&b.s===a.s&&b.k==='t'&&hyp(b.x-a.x,b.y-a.y)<(a.k==='b'?4:3)){if(a.st.aura==='rally')b.rally=1;if(a.st.aura==='haste')b.haste=1;if(a.st.heal&&b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+a.st.heal*dt)}
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.mark)for(const b of m.ents)if(b.s!==a.s&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<a.st.rng+b.r){b.marked=.2;b.markBy=a.st.mark}
+ for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.hex)for(const b of m.ents)if(b.s!==a.s&&b.k==='t'&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<4+b.r){b.hexed=.2;b.hexBy=a.st.hex}
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.spot)for(const b of m.ents)if(b!==a&&b.s===a.s&&!b.tower&&hyp(b.x-a.x,b.y-a.y)<a.st.spot)b.spot=.2;
  for(const a of m.ents)if(a.sick>0){a.sick-=dt;a.hp-=a.sickD*dt;if(a.gen<3)for(const b of m.ents)if(b!==a&&b.s===a.s&&hyp(b.x-a.x,b.y-a.y)<a.r+b.r+.55)infect(b,{dps:a.sickD,dur:a.sickL},a.gen+1)}
  m.p.forEach((P,s)=>{if(m.cq&&(P.out||s===NEU))return;let r=(F[P.f].supMul||1)/2.8;if(m.t>=MATCH-60&&!m.free&&!m.cq||m.rush)r*=2;if(m.cq)r*=cqSup(s)*clamp(1.35-m.cq.pop[s]/42,.4,1.35); /* the bigger the army, the slower it is supplied */
@@ -1324,10 +1345,10 @@ function step(dt){
  for(const p of m.shots)if(!p.done&&!(p.wait>0)&&vsOn(p.s,'israel',p.tx,p.ty)&&['rocket','arocket','missile','bm','tshell','mshell','cball','bomb','stone'].includes(p.pk)&&hyp(p.tx-p.x,p.ty-p.y)<p.d0*.75){p.done=1;fx({k:'boom',x:p.x,y:p.y,r:.3,v:'missile'})}
  m.shots=m.shots.filter(p=>!p.done);
  for(const p of m.pend){if(p.t<=.4&&vsOn(p.s,'israel',p.x,p.y)){p.done=1;const w=vsWho(p.s,'israel',p.x,p.y),h=m.ents.filter(e=>e.tower&&(m.cq||e.tower==='hq')&&e.s===w).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y))[0];if(h)intercept(h,p.src?{...p,...flight(p,1-p.t/p.m)}:p);continue}
-  if(!p.ic&&p.t<=.4&&p.v!=='arrows'&&p.v!=='jav'){p.ic=1;const d=m.ents.find(b=>b.s!==p.s&&b.st.intercept&&b.dep<=0&&b.hp>0&&!(b.stun>0)&&!(b.icd>0)&&hyp(b.x-p.x,b.y-p.y)<=b.st.intercept);if(d){d.icd=5;p.done=1;intercept(d,p.src?{...p,...flight(p,1-p.t/p.m)}:p);continue}}
+  if(!p.ic&&p.t<=.4&&p.v!=='arrows'&&p.v!=='jav'&&!p.zap){p.ic=1;const d=m.ents.find(b=>b.s!==p.s&&b.st.intercept&&b.dep<=0&&b.hp>0&&!(b.stun>0)&&!(b.icd>0)&&hyp(b.x-p.x,b.y-p.y)<=b.st.intercept);if(d){d.icd=5;p.done=1;intercept(d,p.src?{...p,...flight(p,1-p.t/p.m)}:p);continue}}
   p.t-=dt;if(p.t<=0){p.done=1;if(p.dot){m.zones.push(p.dot);continue}
    if(p.hit){const e=byId(p.hit);if(e&&e.hp>0){hurt(e,p.dmg,null,null);e.stun=Math.max(e.stun||0,p.stun)}fx({k:'boom',x:p.x,y:p.y,r:1.3,v:'shells'});continue}
-   blast(p.s,p.x,p.y,p.rad,p.dmg,{s:p.s,tg:'x',av:1},true,p.v);if(p.plague)for(const e of m.ents)if(e.s!==p.s&&hyp(e.x-p.x,e.y-p.y)<=p.rad+e.r)infect(e,p.plague,0)}}
+   blast(p.s,p.x,p.y,p.rad,p.dmg,{s:p.s,tg:'x',av:1},true,p.v);if(p.zap)for(const e of m.ents)if(e.s!==p.s&&e.k==='t'&&!e.under&&hyp(e.x-p.x,e.y-p.y)<=p.rad+e.r){e.stun=Math.max(e.stun||0,p.zap);e.run=0}if(p.plague)for(const e of m.ents)if(e.s!==p.s&&hyp(e.x-p.x,e.y-p.y)<=p.rad+e.r)infect(e,p.plague,0)}}
  m.pend=m.pend.filter(p=>!p.done);
  for(const z of m.zones){z.t-=dt;if(z.trade){m.p[z.s].sup=Math.min(10,m.p[z.s].sup+z.rate*dt);continue}
   if(z.mine){if(z.arm>0)z.arm-=dt;else if(m.ents.some(e=>e.s!==z.s&&e.k==='t'&&!e.air&&!e.under&&e.dep<=0&&e.hp>0&&hyp(e.x-z.x,e.y-z.y)<e.r+.35)){z.t=0;blast(z.s,z.x,z.y,z.rad,z.dmg,{s:z.s,tg:'g',av:1,mine:1},false,'mine')}continue}
@@ -1340,6 +1361,8 @@ function step(dt){
    if(m.cq);else if(e.tower==='hq'){m.taken[1-e.s]=3;end()}
    else{m.taken[1-e.s]++;const hq=m.ents.find(x=>x.tower==='hq'&&x.s===e.s);if(hq)hq.active=true;say(e.s?'Enemy outpost destroyed':'Your outpost fell');taunt(e.s?'rage':'gloat');if(m.ph==='ot')end()}}
   else{fx({k:'puff',x:e.x,y:e.y,r:e.r+.2,t:.35,m:.35,c:'#e6e1d6'});
+   if(e.k==='t'&&!e.air&&on(e.s,'vikings')){blast(e.s,e.x,e.y,1.6,90*armyK(e.s),{s:e.s,tg:'g',av:1},false,'glory')}
+   if(e.hab==='vikings:ragnar'){for(let i=0;i<3;i++){const a=Math.PI*2*i/3;m.ents.push(mk(e.s,'vikings','bers',e.x+Math.cos(a)*.7,clamp(e.y+Math.sin(a)*.7,.5,Y1-.5),.6,e.lane,e.lv))}say('The sons of Ragnar have come');fx({k:'drop',x:e.x,y:e.y,r:1.4})}
    if(e.k==='t'&&on(e.s,'persia')&&!e.reb&&CARD(e.f,e.c).n>=3){const q=mk(e.s,e.f,e.c,e.x,e.y,.5,e.lane,e.lv);q.hp=q.mhp/2;q.reb=1;m.ents.push(q);fx({k:'ring',x:e.x,y:e.y,r:.8,c:'#c58bff'})}}}
  m.ents=m.ents.filter(e=>!e.dead);
  if(m.res)return;
@@ -1392,6 +1415,7 @@ function aiPower(s){
    case 'england':go=val(foes.filter(e=>!e.air&&X(e)>10))>=900;break;
    case 'mongols':go=lk.length>=4;break;
    case 'jerusalem':go=fight&&lk.filter(e=>e.hp<e.mhp*.5).length>=2;break;
+   case 'vikings':go=lk.length>=5||fight&&lk.filter(e=>e.hp<e.mhp*.6).length>=2;break;
    case 'france':go=P.sup>=6;break;
    case 'britain':go=lk.filter(e=>!e.veh&&!e.air&&e.st.rng>=3).length>=3;break;
    case 'voc':{const b=buyable(s).slice(0,2);go=b.length===2&&b.reduce((v,e)=>v+e.hp,0)>=170;break}
@@ -1444,6 +1468,7 @@ function aiSide(s,dt){
   if(bf){const atk=mine.filter(e=>e.dep<=0&&X(e.x)<16&&e.lock);if(atk.length>=3){const cx=atk.reduce((v,e)=>v+X(e.x),0)/atk.length,cy=atk.reduce((v,e)=>v+e.y,0)/atk.length;if(tryAt(bf,cx,cy))return}}}
  {const br=aff.find(h=>h.c.run);if(br&&P.sup>=br.c.cost+.5){const v=[0,1].map(l=>m.ents.reduce((q,e)=>q+(e.s===o&&(e.k==='b'||e.veh&&!e.air)&&e.tower!=='hq'&&(e.y<9?0:1)===l?(e.tower?1+(1-e.hp/e.mhp)*2:1.5):0),0)),l=v[0]>v[1]||(v[0]===v[1]&&Math.random()<.5)?0:1;
   if(m.ents.some(e=>e.s===o&&(e.k==='b'&&!e.tower||e.veh&&!e.air))||mine.some(e=>e.lock&&X(e.x)<14)||P.sup>=9)if(tryAt(br,22,LY[l]))return}}
+ {const sh=aff.find(h=>h.c.ship&&h.c.spawn);if(sh&&P.sup>=sh.c.cost+1.5&&Math.random()<.5&&tryAt(sh,18.4,7+Math.random()*4))return}
  {const dg=aff.find(h=>h.c.dig);if(dg&&(P.sup>=dg.c.cost+1.5||m.ents.some(e=>e.s===o&&e.k==='b'&&!e.tower))&&Math.random()<.5){const tw=m.ents.filter(e=>e.s===o&&e.k==='b'&&e.tower!=='hq').sort((p,q)=>!!p.tower-!!q.tower||p.hp-q.hp)[0],y=tw?tw.y:LY[Math.random()*2|0];if(tryAt(dg,18.4,clamp(y,3,15)))return}}
  {const kh=aff.find(h=>h.c.kam&&h.c.tg==='B');
   if(kh&&P.sup>=kh.c.cost+2&&Math.random()<.45){const tw=m.ents.filter(e=>e.s===o&&e.tower).sort((p,q)=>p.hp-q.hp)[0];if(tw){const lane=tw.lane<0?(Math.random()<.5?0:1):tw.lane;if(tryAt(kh,26,LY[lane]))return}}}
@@ -1495,11 +1520,12 @@ const WORKS={
  q_tower:{name:'Guard tower',cost:110,per:3,hp:1000,o:{dmg:60,hit:1,rng:6.5,tg:'x'},d:l=>`Shoots at everyone who comes close${l>1?`, level ${l}`:''}`}
 };
 /* one landmark per army. It stays when you move on to the next age, so what you led before still counts. It also changes hands with its base */
-const LAND={
+const PLUNDER=150,LAND={
  sparta:['Agoge','New infantry has 12% more health'],rome:['Colosseum','50% more gold for every enemy you defeat'],
  qin:['Terracotta pit','Three clay warriors march out every 40 seconds',40],persia:['Royal Road','New troops march 12% faster'],
  samurai:['Dojo','New infantry deals 12% more damage'],england:['Great Keep','A huge tower that shoots far',0,{hp:2100,dmg:105,hit:1,rng:8,tg:'x'}],
  mongols:["Khan's camp",'A horse archer rides out every 30 seconds',30],jerusalem:['Hospital','Slowly heals your troops near every base you own'],
+ vikings:['Mead hall',`Every base you take pays ${PLUNDER} gold in plunder`],
  france:['Arc de Triomphe','Your signature power charges 40% faster'],britain:['Royal Observatory','Buildings, upgrades and new ages cost 15% less'],
  voc:['Stock Exchange','Every base pays 40% more gold'],ottoman:['Cannon foundry','You deal 20% more damage to buildings'],
  germany:['Tank works','New vehicles and aircraft have 15% more health'],japan:['Airfield','A fighter plane takes off every 50 seconds',50],
@@ -1512,8 +1538,8 @@ for(const f in LAND){const [n,,,o]=LAND[f];EX['q_'+f]=Bd(n,0,{hp:1050,r:1.05,...
 const isLm=id=>!!LAND[id.slice(2)],workOf=id=>WORKS[id]||{name:LAND[id.slice(2)][0],cost:LMCOST,max:1,per:1,d:()=>LAND[id.slice(2)][1]};
 /* the free soldiers of an army: its cheapest foot squad, and its cheapest rider or vehicle */
 const pickOf=(f,ok)=>Object.entries(F[f].cards).filter(([,c])=>c.t==='troop'&&!c.crumble&&!c.boat&&!c.para&&!c.stealth&&!c.hero&&!c.kam&&!c.ship&&!c.dig&&!c.run&&!c.spot&&ok(c)).sort((a,b)=>a[1].cost-b[1].cost||(b[1].n||1)-(a[1].n||1))[0]?.[0];
-const SQUAD=Object.fromEntries(FK.map(f=>[f,pickOf(f,c=>(c.n||1)>=2&&!c.air&&!c.veh&&c.tg!=='B'&&!c.ch&&(c.rng||0)<7)]));SQUAD.japan='rifle';SQUAD.ottoman='janissary';SQUAD.mongols='keshig';
-const RIDER=Object.fromEntries(FK.map(f=>[f,pickOf(f,c=>(c.veh||c.ch)&&!c.air&&c.tg!=='B')||pickOf(f,c=>c.veh&&!c.air)||SQUAD[f]]));
+const SQUAD=Object.fromEntries(FK.map(f=>[f,pickOf(f,c=>(c.n||1)>=2&&!c.air&&!c.veh&&c.tg!=='B'&&!c.ch&&(c.rng||0)<7)]));SQUAD.japan='rifle';SQUAD.ottoman='janissary';SQUAD.mongols='keshig';SQUAD.vikings='maiden';
+const RIDER=Object.fromEntries(FK.map(f=>[f,pickOf(f,c=>(c.veh||c.ch)&&!c.air&&c.tg!=='B')||pickOf(f,c=>c.veh&&!c.air)||SQUAD[f]]));RIDER.vikings='bers';
 const siteOf=(s,b)=>{const q=S.m.cq.sites[b];return !!q&&q.own===s},basesOf=s=>S.m.cq.sites.map((q,i)=>i).filter(i=>S.m.cq.sites[i].own===s),keepOf=b=>{const q=S.m.cq.sites[b];return q&&q.keep?S.m.ents.find(e=>e.id===q.keep&&e.hp>0):null};
 const cqHas=(s,f)=>S.m.cq.lm[s].includes(f),townOf=(s,b)=>S.m.ents.filter(e=>e.plot!=null&&e.s===s&&e.hp>0&&(b==null||e.base===b)),lvMax=(s,id)=>townOf(s).reduce((v,e)=>e.c===id&&!(e.dep>0)?Math.max(v,e.bl):v,0);
 const near=(s,x,y,d)=>S.m.cq.sites.some(q=>q.own===s&&hyp(q.x-x,q.y-y)<d);
@@ -1624,7 +1650,7 @@ function cqFell(e){
 function cqTake(b,s){
  const m=S.m,q=m.cq.sites[b],e=cqCentre(b,s);e.hp=Math.round(e.mhp*.4);e.dep=e.dep0=3;m.rubble=m.rubble.filter(r=>hyp(r.x-q.x,r.y-q.y)>.5);let n=0;
  for(const o of m.ents)if(o.plot!=null&&o.base===b&&o.s!==s&&o.hp>0){o.s=s;if(!isLm(o.c))o.f=m.p[s].f;o.pk='';o.tgt=0;n++}
- m.cq.took[s]++;fx({k:'ring',x:q.x,y:q.y,r:KIND[q.k].R+1.5,t:1,m:1,c:TEAM[s]});if(!s){say(`${KIND[q.k].name} is yours${n?`, with ${n} building${n>1?'s':''}`:''}!`);msgT=4}else if(q.was===0)say(`${nm(m.p[s].f)} took your ${KIND[q.k].name}`);cqScan()}
+ m.cq.took[s]++;if(s<4&&cqHas(s,'vikings')){m.p[s].gold+=PLUNDER;m.cq.earned[s]+=PLUNDER}fx({k:'ring',x:q.x,y:q.y,r:KIND[q.k].R+1.5,t:1,m:1,c:TEAM[s]});if(!s){say(`${KIND[q.k].name} is yours${n?`, with ${n} building${n>1?'s':''}`:''}!`);msgT=4}else if(q.was===0)say(`${nm(m.p[s].f)} took your ${KIND[q.k].name}`);cqScan()}
 /* how many bases win the match: the fewer rivals, the more */
 const NEED=()=>[8,10,9,8][S.m.cq.riv];
 function stepCq(dt){
@@ -1742,6 +1768,7 @@ const PAL={
  england:{cl:'#2c4f8f',cl2:'#b3262b',mt:'#b9bcc2',sk:'#e8c09a',lt:'#5a3e24'},
  mongols:{cl:'#8a6440',cl2:'#2f8a7f',mt:'#8a8478',sk:'#d4a276',lt:'#4a3424'},
  jerusalem:{cl:'#e9e4d8',cl2:'#b3262b',mt:'#b9bcc2',sk:'#e8c09a',lt:'#5a4a3a'},
+ vikings:{cl:'#4c6372',cl2:'#7a2e28',mt:'#a3a8ae',sk:'#edc6a0',lt:'#4a3a2a',hair:'#c98f45'},
  france:{cl:'#2b4a9a',cl2:'#f1ede3',mt:'#b9bcc2',sk:'#e8c09a',lt:'#ece8dc',hull:'#6b6e5a'},
  britain:{cl:'#b3262b',cl2:'#f1ede3',mt:'#b9bcc2',sk:'#e8c09a',lt:'#d8d2c0',hull:'#5a5a52'},
  voc:{cl:'#45577a',cl2:'#d9822b',mt:'#9a9a90',sk:'#e8c09a',lt:'#6a5a48',hull:'#5a4a3a'},
@@ -1764,6 +1791,7 @@ const LOOK={
  england:{longbow:{h:'cap',w:'bow'},maa:{h:'kettle',w:'sword',sh:'kite'},knight:{cav:1,h:'greathelm',w:'lance',sh:'kite'},axe:{h:'nasal',w:'daxe',big:1,cl:'#6d737c',cloak:1},keep:{b:'keep'},stakes:{b:'stakes'},levy:{h:'none',w:'fork'},storm:{sp:'arrows'}},
  mongols:{khan:{cav:1,h:'khan',w:'sword',hero:1,cl:'#8c1f24',cloak:1,horse:'#efe9dc'},ha:{cav:1,h:'fur',w:'bow'},lancer:{cav:1,h:'spike',w:'lance'},keshig:{h:'spike',w:'sword',big:1,sh:'round'},mang:{v:'onager'},scout:{cav:1,h:'fur',w:'sword'},ger:{b:'ger'},plague:{sp:'plague'},drums:{sp:'rush'}},
  jerusalem:{baldwin:{cav:1,h:'crown',w:'sword',sh:'kiteX',hero:1},templar:{cav:1,h:'greathelm',w:'lance',sh:'kiteX',surcoat:1},hosp:{h:'kettle',w:'sword',sh:'kiteH',cl:'#1e1e1e'},serg:{h:'kettle',w:'spear',sh:'kite'},xbow:{h:'kettle',w:'xbow'},balian:{h:'greathelm',w:'sword',sh:'kiteX',big:1,hero:1},castle:{b:'keep'},spirit:{sp:'spirit'}},
+ vikings:{ragnar:{h:'ragnar',w:'axe',sh:'norse',big:1,cloak:1,hero:1,cl:'#2f3a42'},maiden:{h:'braids',w:'sword',sh:'norse',cl:'#6d7f5a'},bers:{h:'bear',w:'axes',cl:'#7a5236',big:1},bow:{h:'norse',w:'bow',cl:'#5f6b4a'},ship:{v:'ship',long:1},seer:{h:'seer',w:'staff',cl:'#3a3350',cloak:1},ring:{b:'wtower'},thor:{sp:'thunder'},raider:{h:'beard',w:'axe',sh:'norse',boat:1,cl:'#6a5a44'},rune:{b:'rune'}},
  france:{line:{h:'shako',w:'musketb'},guard:{h:'bearskin',w:'musketb',big:1},balloon:{a:'balloon'},cuir:{cav:1,h:'cuir',w:'sword',horse:'#3a2616'},art:{v:'fieldgun'},napoleon:{cav:1,h:'bicorne',w:'sword',hero:1,horse:'#cfc8ba',cl:'#4a4f5a'},redoubt:{b:'redoubt'},battery:{sp:'shells'}},
  britain:{redcoat:{h:'shako',w:'musketb'},highland:{h:'bonnet',w:'musketb',kilt:1},rifles:{h:'shako',w:'rifle',cl:'#2f4a32'},dragoon:{cav:1,h:'cuir',w:'sword',horse:'#5a3a22'},wellington:{cav:1,h:'bicorne',w:'sword',hero:1,horse:'#7a4a2a',cl:'#2a2a3a'},martello:{b:'martello'},rha:{v:'fieldgun'},broadside:{sp:'shells'}},
  voc:{soldier:{h:'tricorne',w:'musket'},pike:{h:'kettle',w:'spear'},gren:{h:'mitre',w:'gren'},priv:{h:'tricorne',w:'sword',cl:'#33323c',boat:1},ship:{v:'ship'},fort:{b:'tradefort'},coastal:{b:'redoubt'},spice:{sp:'spice'}},
@@ -1787,11 +1815,11 @@ const THEME={
  mod:{g:['#d0bd8e','#c8b586'],spk:['#e0d0a4','#a8946a'],path:'#55565a',edge:'#3f4044',bank:'#bba77d',bridge:'concrete'}
 };
 const RED='#b3262b',GOLD='#d9b44a';
-const PKW={bow:'arrow',jav:'jav',xbow:'bolt',rifle:'bullet',musket:'ball',musketb:'ball',gren:'bomb',sniper:'bullet',smg:'bullet',mg:'bullet',rpg:'rocket',mortar:'mshell',med:'bullet'};
+const PKW={staff:'raven',bow:'arrow',jav:'jav',xbow:'bolt',rifle:'bullet',musket:'ball',musketb:'ball',gren:'bomb',sniper:'bullet',smg:'bullet',mg:'bullet',rpg:'rocket',mortar:'mshell',med:'bullet'};
 const PKV={tank:'tshell',halftrack:'bullet',jeep:'bullet',pickup:'bullet',rocket:'arocket',tel:'bm',nlos:'missile',onager:'stone',ship:'cball',fieldgun:'cball',bombard:'cball'};
 const PKA={fighter:'bullet',heli:'bullet',uav:'missile',quad:'bullet'};
 const PKB={wtower:'arrow',keep:'arrow',scorpio:'bolt',flak:'bullet',atgun:'tshell',howitzer:'mshell',pill:'bullet',mgnest:'bullet',sam:'missile',check:'bullet',redoubt:'cball',martello:'cball',idome:'missile'};
-const PKSPD={star:14,arrow:15,jav:13,bolt:18,bullet:28,tshell:22,mshell:9,stone:8,rocket:14,arocket:10,missile:16,bm:9,ball:24,cball:12,bomb:9};
+const PKSPD={star:14,raven:11,arrow:15,jav:13,bolt:18,bullet:28,tshell:22,mshell:9,stone:8,rocket:14,arocket:10,missile:16,bm:9,ball:24,cball:12,bomb:9};
 const ARC={bm:1,cball:.35,bomb:.9,mshell:1,stone:1,arocket:1,arrow:.35,jav:.4};
 const GUN={bm:1,ball:1,cball:1,bullet:1,tshell:1,mshell:1,rocket:1,arocket:1,missile:1};
 /* what outposts and HQs fire in each era: shot art, shot speed, and shots per burst (a burst shares one hit's damage) */
@@ -1812,7 +1840,7 @@ function Ring(x,y,rx,ry,col,w){G.strokeStyle=col;G.lineWidth=w;G.beginPath();G.e
 function box(x,y,w,d,h,top,front){Rc(x-w/2,y+d/2-h,w,h,front);Rc(x-w/2,y-d/2-h,w,d,top)}
 function cyl(x,y,r,h,top,side){Rc(x-r,y-h,2*r,h,side);E(x,y,r,r*.45,side);E(x,y-h,r,r*.45,top)}
 
-const NAT={sparta:'#a3242a',rome:'#a3242a',qin:'#26262c',persia:'#8a1f3a',samurai:'#b3262b',england:'#c8102e',mongols:'#3a7bd5',jerusalem:'#c9a227',france:'#2b4a9a',britain:'#1f3a7a',voc:'#e07a1f',ottoman:'#c8102e',germany:'#5d6555',japan:'#bc002d',usww:'#1f3a7a',soviet:'#c8102e',usmod:'#1f3a7a',china:'#de2910',iran:'#239f40',israel:'#0038b8',scouts:'#1c8f86',curator:'#5b2a9a'};
+const NAT={sparta:'#a3242a',rome:'#a3242a',qin:'#26262c',persia:'#8a1f3a',samurai:'#b3262b',england:'#c8102e',mongols:'#3a7bd5',jerusalem:'#c9a227',vikings:'#8e2f2a',france:'#2b4a9a',britain:'#1f3a7a',voc:'#e07a1f',ottoman:'#c8102e',germany:'#5d6555',japan:'#bc002d',usww:'#1f3a7a',soviet:'#c8102e',usmod:'#1f3a7a',china:'#de2910',iran:'#239f40',israel:'#0038b8',scouts:'#1c8f86',curator:'#5b2a9a'};
 let CUR_F='';
 function star(cx,cy,r,col){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;p.push(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}Pg(p,col)}
 function natFlag(f,x,y,w,h){
@@ -1826,6 +1854,7 @@ function natFlag(f,x,y,w,h){
   case 'england':R_(0,0,1,1,'#f1ede3');R_(.42,0,.16,1,'#c8102e');R_(0,.38,1,.24,'#c8102e');break;
   case 'mongols':R_(0,0,1,1,'#3a7bd5');C(x+.3*w,y+.32*h,h*.11,GOLD);R_(.22,.5,.16,.1,GOLD);R_(.22,.66,.16,.1,GOLD);break;
   case 'jerusalem':R_(0,0,1,1,'#f4f1ea');R_(.44,.14,.12,.72,GOLD);R_(.3,.42,.4,.16,GOLD);for(const [a,b] of[[.17,.18],[.75,.18],[.17,.68],[.75,.68]]){R_(a,b,.08,.14,GOLD);R_(a-.03,b+.05,.14,.05,GOLD)}break;
+  case 'vikings':R_(0,0,1,1,'#d9a52e');R_(0,0,1,.09,'#7a2420');R_(0,.91,1,.09,'#7a2420');{const P=a=>a.map((v,i)=>i%2?y+v*h:x+v*w);Pg(P([.2,.66,.36,.5,.5,.42,.62,.3,.72,.3,.86,.37,.74,.42,.68,.54,.52,.66,.36,.68]),'#17141a');Pg(P([.5,.46,.3,.16,.44,.2,.6,.4]),'#17141a');Pg(P([.42,.62,.4,.84,.5,.78,.56,.6]),'#17141a');C(x+.705*w,y+.36*h,h*.025,'#d9a52e')}break;
   case 'france':R_(0,0,.34,1,'#2b4a9a');R_(.33,0,.34,1,'#f4f1ea');R_(.66,0,.34,1,'#c8102e');break;
   case 'britain':R_(0,0,1,1,'#1f3a7a');G.save();G.beginPath();G.rect(x,y,w,h);G.clip();Ln(x,y,x+w,y+h,'#f4f1ea',h*.24);Ln(x+w,y,x,y+h,'#f4f1ea',h*.24);Ln(x,y,x+w,y+h,'#c8102e',h*.08);Ln(x+w,y,x,y+h,'#c8102e',h*.08);G.restore();R_(.4,0,.2,1,'#f4f1ea');R_(0,.33,1,.34,'#f4f1ea');R_(.45,0,.1,1,'#c8102e');R_(0,.4,1,.2,'#c8102e');break;
   case 'voc':R_(0,0,1,.34,'#e07a1f');R_(0,.33,1,.34,'#f4f1ea');R_(0,.66,1,.34,'#21468b');Ln(x+.38*w,y+.4*h,x+.5*w,y+.6*h,'#1a1a1a',h*.06);Ln(x+.5*w,y+.6*h,x+.62*w,y+.4*h,'#1a1a1a',h*.06);break;
@@ -1880,6 +1909,12 @@ let L_plume='';function helm(h,P){
   case 'jingasa':Pg([-.25,-.34,.25,-.34,0,-.49],'#3a3a30');E(0,-.34,.25,.035,'#24241c');break;
   case 'nasal':dome(m);Pg([-.07,-.44,.07,-.44,0,-.54],m);Rc(.07,-.36,.03,.12,m);E(.05,-.2,.085,.075,'#c9923e');break;
   case 'kettle':dome(m);E(0,-.345,.21,.045,m);break;
+  case 'norse':dome(m);Pg([-.07,-.44,.07,-.44,0,-.52],m);Rc(-.11,-.35,.22,.03,'#6b5a3a');Pg([-.06,-.27,.1,-.27,.05,-.15],P.hair);break;
+  case 'beard':dome(P.hair,.115);Pg([-.06,-.27,.1,-.27,.05,-.15],P.hair);break;
+  case 'braids':dome(P.hair,.12);Rc(-.12,-.36,.24,.03,RED);Ln(-.1,-.32,-.14,-.12,P.hair,.05);Ln(.08,-.3,.06,-.12,P.hair,.045);break;
+  case 'ragnar':E(-.02,-.42,.09,.06,'#6b4425');Ln(-.08,-.42,-.2,-.24,'#6b4425',.06);Pg([-.05,-.28,.11,-.28,.05,-.11],'#6b4425');Rr(-.19,-.24,.38,.08,.04,'#5a4634');break;
+  case 'bear':dome('#5a3d28',.14);C(-.1,-.46,.045,'#5a3d28');C(.07,-.47,.045,'#5a3d28');E(.09,-.38,.06,.04,'#6f4c32');Pg([-.05,-.27,.1,-.27,.04,-.16],P.hair);Rr(-.18,-.23,.36,.08,.04,'#5a3d28');break;
+  case 'seer':dome('#241f36',.135);Rr(-.15,-.35,.09,.2,.03,'#241f36');for(const q of[-1,1])Ln(q*.06,-.44,q*.14,-.6,'#e4dcc6',.03);break;
   case 'greathelm':Rr(-.12,-.45,.24,.23,.03,m);Rc(-.06,-.36,.18,.03,'#1a1a1a');break;
   case 'fur':dome('#5a4030',.12);E(0,-.345,.14,.045,'#c9a46a');C(0,-.46,.035,'#c9a46a');break;
   case 'khan':dome(GOLD);E(0,-.345,.15,.05,'#4a3020');Ln(0,-.44,0,-.6,GOLD,.035);Ln(0,-.56,-.1,-.62,RED,.05);Pg([.02,-.24,.13,-.24,.07,-.12],'#2a1c14');break;
@@ -1901,6 +1936,8 @@ function weapon(w,P,a){
   case 'daxe':{G.save();G.translate(.04,-.08);G.rotate(-1.35+a*2.3);Ln(-.2,0,.56,0,'#6b4423',.05);G.fillStyle=steel;G.beginPath();G.moveTo(.4,.02);G.lineTo(.3,.24);G.quadraticCurveTo(.5,.32,.64,.2);G.lineTo(.54,.02);G.closePath();G.fill();G.restore();break}
   case 'det':Ln(.1,-.14,.24,-.22,P.cl,.055);Rr(.21,-.3,.06,.12,.02,'#2a2a26');C(.24,-.31,.025,'#e5484d');break;
   case 'rock':if(a>0){Ln(.08,-.16,.3,-.3,P.sk,.06);Ln(-.08,-.16,.18,-.34,P.sk,.06)}else{Ln(-.11,-.16,-.13,-.5,P.sk,.06);Ln(.11,-.16,.13,-.5,P.sk,.06);E(0,-.6,.19,.15,'#8a847a');E(-.05,-.64,.08,.05,'#aaa498')}break;
+  case 'axe':case 'axes':for(const q of w==='axes'?[-.13,.1]:[.1]){G.save();G.translate(q,-.1);G.rotate(-1.2+a*1.7);Ln(0,0,.3,0,'#6b4423',.04);Pg([.2,.0,.18,.13,.36,.12,.31,.0],steel);G.restore()}break;
+  case 'staff':Ln(.16,.24,.2,-.46,'#5a4026',.04);Ring(.2,-.52,.06,.06,'#e4dcc6',.03);break;
   case 'club':{G.save();G.translate(.08,-.1);G.rotate(-1.3+a*1.8);Ln(0,0,.25,0,'#6b4423',.055);C(.27,0,.07,'#7a4e2a');G.restore();break}
   case 'torch':{G.save();G.translate(.1,-.1);G.rotate(-1.15+a*1.7);Ln(0,0,.26,0,'#6b4423',.045);C(.3,0,.075,'#ff8a2a');C(.32,0,.04,'#ffe08a');G.restore();break}
   case 'pick':{G.save();G.translate(.08,-.1);G.rotate(-1.2+a*1.7);Ln(0,0,.32,0,'#7a5a35',.04);Ln(.3,-.15,.34,0,steel,.045);Ln(.34,0,.3,.15,steel,.045);G.restore();break}
@@ -1924,14 +1961,16 @@ function weapon(w,P,a){
  }
 }
 function held(e,L,P,a){ /* weapon, raised or lowered toward the target in vertical view */
+ if(e.st&&e.st.star&&e.st.star.jav&&!e.lock){weapon('jav',P,e.thr>0?1:0);return}
  if(e.st&&e.st.star&&!e.lock&&(e.thr>0||e.seen>0)){G.save();G.translate(.2+(e.thr>0?.12:0),-.14);G.rotate(tnow*8);for(let i=0;i<4;i++){G.rotate(Math.PI/2);Pg([0,-.05,.15,0,0,.05],'#d9dde2')}G.restore();return}
- const q=e.tilt&&!['drum','mortar','gren','mg','rock','det'].includes(L.w)?e.tilt*(['sword','katana','club'].includes(L.w)?.3:.62):0;
+ const q=e.tilt&&!['drum','mortar','gren','mg','rock','det'].includes(L.w)?e.tilt*(['sword','katana','club','axe','axes','staff'].includes(L.w)?.3:.62):0;
  if(!q){weapon(L.w,P,a);return}
  G.save();G.translate(0,-.1);G.rotate(q);G.translate(0,.1);weapon(L.w,P,a);G.restore();
 }
 function shield(sh,P,tc,big){
  if(sh==='round'&&big){C(.14,-.06,.25,P.mt);C(.14,-.06,.17,tc);Ring(.14,-.06,.25,.25,'#5a3d1c',.03)}
  else if(sh==='round'){C(.12,-.06,.19,P.mt);C(.12,-.06,.125,tc);Ring(.12,-.06,.19,.19,'#5a3d1c',.025)}
+ else if(sh==='norse'){C(.12,-.06,.2,'#efe6cf');for(const q of[0,Math.PI]){G.fillStyle=tc;G.beginPath();G.moveTo(.12,-.06);G.arc(.12,-.06,.19,q,q+Math.PI/2);G.fill()}Ring(.12,-.06,.2,.2,'#4a3422',.03);C(.12,-.06,.055,P.mt)}
  else if(sh==='scutum'){Rr(.05,-.25,.16,.4,.05,tc);Rc(.05,-.25,.16,.03,GOLD);Rc(.05,.12,.16,.03,GOLD);C(.13,-.05,.04,GOLD)}
  else if(sh==='kiteX'){Pg([.04,-.23,.23,-.23,.23,-.04,.135,.15,.04,-.04],'#f1ede3');Rc(.12,-.21,.03,.3,RED);Rc(.06,-.13,.15,.03,RED);Ln(.04,-.23,.23,-.23,tc,.04)}
  else if(sh==='kiteH'){Pg([.04,-.23,.23,-.23,.23,-.04,.135,.15,.04,-.04],'#1e1e1e');Rc(.12,-.21,.03,.3,'#f1ede3');Rc(.06,-.13,.15,.03,'#f1ede3');Ln(.04,-.23,.23,-.23,tc,.04)}
@@ -2046,6 +2085,7 @@ function vehicle(e,L,P,tc,noRing){
 function shipTop(e,L,P,tc,noRing){
  const hd=e.hd??0,nc=NAT[e.f]||tc,O=OL;if(!noRing){Ring(e.x,e.y,e.r*1.25,e.r*1.25,tc,.05)}
  G.save();G.translate(e.x,e.y);G.rotate(hd);G.scale(.86,.86);
+ if(L.long){Pg([1.25,0,.8,-.2,.2,-.3,-.5,-.26,-1.05,-.05,-1.05,.05,-.5,.26,.2,.3,.8,.2],'#5d3c22');OL=0;Pg([1.0,0,.72,-.13,.2,-.21,-.45,-.18,-.9,0,-.45,.18,.2,.21,.72,.13],'#a87a48');for(let i=0;i<5;i++)for(const s of[-1,1]){Ln(-.5+i*.25,s*.26,-.62+i*.25,s*.6,'#c79a5e',.03);C(-.5+i*.25,s*.25,.085,i%2?'#efe6cf':nc);C(-.5+i*.25,s*.25,.03,'#55504a')}C(1.18,0,.07,GOLD);OL=O*.8;Pg([-.06,-.62,.08,-.55,.16,0,.08,.55,-.06,.62],'#f3ecd8');OL=0;for(const q of[-.42,0,.42])Pg([-.05,q-.1,.11,q-.09,.11,q+.09,-.05,q+.1],'#b3262b');G.restore();OL=O;return}
  Pg([1.05,0,.72,-.3,-.6,-.36,-.95,-.24,-.95,.24,-.6,.36,.72,.3],'#6a4427');OL=0;Pg([.86,0,.62,-.2,-.56,-.26,-.82,-.16,-.82,.16,-.56,.26,.62,.2],'#b98a55');
  for(const s of[-1,1])for(let i=0;i<4;i++)Rc(-.5+i*.3,s*.33-.05,.09,.1,'#1d1a18');Rc(-.86,-.17,.26,.34,'#8a5a30');
  OL=O*.8;for(const [x,w] of[[-.48,.36],[.05,.52],[.52,.4]]){Pg([x-.05,-w,x+.06,-w*.9,x+.16,0,x+.06,w*.9,x-.05,w],'#f3ecd8');C(x-.03,0,.05,'#4a3018')}Rc(-.06,-.1,.1,.2,nc);G.restore();OL=O;
@@ -2106,6 +2146,7 @@ function defense(e,L,P,tc0){
   case 'town':town2(e,L,x,y,NAT[e.f]||tc0,tc0);break;
   case 'stakes':for(let r=0;r<2;r++)for(let i=-3;i<=3;i++){const bx=x+i*.24+r*.12,by=y+r*.25-.05;Ln(bx,by,bx+.22*f,by-.42,'#8a6a45',.06);Pg([bx+.22*f,by-.42,bx+.27*f,by-.52,bx+.18*f,by-.44],'#c9b38a')}Rc(x-.8,y+.32,1.6,.05,tc);break;
   case 'wtower':for(const [dx,dy] of[[-.34,.18],[.34,.18],[-.3,-.12],[.3,-.12]])Ln(x+dx,y+dy,x+dx*.85,y-1.0,'#6b4a2a',.07);Ln(x-.34,y-.3,x+.34,y-.6,'#5a3e24',.035);Ln(x+.34,y-.3,x-.34,y-.6,'#5a3e24',.035);Rr(x-.46,y-1.12,.92,.26,.04,'#7a5a35');C(x+.12,y-1.18,.09,'#d9a27a');Pg([x-.56,y-1.12,x+.56,y-1.12,x,y-1.6],tc);Pg([x-.56,y-1.12,x,y-1.12,x,y-1.6],shade(tc,-.2));break;
+  case 'rune':E(x,y+.12,.6,.26,'#7d8a5a');Pg([x-.34,y+.12,x-.38,y-.7,x-.18,y-1.15,x+.2,y-1.1,x+.36,y-.6,x+.32,y+.12],'#a9aca6');{const o=OL;OL=0;G.strokeStyle='#b3262b';G.lineWidth=.05;G.beginPath();G.arc(x,y-.5,.24,.4,5.6);G.stroke();for(let i=0;i<4;i++){Ln(x-.14+i*.09,y-.36,x-.14+i*.09,y-.62,'#b3262b',.03);Ln(x-.14+i*.09,y-.6,x-.08+i*.09,y-.52,'#b3262b',.025)}OL=o}Rc(x-.5,y+.3,1,.05,tc);break;
   case 'keep':cyl(x,y+.2,.62,1.25,'#d1c9b4','#aaa18c');for(let i=0;i<7;i++){const an=Math.PI+i/6*Math.PI;Rc(x+Math.cos(an)*.55-.06,y-1.05+Math.sin(an)*.25-.12,.12,.14,'#d1c9b4')}natFlag(e.f,x-.27,y-.72,.54,.36);break;
   case 'camp':for(let i=0;i<16;i++){const an=i/16*Math.PI*2;const px=x+Math.cos(an)*.82,py=y+Math.sin(an)*.5;Ln(px,py+.05,px,py-.25,'#7a5a35',.06)}tent(x-.28,y+.05,'#e8dcc0',tc);tent(x+.32,y+.2,'#ddd0b0',tc);flag(x+.05,y-.15,.9,tc);break;
   case 'ger':Rc(x-.62,y-.5,1.24,.5,'#efe8d8');E(x,y,.62,.24,'#efe8d8');E(x,y-.5,.62,.26,'#d8ccb0');C(x,y-.55,.12,'#8a6a45');for(const d of[-.4,0,.4])Ln(x+d,y-.5,x+d*1.05,y-.05,'#b5a88c',.02);Rr(x+.08*f-.13,y-.38,.26,.38,.04,tc);break;
@@ -2149,6 +2190,7 @@ const HOME2={
  persia:{o:['#d3a873','#b38a58','step','#2b77a8'],q(x,by){box(x,by,3.4,2.4,.5,'#d9b684','#b9935f');Rc(x-1.1,by-1.6,2.2,1.1,'#a87f4e');row2(6,x-1.4,.54,u=>{Rc(u,by-1.7,.12,1.2,'#efe2c4');Rc(u-.07,by-1.75,.26,.1,'#b98a4e')});Rc(x-1.65,by-1.98,3.3,.22,'#2b77a8');row2(6,x-1.5,.54,u=>{Rc(u,by-2.12,.3,.14,'#d9b684');Rc(u+.08,by-2.22,.14,.1,'#d9b684')})}},
  samurai:{o:['#f2efe6','#8f8b83','hip','#4d5660'],q(x,by){Pg([x-1.75,by+.1,x+1.75,by+.1,x+1.45,by-.8,x-1.45,by-.8],'#8f8b83');for(const [y,w,h] of[[-.8,2.4,.4],[-1.5,1.8,.35],[-2.15,1.2,.55]]){Rc(x-w/2,by+y-.42,w,.42,'#f5f2ea');hip2(x,by+y-.38,w+.7,h,'#4a545f')}C(x-.3,by-3.15,.06,GOLD);C(x+.3,by-3.15,.06,GOLD)}},
  mongols:{o:['#e8dfc8','#8a5f38','rail','#8a5f38'],q(x,by){E(x,by+.1,1.85,.6,'#8a5f38');E(x,by,1.8,.55,'#a5774a');Rc(x-1.4,by-1.0,2.8,1.05,'#f3eddd');Rc(x-1.4,by-1.0,2.8,.2,'#2f7fae');Pg([x-1.55,by-.98,x+1.55,by-.98,x+.35,by-1.85,x-.35,by-1.85],'#f7f2e4');Rr(x-.35,by-.72,.7,.75,.05,'#8f2f24');E(x,by-1.86,.36,.1,'#b3382b');C(x,by-1.98,.1,GOLD)}},
+ vikings:{o:['#8f6a42','#6d4e30','hip','#6a5b45'],q(x,by){E(x,by+.1,1.9,.5,'#7d8a5a');Rc(x-1.5,by-.85,3,.95,'#7d5a38');row2(7,x-1.35,.44,u=>Rc(u,by-.85,.07,.95,'#5a3f27'));row2(6,x-1.2,.48,(u,i)=>{C(u,by-.35,.17,i%2?'#efe6cf':'#8e2f2a');C(u,by-.35,.05,'#6a6a68')});Pg([x-1.85,by-.8,x+1.85,by-.8,x+1.55,by-1.75,x+.8,by-1.95,x-.8,by-1.95,x-1.55,by-1.75],'#8a7a4e');Rc(x-1.55,by-1.85,3.1,.08,'#6b5a38');for(const s of[-1,1]){Ln(x+s*1.5,by-1.7,x+s*1.8,by-2.3,'#5a3f27',.09);C(x+s*1.86,by-2.34,.09,GOLD)}arc2(x,by+.1,.6,.9,'#3a2616')}},
  jerusalem:{o:['#dfc28c','#bd9f69','cren','#e6cc98'],q(x,by){box(x,by,3.0,2.1,1.3,'#e0c490','#bd9f69');Rc(x-.62,by-2.2,1.24,.6,'#ead3a4');dom2(x,by-2.18,.65,.65,'#8296a3');Ln(x,by-2.8,x,by-3.2,GOLD,.06);Ln(x-.14,by-3.06,x+.14,by-3.06,GOLD,.06);for(const s of[-1,1]){Rc(x+s*1.4-.35,by-2,.7,2.05,'#e0c490');row2(3,x+s*1.4-.35,.27,u=>Rc(u,by-2.16,.16,.18,'#e0c490'));Rc(x+s*1.4-.05,by-1.5,.1,.35,'#3a2c1c')}arc2(x,by+.1,.6,.85,'#4a3018')}},
  france:{o:['#e5d8b8','#cbbd9c','arch','#e5d8b8'],q(x,by){box(x,by,3.3,2.2,1.1,'#ecdfbf','#cdbf9c');Pg([x-1.65,by-1.7,x+1.65,by-1.7,x+1.35,by-2.15,x-1.35,by-2.15],'#566472');row2(6,x-1.4,.52,u=>Rr(u,by-.85,.2,.4,.04,'#3e5262'));Rc(x-.65,by-2.6,1.3,.5,'#fbf4e0');dom2(x,by-2.58,.62,.75,'#4a5866');for(const u of[-.3,0,.3])Ln(x+u,by-2.6,x+u*.3,by-3.3,GOLD,.05);Ln(x,by-3.3,x,by-3.65,GOLD,.08)}},
  britain:{o:['#c4a27a','#a08258','drum','#d6b68c'],q(x,by){box(x,by,3.3,2.0,1.35,'#d2b077','#a98750');row2(9,x-1.6,.4,u=>{Rc(u-.03,by-.7,.07,.95,'#a98750');Pg([u-.05,by-.68,u+.06,by-.68,u,by-.95],'#a98750')});row2(8,x-1.4,.4,u=>arc2(u,by+.5,.18,.75,'#3c4650'));Rc(x+.85,by-2.9,.75,3.0,'#d2b077');C(x+1.22,by-2.5,.29,GOLD);C(x+1.22,by-2.5,.24,'#fbf8ec');Ln(x+1.22,by-2.5,x+1.22,by-2.68,'#1d1d1f',.03);Ln(x+1.22,by-2.5,x+1.36,by-2.5,'#1d1d1f',.03);Pg([x+.78,by-2.9,x+1.67,by-2.9,x+1.22,by-3.85],'#4c5a55')}},
@@ -2239,6 +2281,7 @@ function overlay(e){
  if(e.plot!=null)pips(e,e.x,t-.35);if(e.hp<e.mhp||e.k==='b'&&e.plot==null)bar(e.x,t-.1,bw,e.hp/e.mhp,e.s?'#ff6b70':'#5aa0ff',vs);
  if(e.dep>0){G.strokeStyle='#fff';G.lineWidth=.07;G.beginPath();G.arc(e.x,e.y,e.r+.2,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.dep/(e.dep0||1)));G.stroke()}
  if(e.k==='t'&&S.m&&e.id>0){const ry=e.y+.12;
+  if(on(e.s,'vikings')&&e.k==='t')Ring(e.x,ry,e.r+.16,(e.r+.16)*.5,'rgba(255,179,71,.9)',.06);
   if(on(e.s,'jerusalem')){Ring(e.x,t-.02,.24,.09,'#ffe08a',.06);Ring(e.x,ry,e.r+.16,(e.r+.16)*.5,'rgba(255,224,138,.8)',.05)}
   if(e.banz)Ring(e.x,ry,e.r+.16,(e.r+.16)*.5,'#ff5a4d',.06);
   if(e.veh&&on(e.s,'germany'))Ring(e.x,ry,e.r+.2,(e.r+.2)*.55,'#ffb347',.07);
@@ -2253,6 +2296,7 @@ function overlay(e){
  if(e.slow>0){G.strokeStyle='#bfe3ff';G.lineWidth=.04;for(let i=0;i<3;i++){const an=i*Math.PI/3;Ln(e.x+e.r*.9-Math.cos(an)*.12,t+.05-Math.sin(an)*.12,e.x+e.r*.9+Math.cos(an)*.12,t+.05+Math.sin(an)*.12,'#bfe3ff',.035)}Ring(e.x,e.y,e.r+.15,(e.r+.15)*.8,'rgba(191,227,255,.8)',.05)}
  if(e.stun>0){G.strokeStyle='#ffd166';G.lineWidth=.05;G.beginPath();G.moveTo(e.x-.2,t-.25);G.lineTo(e.x-.06,t-.38);G.lineTo(e.x+.06,t-.24);G.lineTo(e.x+.2,t-.37);G.stroke()}
  if(e.sick>0){C(e.x-e.r*.8,t+.02,.09,'#7ed04b');if(!S.paused&&Math.random()<.12)pushP({k:'smoke',x:e.x+(Math.random()-.5)*e.r,y:e.y-.4,vx:0,vy:-.35,r:.1,g:.25,t:.9,m:.9,c:'#7ed04b'})}
+ if(e.hexed>0)Ring(e.x,e.y+.2,e.r+.16,(e.r+.16)*.5,'rgba(170,120,255,.85)',.05);
  if(e.marked>0){const q=e.r+.18+Math.sin(tnow*6)*.03;Ring(e.x,e.y-.15,q,q,'#ff5a4d',.045);for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]])Ln(e.x+a*q*.75,e.y-.15+b*q*.75,e.x+a*q*1.25,e.y-.15+b*q*1.25,'#ff5a4d',.045)}
  if(e.hab)txt('★',e.x,t-.3,.45,'#f2c94c',true);if(e.rally||e.haste)C(e.x+e.r*.8,t+.05,.08,GOLD);
 }
@@ -2266,6 +2310,7 @@ function explode(x,y,r,v){
  if(v==='plague'){dust(x,y,r);for(let i=0;i<26;i++){const a=Math.random()*7,d=Math.random()*r;pushP({k:'smoke',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.7,vx:(Math.random()-.5)*.3,vy:-.12,r:.25+Math.random()*.3,g:.2,t:2+Math.random()*1.5,m:3.5,c:'#7ed04b'})}return}
  if(v==='arrows'||v==='jav'){dust(x,y,r);for(let i=0;i<10;i++){DEC.push({k:'arrow',x:x+(Math.random()-.5)*r*1.6,y:y+(Math.random()-.5)*r,t:5,m:5})}trimDec();return}
  if(v==='stone'){dust(x,y,r*1.4);for(let i=0;i<6;i++)pushP({k:'deb',x,y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*2,z:0,vz:2+Math.random()*2,t:.8,m:.8,r:.07,c:'#8a7a62'});DEC.push({k:'scorch',x,y,r:r*.6,t:6,m:6,c:'rgba(90,70,40,'});trimDec();return}
+ if(v==='glory'||v==='thunder'){const c=v==='glory'?'#ffd98a':'#bfe0ff';pushP({k:'flash',x,y,r:r*.8,t:.12,m:.12});pushP({k:'ring',x,y,r,t:.45,m:.45,c});for(let i=0;i<8;i++)pushP({k:'spark',x,y:y-.2,vx:(Math.random()-.5)*5,vy:(Math.random()-.7)*4,t:.35,m:.35,r:.06,c});if(v==='thunder'){DEC.push({k:'scorch',x,y,r:r*.5,t:6,m:6,c:'rgba(25,20,15,'});trimDec()}return}
  pushP({k:'flash',x,y,r:r*.9,t:.12,m:.12});
  const n=Math.min(10,3+r*4);
  for(let i=0;i<n;i++){const a=Math.random()*7,d=Math.random()*r*.6;pushP({k:'fire',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.6,vx:Math.cos(a)*.8,vy:Math.sin(a)*.5-.4,r:.14+r*.18*Math.random()+.08,t:.35+Math.random()*.2,m:.5})}
@@ -2319,6 +2364,7 @@ function drawShot(p){
  switch(p.pk){
   case 'arrow':Ln(p.x-ux*.3,y-uy*.3,p.x,y,'#6b4a2a',.03);Pg([p.x+ux*.08,y+uy*.08,p.x-uy*.04,y+ux*.04,p.x+uy*.04,y-ux*.04],'#ddd');Ln(p.x-ux*.3,y-uy*.3,p.x-ux*.22,y-uy*.22,'#f1ede3',.06);break;
   case 'jav':Ln(p.x-ux*.45,y-uy*.45,p.x,y,'#7a5a35',.035);break;
+  case 'raven':{const w=Math.sin(tnow*22)*.12;Pg([p.x+ux*.16,y+uy*.16,p.x-ux*.16-uy*.05,y-uy*.16+ux*.05,p.x-ux*.16+uy*.05,y-uy*.16-ux*.05],'#17141a');for(const q of[-1,1])Pg([p.x+ux*.06,y+uy*.06,p.x-uy*.26*q,y+ux*.26*q-w,p.x-ux*.1,y-uy*.1],'#17141a');break}
   case 'star':{G.save();G.translate(p.x,y);G.rotate(tnow*26);for(let i=0;i<4;i++){G.rotate(Math.PI/2);Pg([0,-.07,.21,0,0,.07],'#d9dde2')}C(0,0,.045,'#2a2a32');G.restore();break}
   case 'ball':C(p.x,y,.05,'#222');break;
   case 'cball':C(p.x,y,.11,'#1e1e1e');C(p.x-.03,y-.03,.04,'#555');break;
@@ -2342,6 +2388,7 @@ function drawPend(p){
   E(X,Y,.12,.06,'rgba(0,0,0,.2)');if(ar){Ln(X-c*L,y-s*L,X,y,'#5a3e24',.05);if(p.dot)C(X,y,.09,'#ff9a30')}
   else if(p.v==='missile'){Ln(X-c*L*2.2,y-s*L*2.2,X-c*L,y-s*L,'rgba(255,170,60,.9)',.12);Ln(X-c*L,y-s*L,X,y,'#ececea',.16);if(!S.paused)pushP({k:'smoke',x:X-c*L*2,y:y-s*L*2,vx:0,vy:0,r:.1,g:.3,t:.5,m:.5,c:'#e4e4e0'})}
   else C(X,y,p.v==='plague'?.2:.14,p.v==='plague'?'#6a7a3a':'#2e2e2c')}return}
+ if(p.v==='thunder'){if(q<.2){let x=p.x+.5,y=p.y-6;for(let i=1;i<7;i++){const nx=p.x+(i===6?0:Math.sin(i*5.1+tnow*30)*.45),ny=p.y-6+i;Ln(x,y,nx,ny,'rgba(150,205,255,.6)',.26);Ln(x,y,nx,ny,'#ffffff',.09);x=nx;y=ny}}return}
  if(q<.45){const k=q/.45;
   if(p.v==='arrows'||p.v==='jav'){for(let i=0;i<14;i++){const ox=Math.sin(i*12.9)*p.rad*.8,oy=Math.cos(i*7.3)*p.rad*.5,hh=k*3+Math.sin(i)*.3;Ln(p.x+ox-.15-hh*.3,p.y+oy-hh,p.x+ox-hh*.3,p.y+oy-hh+.28,'#5a3e24',.03)}}
   else{const n=p.v==='missile'||p.v==='plague'?1:3;for(let i=0;i<n;i++){const ox=n>1?Math.sin(i*2.1)*p.rad*.5:0,hh=k*6;Ln(p.x+ox+hh*.4,p.y-hh-.6,p.x+ox+hh*.4-.1,p.y-hh,p.v==='missile'?'rgba(240,240,240,.8)':'rgba(255,230,180,.7)',p.v==='missile'?.14:.07);C(p.x+ox+hh*.4-.1,p.y-hh,p.v==='missile'?.12:.07,'#333')}}
@@ -2491,6 +2538,8 @@ function spellIcon(v){
  else if(v==='missile'){G.save();G.rotate(.9);Rr(-.5,-.08,.8,.16,.08,'#e6e6e6');Pg([.3,-.08,.45,0,.3,.08],'#c33');Pg([-.5,-.08,-.6,-.2,-.42,-.08],'#999');Pg([-.5,.08,-.6,.2,-.42,.08],'#999');C(-.58,0,.1,'#ffb347');G.restore()}
  else if(v==='fire'){for(const [x,s] of[[-.25,.7],[0,1],[.25,.75]]){Pg([x-.15*s,.3,x+.15*s,.3,x,.3-.65*s],'#ff8a2a');Pg([x-.08*s,.3,x+.08*s,.3,x,.3-.4*s],'#ffe08a')}}
  else if(v==='plague'){for(const [x,y,q] of[[-.35,.05,.24],[0,-.12,.32],[.35,.05,.24],[.1,.2,.26]])C(x,y,q,'#7ed04b');C(0,-.08,.2,'#e9f2d8');C(-.075,-.1,.05,'#223015');C(.075,-.1,.05,'#223015');Rc(-.09,.06,.18,.07,'#e9f2d8');for(const x of[-.04,.01])Rc(x,.07,.025,.06,'#223015')}
+ else if(v==='thunder'){Pg([.42,-.62,.2,-.2,.38,-.2,.1,.3,.2,-.05,.02,-.05,.16,-.62],'#ffe08a');G.save();G.rotate(-.5);Rr(-.42,-.4,.62,.34,.06,'#aeb4bb');Rc(-.42,-.3,.62,.05,'#7d848c');Rr(-.16,-.08,.11,.62,.03,'#6b4423');G.restore()}
+ else if(v==='valhalla'){for(const s of[-1,1]){G.save();G.scale(s,1);Pg([.08,-.05,.6,-.5,.5,-.12,.42,.02,.3,.12,.08,.2],'#f4f1ea');G.restore()}Rr(-.06,-.5,.12,.8,.02,'#d3d6db');Pg([-.06,-.5,.06,-.5,0,-.66],'#d3d6db');Rr(-.2,.26,.4,.08,.03,GOLD);Rr(-.04,.34,.08,.22,.02,'#6b4423')}
  else if(v==='spice'){box(0,.3,.95,.3,.5,'#b98a50','#8f6638');for(const [x,c] of[[-.3,'#c0451f'],[0,'#d9932b'],[.3,'#7a8a2f']])E(x,-.32,.15,.13,c);C(.42,.22,.15,GOLD);C(.42,.22,.09,'#b58a24')}
  else if(v==='mine'){E(0,.22,.55,.2,'#7a5a35');Rr(-.26,-.12,.52,.34,.08,'#4a4a44');Rc(-.26,.0,.52,.06,'#2a2a26');Ln(0,-.12,.12,-.38,'#c8b48a',.04);C(.13,-.41,.07,'#ffb347');C(.13,-.41,.035,'#fff3c4')}
  else if(v==='cyber'){Rr(-.45,-.35,.9,.55,.06,'#1e2a2a');Rr(-.38,-.28,.76,.41,.03,'#0b1414');for(let i=0;i<4;i++)Rc(-.32,-.22+i*.09,.2+((i*37)%5)*.08,.04,'#3ef0a0');Rr(-.55,.2,1.1,.1,.03,'#3a4a4a')}

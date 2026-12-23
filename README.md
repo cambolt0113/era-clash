@@ -2,13 +2,13 @@
 
 A two-lane, real-time card battler. Pick an army from one of five eras of history and push down two lanes to take the enemy's outposts and HQ.
 
-- **5 eras, 20 armies, 161 cards**
+- **5 eras, 21 armies, 171 cards**
   - Ancient (BC): Sparta, Rome, Qin China, Achaemenid Empire
-  - Medieval: Samurai Japan, England, Mongol Empire, Kingdom of Jerusalem
+  - Medieval: Samurai Japan, England, Mongol Empire, Kingdom of Jerusalem, Vikings
   - Modern Era: Napoleonic France, British Empire, Dutch East India Company, Ottoman Empire
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
-- Every army has its own passive, signature power, 8 starting cards (the Mongols have a ninth to swap in), era-themed map, towers and national flag.
+- Every army has its own passive, signature power, 8 starting cards (the Mongols have one more to swap in, the Vikings two), era-themed map, towers and national flag.
 - **Campaign**: a story. The Curator, a collector from the year 3000, steals the best warriors of every age; the player follows with Juno, a time scout. Every battle picks the army you lead (`TALE`), so you play all 20, and teaches one warrior. Each era has five battles and a boss, shown on a map; after Present day comes the finale in the year 3000. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with XP on the way. Every battle has 3 stars: win (1), take the HQ (2), take it in under 2 minutes (3, `STAR_T`). Each new star pays XP, and all 18 stars of an era unlock a special ability for each of its heroes (`HAB`, run by `stepHab`), for the player only and in every mode. Eras without heroes pay a big XP bonus instead. **Quick battle** keeps every card at the same level and offers the eras you have opened. **Sandbox** lets you try any deck: every army and card of every era, no clock, unlimited supply if you want it.
 - **Conquest**: one longer match (Short or Long) on a big open map with 13 bases and one to three rivals. You build up your base, send your army out to take free towns and other bases, and pick a new army every age. Against the computer for now; all sides already follow the same rules, so online players can take the other seats later.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
