@@ -157,6 +157,7 @@ function helm(b, h, P, L) {
     case 'topknot': b.sph(-.01, 1.0, 0, .185, P.hair || '#221d1a', { half: .55 }); b.sph(-.05, 1.22, 0, .065, P.hair || '#221d1a'); b.cyl(0, 1.03, 0, .188, .188, .04, P.cl2); break;
     case 'kabuto': dome('#25252d', .205); b.cyl(-.02, .93, 0, .19, .29, .13, m, { seg: 16 }); b.box(.1, .87, 0, .13, .09, .22, '#2a2a30', { r: .03 }); for (const z of [-1, 1]) b.tube([.17, 1.08, z * .03], [.17, 1.33, z * .2], .025, GOLD, .008); b.sph(.18, 1.08, 0, .045, GOLD, { seg: 8 }); break;
     case 'jingasa': b.cyl(0, 1.08, 0, .015, .34, .2, '#34342c', { seg: 18 }); b.cyl(0, .975, 0, .34, .33, .02, '#23231d', { seg: 18 }); b.sph(.17, 1.07, 0, .045, '#b3262b', { seg: 8, sx: .5 }); break;
+    case 'nasal': b.lathe(0, .98, 0, [[.2, 0], [.19, .08], [.13, .17], [.004, .27]], m); b.tor(0, .99, 0, .19, .025, PI * 2, GOLD, { rx: PI / 2 }); b.box(.2, .955, 0, .03, .15, .045, m, { r: .008 }); b.box(-.1, .86, 0, .17, .2, .34, '#7d838b', { r: .05 }); b.sph(.12, .855, 0, .1, '#c9923e', { sy: 1.15, sx: .8 }); b.tube([.17, .8, 0], [.17, .68, 0], .035, '#c9923e', .015); break;
     case 'kettle': dome(m, .2); rim(m, .3, .99); break;
     case 'greathelm': b.cyl(0, .97, 0, .185, .2, .34, m); b.cyl(0, 1.15, 0, .12, .185, .05, m); b.box(.17, 1.0, 0, .06, .03, .26, '#15151a', { r: .005 }); b.box(.185, .95, 0, .04, .28, .035, GOLD, { r: .005 }); break;
     case 'fur': dome('#6a4a34', .2); b.tor(0, 1.0, 0, .185, .055, PI * 2, '#c9a46a', { rx: PI / 2 }); b.sph(0, 1.2, 0, .055, '#b3262b', { seg: 8 }); break;
@@ -179,6 +180,7 @@ function arms(b, w, P, cl, empty) {
   switch (w) {
     case 'gspear': case 'spear': case 'lance': { const n = w === 'lance' ? 1.25 : .92; arm(R, [-.1, .0, .3], [.12, .08, .28]); pole(-.55, n, .08, .28, w === 'lance' ? '#dcc9a0' : WOOD, w === 'lance' ? .032 : .025); tip(n, .08, .28); if (w === 'gspear') { b.sph(-.55, .08, .28, .06, GOLD, { seg: 10 }); b.cyl(n - .06, .08, .28, .04, .04, .07, GOLD, { rz: PI / 2 }) } if (w === 'lance') b.box(n - .25, .12, .28, .2, .13, .015, RED, { r: .005 }); return 'thrust' }
     case 'ji': two([.05, .02, .2], [.35, .06, .1]); pole(-.5, .9, .05, .16); tip(.9, .05, .16); b.tor(.86, .08, .16, .11, .022, PI, STEEL, { rz: PI, sz: .6 }); return 'thrust';
+    case 'daxe': two([.36, .06, .08], [.06, .0, .02]); b.tube([-.3, .0, .05], [1.02, .12, .05], .026, '#6b4423'); b.prof([[-.09, .02], [-.26, .34], [-.08, .43], [.12, .42], [.28, .32], [.09, .02]], .045, STEEL, .86, .11, .05, { rx: -PI / 2 + .45, bev: .012 }); b.cyl(.88, .11, .05, .045, .045, .13, GOLD, { rz: PI / 2 }); return 'swing';
     case 'fork': two([.05, .0, .2], [.35, .03, .1]); pole(-.4, .7, .02, .16); for (const z of [-.07, 0, .07]) b.tube([.68, .05, .16 + z], [.9, .06, .16 + z * 1.2], .014, '#9a9a9a'); return 'thrust';
     case 'sword': arm(R, [.08, -.04, .28], [.26, .02, .27]); b.box(.3, .03, .27, .05, .05, .17, GOLD, { r: .015 }); b.prof([[0, -.05], [.5, -.045], [.64, .005], [.5, .055], [0, .05]], .03, STEEL, .32, .04, .27, { rz: .04 }); return 'swing';
     case 'katana': two([.18, .0, .14], [.24, .0, .02]); b.cyl(.27, .02, .09, .05, .05, .03, GOLD, { rz: PI / 2 }); b.prof([[0, -.01], [.4, .01], [.7, .09], [.78, .15], [.68, .15], [.38, .08], [0, .06]], .026, '#e8ecf0', .29, 0, .09); return 'swing';
@@ -206,7 +208,7 @@ function arms(b, w, P, cl, empty) {
   }
 }
 const EMPTIES = { bow: 1, xbow: 1, jav: 1, rock: 1, star: 1, gren: 1, rpg: 1 };
-const TWOHAND = { ji: 1, fork: 1, katana: 1, bow: 1, xbow: 1, rock: 1, star: 1, gren: 1, det: 1, rifle: 1, sniper: 1, musket: 1, musketb: 1, bayonet: 1, smg: 1, mg: 1, rpg: 1, mortar: 1, drum: 1, flamer: 1 };
+const TWOHAND = { ji: 1, daxe: 1, fork: 1, katana: 1, bow: 1, xbow: 1, rock: 1, star: 1, gren: 1, det: 1, rifle: 1, sniper: 1, musket: 1, musketb: 1, bayonet: 1, smg: 1, mg: 1, rpg: 1, mortar: 1, drum: 1, flamer: 1 };
 function shieldOn(b, sh, P, nc, x = .27, y = .6, z = -.17, k = 1) {
   if (sh === 'round') { b.sph(x - .1, y, z, .3 * k, P.mt, { half: .36, rz: -PI / 2, sy: .62, seg: 20 }); b.tor(x + .015, y, z, .24 * k, .022, PI * 2, shade(P.mt, -.25), { ry: PI / 2 }); b.sph(x + .02, y, z, .16 * k, nc, { half: .4, rz: -PI / 2, sy: .55 }); b.sph(x + .09, y, z, .035, GOLD, { seg: 8 }) }
   else if (sh === 'scutum') { b.box(x + .02, y - .05, z, .06, .66, .42, nc, { r: .03 }); for (const d of [-.31, .31]) b.box(x + .03, y - .05 + d, z, .07, .04, .43, GOLD, { r: .01 }); b.box(x + .055, y - .05, z, .02, .5, .04, GOLD, { r: .005 }); b.sph(x + .05, y - .05, z, .075, GOLD) }
@@ -215,7 +217,7 @@ function shieldOn(b, sh, P, nc, x = .27, y = .6, z = -.17, k = 1) {
   else if (sh === 'rect') { b.box(x + .02, y - .05, z, .055, .54, .38, '#a8864f', { r: .02 }); b.box(x + .04, y - .05, z, .04, .1, .39, nc, { r: .01 }); b.sph(x + .05, y - .05, z, .05, '#6f6149') }
   else if (sh) { const c = sh === 'kite' ? nc : sh === 'kiteX' ? '#f4f0e6' : '#26262a', x2 = sh === 'kiteX' ? RED : '#f4f0e6'; b.plate([[-.21, .2], [0, .27], [.21, .2], [.19, -.02], [0, -.4], [-.19, -.02]], .06, c, x + .02, y, z, { bev: .015 }); b.box(x + .055, y - .03, z, .02, .5, .055, x2, { r: .005 }); b.box(x + .055, y + .07, z, .02, .055, .32, x2, { r: .005 }) }
 }
-const ARMOR = { crest: 1, crestW: 1, crestG: 1, galea: 1, murmillo: 1, kabuto: 1, greathelm: 1, spike: 1, cuir: 1, crown: 1, kettle: 1, khan: 1 }, COAT = { shako: 1, bearskin: 1, tricorne: 1, bicorne: 1, mitre: 1, bonnet: 1, bork: 1, turbanS: 1 };
+const ARMOR = { crest: 1, crestW: 1, crestG: 1, galea: 1, murmillo: 1, kabuto: 1, greathelm: 1, spike: 1, cuir: 1, crown: 1, kettle: 1, nasal: 1, khan: 1 }, COAT = { shako: 1, bearskin: 1, tricorne: 1, bicorne: 1, mitre: 1, bonnet: 1, bork: 1, turbanS: 1 };
 /* the whole soldier above the hips, without the moving weapon arm(s) */
 function torso(b, f, L, P, rider) {
   const cl = L.cl || P.cl, nc = NAT[f], era = F[f].era, metal = L.h === 'crestG' ? GOLD : P.mt, old = era === 'bc' || era === 'med';
@@ -249,7 +251,7 @@ function man(st, base, f, L, e, tint, mat = 's', o = {}) {
   const up = model('u' + k + (o.rider ? 'r' : ''), () => { const b = new Build(); torso(b, f, L, P, o.rider); return b.done(o.rider ? 0 : .5) });
   const wk = L.w + k + (empty ? 'E' : ''), wp = model('w' + wk, () => { const b = new Build(); MOVE[L.w] = arms(b, L.w, P, L.cl || P.cl, empty); return b.done(0) }), mt = an.melee && MOVE[L.w] === 'shoot' ? 'thrust' : MOVE[L.w], blow = mt === 'swing' || mt === 'thrust';
   /* the whole body goes into the blow: twist and lean back to wind up, step in to strike */
-  const bob = o.rider ? 0 : Math.abs(w) * .045 * mv, lean = (o.lean || 0) + (blow ? p > 0 ? p * .2 : p * .16 : mt === 'throw' ? p * .22 : -an.rec * .12), step = blow ? p > 0 ? p * .22 : p * .1 : -an.rec * .06, twist = mt === 'swing' ? p * .5 : mt === 'thrust' ? p * .22 : 0, body = lean || bob || step || twist ? at(base, step, bob, 0, twist, -lean) : base;
+  const bob = o.rider ? 0 : Math.abs(w) * .045 * mv, lean = (o.lean || 0) + (blow ? p > 0 ? p * .2 : p * .16 : mt === 'throw' ? p * .22 : -an.rec * .12), step = blow ? p > 0 ? p * .22 : p * .1 : -an.rec * .06, twist = mt === 'swing' ? p * (L.w === 'daxe' ? .65 : .5) : mt === 'thrust' ? p * .22 : 0, body = lean || bob || step || twist ? at(base, step, bob, 0, twist, -lean) : base;
   if (!o.rider) {
     const skin = P.sk, bare = F[f].era === 'bc' && !L.clay || L.kilt, lg = model('l' + f + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), () => {
       const b = new Build(), c = bare ? skin : L.h === 'hood' ? L.cl : P.lt; b.tube([0, 0, 0], [0, -.3, 0], .085, c, .068); b.tube([0, -.16, 0], [0, -.32, 0], .078, bare ? LEATHER : shade(P.lt, -.35)); b.box(.035, -.335, 0, .2, .09, .125, bare ? LEATHER : '#2a211a', { r: .035 }); return b.done(0)
@@ -258,7 +260,7 @@ function man(st, base, f, L, e, tint, mat = 's', o = {}) {
   }
   st.put('u' + k + (o.rider ? 'r' : ''), up, mat, body, ...tint);
   const sw = w * .06 * mv; let rz = sw, x = 0, y = .66, ry = 0;
-  if (mt === 'swing') { ry = p < 0 ? p * 1.35 : p * .85; rz = sw + (p < 0 ? .3 - p * .45 : lerp(.3, -.22, p)) } else if (mt === 'thrust') { x = p < 0 ? p * .42 : p * .26; rz = sw * (1 - Math.abs(p)); y = .66 + (p < 0 ? -p * .05 : 0) } else if (mt === 'shoot') { x = -an.rec * .17; rz = lerp(-.42, 0, an.aimed) + an.rec * .24 + sw * (1 - an.aimed) } else if (mt === 'throw') rz = p < 0 ? .12 - p * .75 : lerp(.12, -1.05, p); else if (mt === 'drum') rz = sin((e.id || 0) + uTime.value * 11) * .06;
+  if (mt === 'swing') { ry = (p < 0 ? p * 1.35 : p * .85) * (L.w === 'daxe' ? 1.1 : 1); rz = sw + (p < 0 ? .3 - p * .45 : lerp(.3, -.22, p)) } else if (mt === 'thrust') { x = p < 0 ? p * .42 : p * .26; rz = sw * (1 - Math.abs(p)); y = .66 + (p < 0 ? -p * .05 : 0) } else if (mt === 'shoot') { x = -an.rec * .17; rz = lerp(-.42, 0, an.aimed) + an.rec * .24 + sw * (1 - an.aimed) } else if (mt === 'throw') rz = p < 0 ? .12 - p * .75 : lerp(.12, -1.05, p); else if (mt === 'drum') rz = sin((e.id || 0) + uTime.value * 11) * .06;
   st.put('w' + wk, wp, mat, at(body, x, y, 0, ry, rz), ...tint);
   if (L.sashimono) flag(st, f, at(body, -.17, 1.5, 0, PI, 0, 0, .34), mat);
 }
@@ -334,9 +336,6 @@ function siege(st, base, f, L, e, tint, mat) {
   } else if (L.v === 'onager') {
     for (const x of [-.5, .5]) for (const z of [-.38, .38]) wheel(st, base, x, .2, z, .18, w, tint, mat); put('ong' + f, () => { const b = new Build(); for (const z of [-.3, .3]) { b.box(0, .34, z, 1.4, .15, .12, WOOD); b.tube([-.05, .36, z], [.22, 1.0, z], .055, WOOD); b.tube([.55, .36, z], [.22, 1.0, z], .045, WOOD) } b.box(.22, 1.02, 0, .13, .13, .76, shade(WOOD, -.2)); b.box(.14, 1.02, 0, .08, .18, .3, nc); for (const x of [-.6, .6]) b.box(x, .34, 0, .12, .13, .7, shade(WOOD, -.15)); b.cyl(-.2, .44, 0, .1, .1, .64, '#cbb58a', { rx: PI / 2 }); return b.done(.5) });
     put('ona', () => { const b = new Build(); b.tube([0, 0, 0], [-.92, 0, 0], .05, shade(WOOD, -.15)); b.sph(-.95, .02, 0, .17, shade(WOOD, -.3), { half: true, rx: PI, seg: 12 }); return b.done(0) }, at(base, -.2, .46, 0, 0, -.15 - an.up * 1.5)); if (an.loaded) put('stn', () => { const b = new Build(); blob(b, 0, 0, 0, .17, '#8d877c', 5); return b.done(0) }, at(base, -1.14, .67, 0));
-  } else {
-    for (const x of [-.55, .55]) for (const z of [-.4, .4]) wheel(st, base, x, .2, z, .18, w, tint, mat); put('trb' + f, () => { const b = new Build(); for (const z of [-.3, .3]) { b.box(0, .32, z, 1.5, .12, .12, WOOD); b.tube([-.5, .34, z], [0, 1.72, z * .55], .06, WOOD); b.tube([.5, .34, z], [0, 1.72, z * .55], .06, WOOD); b.tube([-.28, .95, z * .78], [.28, .95, z * .78], .035, shade(WOOD, -.2)) } b.tube([0, 1.72, -.3], [0, 1.72, .3], .06, '#4a4a4e'); for (const x of [-.7, .7]) b.box(x, .32, 0, .12, .12, .74, shade(WOOD, -.15)); return b.done(.6) });
-    put('tra', () => { const b = new Build(); b.tube([.5, 0, 0], [-1.35, 0, 0], .07, shade(WOOD, -.1), .035); b.box(.52, -.24, 0, .4, .42, .4, '#5f6268', { r: .05 }); b.box(.52, -.02, 0, .1, .2, .1, WOOD); b.tube([-1.35, 0, 0], [-1.2, -.42, 0], .012, '#d9cba4'); return b.done(0) }, at(base, 0, 1.72, 0, 0, .62 - an.up * 2)); if (an.loaded) put('stt', () => { const b = new Build(); blob(b, 0, 0, 0, .19, '#8d877c', 5); return b.done(0) }, at(at(base, 0, 1.72, 0, 0, .62), -1.2, -.48, 0)); flag(st, f, at(base, -.7, 1.25, .42, flagYaw - yawOf(base), 0, 0, .5), mat);
   }
 }
 /* ================= vehicles ================= */
