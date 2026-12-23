@@ -103,6 +103,9 @@ function paintGround(eras) {
     }
     /* a paved yard under each tower */
     for (const o of TW[sd]) { const r = o.k === 'hq' ? 2.35 : 1.75, e = eras[sd], col = { bc: '#d9c9a3', med: '#a89c86', nap: '#cdbb93', ww: '#7b6d54', mod: '#9b9a94' }[e]; g.fillStyle = shade(col, -.22); g.beginPath(); g.arc(o.x, o.y, r + .1, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(o.x, o.y, r, 0, 7); g.fill(); g.strokeStyle = shade(col, -.16); g.lineWidth = .035; for (let q = r - .35; q > .8; q -= .35) { g.beginPath(); g.arc(o.x, o.y, q, 0, 7); g.stroke(); for (let i = 0, n = Math.round(q * 9); i < n; i++) { const a = (i + (q * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(o.x + cos(a) * q, o.y + sin(a) * q); g.lineTo(o.x + cos(a) * (q + .35), o.y + sin(a) * (q + .35)); g.stroke() } } }
+    if (D.GRD === 'ice' || D.GRD === 'snow') { g.fillStyle = '#eef5fa'; g.globalAlpha = .74; g.fillRect(x0, -OZ, w, GH); g.globalAlpha = .2; for (let i = 0; i < 160 * more; i++) { const r = .4 + R() * 1.6; g.fillStyle = i % 3 ? '#ffffff' : '#cfdfea'; g.beginPath(); g.ellipse(x0 + R() * w, -OZ + R() * GH, r, r * .5, R(), 0, 7); g.fill() } g.globalAlpha = 1 }
+    /* the wet field: brown, uneven, with puddles */
+    if (sd && D.GRD === 'mud') { const [a, b] = D.MUD; for (let i = 0; i < 260; i++) { const r = .35 + R() * .8; g.globalAlpha = .34; g.fillStyle = ['#4f3822', '#5d4329', '#6c5033'][i % 3]; g.beginPath(); g.ellipse(a + .5 + R() * (b - a - 1), -.5 + R() * (TY + 1), r, r * .7, R() * 3, 0, 7); g.fill() } for (let i = 0; i < 26; i++) { const r = .18 + R() * .4; g.globalAlpha = .75; g.fillStyle = i % 2 ? '#8d8f86' : '#7c7466'; g.beginPath(); g.ellipse(a + .5 + R() * (b - a - 1), R() * TY, r, r * .5, R(), 0, 7); g.fill() } g.globalAlpha = 1 }
     g.restore();
   }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(K < 22 ? 2 : 4, gl.capabilities.getMaxAnisotropy()); return t;
@@ -155,6 +158,13 @@ function bridge(st, era, s, cy) {
 /* bridges rise a little in the middle; units ride up with them */
 const arch = x => open() ? 0 : x > 14.5 && x < 17.5 ? .05 + .2 * sin((x - 14.5) / 3 * PI) : .0;
 const floor = (x, y) => open() ? 0 : Math.abs(y - (Math.abs(y - CR[0]) < Math.abs(y - CR[1]) ? CR[0] : CR[1])) < CW + .2 ? arch(x) : 0;
+/* a frozen river: pale ice with cracks and snow drifts */
+function iceMat() {
+  const c = document.createElement('canvas'), R = rng(5); c.width = 128; c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#bcdcea'; g.fillRect(0, 0, 128, 1024);
+  for (let i = 0; i < 90; i++) { g.globalAlpha = .3; g.fillStyle = i % 2 ? '#e8f4fa' : '#9cc6da'; g.beginPath(); g.ellipse(R() * 128, R() * 1024, 8 + R() * 34, 5 + R() * 20, R() * 3, 0, 7); g.fill() } g.globalAlpha = .8; g.strokeStyle = '#f4fafd'; g.lineWidth = 1.6;
+  for (let i = 0; i < 26; i++) { let x = R() * 128, y = R() * 1024; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (R() - .5) * 50; y += (R() - .5) * 60; g.lineTo(x, y) } g.stroke() }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return new T.MeshStandardMaterial({ map: t, roughness: .3, metalness: .05 });
+}
 function buildMap(eras) {
   for (const o of land) { scene.remove(o); o.geometry.dispose(); if (o.material !== water && o.material !== lakeMat) { o.material.map?.dispose(); o.material.dispose() } } land = []; for (const q of fixed.b.values()) { still.remove(q.mesh); q.mesh.dispose() } fixed = new Stage(still); fixed.begin(); mills = []; if (open()) { buildOpen(eras[0]); fixed.end(); bakeShadows(); for (const q of fixed.b.values()) q.all = [q.mesh.instanceMatrix.array.slice(0, q.n * 16), q.mesh.instanceColor.array.slice(0, q.n * 3)]; culled = null; return } OX = 7; GW = TX + 14; GH = TY + 12;
   /* drawn after everything that stands on it, so hidden ground costs nothing */
@@ -168,8 +178,8 @@ function buildMap(eras) {
     for (let i = 0; i < N * 2; i++) { const z = -OZ + i / N / 2 * GH, z2 = -OZ + (i + 1) / N / 2 * GH, d = s ? 1 : -1, row = z => { const w = wob(z, s); return [[16 + d * (w + .34), .012, z], [16 + d * (w + .1), -.02, z], [16 + d * (w - .22), -.5, z]] }, a = row(s ? z2 : z), b = row(s ? z : z2); for (let k = 0; k < 2; k++) for (const [q, c] of [[a[k], k ? c0 : c0], [b[k], c0], [b[k + 1], k ? c1 : c0], [a[k], c0], [b[k + 1], k ? c1 : c0], [a[k + 1], k ? c1 : c0]]) { bank.push(...q); bc.push(c.r, c.g, c.b); bn.push(-d * (k ? .6 : .15), k ? .8 : 1, 0) } }
     const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bank, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(bn, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(bc, 3)); add(bg, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
   }
-  const w = new T.PlaneGeometry(3.2, GH); w.rotateX(-PI / 2); w.translate(16, -.26, TY / 2); add(w, water);
-  for (let s = 0; s < 2; s++) { const p = new T.PlaneGeometry(60, 120); p.rotateX(-PI / 2); p.translate(s ? 47.6 : -15.6, -.04, TY / 2); add(p, new T.MeshLambertMaterial({ color: shade(THEME[eras[s]].g[1], -.12) }), false, 2) }
+  const w = new T.PlaneGeometry(3.2, GH); w.rotateX(-PI / 2); w.translate(16, D.GRD === 'ice' ? -.03 : -.26, TY / 2); if (D.GRD === 'ice') { add(w, iceMat()) } else add(w, water);
+  for (let s = 0; s < 2; s++) { const p = new T.PlaneGeometry(60, 120); p.rotateX(-PI / 2); p.translate(s ? 47.6 : -15.6, -.04, TY / 2); add(p, new T.MeshLambertMaterial({ color: D.GRD === 'ice' || D.GRD === 'snow' ? '#dfe8e6' : shade(THEME[eras[s]].g[1], -.12) }), false, 2) }
   for (const cy of CR) for (let s = 0; s < 2; s++) bridge(fixed, eras[s], s, cy);
   for (let s = 0; s < 2; s++) {
     const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), E0 = 0, x0 = s ? 17.6 : E0, wide = 14.4 - E0, more = wide / 14.4, hx = TW[s][2].x, X = q => s ? TX - q : q;
@@ -492,7 +502,7 @@ function rubble(st, r) {
   st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y));
 }
 function draw(S, sc, hover, dt) {
-  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = eras + '|' + vert + open(); aimCam(); if (key !== mapKey) { mapKey = key; buildMap(eras) } if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
+  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = eras + '|' + vert + open() + D.GRD; aimCam(); if (key !== mapKey) { mapKey = key; buildMap(eras) } if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
   if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; for (const q of dyn.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } dyn.b.clear(); fresh = true; light = K < 22 } setLite(light);
   { const k = m.p.map(p => p.f + p.q).join(); if (m.cq && k !== warmKey) fresh = true; warmKey = k } /* a new age brings new cards */
   byId = new Map(); for (const e of m.ents) byId.set(e.id, e);
