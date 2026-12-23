@@ -104,7 +104,7 @@ h2{font-size:26px;margin:0 0 10px}
 .over .stars{display:flex;gap:6px;font-size:52px;line-height:1}.stars u:nth-child(2){transform:translateY(-6px) scale(1.15)}.stars.pop u.y{animation:stp .45s backwards cubic-bezier(.3,1.6,.6,1)}.stars.pop u:nth-child(2){animation-delay:.25s}.stars.pop u:nth-child(3){animation-delay:.5s}@keyframes stp{from{opacity:0;scale:2.4}}@media(prefers-reduced-motion:reduce){.stars.pop u.y{animation:none}}.wide .over .stars{font-size:30px}
 @media(max-width:559px) and (max-height:620px),(max-height:500px) and (min-width:560px){#road .goal,#road .tot{display:none}}
 #road .tot{justify-content:flex-start;align-items:center;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid #39424e;font-size:13px}#road .tot b{font-size:14px;font-family:inherit;line-height:1.2}#road .tot .st{font-size:15px}.sxp{color:#6fdc9f;font-weight:600}.hab{border:1px solid #6b5a24;border-radius:10px;padding:8px 11px;color:var(--ink)}.hab b{color:var(--gold)}.hab small{display:block;margin-top:3px;color:var(--mute)}
-.chip:disabled{opacity:.55;cursor:default}.sw{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:36px}.sw input{appearance:none;flex:none;width:46px;height:27px;margin:0;border-radius:14px;background:#0e1115;position:relative;cursor:pointer;transition:background .15s}.sw input::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--mute);transition:transform .15s}.sw input:checked{background:#2f7d53}.sw input:checked::after{transform:translateX(19px);background:#fff}.sw input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}#road .sw b{font-size:17px;color:var(--ink)}#road .sw small{margin-top:2px}
+.chip:disabled{opacity:.55;cursor:default}.sw{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:36px}.sw.rf:not(:first-child){margin-top:10px;padding-top:10px;border-top:1px solid #ffffff14}.sw input{appearance:none;flex:none;width:46px;height:27px;margin:0;border-radius:14px;background:#0e1115;position:relative;cursor:pointer;transition:background .15s}.sw input::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--mute);transition:transform .15s}.sw input:checked{background:#2f7d53}.sw input:checked::after{transform:translateX(19px);background:#fff}.sw input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}#road .sw b{font-size:17px;color:var(--ink)}#road .sw small{margin-top:2px}
 .tabs.pe{margin:18px 0 0}#sh .dc b{font-size:12px;letter-spacing:-.02em}
 @media(max-width:559px) and (max-height:700px){#pg-battle.lean .mini{display:none}#pg-battle.lean .hero canvas{height:clamp(72px,14vh,150px)}#pg-battle.sand #road{padding:6px 12px}}
 @media(max-height:500px) and (min-width:560px){.seg button{font-size:14px;padding:0 4px}#pg-battle.sand{gap:5px 12px}#pg-battle.sand #road{padding:3px 12px}#pg-battle.sand .hero{grid-row:1/6}#pg-battle.sand .seg{padding:2px}#pg-battle.sand .go{min-height:46px}#pg-battle.sand .opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}#pg-battle.sand select{min-height:34px;padding-block:2px}}
@@ -113,7 +113,7 @@ h2{font-size:26px;margin:0 0 10px}
 .unl{display:flex;align-items:center;gap:10px;background:#f2c94c1f;border:1px solid var(--gold);border-radius:12px;padding:8px 14px;text-align:left}.unl .ic{flex:none;width:28px;height:28px;color:var(--gold)}
 #coach{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(94%,430px);background:#0d1014eb;border:2px solid var(--gold);border-radius:14px;padding:12px 14px 4px;text-align:center;pointer-events:none;animation:pg .2s ease-out}#coach[hidden]{display:none}#taunt{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(94%,400px);background:#0d1014eb;border:2px solid #e5484d;border-radius:14px;padding:7px 12px 7px 7px;display:flex;gap:10px;align-items:center;pointer-events:none;animation:pg .2s ease-out}#taunt[hidden]{display:none}#tauP{display:none;flex:none}#taunt.oth #tauP{display:block}#taunt.oth>svg{display:none}#taunt.oth{border-color:#7f93a6}#taunt.oth b{color:#cfe0ee}#taunt.ju{border-color:#2bb3a3}#taunt.ju b{color:#7fe0d3}#tauP canvas{display:block;width:62px;height:49px;border-radius:9px}#taunt svg{flex:none;width:54px;height:54px}#taunt b{font-size:13px;color:#f3a3a6}#taunt p{margin:1px 0 0;font-size:16px;line-height:1.25}.wide #taunt{max-width:330px;top:5px;padding:4px 10px 4px 5px}.wide #taunt p{font-size:14px}.wide #taunt svg{width:40px;height:40px}
 #taunt .cu,#taunt.cur .hi{display:none}#taunt.cur .cu{display:block}#taunt.cur{border-color:#a566ff}#taunt.cur b{color:#d3b0ff}
-#les{position:absolute;left:8px;top:8px;background:#0d1014d9;border:1px solid var(--gold);border-radius:9px;padding:4px 9px;font-size:13px;font-weight:600;pointer-events:none;max-width:60%}#les[hidden]{display:none}#les.ok{color:#6fdc9f;border-color:#6fdc9f}#hand .cd.les{outline:2px dashed var(--gold);outline-offset:-2px}#hand .cd.les .lv{background:var(--gold);color:#1a1405}#nite{position:absolute;inset:0;background:#6476c8;mix-blend-mode:multiply;pointer-events:none;border-radius:8px}#nite[hidden]{display:none}#pg-battle .go:disabled{background:#39424e;color:#8b95a1;box-shadow:none;cursor:default}
+#les{position:absolute;left:8px;top:8px;background:#0d1014d9;border:1px solid var(--gold);border-radius:9px;padding:4px 9px;font-size:13px;font-weight:600;pointer-events:none;max-width:60%}#les[hidden]{display:none}#les.ok{color:#6fdc9f;border-color:#6fdc9f}#les.bad{color:#ff9a96;border-color:#ff9a96}#hand .cd.les{outline:2px dashed var(--gold);outline-offset:-2px}#hand .cd.les .lv{background:var(--gold);color:#1a1405}#nite{position:absolute;inset:0;background:#6476c8;mix-blend-mode:multiply;pointer-events:none;border-radius:8px}#nite[hidden]{display:none}#pg-battle .go:disabled{background:#39424e;color:#8b95a1;box-shadow:none;cursor:default}
 #map{position:relative;aspect-ratio:4/3;width:100%;--mh:36vh;max-height:var(--mh);max-width:calc(var(--mh)*4/3);justify-self:center;border-radius:16px;overflow:hidden;background:var(--card)}#map[hidden]{display:none}#map canvas{display:block;width:100%;height:100%}#map.far canvas{filter:grayscale(.85) brightness(.55)}
 #mapH{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:6px;background:linear-gradient(#0d1014d9,transparent);pointer-events:none}#mapH button{pointer-events:auto;width:44px;height:40px;border-radius:10px;background:#0d1014b3;font-size:26px;line-height:1;padding:0 0 4px}#mapH button:disabled{visibility:hidden}#mapH b{font:800 24px/1 "Saira Condensed",Impact,sans-serif;text-shadow:0 1px 4px #000}
 #mapN .nd{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-color:#0d1014}#mapN .nd:disabled{color:#a9b2bd;background:#272d35e6}#mapN .nd.on{border-color:var(--gold)}#mapN .nd.fin{background:#5b2a9a}#mapN .nd .st{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font-size:12px;padding:1px 3px;border-radius:7px;background:#0d1014d9}#mapN .sum{position:absolute;right:8px;bottom:8px;background:#0d1014d9;border-radius:9px;padding:5px 9px;font-size:13px;font-weight:600}#mapN .lkd .ic{vertical-align:-4px;margin-right:4px}#mapN .lkd{position:absolute;inset:auto 0 0;padding:26px 14px 12px;text-align:center;background:linear-gradient(transparent,#0d1014e6);font-weight:600}
@@ -291,14 +291,14 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <div class="cols">
 <div><h3>Goal</h3><ul>
 <li>Each side has two <b>outposts</b>, one per lane, and an <b>HQ</b> behind them.</li>
-<li>Destroy the HQ to win at once. Otherwise, whoever has taken more towers after 3 minutes wins.</li>
-<li>Tied at 3:00? One minute of sudden death: the next tower taken wins. Still tied, more tower health left wins.</li>
+<li>Destroy the HQ to win at once.</li>
+<li>A battle lasts 5 minutes at most. When time is up, the side with the most <b>building health</b> left wins. A tower that fell counts as zero.</li>
 <li>Each outpost only shoots troops on its own half of the map or in the middle. The HQ covers both lanes, but only starts shooting once it is hit or one of its outposts falls.</li>
 <li>Each era has a <b>tower card</b> on the Cards page. Level it up to make your outposts and HQ tougher and hit harder in the campaign.</li>
 <li>Towers fight with their era's weapon: <b>rocks</b> (Ancient), <b>arrows</b> (Medieval), <b>cannons</b> (Modern Era), <b>machine guns</b> (WWII) or <b>missiles</b> (Present day). Towers of the first three eras are weaker, so those battles move faster.</li>
 </ul></div>
 <div><h3>Supply and cards</h3><ul>
-<li>Supply refills by about 1 every 2.8 seconds, up to 10, and doubles in the final minute.</li>
+<li>Supply refills by about 1 every 2.8 seconds, up to 10. It comes in <b>twice</b> as fast after 3 minutes and <b>three times</b> as fast after 4.</li>
 <li>You hold 4 cards from your deck of 8. A played card goes to the back and the next one comes in.</li>
 <li>Troops and defenses go on your half. Take an enemy outpost and you can also deploy on their side of that lane.</li>
 <li>Tactics can be cast anywhere. They do 35% damage to towers.</li>
@@ -318,7 +318,8 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <li><b>Quick battles</b> pay coins too. Present day pays the most, and harder enemies pay more.</li>
 <li>Your deck has 8 cards. Up to <b>3</b> can be borrowed from other armies of the same era. They get your army's bonus.</li>
 <li>Beating an era's boss also opens its <b>endless battles</b>.</li>
-<li><b>Quick battle</b> keeps every card at the same level and lets you borrow any card, with any era you have opened. It earns no rewards.</li>
+<li><b>Quick battle</b> keeps every card at the same level and lets you borrow any card, with any era you have opened.</li>
+<li>Turn on the <b>Time Rift</b> in Quick battle for a wilder game: a time gate opens on a bridge. Stand troops around it to take it. Your troops that walk through your gate jump <b>one age forward</b>, and enemies that walk into it are thrown <b>one age back</b>. Heroes, aircraft and healers don't change shape.</li>
 <li><b>Sandbox</b> lets you try any deck: every army, every card from every era, no clock, and unlimited supply if you want it. Turn on <b>Even out eras</b> for a fair fight between armies of different times. Nothing you do there changes your campaign.</li>
 <li>Your progress is saved in this browser on this device.</li>
 </ul></div>
@@ -382,7 +383,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 let X0=0,X1=32,Y0=0,Y1=18,PAN=0,PANY=0,ZM=1,RX0=15,RX1=17,RM=16,GRD=''; /* GRD: special ground in a story battle: 'ice', 'mud' or 'snow' */
 const TX=32,TY=18,CR=[4,14],CW=1.05,LY=[4,14];
 const TEAM=['#2f80ed','#e5484d','#35a853','#9b5de5','#d9d2c0'],TEAMD=['#163f7a','#7c1e22','#1b5a2c','#4c2a7a','#6d685c'],TEAML=['#bcd6fb','#f8c3c5','#bfe8c9','#dcc8f8','#f4f0e6'];
-const MATCH=180,OT=60,TSP=.35;
+const MATCH=300,X2=180,X3=240,TSP=.35; /* seconds: a battle ends at MATCH; supply comes twice as fast from X2 and three times as fast from X3 */
 const DIFF={first:{think:1.6,sup:.72,push:9.5},easy:{think:1.2,sup:.9,push:9.5},normal:{think:.75,sup:1,push:8},hard:{think:.45,sup:1.1,push:7}};
 const ERAS=[['bc','Ancient (BC)'],['med','Medieval'],['nap','Modern Era'],['ww','WWII'],['mod','Present day']];
 const Tr=(name,cost,o)=>({t:'troop',name,cost,...o}),Bd=(name,cost,o)=>({t:'bldg',name,cost,...o}),Sp=(name,cost,o)=>({t:'spell',name,cost,...o});
@@ -585,7 +586,7 @@ const FK=Object.keys(F);
 F.scouts={era:'mod',name:'Time Scouts',col:'#2bb3a3',tac:'Every age together',desc:'Warriors you learned to lead, from every age.',pas:'',cards:{}};
 F.curator={era:'mod',name:'The Curator',col:'#8a4bd8',tac:'Stolen warriors',desc:'The greatest warriors in history, stolen for a museum.',pas:'',cards:{}};
 /* units that only a signature power brings: never in a deck */
-const EX={p51:Tr('Fighter plane',0,{hp:520,dmg:55,hit:.6,rng:3.5,spd:2,tg:'x',r:.5,air:1,crumble:13}),decoy:Bd('Decoy launcher',0,{hp:420,r:.75,life:13}),ofort:Bd('Ottoman fortress',0,{hp:1500,dmg:95,hit:1.6,rng:7,tg:'g',sp:.6,life:45,r:1})};
+const EX={p51:Tr('Fighter plane',0,{hp:520,dmg:55,hit:.6,rng:3.5,spd:2,tg:'x',r:.5,air:1,crumble:13}),decoy:Bd('Decoy launcher',0,{hp:420,r:.75,life:13}),trooper:Tr('Time trooper',0,{hp:200,dmg:70,hit:.6,rng:5,spd:1.25,tg:'x'}),ftank:Tr('Hover tank',0,{hp:3000,dmg:330,hit:1.6,rng:5.5,spd:1.25,tg:'g',r:.78,sp:.9,veh:1,av:1}),cave:Tr('Cave dweller',0,{hp:120,dmg:40,hit:1.1,rng:.7,spd:1.2,tg:'g'}),ofort:Bd('Ottoman fortress',0,{hp:1500,dmg:95,hit:1.6,rng:7,tg:'g',sp:.6,life:45,r:1})};
 /* a borrowed card is named with its army, like 'rome:legion' */
 /* one tower card per era: never in the deck, it sets the level of both outposts and the HQ in campaign battles. Key 'tower:<era>', level in SV.lv like any card */
 const TWC=Object.fromEntries([['bc','Rock tower','sparta'],['med','Arrow tower','england'],['nap','Cannon tower','france'],['ww','Machine-gun tower','usww'],['mod','Missile tower','usmod']].map(([e,name,f])=>[e,{id:e,key:'tower:'+e,name,f,era:e,t:'tower',cost:'',L:{}}]));
@@ -777,7 +778,7 @@ const lvC=new Map(),atLv=(c,l)=>{
 const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||Math.round(P.al||1)},armyK=s=>lvk(S.m.p[s].al||1);
 /* cards every new player can already borrow, one from each army */
 const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp','vikings:maiden'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
-const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{},rank:{},prog:{},stars:{},learn:{},seen:{},fin:0,tut:0,tw:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1},cq:{me:'sparta',len:'long',diff:'normal',riv:3}});
+const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{},rank:{},prog:{},stars:{},learn:{},seen:{},fin:0,rift:0,tut:0,tw:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1},cq:{me:'sparta',len:'long',diff:'normal',riv:3}});
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
 /* cards that were replaced: saved decks, levels and rewards move to the new card */
@@ -905,15 +906,15 @@ function newMatch(){
  if(S.conq)return newConquest();
  arena(false);lead();const car=S.career&&!S.watch,st=car?stageOf(F[S.me].era,curStage(),S.me):null;sb=S.sand?SV.sb:null;let foe=st?st.foe||'random':sb?sb.foe:S.foe;
  if(foe==='random'){const o=FK.filter(k=>F[k].era===F[S.me].era&&k!==S.me);foe=o[Math.random()*o.length|0]}
- PFX=[];DEC=[];const m={t:0,ph:'main',nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:[0,0],sel:-1,res:null,played:[0,0],ai:[{t:2.5,lane:null},{t:2,lane:null}],
+ PFX=[];DEC=[];const m={t:0,nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:[0,0],sel:-1,res:null,played:[0,0],ai:[{t:2.5,lane:null},{t:2,lane:null}],
   watch:S.watch,qd:S.diff,p:[st&&st.fin?'scouts':S.me,foe].map(f=>({f,sup:5,q:shuffle(base(f))}))};
  const dk=deckOf(S.me,car);m.p[0].q=shuffle(dk.map(k=>home(S.me,k)?k.split(':')[1]:k));
  if(sb){m.free=1;m.gold=sb.energy==='free';m.still=sb.diff==='still';m.diff=m.still?'easy':sb.diff;m.p[1].q=shuffle(deckOf(foe,false).map(k=>home(foe,k)?k.split(':')[1]:k));[[0,S.me,foe],[1,foe,S.me]].forEach(([s,a,b])=>{const k=sb.even==='on'?boost(a,b):1;m.p[s].al=k>1?1+(k*lvk(sb.lv)-1)/LVUP:sb.lv;if(k>1.02)m.evn=`${nm(a)} ${s?'gets':'get'} +${Math.round((k-1)*100)}% health and damage`});sb.me=S.me}
  if(car){m.car=st;m.diff=st.diff;m.rush=st.tw==='rush';m.quick=st.tw==='power';m.p[0].lv=Object.fromEntries(dk.map(k=>[k,lvl(k)]));m.p[0].al=dk.reduce((a,k)=>a+lvl(k),0)/8;m.p[1].al=m.car.lv;if(st.tale){story(m,st);if(['ice','mud','snow'].includes(st.tw))GRD=st.tw}}
- if(!sb)SV.last=S.me;save();const same=F[S.me].era===F[foe].era,pc=m.pace=same&&PACE[F[foe].era]||{},hpk=(s,hq)=>(pc.hp||1)*(s&&st&&st.boss?hq?1.25:1.1:1),tk=[0,1].map(s=>car&&!s?twk(st.era,lvl('tower:'+st.era)):lvk(m.p[s].al||1));
+ if(!sb&&!S.career&&SV.rift)m.rift={id:0,l:Math.random()*2|0,nx:RF.first,gates:[],n:[0,0]};if(!sb)SV.last=S.me;save();const same=F[S.me].era===F[foe].era,pc=m.pace=same&&PACE[F[foe].era]||{},hpk=(s,hq)=>(pc.hp||1)*(s&&st&&st.boss?hq?1.25:1.1:1),tk=[0,1].map(s=>car&&!s?twk(st.era,lvl('tower:'+st.era)):lvk(m.p[s].al||1));
  TW.forEach((list,s)=>list.forEach(o=>{const hq=o.k==='hq';m.ents.push({id:m.nid++,s,f:m.p[s].f,c:'',k:'b',tower:o.k,lane:hq?-1:(o.y<9?0:1),x:o.x,y:o.y,r:hq?1.9:1.4,hp:Math.round((hq?2400:1300)*tk[s]*hpk(s,hq)),mhp:Math.round((hq?2400:1300)*tk[s]*hpk(s,hq)),active:!hq,air:false,veh:false,dep:0,cdl:0,tgt:0,stun:0,flash:0,
   st:{dmg:(hq?60:48)*tk[s]*(pc.dmg||1),hit:hq?1:.8,rng:hq?7:7.5,tg:'x',sp:0,av:1,sight:7.5,life:0,spawn:'',thorn:0},g:hq?'HQ':''})}));
- S.m=m;S.scr='play';S.paused=false;if(st&&st.tw==='camp')warCamp(m,st);
+ m.bld=[0,1].map(s=>m.ents.reduce((v,e)=>e.tower&&e.s===s?v+e.mhp:v,0));S.m=m;S.scr='play';S.paused=false;if(st&&st.tw==='camp')warCamp(m,st);
  if(st){if(st.tw==='fort'){const d=Object.keys(F[foe].cards).map(k=>[k,F[foe].cards[k]]).filter(([,c])=>c.t==='bldg').sort((a,b)=>(b[1].dmg||0)/(b[1].hit||1)-(a[1].dmg||0)/(a[1].hit||1)),k=(d.find(([,c])=>c.dmg&&c.tg!=='a')||d[0]||['ofort'])[0];for(const y of[6.8,11.2]){const e=mk(1,foe,k,21.5,y,0,y<9?0:1);e.hp=e.mhp=Math.round(e.hp*.7);e.st={...e.st,life:70};m.ents.push(e)}m.p[1].sup=1}
   if(st.boss){m.boss={t:24,b:st.boss};m.ban={s:1,name:st.boss[2],t:3}}
   if(st.tale&&!voice('start')&&!m.tut)taunt('start');
@@ -1321,9 +1322,11 @@ function separate(){
   a.x=clamp(a.x,X0+a.r,X1-a.r);a.y=clamp(a.y,a.r,Y1-a.r);
  }
 }
+/* how fast supply comes in, and how much of its buildings' health a side has left (0 to 1): that decides a battle that runs out of time */
+const timed=m=>!(m.free||m.cq||m.surv||m.camp),supX=m=>Math.max(m.rush?2:1,timed(m)?m.t>=X3?3:m.t>=X2?2:1:1),bldK=(m,s)=>m.ents.reduce((v,e)=>e.tower&&e.s===s&&e.hp>0?v+e.hp:v,0)/(m.bld[s]||1);
 function end(){
- const m=S.m;if(m.res)return;const [a,b]=m.taken;let r=m.late||(m.surv||m.camp)&&b>=3?'lose':m.held||(m.surv||m.camp)&&a>=3?'win':a>b?'win':b>a?'lose':'';
- if(!r){const h=s=>m.ents.filter(e=>e.tower&&e.s===s).reduce((v,e)=>v+e.hp/e.mhp,0),ha=h(0),hb=h(1);r=ha>hb+.005?'win':hb>ha+.005?'lose':'draw';m.byHp=1}
+ const m=S.m;if(m.res)return;const [a,b]=m.taken;let r=m.late||(m.surv||m.camp)&&b>=3?'lose':m.held||(m.surv||m.camp)&&a>=3?'win':a>=3?'win':b>=3?'lose':'';
+ if(!r){const ha=bldK(m,0),hb=bldK(m,1);r=ha>hb+.002?'win':hb>ha+.002?'lose':'draw';m.byHp=[ha,hb]}
  m.res=r;S.scr='over';award();msgT=0;$('msg').textContent='';needShow=true;
 }
 function stepHab(e,dt){
@@ -1346,7 +1349,7 @@ function step(dt){
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.hex)for(const b of m.ents)if(b.s!==a.s&&b.k==='t'&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<4+b.r){b.hexed=.2;b.hexBy=a.st.hex}
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.spot)for(const b of m.ents)if(b!==a&&b.s===a.s&&!b.tower&&hyp(b.x-a.x,b.y-a.y)<a.st.spot)b.spot=.2;
  for(const a of m.ents)if(a.sick>0){a.sick-=dt;a.hp-=a.sickD*dt;if(a.gen<3)for(const b of m.ents)if(b!==a&&b.s===a.s&&hyp(b.x-a.x,b.y-a.y)<a.r+b.r+.55)infect(b,{dps:a.sickD,dur:a.sickL},a.gen+1)}
- m.p.forEach((P,s)=>{if(m.cq&&(P.out||s===NEU))return;let r=(F[P.f].supMul||1)/2.8;if(m.t>=MATCH-60&&!m.free&&!m.cq||m.rush)r*=2;if(s&&m.car&&m.car.tw==='many')r*=1.45;if(m.cq)r*=cqSup(s)*clamp(1.35-m.cq.pop[s]/42,.4,1.35); /* the bigger the army, the slower it is supplied */
+ m.p.forEach((P,s)=>{if(m.cq&&(P.out||s===NEU))return;let r=(F[P.f].supMul||1)/2.8;r*=supX(m);if(s&&m.car&&m.car.tw==='many')r*=1.45;if(m.cq)r*=cqSup(s)*clamp(1.35-m.cq.pop[s]/42,.4,1.35); /* the bigger the army, the slower it is supplied */
  if(s&&!(m.cq&&m.watch))r*=DIFF[m.diff||S.diff].sup*(m.car&&m.car.tale&&EASE[m.car.era+m.car.i]||1);if(P.pt>0)P.pt-=dt;P.sup=Math.min(10,P.sup+r*dt);if(m.gold&&!s){P.sup=10;if(!(P.pt>0))P.pw=needOf(P.f)}});
  for(const s of m.cq?[0,1,2,3]:[0,1])if(on(s,'samurai'))for(const e of m.ents)if(e.s!==s&&e.k==='t'&&e.dep<=0&&!e.under){const w=e.air?2.4:e.veh||e.r>.7?1.3:2.1;e.kx=(s?-1:1)*w;e.ky=0;if(m.cq){let q=null,bd=14;for(const z of m.cq.sites)if(z.own===s){const d=hyp(z.x-e.x,z.y-e.y);if(d<bd){bd=d;q=z}}if(!q)continue;e.kx=(e.x-q.x)/(bd||1)*w;e.ky=(e.y-q.y)/(bd||1)*w}shove(e,dt);e.hp-=100*armyK(s)/POW.samurai.dur*dt}
  for(const e of m.ents.slice())if(e.hab&&e.dep<=0&&e.hp>0)stepHab(e,dt);
@@ -1375,7 +1378,7 @@ function step(dt){
  for(const e of m.ents)if(e.hp<=0&&!e.dead){e.dead=1;if(m.cq)cqFell(e);if(e.cmdr)taunt('lost');if(e.grp)for(const b of m.ents)if(b!==e&&b.grp===e.grp&&b.hp>0){b.fury=(b.fury||0)+1;fx({k:'ring',x:b.x,y:b.y,r:.8,c:'#ffb347'})}if(e.decoy>m.t+.5){const Q=m.p[e.s];Q.sup=Math.min(10,Q.sup+1)}
   if(e.tower){fx({k:'boom',x:e.x,y:e.y,r:2.2});(m.rubble=m.rubble||[]).push({x:e.x,y:e.y,r:e.r,era:eraOf(e.s)});
    if(m.cq);else if(e.tower==='hq'){m.taken[1-e.s]=3;end()}
-   else{m.taken[1-e.s]++;const hq=m.ents.find(x=>x.tower==='hq'&&x.s===e.s);if(hq)hq.active=true;say(e.s?'Enemy outpost destroyed':'Your outpost fell');if(!voice(e.s?'tower':'hurt'))taunt(e.s?'rage':'gloat');if(m.ph==='ot')end()}}
+   else{m.taken[1-e.s]++;const hq=m.ents.find(x=>x.tower==='hq'&&x.s===e.s);if(hq)hq.active=true;say(e.s?'Enemy outpost destroyed':'Your outpost fell');if(!voice(e.s?'tower':'hurt'))taunt(e.s?'rage':'gloat')}}
   else{fx({k:'puff',x:e.x,y:e.y,r:e.r+.2,t:.35,m:.35,c:'#e6e1d6'});
    if(e.k==='t'&&!e.air&&on(e.s,'vikings')){blast(e.s,e.x,e.y,1.6,90*armyK(e.s),{s:e.s,tg:'g',av:1},false,'glory')}
    if(e.hab==='vikings:ragnar'){for(let i=0;i<3;i++){const a=Math.PI*2*i/3;m.ents.push(mk(e.s,'vikings','bers',e.x+Math.cos(a)*.7,clamp(e.y+Math.sin(a)*.7,.5,Y1-.5),.6,e.lane,e.lv))}say('The sons of Ragnar have come');fx({k:'drop',x:e.x,y:e.y,r:1.4})}
@@ -1384,10 +1387,9 @@ function step(dt){
  if(m.res)return;
  if(m.cq)stepCq(dt);
  if(m.res)return;
- if(m.free||m.cq);else if(m.ph==='main'&&m.t>=MATCH){if(m.taken[0]!==m.taken[1])end();else{m.ph='ot';say('Sudden death: the next tower wins')}}
- else if(m.ph==='ot'&&m.t>=MATCH+OT)end();
+ if(timed(m)){const x=supX(m);if(m.t>=MATCH)end();else if(x>1&&x!==(m.supX||(m.rush?2:1)))say(x>2?'Triple supply! Building health decides':'Double supply!');m.supX=x}
  if(!m.res&&m.car&&m.car.tale){stepVoice();stepStory(dt)}
- if(!m.res){if(m.boss)stepBoss(dt);ai(dt)}
+ if(!m.res){if(m.rift)stepRift(dt);if(m.boss)stepBoss(dt);ai(dt)}
 }
 /* a boss's champion charges down a road for free, again and again. CALM lowers the champion's damage in an era: the Medieval one charges on horseback for double damage */
 const CALM={med:.75};
@@ -1447,6 +1449,42 @@ function aiPower(s){
   }}
  if(go)power(s);
 }
+/* ---------- the Time Rift: an option of Quick battle ----------
+ A gate opens on a bridge. The side with the stronger ground troops around it takes it, and keeps it until the other side has taken it over completely. Troops that walk through their own gate become a
+ soldier of the next age, troops that walk into the enemy's gate one of the age before: same place, same strength times RF.up or RF.back.
+ SHAPE says who becomes who: [close fighter, shooter, rider or tank, engine], one row per age */
+const RF={first:15,every:46,warn:4,open:26,R:2.7,hold:1.5,up:1.25,back:.7,both:X2},AGES=['bc','med','nap','ww','mod'],
+ SHAPE=[['rome:legion','persia:archer','rome:eq','rome:onager'],['england:maa','england:longbow','england:knight','mongols:mang'],['britain:highland','france:line','france:cuir','france:art'],['soviet:ppsh','usww:gi','soviet:t34','soviet:katyusha'],['china:sof','usmod:marines','israel:merkava','china:rocket']];
+/* 0 to 3: a column of SHAPE. -1: keeps its shape (heroes, aircraft, healers, one-shot units) and only gets stronger or weaker */
+function shapeOf(c,st){const L=c.L||{};if(c.air||L.hero||c.heal||c.aura||c.spot||c.dig||c.kam||!(st.dmg>0))return -1;if(L.v==='onager'||L.v==='fieldgun'||L.v==='bombard'||L.v==='rocket'||L.v==='nlos')return 3;if(c.veh||L.cav||L.v)return 2;return (c.rng||0)>=3?1:0}
+/* [army, card] a unit turns into, or null */
+function warpTo(e,d){const c=CARD(e.f,e.c),q=shapeOf(c,e.st);if(q<0)return null;if(e.c==='trooper'||e.c==='ftank')return d>0?null:SHAPE[4][e.c==='ftank'?2:1].split(':');if(e.c==='cave')return d<0?null:SHAPE[0][0].split(':');
+ const a=AGES.indexOf(F[e.f].era)+d;if(a>4)return['scouts',q>1?'ftank':'trooper'];if(a<0)return[e.f,'cave'];if(a===0&&q===2&&e.mhp>=1100)return['persia','elephant'];return SHAPE[a][q].split(':')}
+function warp(e,d,gate){
+ const m=S.m,R=m.rift,k=d>0?RF.up:RF.back,to=warpTo(e,d),was=CARD(e.f,e.c).name,share=Math.min(1,e.hp/e.mhp);let n=e;
+ if(to){n=mk(e.s,to[0],to[1],e.x,e.y,0,e.lane,1);const per=st=>st.dmg*(st.sp?1.6:1)/st.hit;n.st.dmg*=per(e.st)*(CARD(e.f,e.c).star?1.2:1)/per(n.st); /* the second weapon is lost, so the first one hits harder */n.mhp=e.mhp;n.hab='';for(const q of['shield','slow','sick','sickD','sickL','gen','haste','rally','fury','hd','aim','walk','reb','face','stun','rush','decoy'])if(e[q]!=null)n[q]=e[q];n.y=clamp(n.y,gate.y-Math.max(0,CW-n.r*.6),gate.y+Math.max(0,CW-n.r*.6))}
+ else n.st={...n.st};
+ n.st.dmg*=k;n.mhp=Math.round(n.mhp*k);n.hp=Math.max(1,n.mhp*(d>0?Math.max(.8,share):share));n.rif=gate.id;n.wp=(e.wp||0)+d;n.flash=.25;
+ if(n!==e){const i=m.ents.indexOf(e);m.ents[i]=n;for(const x of m.ents){if(x.tgt===e.id)x.tgt=n.id;if(x.lock===e.id)x.lock=n.id}for(const p of m.shots)if(p.tid===e.id)p.tid=n.id}
+ fx({k:'warp',x:n.x,y:n.y,r:n.r,d,c:d>0?'#4fe3d6':'#ff9a3d'});
+ if(!e.s)R.n[d>0?0:1]++;if(m.t>=(R.say||0)){R.say=m.t+1.6;const now=CARD(n.f,n.c).name,who=S.watch?nm(m.p[e.s].f)+': ':e.s?'Enemy ':'Your ';say(to?`${who}${was} ${d>0?'→':'thrown back →'} ${now}`:`${who}${was}: ${d>0?'stronger':'weaker'}`)}
+}
+const gateOn=g=>g.t>=RF.warn;
+function stepRift(dt){
+ const m=S.m,R=m.rift;
+ if(m.t>=R.nx){for(const l of m.t>=RF.both-2?[0,1]:[R.l])R.gates.push({id:++R.id,l,x:RM,y:CR[l],t:0,cap:0,own:-1});R.l=1-R.l;R.nx=m.t+RF.every;say(m.t>=RF.both-2?'Time gates are opening on both bridges':'A time gate is opening on the '+(vert?R.l?'left':'right':R.l?'upper':'lower')+' bridge')}
+ for(const g of R.gates){const was=gateOn(g);g.t+=dt;if(!gateOn(g))continue;if(!was)fx({k:'ring',x:g.x,y:g.y,r:RF.R,c:'#c58bff'});
+  const w=[0,0];for(const e of m.ents)if(e.k==='t'&&e.hp>0&&e.dep<=0&&!e.air&&!e.under&&!e.st.ship&&hyp(e.x-g.x,e.y-g.y)<=RF.R)w[e.s]+=e.hp;
+  g.w=w;const s=w[0]>w[1]*1.25?0:w[1]>w[0]*1.25?1:-1;
+  if(s>=0){const v=s?-1:1;g.cap=clamp(g.cap+v*dt/RF.hold,-1,1);if(g.cap===v&&g.own!==s){g.own=s;fx({k:'ring',x:g.x,y:g.y,r:RF.R,c:TEAM[s]});if(!S.watch)say(s?'The enemy holds the time gate':'You hold the time gate')}}
+  if(g.own>=0)for(const e of m.ents.slice())if(e.k==='t'&&e.hp>0&&e.dep<=0&&!e.air&&!e.under&&!e.st.ship&&e.rif!==g.id&&Math.abs(e.x-g.x)<(e.s===g.own?.55:1.3)&&Math.abs(e.y-g.y)<CW+.35)warp(e,e.s===g.own?1:-1,g);
+  if(g.t>=RF.warn+RF.open){g.done=1;fx({k:'ring',x:g.x,y:g.y,r:RF.R,c:'#c58bff'})}}
+ R.gates=R.gates.filter(g=>!g.done)}
+/* what the box in the corner says */
+function riftTxt(){const m=S.m,R=m.rift,g=R.gates[0];if(!g)return m.t<RF.first+1?`Time gate in ${Math.ceil(R.nx-m.t)}s`:`Next time gate in ${Math.ceil(R.nx-m.t)}s`;if(!gateOn(g))return`Time gate opens in ${Math.ceil(RF.warn-g.t)}s`;const l=Math.ceil(RF.warn+RF.open-g.t)+'s',n=s=>R.gates.filter(q=>q.own===s).length;
+ if(S.watch)return`Time gate open · ${l}`;return R.gates.length>1?`Time gates: you ${n(0)}, enemy ${n(1)} · ${l}`:g.own===0?`Your time gate · ${l}`:g.own===1?`Enemy time gate · ${l}`:`Take the time gate! ${l}`}
+/* every look a unit of these two armies can turn into, so nothing has to load in the middle of a battle */
+function riftLooks(m){const o=new Set(['scouts:trooper','scouts:ftank',m.p[0].f+':cave',m.p[1].f+':cave','persia:elephant']);for(const P of m.p){const a=AGES.indexOf(F[P.f].era);for(const i of[a-1,a,a+1])if(SHAPE[i])for(const k of SHAPE[i])o.add(k)}return[...o].map(k=>k.split(':'))}
 function ai(dt){const m=S.m;if(m.cq){for(let s=S.watch?0:1;s<4;s++)if(!m.p[s].out){cqMind(s,dt);cqAi(s,dt)}return}if(S.watch)aiSide(0,dt);aiSide(1,dt)}
 function aiSide(s,dt){
  if(s&&S.m.still)return;
@@ -1471,7 +1509,11 @@ function aiSide(s,dt){
   if(P.sup<9)return;
  }
  const mine=m.ents.filter(e=>e.s===s&&e.k==='t');
- {const tr=aff.find(h=>h.c.kind==='trade');if(tr&&!threats.length&&P.sup<8&&m.t<MATCH-8&&tryAt(tr,30.5,14.5))return}
+ if(m.rift&&P.sup>=3){ /* go for a gate that is open or about to be, unless enough troops are on their way already */
+  const g=m.rift.gates.filter(g=>g.t<RF.warn+RF.open-6).sort((a,b)=>(a.own===s)-(b.own===s))[0];
+  if(g&&g.go!==(g.t/5|0)&&Math.random()<(D.push>=8?.75:.55)){const w=mine.filter(e=>Math.abs(e.y-g.y)<3.5&&X(e.x)>15).reduce((v,e)=>v+e.hp,0),tr=aff.filter(h=>h.c.t==='troop'&&!h.c.air&&!h.c.dig&&!h.c.ship&&!h.c.kam&&!h.c.spot).sort((a,b)=>tankV(b.c)-tankV(a.c));
+   if(w<900&&tr.length&&tryAt(tr[Math.random()<.7?0:Math.random()*tr.length|0],18.4,tr[0].c.boat?(g.l?11.3:6.7):g.y)){A.lane=g.l;return}}}
+ {const tr=aff.find(h=>h.c.kind==='trade');if(tr&&!threats.length&&P.sup<8&&(m.free||m.t<MATCH-8)&&tryAt(tr,30.5,14.5))return}
  {const mn=aff.find(h=>h.c.kind==='mine');if(mn&&P.sup>=8&&tryAt(mn,18.6,LY[Math.random()*2|0]))return}
  {const pa=aff.find(h=>h.c.para);if(pa){const lead=mine.filter(e=>X(e.x)<13&&e.lock)[0];if(lead&&tryAt(pa,Math.max(9.6,X(lead.x)+1),lead.y<9?5.8:12.2))return}}
  if(A.lane!==null&&P.sup>=4&&mine.some(e=>Math.abs(e.y-LY[A.lane])<3&&X(e.x)<25)&&Math.random()<.5){
@@ -1490,7 +1532,7 @@ function aiSide(s,dt){
   if(kh&&P.sup>=kh.c.cost+2&&Math.random()<.45){const tw=m.ents.filter(e=>e.s===o&&e.tower).sort((p,q)=>p.hp-q.hp)[0];if(tw){const lane=tw.lane<0?(Math.random()<.5?0:1):tw.lane;if(tryAt(kh,26,LY[lane]))return}}}
  {const big=hand.find(h=>h.c.t==='troop'&&h.c.cost>D.push);if(big&&P.sup>=big.c.cost){const outs=m.ents.filter(e=>e.s===o&&e.tower==='out');const lane=outs.length===1?outs[0].lane:(Math.random()<.5?0:1);A.lane=lane;if(tryAt(big,27.5,LY[lane]))return}
   if(big&&P.sup<big.c.cost&&P.sup>=D.push&&Math.random()<.7)return}
- if(P.sup>=D.push||(m.t>=MATCH-60&&P.sup>=D.push-2)){
+ if(P.sup>=D.push||(supX(m)>1&&P.sup>=D.push-2)){
   const outs=m.ents.filter(e=>e.s===o&&e.tower==='out');
   let lane=Math.random()<.5?0:1;
   if(outs.length===1)lane=outs[0].lane;else if(outs.length===2&&Math.random()<.7)lane=outs[0].hp<outs[1].hp?outs[0].lane:outs[1].lane;
@@ -1595,7 +1637,7 @@ function newConquest(old){
  if(old){S.m=old;S.watch=!!old.watch}
  else{
   if(!F[C.me]||F[C.me].era!=='bc')C.me='sparta';const bc=FK.filter(k=>F[k].era==='bc'),riv=shuffle(bc.filter(k=>k!==C.me)),n=clamp(C.riv||3,1,3),fs=[C.me,riv[0],n>1?riv[1]:null,n>2?riv[2]:null],z=v=>[0,0,0,0,0].map(()=>v),zf=fn=>[0,0,0,0,0].map(fn);
-  const m=S.m={t:0,ph:'main',nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:z(0),sel:-1,res:null,played:z(0),ai:zf(()=>({t:1.5+Math.random()*2,g:-1,w:-1,o:4,r:0})),watch:S.watch,diff:C.diff,qd:C.diff,
+  const m=S.m={t:0,nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:z(0),sel:-1,res:null,played:z(0),ai:zf(()=>({t:1.5+Math.random()*2,g:-1,w:-1,o:4,r:0})),watch:S.watch,diff:C.diff,qd:C.diff,
    p:zf((_,s)=>{const f=s===NEU?'rome':fs[s]||bc[s],out=s!==NEU&&!fs[s];return{f,sup:5,gold:s===NEU?0:120,al:1,q:cqDeck(f),...(out?{out:true}:{})}}),
    cq:{v:2,riv:n,len:CQLEN[C.len]?C.len:'long',age:z(0),res:z(null),lm:zf(()=>[]),sup:z(1),inc:z(0),army:z(20),pop:z(0),flag:[0,1,2,3,-1],tk:0,ai:zf(()=>({t:3+Math.random()*2,i:0})),kills:z(0),built:z(0),earned:z(0),took:z(0),lead:null,tip:0,
     sites:SITES.map(([x,y,k],i)=>({x,y,k,f:bc[(i*3+1)%bc.length],lv:1,own:-1,who:-1,p:0,keep:0}))}};
@@ -1821,7 +1863,7 @@ const LOOK={
  iran:{militia:{h:'cap',w:'rifle'},sof:{h:'mod',w:'rpg',vest:1},kam:{a:'delta'},bomber:{h:'cap',w:'det',charges:1},bm:{sp:'missile'},tech:{v:'pickup'},sam:{b:'sam'},fateh:{sp:'missile'}},
  israel:{golani:{h:'mod',w:'rifle',vest:1},merkava:{v:'tank',big:1},spike:{h:'mod',w:'rpg',vest:1},nlos:{v:'nlos'},spotter:{a:'uav'},idome:{b:'idome'},strike:{sp:'missile'},lora:{sp:'missile'}}
 };
-EX.p51.id='p51';EX.p51.L={a:'fighter'};EX.decoy.id='decoy';EX.decoy.L={b:'decoy'};EX.ofort.id='ofort';EX.ofort.L={b:'martello'};
+for(const k of['trooper','ftank','cave'])EX[k].id=k;EX.trooper.L={h:'visor',w:'rifle',vest:1};EX.ftank.L={v:'tank',big:1};EX.cave.L={h:'beard',w:'club',cl:'#7a5736'};EX.p51.id='p51';EX.p51.L={a:'fighter'};EX.decoy.id='decoy';EX.decoy.L={b:'decoy'};EX.ofort.id='ofort';EX.ofort.L={b:'martello'};
 for(const f of FK)for(const id in F[f].cards){const c=F[f].cards[id];c.id=id;c.f=f;c.key=f+':'+id;c.L=(LOOK[f]&&LOOK[f][id])||{}}
 const THEME={
  bc:{g:['#a6aa66','#9ea35f'],spk:['#c2bf82','#7f8a4a'],path:'#d8ba84',edge:'#b99a63',bank:'#d1b77f',bridge:'wood'},
@@ -1935,6 +1977,7 @@ let L_plume='';function helm(h,P){
   case 'fur':dome('#5a4030',.12);E(0,-.345,.14,.045,'#c9a46a');C(0,-.46,.035,'#c9a46a');break;
   case 'khan':dome(GOLD);E(0,-.345,.15,.05,'#4a3020');Ln(0,-.44,0,-.6,GOLD,.035);Ln(0,-.56,-.1,-.62,RED,.05);Pg([.02,-.24,.13,-.24,.07,-.12],'#2a1c14');break;
   case 'spike':dome(m);Ln(0,-.44,0,-.57,m,.035);E(0,-.345,.13,.03,'#5a4030');break;
+  case 'visor':dome('#e8f0f2',.05);Rr(-.02,-.3,.2,.1,.04,'#35e0d0');break;
   case 'stahl':Pg([-.16,-.26,.15,-.26,.13,-.33,-.14,-.33],m);dome(m,.12);break;
   case 'jp':Rc(-.15,-.33,.08,.13,P.cl2);dome(m,.118);break;
   case 'm1':dome(m,.13);Ln(.1,-.32,.08,-.23,'#3a3020',.02);break;
@@ -2341,6 +2384,7 @@ function fx(o){if(!o)return;if(GFX){GFX.fx(o);return}o=at(o);if(o.a!=null)o.a=VA
  case 'hit':for(let i=0;i<3;i++)pushP({k:'spark',x:o.x,y:o.y-.2,vx:(Math.random()-.5)*3,vy:(Math.random()-.9)*2.5,t:.18,m:.18,r:.045,c:'#fff3c4'});break;
  case 'puff':dust(o.x,o.y,o.r);DEC.push({k:'mark',x:o.x,y:o.y+.15,r:o.r*.6,t:7,m:7});trimDec();break;
  case 'sweep':pushP({k:'arc',x:o.x,y:o.y,r:o.r,a:VA(o.a),t:.24,m:.24,c:o.own?'#ff9d8f':'#a9ccff'});break;
+ case 'warp':for(const q of[.6,1.1])pushP({k:'ring',x:o.x,y:o.y,r:o.r+q,t:.6,m:.6,c:o.c});for(let i=0;i<10;i++)pushP({k:'spark',x:o.x+(Math.random()-.5)*o.r*2,y:o.y,vx:0,vy:-1-Math.random()*3,t:.5,m:.5,r:.06,c:o.c});break;
  case 'ring':pushP({k:'ring',x:o.x,y:o.y,r:o.r,t:.6,m:.6,c:o.c});break;
  case 'flash':pushP({k:'mflash',x:o.x,y:o.y,a:o.a,t:.07,m:.07,r:o.r||.2});break;
  case 'drop':pushP({k:'ring',x:o.x,y:o.y+.15,r:o.r+.5,t:.4,m:.4,c:'rgba(255,255,255,.85)'});dust(o.x,o.y+.15,o.r);break;
@@ -2365,6 +2409,10 @@ function drawPFX(){
   }
   G.restore()}
 }
+function gateCol(g){return g.own<0?'#b07bff':TEAM[g.own]}
+function drawGate(g){const [x,y]=V(g.x,g.y),o=gateOn(g),k=o?Math.min(1,(g.t-RF.warn)*3,(RF.warn+RF.open-g.t)*2):.25+.15*Math.sin(tnow*8),c=gateCol(g);G.save();G.globalAlpha=o?.9:.55;Ring(x,y,RF.R,RF.R*(vert?SQ:1),c,.08);
+ if(o&&(g.own<0?g.cap:Math.abs(g.cap)<1)){G.strokeStyle=TEAM[g.own<0?g.cap>0?0:1:g.own];G.lineWidth=.2;G.beginPath();G.ellipse(x,y,RF.R,RF.R*(vert?SQ:1),0,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.abs(g.cap));G.stroke()}
+ G.globalAlpha=.6*k+.1;E(x,y-.55,(vert?1.15:.5)*k,1.25*k,c);G.globalAlpha=k;for(let i=0;i<3;i++){const q=(tnow*.8+i/3)%1;Ring(x,y-.55,(vert?1.15:.5)*k*(1-q),1.25*k*(1-q),'rgba(255,255,255,.7)',.05)}Ring(x,y-.55,(vert?1.2:.55)*k,1.3*k,'#f2e9ff',.14);G.restore()}
 function drawDec(){
  for(const d of DEC){const q=clamp(d.t/d.m,0,1);G.save();G.globalAlpha=Math.min(1,q*1.6);
   if(d.k==='scorch'){const g=G.createRadialGradient(d.x,d.y,0,d.x,d.y,d.r);g.addColorStop(0,d.c+'.55)');g.addColorStop(1,d.c+'0)');G.fillStyle=g;G.beginPath();G.ellipse(d.x,d.y,d.r,d.r*.65,0,0,7);G.fill()}
@@ -2501,7 +2549,7 @@ function overlay3(e){
  if(CARD(e.f,e.c).stealth&&e.s&&!S.watch&&!(e.seen>0))return;
  if(e.plot!=null)pips(e,x,t-.5);if(e.hp<e.mhp||e.k==='b'&&e.plot==null||e.boss)bar(x,t-.22,e.boss?2:bw,e.hp/e.mhp,col,vs);if(e.boss)txt(e.boss,x,t-.6,.5,'#f2c94c',true);
  if(e.dep>0){const [a,b]=pt(.4);G.strokeStyle='#fff';G.lineWidth=.09;G.beginPath();G.arc(a,b,e.r+.25,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.dep/(e.dep0||1)));G.stroke()}
- if(e.k==='t'){if(e.vol>0||e.cq)for(let i=0;i<(e.vol||e.cq);i++)C(x-.18+i*.16,t-.4,.06,'#ffe27a');if(e.f!==S.m.p[e.s].f)C(x+bw/2+.16,t-.15,.12,'#f2c94c');if(e.hab)txt('★',x,t-.62,.5,'#f2c94c',true);if(e.rally||e.haste)C(x-bw/2-.16,t-.15,.1,GOLD)}
+ if(e.k==='t'){if(e.vol>0||e.cq)for(let i=0;i<(e.vol||e.cq);i++)C(x-.18+i*.16,t-.4,.06,'#ffe27a');if(e.wp){const u=e.wp>0?1:-1,c=u>0?'#4fe3d6':'#ff9a3d';for(let i=0;i<Math.min(3,Math.abs(e.wp));i++){const a=x+bw/2+.2,b=t-.15-i*.17*1;Pg([a-.12,b+.08*u,a+.12,b+.08*u,a,b-.1*u],c)}}else if(e.f!==S.m.p[e.s].f)C(x+bw/2+.16,t-.15,.12,'#f2c94c');if(e.hab)txt('★',x,t-.62,.5,'#f2c94c',true);if(e.rally||e.haste)C(x-bw/2-.16,t-.15,.1,GOLD)}
 }
 function banner(){const m=S.m;if(!m.ban)return;const w=GFX?cv.width/K:VW(),h=GFX?cv.height/K:VH(),q=Math.min(1,m.ban.t*2.5),cx=w/2,cy=h/2-(vert?4.5:4);G.save();G.globalAlpha=q;Rr(cx-(vert?6.4:7),cy-1.15,vert?12.8:14,2.3,.3,'rgba(12,14,18,.82)');Rc(cx-(vert?6.4:7),cy-1.15,.22,2.3,TEAM[m.ban.s]);txt(F[m.p[m.ban.s].f].name,cx,cy-.52,.62,TEAML[m.ban.s],true);txt(m.ban.name+'!',cx,cy+.38,1.05,'#f2c94c',true);G.restore()}
 /* the open map of Conquest: painted once in map units, then turned and squashed by the camera */
@@ -2533,6 +2581,7 @@ function draw(){
  if(m.cq){drawSites();if(sc&&sc.t!=='spell'&&!sc.para)for(const b of basesOf(0)){const [x,y]=V(...SITES[b]);Ring(x,y,REACH,REACH*(vert?SQ:1),'#ffffff',.12)}}
  for(const z of m.zones)drawZone(at(z));
  for(const p of m.pend)drawPend({...at(p),raw:p});
+ if(m.rift)for(const g of m.rift.gates)drawGate(g);
  const all=m.ents.filter(e=>{if(!m.cq)return true;const [x,y]=V(e.x,e.y);return x>-3&&y>-3&&x<VW()+3&&y<VH()+4}).map(vw),ground=all.filter(e=>!e.air).sort((a,b)=>(a.y+(a.tower?.6:0))-(b.y+(b.tower?.6:0)));
  for(const e of ground)drawEnt(e);
  for(const p of m.shots)if(!(p.wait>0))drawShot(p);
@@ -2655,18 +2704,18 @@ function tauntUI(){const m=S.m,q=m&&m.tau&&S.scr==='play'&&m.t<m.tau.end?m.tau:n
 function hud(){
  tauntUI();cqHud();
  const m=S.m,P=m.p[0];
- {const L=m.les,t=m.cq?S.scr==='play'&&!S.watch&&!town&&TIPQ[m.cq.tip]||'':L&&S.scr==='play'&&!m.tut?`${L.n>=L.need?'✓ ':''}${KC(L.k).name}: ${Math.floor(L.n)}/${L.need}${{kill:' defeated',dmg:' damage',use:' played',near:'s with troops'}[L.t]}`:'';put('les',t,()=>{$('les').hidden=!t;$('les').textContent=t;$('les').classList.toggle('ok',!!L&&L.n>=L.need)});put('night',!!m.surv,v=>$('nite').hidden=!v)}
+ {const L=m.les,t=m.cq?S.scr==='play'&&!S.watch&&!town&&TIPQ[m.cq.tip]||'':m.rift&&S.scr==='play'?riftTxt():L&&S.scr==='play'&&!m.tut?`${L.n>=L.need?'✓ ':''}${KC(L.k).name}: ${Math.floor(L.n)}/${L.need}${{kill:' defeated',dmg:' damage',use:' played',near:'s with troops'}[L.t]}`:'';put('les',t,()=>{$('les').hidden=!t;$('les').textContent=t;const o=m.rift&&!S.watch?m.rift.gates.map(g=>g.own):[];$('les').classList.toggle('ok',!!L&&L.n>=L.need||o.includes(0)&&!o.includes(1));$('les').classList.toggle('bad',o.includes(1)&&!o.includes(0))});put('night',!!m.surv,v=>$('nite').hidden=!v)}
  txtTo('scount',Math.floor(P.sup));put('sfill',(P.sup/10).toFixed(3),v=>$('sfill').style.transform=`scaleX(${v})`);
  {const w=POW[P.f];if(w){const c=(P.pw||0)/needOf(P.f),rdy=c>=1,b=$('power'),t=P.pt>0?'Active: '+Math.ceil(P.pt)+'s':rdy?(S.watch?'Ready':'Tap to use'):Math.floor(c*100)+'% charged';
   put('power',c.toFixed(2)+rdy+t+w.name,()=>{b.style.setProperty('--c',c);b.classList.toggle('rdy',rdy);b.querySelector('small').textContent=t;b.setAttribute('aria-label',`${w.name}: ${t}`)})}}
- const left=m.free?m.t:m.surv?HOLD-m.t:m.camp?CAMPT-m.t:m.ph==='ot'?MATCH+OT-m.t:MATCH-m.t;txtTo('clock',fmt(m.cq?m.t:left));
+ const left=m.free?m.t:m.surv?HOLD-m.t:m.camp?CAMPT-m.t:MATCH-m.t;txtTo('clock',fmt(m.cq?m.t:left));
  if(m.cq){const Q=m.cq,R=Q.res[0],r=CQLEN[Q.len].cap-m.t,L=Q.lead;put('phC',!!L,v=>$('phase').classList.toggle('hotp',v));txtTo('phase',L?`${L.s?nm(m.p[L.s].f)+' wins':'You win'} in ${Math.ceil(L.t)}s`:R?`${full?'':'New age in '}${eraName(F[R.f].era).split(' ')[0]} ${Math.ceil(R.t)}s`:r<180?`Ends in ${fmt(Math.max(0,r))}`:full?innerWidth<360?`Win: ${NEED()} ⚑`:`Win: ${NEED()} bases`:`Hold ${NEED()} bases to win`)}
- else txtTo('phase',m.surv?(full?'Hold out':'Hold until sunrise'):m.camp?(full?'Burn the camp':'Destroy the war camp'):m.car&&!m.car.endless&&!m.car.fin&&m.t<STAR_T?`${full?"3★":"★★★"} until ${fmt(MATCH-STAR_T)}`:m.ph==='ot'?(full?'Sudden death':'Sudden death · double supply'):m.free?'Sandbox':m.t>=MATCH-60||m.rush?'Double supply':'');
- const tk=n=>n+(n===1?' tower':' towers');put('info',m.sel<0||hover.on||S.scr!=='play'||S.paused,v=>$('info').classList.toggle('off',v));
+ else txtTo('phase',m.surv?(full?'Hold out':'Hold until sunrise'):m.camp?(full?'Burn the camp':'Destroy the war camp'):m.car&&!m.car.endless&&!m.car.fin&&m.t<STAR_T?`${full?"3★":"★★★"} until ${fmt(MATCH-STAR_T)}`:m.free?'Sandbox':supX(m)>2?'Triple supply':supX(m)>1?'Double supply':'');
+ const late=timed(m)&&m.t>=X2,pc=s=>Math.ceil(bldK(m,s)*100)+'%',tk=n=>n+(n===1?' tower':' towers'),ts=s=>late?`Health ${pc(s)}`:tk(m.taken[s]),tl=s=>late?`Building health: ${pc(s)}`:`Towers taken: ${m.taken[s]}`;put('info',m.sel<0||hover.on||S.scr!=='play'||S.paused,v=>$('info').classList.toggle('off',v));
  if(m.cq)cqWho();
- else if(full){htmlTo('w0',`${esc(nm(P.f))}<small>${S.watch?'CPU':'You'} · ${tk(m.taken[0])}</small>`);htmlTo('w1',`${esc(nm(m.p[1].f))}<small>${m.car?'Lv '+m.car.lv:'Enemy'} · ${tk(m.taken[1])}</small>`)}
- else{htmlTo('w0',`${S.watch?'Computer':'You'} · ${esc(F[P.f].name)}<small>Towers taken: ${m.taken[0]}</small>`);
- htmlTo('w1',`${esc(F[m.p[1].f].name)}<small>${m.car?'Level '+m.car.lv+' · ':''}Towers taken: ${m.taken[1]}</small>`)}
+ else if(full){htmlTo('w0',`${esc(nm(P.f))}<small>${late?'':(S.watch?'CPU':'You')+' · '}${ts(0)}</small>`);htmlTo('w1',`${esc(nm(m.p[1].f))}<small>${late?'':(m.car?'Lv '+m.car.lv:'Enemy')+' · '}${ts(1)}</small>`)}
+ else{htmlTo('w0',`${S.watch?'Computer':'You'} · ${esc(F[P.f].name)}<small>${tl(0)}</small>`);
+ htmlTo('w1',`${esc(F[m.p[1].f].name)}<small>${m.car?'Level '+m.car.lv+' · ':''}${tl(1)}</small>`)}
  const ks=P.q.slice(0,5).map(id=>cost(0,CARD(P.f,id))),aff=handKey+handN+ks.map(k=>k+(P.sup<k?'x':'o')).join();
  put('hand',aff,()=>document.querySelectorAll('.cd').forEach(b=>{const i=+b.dataset.i,c=CARD(P.f,P.q[i]),k=ks[i],q=b.querySelector('em');b.classList.toggle('off',P.sup<k);if(q.textContent!==String(k)){q.textContent=k;q.style.background=k<c.cost?'#7be08a':''}}));
  if(msgT>0&&(msgT-=1/60)<=0)$('msg').textContent='';
@@ -2730,7 +2779,8 @@ const LOCK='<svg class="ic lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5
 /* the sandbox switch: with it on, the weaker of two armies from different eras gets more health and damage */
 function evenBox(f){const g=SV.sb.foe,on=SV.sb.even==='on',a=on&&F[g]?boost(f,g):1,b=on&&F[g]?boost(g,f):1,k=Math.max(a,b),pc=Math.round((k-1)*100);
  return `<label class="sw"><input type="checkbox" id="even"${on?' checked':''}><span><b>Even out eras</b><small>${!on?'Off: later eras are much stronger, like in real life.':!F[g]?'A random opponent always comes from your era, so nothing changes.':F[f].era===F[g].era?'Both armies are from the same era, so nothing changes.':pc<2?'These two are already an even match.':`${esc(nm(a>b?f:g))}: +${pc}% health and damage.`}</small></span></label>`}
-$('road').addEventListener('change',e=>{if(e.target.id==='even'){SV.sb.even=e.target.checked?'on':'off';save();renderCareer();$('even').focus()}});
+function riftBox(){return`<label class="sw rf"><input type="checkbox" id="rift"${SV.rift?' checked':''}><span><b>Time Rift</b><small>${SV.rift?'On: hold the gate on the bridge. Your troops jump an age forward, enemies are thrown an age back.':'Off: a normal battle. Turn it on to fight over a gate through time.'}</small></span></label>`}
+$('road').addEventListener('change',e=>{if(e.target.id==='rift'){SV.rift=e.target.checked?1:0;save();renderCareer();$('rift').focus()}if(e.target.id==='even'){SV.sb.even=e.target.checked?'on':'off';save();renderCareer();$('even').focus()}});
 const JUNO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#17494a"/><path d="M8 64c1-13 10-17 24-17s23 4 24 17z" fill="#2bb3a3"/><path d="M26 46h12l-6 9z" fill="#f4f1ea"/><ellipse cx="32" cy="32" rx="12.500" ry="15" fill="#b97a52"/><path d="M18 34c-3-17 5-25 14-25s18 7 14 25c-1-8-4-12-8-13-6 3-14 2-17 3-2 3-2 6-3 10z" fill="#2a1a14"/><path d="M17 22h30l-1 5H18z" fill="#f2c94c"/><circle cx="26" cy="24.500" r="4.500" fill="#8fe3ff" stroke="#6b5a24" stroke-width="1.500"/><circle cx="38" cy="24.500" r="4.500" fill="#8fe3ff" stroke="#6b5a24" stroke-width="1.500"/><circle cx="27" cy="34" r="1.500" fill="#1a1210"/><circle cx="37" cy="34" r="1.500" fill="#1a1210"/><path d="M27 40.500c3 3 7 3 10 0" stroke="#6b3424" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',CURA=$('taunt').querySelector('.cu').outerHTML.replace('class="cu" ','');
 /* the picture of a speaker: Juno, the Curator, the unit from story.js, or the first letter of the name */
 const faceOf=(w,card)=>w==='Juno'?JUNO:w==='The Curator'?CURA:card?`<canvas data-c="${card}" width="300" height="236" aria-hidden="true"></canvas>`:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#2b3a4a"/><text x="32" y="43" text-anchor="middle" font-size="32" font-weight="700" fill="#cfe0ee">${esc((w||'?')[0])}</text></svg>`,
@@ -2786,7 +2836,7 @@ function renderCareer(){
  const p=$('pend');p.hidden=!SV.pend||!car;p.innerHTML=SV.pend?`<h2 style="margin:0">Choose a reward</h2>${rewards()}`:'';
  const avg=(dk.reduce((a,k)=>a+lvl(k),0)/8).toFixed(1),era=ERAS.find(q=>q[0]===F[f].era)[1];
  $('heroT').innerHTML=`<span><b>${esc(F[f].name)}</b><small>${esc(era)} · ${esc(F[f].tac)}</small></span><u>Change</u>`;
- $('road').innerHTML=S.conq?cqPage():car?road(f):S.sand?evenBox(f):S.watch?'':`<div><b>Quick battle</b><span>Win: ${quickPay(f,S.foe,S.diff)} coins</span></div><small>${F[f].era==='mod'?'':'Later eras pay more. '}Harder enemies pay more. All cards are level 1.</small>`;
+ $('road').innerHTML=S.conq?cqPage():car?road(f):S.sand?evenBox(f):(S.watch?'':`<div><b>Quick battle</b><span>Win: ${quickPay(f,S.foe,S.diff)} coins</span></div><small>${F[f].era==='mod'?'':'Later eras pay more. '}Harder enemies pay more. All cards are level 1.</small>`)+riftBox();
  $('mini').innerHTML=(car&&S.fin?FIN.me:dk).map(k=>`<canvas data-c="${k}" width="150" height="118" aria-hidden="true"></canvas>`).join('');
  $('miniT').textContent=car&&S.fin?'Eight warriors, one from every road you took':car?`Your deck · average level ${avg}`:S.sand?`Your sandbox deck · cards at level ${SV.sb.lv}`:'Your deck · all cards at the same level';
  $('nav').querySelector('[data-p=cards]').classList.toggle('dot',car&&[tw,...dk].some(k=>nextOf(k).can));
@@ -2863,7 +2913,7 @@ function show(){
  $('pauseBtn').querySelector('span').textContent=S.paused?'Resume':'Pause';$('pauseBtn').setAttribute('aria-label',S.paused?'Resume':'Pause');
  if(S.scr==='over'){const m=S.m;$('overT').textContent=m.res==='win'?m.surv?'You held out!':m.car&&m.car.fin?'History is saved!':'Victory':m.res==='lose'?'Defeat':'Draw';
   if(m.cq){const Q=m.cq,n=basesOf(0).length,w=m.res==='win',b=[0,1,2,3].filter(s=>!m.p[s].out).sort((a,b)=>basesOf(b).length-basesOf(a).length)[0];$('overP').textContent=(m.how===1?w?`You held ${n} bases until the countdown ended.`:`${nm(m.p[b].f)} held ${NEED()} bases until the countdown ended.`:m.how===2?w?`Time is up, and you hold the most bases (${n}).`:`Time is up. ${nm(m.p[b].f)} holds the most bases, you hold ${n}.`:w?'Every rival is out.':'You lost your last base.')+` You played ${fmt(m.t)}, took ${Q.took[0]} base${Q.took[0]===1?'':'s'}, defeated ${Q.kills[0]} troops and reached the ${eraName(ERAS[Q.age[0]][0])} age.`;showGain()}
- else $('overP').textContent=(m.late?'The war camp is still standing. ':m.camp&&m.held?`War camp destroyed in ${fmt(m.t)}. `:'')+(m.surv||m.camp||m.gain&&m.gain.stars>=2?'':`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`)+(m.byHp?' Decided on remaining tower health.':'')+(m.gain?'':` Cards played: ${m.played[0]}.`)+(m.boss&&vilOf(m)&&m.res!=='draw'&&(m.car.fin||vilName(m)!=='The Curator')?` ${vilName(m)}: “${vilOf(m)[m.res][0]}”`:'');showGain()}
+ else $('overP').textContent=(m.late?'The war camp is still standing. ':m.camp&&m.held?`War camp destroyed in ${fmt(m.t)}. `:'')+(m.surv||m.camp||m.gain&&m.gain.stars>=2?'':m.byHp?`Time is up. Building health left: you ${Math.ceil(m.byHp[0]*100)}%, ${F[m.p[1].f].name} ${Math.ceil(m.byHp[1]*100)}%.`:`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`)+(m.rift&&m.rift.n[0]+m.rift.n[1]?` Through the Time Rift: ${m.rift.n[0]} of yours jumped forward, ${m.rift.n[1]} were thrown back.`:'')+(m.gain?'':` Cards played: ${m.played[0]}.`)+(m.boss&&vilOf(m)&&m.res!=='draw'&&(m.car.fin||vilName(m)!=='The Curator')?` ${vilName(m)}: “${vilOf(m)[m.res][0]}”`:'');showGain()}
  if(S.scr==='over'){const m=S.m,T=m.car&&m.car.tale?m.car:null,w=m.res==='win',h=T&&hist(T);$('overS').innerHTML=!T||m.watch?'':talk(tkey(T),w?'win':'lose')+'';$('overH').innerHTML=(w&&h&&!m.watch?`<div class="his"><b>What really happened</b><p>${esc(h.then)}</p></div>`:'');paint($('overS'))}
  if(S.scr!=='setup')requestAnimationFrame(()=>{fit();if(S.m){buildHand(true);draw();hud()}});
 }
@@ -2909,7 +2959,7 @@ addEventListener('keydown',e=>{if(S.scr!=='play'||!S.m)return;
 /* the 3D view: gfx3d.js and gfx3d-scene.js draw, this file only hands them the match. Without WebGL the flat drawing above takes over */
 let GFX3=null;
 function set3d(want){
- if(want&&!GFX3&&window.EraGfx)try{GFX3=EraGfx({F,CARD,PAL,CLAY,NAT,TEAM,THEME,TW,CR,CW,LY,RX0:15,RX1:17,TX,TY,ARC,SITES,KIND,TERR,WAYS,WX,WY,REACH,CAPT,plotAt,slotsOf,vsOn,get OPEN(){return X1>TX},get GRD(){return GRD},MUD,get ZM(){return ZM},get PAN(){return PAN},get PANY(){return PANY},shade,on,valid,cost,count,stats,eraOf,inAir,get S(){return S},paintFlag(g,f,x,y,w,h){const o=G;G=g;natFlag(f,x,y,w,h);G=o}});GFX3.canvas.id='cv3';cv.before(GFX3.canvas)}catch(e){console.warn('3D view unavailable',e)}
+ if(want&&!GFX3&&window.EraGfx)try{GFX3=EraGfx({F,CARD,PAL,CLAY,NAT,TEAM,THEME,TW,CR,CW,LY,RX0:15,RX1:17,TX,TY,RF,gateOn,gateCol,riftLooks,ARC,SITES,KIND,TERR,WAYS,WX,WY,REACH,CAPT,plotAt,slotsOf,vsOn,get OPEN(){return X1>TX},get GRD(){return GRD},MUD,get ZM(){return ZM},get PAN(){return PAN},get PANY(){return PANY},shade,on,valid,cost,count,stats,eraOf,inAir,get S(){return S},paintFlag(g,f,x,y,w,h){const o=G;G=g;natFlag(f,x,y,w,h);G=o}});GFX3.canvas.id='cv3';cv.before(GFX3.canvas)}catch(e){console.warn('3D view unavailable',e)}
  GFX=want?GFX3:null;document.body.classList.toggle('g3',!!GFX);if(GFX3)GFX3.canvas.hidden=!GFX;PFX=[];DEC=[];$('gfx').value=GFX?'3d':'2d';
 }
 /* ---------- the town panel, the small map and moving the view (Conquest) ---------- */
@@ -3015,7 +3065,7 @@ function boot(d){
  window.claude?.hot?.snapshot?.(()=>({S}));
  requestAnimationFrame(loop);
 }
-window.__ec={CARD,cmd,cqAsk,CQLEN,LAND,WORKS,SQUAD,RIDER,SITES,KIND,TERR,plotAt,slotsOf,basesOf,keepOf,openTown,toPx:(x,y)=>{if(GFX){const p=GFX.project(x,0,y);return p}const [a,b]=V(x,y),k=cv.clientWidth/VW();return[a*k,b*k]},troopsOf,might,defOf,cqTake,cqScan,valid,focus,zoom,arena,townOf,cqAi,get ZM(){return ZM},get PANY(){return PANY},get vert(){return vert},newConquest,cqKeep,cqOld,openTown,get town(){return town},get PAN(){return PAN},pan,TALE,FIN,goEra,start,openBrief,learnt,lead,get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos,get SV(){return SV},lvl,upgrade,nextOf,xtOf,XT,inAir,buyXp,offer,takeReward,deckOf,award,quickPay,newMatch,renderCareer,MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
+window.__ec={CARD,mk,RF,warp,warpTo,bldK,supX,cmd,cqAsk,CQLEN,LAND,WORKS,SQUAD,RIDER,SITES,KIND,TERR,plotAt,slotsOf,basesOf,keepOf,openTown,toPx:(x,y)=>{if(GFX){const p=GFX.project(x,0,y);return p}const [a,b]=V(x,y),k=cv.clientWidth/VW();return[a*k,b*k]},troopsOf,might,defOf,cqTake,cqScan,valid,focus,zoom,arena,townOf,cqAi,get ZM(){return ZM},get PANY(){return PANY},get vert(){return vert},newConquest,cqKeep,cqOld,openTown,get town(){return town},get PAN(){return PAN},pan,TALE,FIN,goEra,start,openBrief,learnt,lead,get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos,get SV(){return SV},lvl,upgrade,nextOf,xtOf,XT,inAir,buyXp,offer,takeReward,deckOf,award,quickPay,newMatch,renderCareer,MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

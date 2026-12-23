@@ -304,6 +304,7 @@ function fx(o) {
     case 'hit': melee(o); break;
     case 'puff': dust(o.x, o.y, o.r, '#8a8a92'); break;
     case 'sweep': { const h = floor(o.x, o.y), c = rgb(OWN[o.own]); push({ k: 'slash', x: o.x, h: h + .75, y: o.y, q: -o.a, r: o.r, d: -1, c, t: .3 }); push({ k: 'slash', x: o.x, h: h + .7, y: o.y, q: -o.a, r: o.r * .72, d: -1, c: [1, 1, .92], t: .24 }); for (let i = -3; i < 4; i++) { const a = o.a + i * .38; smoke(o.x + cos(a) * o.r * .85, h + .1, o.y + sin(a) * o.r * .85, .16, '#d6c8a6', { vx: cos(a + 1.2), vy: sin(a + 1.2), vh: .2, a: .4 }) } break }
+    case 'warp': { const c = rgb(o.c), h = floor(o.x, o.y); for (const q of [.5, 1.1]) push({ k: 'ring', x: o.x, h: h + .06, y: o.y, r: o.r + q, t: .55, c, w: .14 }); for (let i = 0; i < 14; i++) { const a = rnd() * 7, r = o.r * (.4 + rnd()), u = rnd(); push({ k: 'spark', x: o.x + cos(a) * r, h: h + (o.d > 0 ? .1 : 1.8), y: o.y + sin(a) * r, vx: 0, vh: (o.d > 0 ? 1 : -.6) * (2 + u * 3), vy: 0, r: .07, t: .35 + u * .35, c }) } break }
     case 'ring': push({ k: 'ring', x: o.x, h: .08, y: o.y, r: o.r, t: .6, c: rgb(o.c), w: .1 }); break;
     case 'drop': push({ k: 'ring', x: o.x, h: .07, y: o.y, r: o.r + .5, t: .42, c: [1, 1, 1], w: .1 }); dust(o.x, o.y, o.r); break;
     case 'flash': { const a = byId.get(o.aid), m = a ? muzzle(a) : { h: .8, d: .6 }, x = a ? a.x + cos(o.a) * m.d : o.x, y = a ? a.y + sin(o.a) * m.d : o.y, r = FXR[o.pk] || .45; push({ k: 'muz', x, h: m.h, y, q: -o.a, r, t: o.pk === 'bullet' ? .07 : .11 }); if (o.pk === 'ball' || o.pk === 'cball') for (let i = 0; i < (o.pk === 'cball' ? 7 : 3); i++) smoke(x, m.h, y, o.pk === 'cball' ? .19 : .12, '#f0efe9', { vx: cos(o.a) * 1.3 + j(.6), vy: sin(o.a) * 1.3 + j(.6), vh: .3, t: 1.1, a: .5 }); else if (o.pk !== 'bullet') for (let i = 0; i < 3; i++) smoke(x, m.h, y, .1, '#cfcbc2', { vx: cos(o.a) + j(.6), vy: sin(o.a) + j(.6), t: .6 }) }
@@ -382,6 +383,23 @@ function drawPend(st, p) {
     else { const ms = p.v === 'missile', n = ms || p.v === 'plague' ? 1 : 3; for (let i = 0; i < n; i++) { const a = i * 2.1, d = n > 1 ? p.rad * .5 : 0, hh = k * 10 + i * .7 + .2, x = p.x + cos(a) * d + hh * L[0], y = p.y + sin(a) * d + hh * L[1], ky = p.v === 'plague' ? 'stone' : ms ? 'bm' : p.v === 'shells' ? 'shell' : 'dbomb'; st.put('sh' + ky, shotGeo(ky), 's', at(null, x, hh, y, -Math.atan2(-L[1], -L[0]), -1.2, 0, 1.3)); if (ms && rnd() < .7) smoke(x + L[0] * .8, hh + .8, y + L[1] * .8, .13, '#e9e7e1', { vx: 0, vy: 0, vh: 0, t: .6, g: .3 }) } }
   }
 }
+const softShaft = () => model('shaft', () => { const b = new Build(); b.cyl(0, .5, 0, .55, 1, 1, '#fff2c0', { seg: 26 }); return b.done(0) });
+/* the time gate stands on the bridge and faces the road */
+function gateAt(st, x, y, k, c, a) {
+  /* it leans back and turns a little, so the player looks into it from every camera */
+  const q = rgb(c), t = uTime.value, B = at(null, x, 1.25 * k, y, vert ? -PI / 2 : -PI / 2 + .85, 0, vert ? -.55 : -.3, 1.22 * k);
+  st.put('tgate', model('tgate', () => { const b = new Build(); b.tor(0, 0, 0, 1.22, .13, PI * 2, '#efe8ff', { seg: 32 }); for (let i = 0; i < 8; i++) { const u = i / 8 * PI * 2 + PI / 8; b.box(cos(u) * 1.24, sin(u) * 1.24, 0, .26, .34, .34, '#8b7fa8', { rz: u, r: .04 }) } return b.done(0) }), 's', at(B, 0, 0, 0, 0, t * .5), q[0] * .55 + .45, q[1] * .55 + .45, q[2] * .55 + .45);
+  st.put('shaft', softShaft(), 'glow', at(null, x, 0, y, 0, 0, 0, 1.5 * k, 4.2 * k, 1.5 * k), ...q, .22 * a);
+  st.put('fxb', ball(), 'glow', at(B, 0, 0, 0, 0, 0, 0, 1.17, 1.17, .05), q[0], q[1], q[2], .62 * a);
+  for (let i = 0; i < 3; i++) { const u = (t * .7 + i / 3) % 1, r = 1.12 * (1 - u); st.put('tgr', model('tgr', () => { const b = new Build(); b.tor(0, 0, 0, 1, .045, PI * 2, '#ffffff', { seg: 28 }); return b.done(0) }), 'glow', at(B, 0, 0, .06, 0, 0, 0, r), .5 + q[0] * .5, .5 + q[1] * .5, .5 + q[2] * .5, a * u * .9) }
+}
+function drawGate(st, g, dt) {
+  const RF = D.RF, on = D.gateOn(g), c = D.gateCol(g), t = uTime.value, k = on ? Math.min(1, (g.t - RF.warn) * 2.5 + .1, (RF.warn + RF.open - g.t) * 2 + .05) : 0;
+  ring(st, g.x, .07, g.y, on ? RF.R : RF.R * (1.15 - .15 * sin(t * 6)), .13, c, on ? .95 : .85); st.put('fxs', softG(), 'soft', at(null, g.x, .06, g.y, 0, 0, 0, RF.R * 1.15), ...rgb(c), on ? .5 : .45);
+  if (on && (g.own < 0 ? g.cap : Math.abs(g.cap) < 1)) { const n = Math.round(Math.abs(g.cap) * 24), q = rgb(TEAM[g.own < 0 ? g.cap > 0 ? 0 : 1 : g.own]); for (let i = 0; i < n; i++) { const a = i / 24 * PI * 2 - PI / 2; st.put('fxb', ball(), 'glow', at(null, g.x + cos(a) * RF.R, .16, g.y + sin(a) * RF.R, 0, 0, 0, .13), ...q, 1) } }
+  if (on) gateAt(st, g.x, g.y, k, c, 1);
+  if (dt && rnd() < (on ? .5 : .8)) { const a = rnd() * 7, r = on ? .3 + rnd() : rnd() * RF.R; push({ k: 'spark', x: g.x + (on ? j(.3) : cos(a) * r), h: .1, y: g.y + sin(a) * r, vx: 0, vh: 2 + rnd() * 2, vy: 0, r: .06, t: .8, c: rgb(c) }) }
+}
 function drawZone(st, z, dt, S) {
   const q = Math.min(1, z.t / z.m * 4), h = .045;
   if (z.trade) { const k = Math.min(1, z.t * 2, (z.m - z.t) * 3); st.put('sc_crates', model('sc_crates', M.crates), 's', at(null, z.x, 0, z.y, .4, 0, 0, 1.2 * k)); st.put('spice', model('spice', () => { const b = new Build(); for (const [x, y, c] of [[-.42, .1, '#c0451f'], [-.3, .5, '#d9932b'], [.75, .5, '#7a8a2f']]) { b.lathe(x, 0, y, [[.004, 0], [.16, .02], [.19, .16], [.15, .28], [.004, .28]], '#c9b48a', { seg: 12 }); b.add(new T.CylinderGeometry(.004, .15, .14, 12), c, x, .34, y) } return b.done(.3) }), 's', at(null, z.x, 0, z.y, 0, 0, 0, 1.1 * k)); flag(st, S.m.p[z.s].f, at(null, z.x - .55, 1.4 * k, z.y - .2, vert ? -PI / 2 : 0, 0, 0, .7 * k)); st.put('pole', model('pole', () => { const b = new Build(); b.cyl(0, .5, 0, .025, .03, 1, '#4a3826'); return b.done(0) }), 's', at(null, z.x - .55, 0, z.y - .2, 0, 0, 0, 1, 1.45 * k, 1)); return }
@@ -389,7 +407,7 @@ function drawZone(st, z, dt, S) {
   const D2 = (c, a) => { st.put('fxs', softG(), 'soft', at(null, z.x, h, z.y, 0, 0, 0, z.rad * 1.2), ...rgb(c), a * q); ring(st, z.x, h + .01, z.y, z.rad, .06, c, .5 * q) };
   const rp = k => { const a = rnd() * 7, d = Math.sqrt(rnd()) * z.rad * k; return [z.x + cos(a) * d, z.y + sin(a) * d] };
   if (z.frost) { D2('#e9f5ff', .85); if (dt) for (let i = 0; i < 3; i++) { const [x, y] = rp(1); push({ k: 'snow', x: x + .5, h: 2.2, y: y - .3, vx: -.5, vh: -1.9, vy: .3, r: .035 + rnd() * .025, t: 1.3 }) } return }
-  if (z.heal) { D2('#ffe59a', .7); st.put('shaft', model('shaft', () => { const b = new Build(); b.cyl(0, .5, 0, .55, 1, 1, '#fff2c0', { seg: 26 }); return b.done(0) }), 'glow', at(null, z.x, 0, z.y, uTime.value * .3, 0, 0, z.rad * .9, 3.4, z.rad * .9), 1, .95, .7, .13 * q); if (dt && rnd() < .6) { const [x, y] = rp(.9); push({ k: 'spark', x, h: .1, y, vx: 0, vh: 3.5, vy: 0, r: .055, t: .9, c: [1, .95, .7] }) } return }
+  if (z.heal) { D2('#ffe59a', .7); st.put('shaft', softShaft(), 'glow', at(null, z.x, 0, z.y, uTime.value * .3, 0, 0, z.rad * .9, 3.4, z.rad * .9), 1, .95, .7, .13 * q); if (dt && rnd() < .6) { const [x, y] = rp(.9); push({ k: 'spark', x, h: .1, y, vx: 0, vh: 3.5, vy: 0, r: .055, t: .9, c: [1, .95, .7] }) } return }
   D2('#ff7a28', .6); if (dt) for (let i = 0; i < 2; i++) if (rnd() < .8) { const [x, y] = rp(.92); fire(x, .1, y, .12 + rnd() * .13, { vx: 0, vy: 0, vh: 1.6, t: .5 }); if (rnd() < .15) smoke(x, .8, y, .14, '#5f5a55') }
 }
 
@@ -482,6 +500,7 @@ let warmKey = '', fresh = false, light = false, nogo = { c: null, t: 0, l: [] },
 function warm(m) {
   const Y = -400, put = (k, g, mat) => dyn.put(k, g, mat, at(null, 0, Y, 0), 1, 1, 1, 1);
   for (const s of m.cq ? [0, 1, 2, 3].filter(s => !m.p[s].out) : [0, 1]) for (const id of m.p[s].q) { const f = m.p[s].f, c = CARD(f, id); if (c.t === 'spell') continue; const e = { x: -300, y: -300, r: c.r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c: c.id, id: 1, hp: 1, mhp: 1, dep: 0, k: c.t === 'bldg' ? 'b' : 't' }; if (id.includes(':')) e.c = id; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) }
+  if (m.rift) { for (const s of [0, 1]) for (const [f, c] of D.riftLooks(m)) { const e = { x: -300, y: -300, r: CARD(f, c).r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c, id: 1, hp: 1, mhp: 1, dep: 0, k: 't' }; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) } gateAt(dyn, -300, -300, 1, '#b07bff', 0) }
   for (const k in SHOT) put('sh' + k, shotGeo(k), 's'); for (const k of [2, 4, 6, 8, 10, 12, 20]) put('rg' + k, ringG(k), 'ring');
   put('fxp', puffG(), 'puff'); put('fxb', ball(), 'glow'); put('fxb', ball(), 'bub'); put('fxd', bit(), 'p'); put('fxc', disc(), 'disc'); put('fxq', sq(), 'disc'); put('fxs', softG(), 'soft'); put('slash', crescent(), 'ring'); put('imp', starG(), 'ring'); put('tail', tail(), 'glow');
 }
@@ -519,7 +538,7 @@ function draw(S, sc, hover, dt) {
     for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
   }
   if (m.cq) town.field(dyn, m, D, vert ? -PI / 2 : 0, ring, (st, x, h, y, r, c, a) => st.put('fxc', disc(), 'disc', at(null, x, h, y, 0, 0, 0, r), ...rgb(c), a));
-  for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p);
+  for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p); if (m.rift) for (const g of m.rift.gates) drawGate(dyn, g, dt);
   /* on the big map only what is on screen is drawn */
   const Z = D.ZM, seen = open() ? o => o.x > D.PAN - 5 && o.x < D.PAN + TX * Z + 5 && o.y > D.PANY - 5 && o.y < D.PANY + TY * Z + 5 : () => true;
   for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; tower(dyn, e, open() ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }

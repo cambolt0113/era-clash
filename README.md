@@ -140,7 +140,8 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - In the first two eras archers have less health per man than the infantry of their own army, but hit harder.
 - Troops keep the lane they were placed in, take that lane's outpost, then follow the path to the HQ.
 - Outposts only shoot their own half plus a middle band; the HQ wakes when hit or when an outpost falls.
-- Supply: 1 per 2.8 s up to 10, doubled in the last minute. 3 minutes plus 1 minute of sudden death.
+- Supply: 1 per 2.8 s up to 10, twice as fast from 3:00 (`X2`) and three times as fast from 4:00 (`X3`). Taking the HQ wins at once. At 5:00 (`MATCH`) the side with the larger share of its towers' health left (`bldK`) wins.
+- **Time Rift** (`SV.rift`, a switch in Quick battle only; `m.rift` exists only when it is on): a gate opens on a bridge every 46 s, on both from 3:00. All numbers are in `RF`. The side with the stronger ground troops around it takes it and keeps it until the other side has taken it over. `warp` turns a unit into the same kind of soldier of the next or previous age (`SHAPE`, one row per age); its health and damage are those of the old unit times `RF.up` or `RF.back`, whatever the new card has. Heroes, aircraft, healers and one-shot units keep their shape. `riftLooks` loads every possible result before the battle starts.
 
 ## Balance testing
 
