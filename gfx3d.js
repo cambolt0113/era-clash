@@ -449,6 +449,7 @@ const palisade = (b, r, n, h, gap) => { for (let i = 0; i < n; i++) { const a = 
 const cren = (b, r, y, n, c, s = .2) => { for (let i = 0; i < n; i++) { const a = i / n * PI * 2; b.box(cos(a) * r, y, sin(a) * r, .14, .2, s, c, { ry: -a, r: .02 }) } };
 const stones = (b, r, h, n, c, seed = 1) => { let s = seed * 77; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < n; i++) { const a = R() * PI * 2, y = .12 + R() * (h - .25), rr = typeof r === 'function' ? r(y) : r; b.box(cos(a) * rr, y, sin(a) * rr, .05, .1 + R() * .05, .2 + R() * .12, shade(c, R() < .5 ? -.1 : .12), { ry: -a, r: .015 }) } };
 function defense(st, base, f, L, e, tint, mat, aim, bare) {
+  if (L.b === 'town') { town.draw(st, base, f, L, e, tint, mat, aim, flagYaw); return }
   const P = PAL[f], nc = NAT[f], put = (k, fn, m) => st.put(k, model(k, fn), mat, m || base, ...tint), a = pose(e).rec, t = uTime.value;
   const pole = (x, z, h = 1.5, s = .62) => { st.put('pole' + h, model('pole' + h, () => { const b = new Build(); b.cyl(0, h / 2, 0, .022, .03, h, '#4a3826'); b.sph(0, h, 0, .05, GOLD, { seg: 8 }); return b.done(.3) }), mat, at(base, x, 0, z), ...tint); flag(st, f, at(base, x, h - .03, z, flagYaw, 0, 0, s), mat) };
   const gun = (y, fn, k, rec = .12) => put(k, fn, at(at(base, 0, y, 0, aim), -a * rec, 0, 0));
@@ -600,11 +601,11 @@ const pole = (st, base, x, y, z, f, ry, z1) => { st.put('tp', model('tp', () => 
 function tower(st, e, era, aim, tint, tm) {
   const home = homeOf(e.f, e.tower === 'hq');
   if (home) {
-    const base = at(null, e.x, 0, e.y), turned = at(base, 0, 0, 0, flagYaw), k = 'hm' + e.f + e.tower + e.s; st.put(k, model(k, () => { const b = new Build(); home.fn(b, TEAM[e.s], NAT[e.f]); return b.done(.8) }), 's', turned, ...tint);
+    const base = e.at || at(null, e.x, 0, e.y), turned = at(base, 0, 0, 0, flagYaw), k = 'hm' + e.f + e.tower + e.s; st.put(k, model(k, () => { const b = new Build(); home.fn(b, TEAM[e.s], NAT[e.f]); return b.done(.8) }), 's', turned, ...tint);
     if (home.sg) sign(st, e.f, at(turned, 0, home.sg[0], home.sg[1], 0, 0, 0, home.sg[2])); if (home.fl) pole(st, turned, home.fl[0], home.fl[1], home.fl[2], e.f, 0, home.fl[3]);
     if (e.tower !== 'hq' || e.active) if (home.at) crewGun(st, at(base, sin(flagYaw) * home.at[1], 0, cos(flagYaw) * home.at[1]), era, e.f, e, aim, tint, home.at[0]); else crewGun(st, base, era, e.f, e, aim, tint, home.top); return
   }
-  const f = e.f, hq = e.tower === 'hq', nc = NAT[f], tc = TEAM[e.s], base = at(null, e.x, 0, e.y), fy = flagYaw, k = (hq ? 'Q' : 'O') + era + e.s + f + (Math.abs(cos(fy)) > .5 ? 'h' : 'v'), front = d => [sin(-fy) * -d, cos(fy) * d], put = fn => st.put(k, model(k, fn), 's', base, ...tint); let top = 1.5;
+  const f = e.f, hq = e.tower === 'hq', nc = NAT[f], tc = TEAM[e.s], base = e.at || at(null, e.x, 0, e.y), fy = flagYaw, k = (hq ? 'Q' : 'O') + era + e.s + f + (Math.abs(cos(fy)) > .5 ? 'h' : 'v'), front = d => [sin(-fy) * -d, cos(fy) * d], put = fn => st.put(k, model(k, fn), 's', base, ...tint); let top = 1.5;
   const ban = (b, x, y, z, h, w, ry) => { b.box(x, y, z, .03, h, w, tc, { ry, r: .008 }); b.box(x, y + h / 2, z, .05, .04, w + .08, GOLD, { ry, r: .01 }) };
   if (!hq) {
     if (era === 'bc') { top = 2.0; put(() => { const b = new Build(), c = '#dccfae'; b.lathe(0, 0, 0, [[1.28, 0], [1.22, .22], [1.08, .3], [1.0, 1.7], [1.14, 1.86], [1.14, 2.02], [.004, 2.02]], c, { seg: 26 }); cren(b, 1.05, 2.14, 11, c, .34); stones(b, y => y < .3 ? 1.22 : lerp(1.09, 1.01, y / 1.7), 1.7, 46, c, 2); b.tor(0, 1.84, 0, 1.12, .05, PI * 2, tc, { rx: PI / 2, seg: 28 }); for (const an of [.6, 2.4, 3.9, 5.5]) ban(b, cos(an) * 1.05, 1.1, sin(an) * 1.05, .8, .34, -an); return b.done(.9) }) }
@@ -628,6 +629,7 @@ function tower(st, e, era, aim, tint, tm) {
 /* the rest (camera, map, effects, frame loop, card pictures) is in gfx3d-scene.js; it extends this same closure through `kit` */
 let flagYaw = 0;
 const yawOf = m => Math.atan2(-m.elements[2], m.elements[0]);
-const kit = { T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
+const town = window.EraTown({ T, Build, model, fr, hip, on3, merl, colm, rnA, ptA, star5, shade, at, flag, sign, tower, uTime, NAT, TEAM, F, blob });
+const kit = { town, T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
 return window.EraScene(kit);
 };
