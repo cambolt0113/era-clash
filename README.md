@@ -10,7 +10,7 @@ A two-lane, real-time card battler. Pick an army from one of five eras of histor
   - Present day: United States, China, Iran, Israel
 - Every army has its own passive, signature power, 8 starting cards (the Mongols have a ninth to swap in), era-themed map, towers and national flag.
 - **Campaign**: a story. The Curator, a collector from the year 3000, steals the best warriors of every age; the player follows with Juno, a time scout. Every battle picks the army you lead (`TALE`), so you play all 20, and teaches one warrior. Each era has five battles and a boss, shown on a map; after Present day comes the finale in the year 3000. Build a deck of 8 (up to 3 cards borrowed from armies of the same era) and level cards with XP on the way. Every battle has 3 stars: win (1), take the HQ (2), take it in under 2 minutes (3, `STAR_T`). Each new star pays XP, and all 18 stars of an era unlock a special ability for each of its heroes (`HAB`, run by `stepHab`), for the player only and in every mode. Eras without heroes pay a big XP bonus instead. **Quick battle** keeps every card at the same level and offers the eras you have opened. **Sandbox** lets you try any deck: every army and card of every era, no clock, unlimited supply if you want it.
-- **Conquest**: one longer match (Short or Long) through all five ages. Each side earns gold, builds a town, holds supply points, and picks a new army every age. Against the computer for now; both sides already follow the same rules, so an online player can take the second seat later.
+- **Conquest**: one longer match (Short or Long) on a big open map with 13 bases and one to three rivals. You build up your base, send your army out to take free towns and other bases, and pick a new army every age. Against the computer for now; all sides already follow the same rules, so online players can take the other seats later.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
 It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `gfx3d.js`, `gfx3d-scene.js`, `gfx3d-town.js` and `vendor/` beside it.
@@ -39,7 +39,7 @@ The match is drawn in 3D by default. The Settings page has a Graphics option to 
 |---|---|
 | `gfx3d.js` | The models, built in code from simple shapes: soldiers (`helm`, `arms`, `shieldOn`, `torso`), horses, vehicles, aircraft, defenses, towers and HQs. They read `PAL` and `LOOK` from `index.html`, so a new card using existing parts gets its 3D look for free. Models face +X. |
 | `gfx3d-scene.js` | Camera, ground, river, bridges, scenery per era (`SCEN`), shots, effects, unit states, the frame loop (`draw`), card pictures and army portraits. |
-| `gfx3d-town.js` | The Conquest buildings: market, barracks, storehouse and workshop in the style of each age (`WORK`), one landmark per army (`LM`), supply points and free building places (`field`). |
+| `gfx3d-town.js` | The Conquest buildings: market, houses, barracks, stables, storehouse, workshop and healers in the style of each age (`WORK`), one landmark per army (`LM`), and the markers on the ground of a base (`field`). |
 | `vendor/three.min.js` | three.js r188, trimmed to the parts used. A new three.js class has to be added to the bundle first (esbuild, one entry file that re-exports the classes, `--format=iife --global-name=THREE`). |
 
 Attacks: `attackPose` in `gfx3d-scene.js` follows each unit's real attack timer, so the wind-up ends and the blow lands on the tick the damage is dealt. `swipe` draws the slash or thrust, `melee` and `arrive` the hit, `SHZ` and `TAIL` set how big shots and their trails are. Trails and slashes are bluish for the player and reddish for the enemy. A new weapon needs its motion (`return 'swing' / 'thrust' / 'shoot' / 'throw'` in `arms`) and, if it stabs, an entry in `STAB`.
@@ -103,12 +103,12 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - For testing, `__ec.unlock()` in the browser console opens every era.
 
 ### Conquest
-- Search for `CQLEN` in `index.html`. `m.cq` is the match state (`S.conq` in the menu): ages, supply points, waves, landmarks; gold is `m.p[side].gold`. Town buildings are normal entities with a `plot` (place) and `bl` (level).
-- Every order of either side goes through `cmd(side, order)`: `build`, `up`, `sell`, `age`, `fix`, `card`, `power`. `cqAsk` gives the price and the reason when it is not possible. The computer (`cqAi`, following `CQPLAN`) uses the same function, so an online opponent only has to send these orders.
-- `WORKS` are the plain buildings, `LAND` the 20 landmarks (`landmark()` runs those that act on a timer), `PLOTS` the 8 places per side, `CQP` the supply points, `SQUAD` the soldiers of the free waves.
-- The map is longer: `arena(true)` moves its ends (`X0`, `X1`) and the HQs, the river stays at 16. `PAN` is how far the picture is moved along it. `arena(false)` puts the normal map back.
-- `cqPow` makes all armies equally strong and adds `CQK` per age. `PLATE` is the tower armor over the match: strong early, weak late. After the time limit (`cap`) both HQs crumble, so a match always ends.
-- Tuned with computer matches: Long 15 to 33 minutes, Short 8 to 18. Measure again after changing prices, income or tower health.
+- Search for `CQLEN` in `index.html`. `m.cq` is the match state (`S.conq` in the menu): `sites` (the 13 bases: owner `own`, centre level `lv`, capture `p` and `who`), ages, landmarks, army sizes; gold is `m.p[side].gold`. Sides 0 to 3 are armies (0 is you), side 4 (`NEU`) owns the free towns, `own` -1 is a fallen base. Town buildings are normal entities with a `base`, a `plot` (place) and `bl` (level).
+- Every order of any side goes through `cmd(side, order)`: `build`, `up`, `sell`, `grow` (centre), `go` (send the army), `age`, `card`, `power`. `cqAsk` gives the price and the reason when it is not possible. The computer uses the same function (`cqMind` leads its army, `cqAi` with `CQPLAN` builds), so an online opponent only has to send these orders.
+- `SITES` is where the bases are, `KIND` what each kind gives, `WAYS` the roads, `TERR` the lakes and hills (mirrored into the four corners), `WORKS` the plain buildings, `LAND` the landmarks (`landmark()` runs those that act on a timer), `SQUAD` and `RIDER` the free troops.
+- The map: `arena(true)` makes it `WX` x `WY` and moves the river (`RX0`, `RX1`, `RM`) far away, so all river rules switch themselves off. `PAN` and `PANY` are what part is on screen, `ZM` the zoom. `arena(false)` puts the normal map back. In 3D, `buildOpen` and `paintOpen` in `gfx3d-scene.js` make the ground and scenery.
+- `cqPow` makes all armies equally strong and adds `CQK` per age. `PLATE` is the armor of home bases over the match: strong early, weak late. `NEED` is how many bases win. After the time limit (`cap`) whoever holds the most bases wins.
+- Tuned with computer matches: Long 15 to 30 minutes, Short 10 to 20, shorter with fewer rivals. Measure again after changing prices, income or centre health.
 - The match in progress is kept in `localStorage` (`ec-cq`).
 
 ### Sandbox

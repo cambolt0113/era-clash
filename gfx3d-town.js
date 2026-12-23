@@ -1,4 +1,4 @@
-/* Era Clash 3D view, Conquest buildings: market, barracks, storehouse, workshop and guard tower in the style of each age, and one landmark per army.
+/* Era Clash 3D view, Conquest buildings: market, houses, barracks, stables, storehouse, workshop, healers and guard tower in the style of each age, and one landmark per army.
    Every model faces +z, stands on a spot about 2.2 tiles wide, and takes the team colour tc somewhere you can see it. `h` holds the helpers from gfx3d.js. */
 window.EraTown = function (h) {
 'use strict';
@@ -73,9 +73,31 @@ const LM = {
   iran(b, tc) { const r = '#b59a6c'; b.box(0, .04, 0, 2.3, .08, 2.0, '#b7a67e', { r: .02 }); h.blob(b, -.35, .35, -.45, .78, r, 3, .85); h.blob(b, .55, .25, -.6, .6, shade(r, -.06), 5, .8); h.blob(b, -.95, .15, -.2, .4, shade(r, .05), 6, .8); b.box(-.35, .4, .18, .96, .78, .3, '#8f9088', { r: .03 }); b.box(-.35, .36, .34, .7, .6, .03, '#2a2d2b', { r: .01 }); for (let i = 0; i < 4; i++) b.box(-.6 + i * .17, .36, .36, .03, .6, .01, '#c9a23a', { r: 0 }); b.box(-.35, .75, .34, .96, .09, .04, tc, { r: .01 }); b.box(.6, .16, .55, .7, .14, .5, '#6d7350', { r: .03 }); b.lathe(.6, .2, .55, [[.004, 0], [.17, 0], [.13, .06], [.13, 1.15], [.09, 1.4], [.004, 1.72]], '#e6e4da', { seg: 14 }); for (const [y, c] of [[.5, '#2f8f4a'], [1.3, '#c8342a']]) b.cyl(.6, y, .55, .134, .134, .08, c, { seg: 14 }); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; b.box(.6 + cos(a) * .17, .32, .55 + sin(a) * .17, .16, .2, .03, '#8f9088', { ry: -a, r: .01 }) } b.tube([.98, .2, .55], [.92, 1.25, .55], .035, '#6d7350'); b.tube([.92, 1.0, .55], [.7, 1.0, .55], .025, '#6d7350') },
   israel(b, tc) { const c = '#e2ded2'; b.box(0, .05, 0, 2.3, .1, 2.0, '#bdb494', { r: .02 }); b.box(-.45, .4, -.35, 1.1, .62, 1.0, c, { r: .03 }); b.box(-.45, .74, -.35, 1.18, .08, 1.08, '#f4f1e8', { r: .02 }); b.box(-.45, .62, .16, 1.1, .08, .04, tc, { r: .01 }); b.box(-.45, .36, .16, .8, .2, .03, '#2f5468', { r: .01 }); b.cyl(-.45, .85, -.35, .3, .36, .2, c, { seg: 14 }); b.sph(-.45, 1.25, -.35, .46, '#fbfaf5', { seg: 20 }); for (let i = 0; i < 4; i++) b.tor(-.45, 1.25, -.35, .463, .008, PI * 2, '#c9c5b8', { ry: i * PI / 4, seg: 22 }); b.box(.65, .2, .1, .75, .2, .8, '#8a8f6a', { r: .03 }); b.box(.65, .72, .05, .7, .62, .72, '#9aa07a', { r: .03, rx: -.45 }); for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) b.cyl(.41 + i * .16, .72 + (k - 1) * .17 + .13, .4 - (k - 1) * -.08, .055, .055, .06, '#2a2d2b', { rx: PI / 2 - .45, seg: 9 }); for (let i = 0; i < 4; i++) b.box(-.75 + i * .42, .14, .8, .36, .24, .18, '#cfc9b6', { r: .03 }) }
 };
-const FLAG = { market: [-.85, .8, -.7], barracks: [.95, .1, -.6], store: [-.95, .95, -.7], forge: [-.85, .85, -.7] };
+Object.assign(WORK, {
+  house(b, era, tc) {
+    house(b, era, -.55, -.45, .95, .75, .62, { win: [.3], door: -.15 }); house(b, era, .55, -.3, .9, .8, .7, { win: [-.3], door: .15 }); house(b, era, -.3, .55, .95, .65, .55, { win: [.3], door: -.12 });
+    for (const [x, z, w] of [[-.55, -.06, .97], [.55, .12, .92], [-.3, .89, .97]]) b.box(x, .5, z, w, .07, .05, tc, { r: .01 }); b.box(.62, .12, .62, .5, .24, .4, '#7a5a35', { r: .03 }); for (let i = 0; i < 3; i++) b.sph(.46 + i * .16, .28, .62, .1, i % 2 ? '#6a9a45' : '#d8a23a', { seg: 7, vs: 5 });
+  },
+  stable(b, era, tc) {
+    if (era === 'bc' || era === 'med' || era === 'nap') {
+      house(b, era, 0, -.45, 1.9, .85, .72, { win: [], door: 0 }); for (const x of [-.6, 0, .6]) { b.box(x, .3, -.01, .42, .58, .05, '#4a3220', { r: .01 }); b.box(x, .14, .02, .46, .24, .05, '#8a6238', { r: .01 }) } b.box(0, .69, 0, 1.94, .08, .05, tc, { r: .01 });
+      for (const [x0, z0, x1, z1] of [[-.95, .15, -.95, .95], [.95, .15, .95, .95], [-.95, .95, .25, .95]]) for (const y of [.2, .4]) b.tube([x0, y, z0], [x1, y, z1], .025, '#8a6238'); for (const [x, z] of [[-.95, .55], [-.95, .95], [.95, .55], [.95, .95], [-.35, .95], [.25, .95]]) b.cyl(x, .24, z, .035, .04, .5, '#6b4a2a', { seg: 6 }); b.cyl(.55, .16, .5, .2, .2, .3, '#dcb95c', { rz: PI / 2, seg: 12 }); b.box(-.45, .1, .6, .5, .16, .22, '#6b4a2a', { r: .02 }); b.box(-.45, .17, .6, .42, .03, .15, '#4a9acb', { r: 0 });
+    } else {
+      const c = era === 'ww' ? '#8f917f' : '#dcdad2', rf = era === 'ww' ? '#5c6350' : '#8b9298'; b.box(0, .42, -.4, 2.0, .84, 1.1, c, { r: .02 }); b.plate(half(.6, .55), 2.06, rf, 0, .82, -.4); for (const x of [-.5, .5]) { b.box(x, .34, .16, .8, .68, .04, '#2a2c2e', { r: .01 }); b.box(x, .6, .19, .8, .16, .03, '#6f7579', { r: 0 }) } b.box(0, .78, .17, 2.02, .1, .05, tc, { r: .01 });
+      for (const x of [.55, .85]) b.cyl(x, .22, .72, .13, .13, .44, x < .7 ? '#8a3f2c' : '#4b6a7d', { seg: 10 }); for (let i = 0; i < 3; i++) b.tor(-.65, .09 + i * .13, .7, .15, .065, PI * 2, '#222', { rx: PI / 2, seg: 12 }); b.box(-.1, .12, .72, .34, .24, .26, '#6d6a45', { r: .02 });
+    }
+  },
+  heal(b, era, tc) {
+    const cl = era === 'bc' ? '#f1ead8' : '#f4f3ee', red = '#c8322e';
+    if (era === 'ww' || era === 'mod') { b.plate(half(.62, .95), 1.5, cl, -.2, 0, -.3); b.box(.56, .3, -.3, .02, .5, .4, '#3a3630', { r: 0 }); b.cyl(-.2, .605, -.3, .3, .3, .02, '#ffffff', { seg: 18 }); b.box(-.2, .63, -.3, .4, .02, .13, red, { r: 0 }); b.box(-.2, .63, -.3, .13, .02, .4, red, { r: 0 }); b.box(-.2, .2, .33, 1.3, .05, .04, tc, { r: 0 }) }
+    else { house(b, era, -.2, -.35, 1.4, .95, .74, { win: [-.3, .3], door: 0, w: cl }); b.box(-.2, .72, .15, 1.44, .08, .05, tc, { r: .01 }); b.box(-.2, 1.02, .16, .3, .1, .04, red, { r: 0 }); b.box(-.2, 1.02, .16, .1, .3, .04, red, { r: 0 }) }
+    for (const x of [-.75, 0]) { b.box(x, .2, .72, .62, .06, .32, '#8a6238', { r: .01 }); b.box(x, .26, .72, .58, .06, .28, cl, { r: .02 }); b.box(x - .2, .31, .72, .14, .06, .22, '#ffffff', { r: .02 }); for (const u of [-.26, .26]) for (const v of [-.12, .12]) b.cyl(x + u, .09, .72 + v, .02, .02, .18, '#6b4a2a', { seg: 5 }) }
+    for (let i = 0; i < 5; i++) { const a = i * 1.25; b.cyl(.85 + cos(a) * .12, .14, .55 + sin(a) * .12, .012, .015, .28, '#5f8a3c', { seg: 4 }); b.sph(.85 + cos(a) * .12, .3, .55 + sin(a) * .12, .055, i % 2 ? '#e8d36a' : '#d98ac0', { seg: 6, vs: 4 }) } b.box(.85, .08, .55, .44, .16, .44, '#7a5a35', { r: .02 });
+  }
+});
+const FLAG = { house: [.95, .1, -.85], stable: [-.95, .8, -.8], heal: [.9, .1, -.7], market: [-.85, .8, -.7], barracks: [.95, .1, -.6], store: [-.95, .95, -.7], forge: [-.85, .85, -.7] };
 const LTOP = { sparta: 1.4, rome: 1.7, qin: 1.7, persia: 1.8, samurai: 1.9, england: 2.4, mongols: 1.8, jerusalem: 2.2, france: 2.2, britain: 2.3, voc: 2.4, ottoman: 1.9, germany: 2.4, japan: 1.1, usww: 1.9, soviet: 1.8, usmod: 2.2, china: 1.4, iran: 1.9, israel: 1.7 };
-const topOf = (e, L) => L.k === 'lm' ? LTOP[L.f] + .35 : L.k === 'tower' ? 3.0 : { market: 1.95, barracks: 1.5, store: 1.6, forge: 2.05 }[L.k];
+const topOf = (e, L) => L.k === 'lm' ? LTOP[L.f] + .35 : L.k === 'tower' ? 3.0 : { market: 1.95, barracks: 1.5, store: 1.6, forge: 2.05, house: 1.35, stable: 1.45, heal: 1.45 }[L.k];
 /* base: the spot, already sunk or scaled while it is being built; yaw: which way the picture is taken from */
 function draw(st, base, f, L, e, tint, mat, aim, yaw) {
   const tc = TEAM[e.s], b0 = at(base, 0, 0, 0, yaw);
@@ -84,14 +106,14 @@ function draw(st, base, f, L, e, tint, mat, aim, yaw) {
   const era = F[f].era, k = 'tn' + L.k + era + e.s + (L.k === 'market' ? f : ''); st.put(k, model(k, () => { const b = new Build(); WORK[L.k](b, era, tc, NAT[f]); return b.done(.5) }), mat, b0, ...tint); pole(st, b0, FLAG[L.k], f, mat, tint, .7);
 }
 function pole(st, base, p, f, mat, tint, s) { st.put('tnp', model('tnp', () => { const b = new Build(); b.cyl(0, .65, 0, .022, .03, 1.3, '#4a3826', { seg: 6 }); b.sph(0, 1.32, 0, .05, GOLD, { seg: 7 }); return b.done(0) }), mat, at(base, p[0], p[1], p[2]), ...tint); flag(st, f, at(base, p[0], p[1] + 1.27, p[2], 0, 0, 0, s), mat) }
-/* supply points and free building ground */
+/* on the ground of every base: who owns it, how far a capture is, where your army is going, and free building places */
 function field(st, m, D, yaw, ring, disc, rgb) {
-  for (const p of m.cq.pts) {
-    const c = p.own < 0 ? '#f2ecdc' : TEAM[p.own], q = at(null, p.x, 0, p.y);
-    st.put('spt', model('spt', () => { const b = new Build(); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; b.box(cos(a) * 1.95, .05, sin(a) * 1.95, .3, .12, .42, i % 2 ? '#b9ae98' : '#a59a84', { ry: -a, r: .03 }) } b.cyl(0, .09, -1.05, .34, .4, .18, '#c4b9a0', { seg: 12 }); crate(b, .62, 0, -1.2, .34); crate(b, .95, 0, -1.05, .26, '#8a673c'); barrel(b, -.6, -1.2); return b.done(.3) }), 's', at(q, 0, 0, 0, yaw));
-    ring(st, p.x, .035, p.y, 1.72, .14, c, 1); if (p.p > 0) { disc(st, p.x, .03, p.y, 1.6 * Math.min(1, p.p / 5), TEAM[p.who], .5) } const b0 = at(q, 0, .12, 0, yaw); st.put('sptp', model('sptp', () => { const b = new Build(); b.cyl(0, 1.15, 0, .035, .05, 2.3, '#5a4630', { seg: 7 }); b.sph(0, 2.34, 0, .08, GOLD, { seg: 8 }); return b.done(0) }), 's', at(b0, 0, 0, -1.05)); if (p.own >= 0) flag(st, m.p[p.own].f, at(b0, 0, 2.27, -1.05, 0, 0, 0, 1.25), 's');
-  }
-  if (!m.watch) for (let i = 0; i < D.PLOTS.length; i++) if (!m.ents.some(e => !e.s && e.plot === i)) { const [x, y] = D.PLOTS[i]; ring(st, x, .04, y, 1.02, .07, '#f2c94c', .9); st.put('plus', model('plus', () => { const b = new Build(); b.box(0, .03, 0, .7, .06, .17, '#f2c94c', { r: .02 }); b.box(0, .03, 0, .17, .06, .7, '#f2c94c', { r: .02 }); return b.done(0) }), 's', at(null, x, .02, y)) }
+  const Q = m.cq, Z = D.ZM, now = uTime.value; Q.sites.forEach((q, b) => {
+    if (q.x < D.PAN - 8 || q.x > D.PAN + 32 * Z + 8 || q.y < D.PANY - 8 || q.y > D.PANY + 18 * Z + 8) return; const c = q.own < 0 ? '#2b2620' : TEAM[q.own], R = D.KIND[q.k].R + 1.35, mine = q.own === 0 && !m.watch;
+    ring(st, q.x, .035, q.y, R, .16, c, .95); if (q.own < 0) { ring(st, q.x, .04, q.y, 3.4, .1, '#f2ecdc', .9); if (q.p > 0) disc(st, q.x, .045, q.y, 3.3 * Math.min(1, q.p / D.CAPT), TEAM[q.who], .75) }
+    if (!m.watch && Q.flag[0] === b) for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2 + now * .35; st.put('mk', model('mk', () => { const b = new Build(); b.box(0, .02, 0, .95, .04, .16, '#ffd166', { r: 0 }); return b.done(0) }), 'glow', at(null, q.x + cos(a) * (R + .55), .04, q.y + sin(a) * (R + .55), -a + PI / 2)) }
+    if (mine) for (let i = 0, n = D.slotsOf(b); i < n; i++) if (!m.ents.some(e => e.base === b && e.plot === i)) { const [x, y] = D.plotAt(b, i); ring(st, x, .04, y, 1.0, .07, '#f2c94c', .9); st.put('plus', model('plus', () => { const b = new Build(); b.box(0, .03, 0, .7, .06, .17, '#f2c94c', { r: .02 }); b.box(0, .03, 0, .17, .06, .7, '#f2c94c', { r: .02 }); return b.done(0) }), 's', at(null, x, .02, y)) }
+  })
 }
 return { draw, topOf, field };
 };
