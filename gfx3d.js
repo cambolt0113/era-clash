@@ -47,8 +47,23 @@ class Build {
   done(ao = .5) {
     const g = new T.BufferGeometry();
     for (let i = 0; i < this.p.length; i += 3) { const y = this.p[i + 1], ny = this.n[i + 1], k = (ao ? lerp(.62, 1, clamp(y / ao, 0, 1)) : 1) * (.86 + .14 * ny); this.c[i] *= k; this.c[i + 1] *= k; this.c[i + 2] *= k }
-    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); return g;
+    return weld(g, this.p, this.n, this.c);
   }
+}
+/* Corners that several triangles share are stored once: the graphics chip then works out each of them once instead of up to six times. Directions and colours take a third of the room they did */
+const Attr = Object.getPrototypeOf(T.InstancedBufferAttribute);
+let slots = new Int32Array(1 << 12);
+const F1 = new Float32Array(1), I1 = new Int32Array(F1.buffer), bits = v => (F1[0] = v, I1[0]);
+function weld(g, p, n, c) {
+  const N = p.length / 3, idx = N > 65535 ? new Uint32Array(N) : new Uint16Array(N), P = new Float32Array(N * 3), D = new Int8Array(N * 4), C = new Uint16Array(N * 4); let size = 4096; while (size < N * 2) size *= 2; if (slots.length < size) slots = new Int32Array(size); slots.fill(0, 0, size); let k = 0;
+  const top = v => v < 0 ? 0 : v > 1 ? 65535 : Math.round(v * 65535), dir = v => Math.round(clamp(v, -1, 1) * 127);
+  for (let i = 0; i < N; i++) {
+    const x = Math.fround(p[i * 3]), y = Math.fround(p[i * 3 + 1]), z = Math.fround(p[i * 3 + 2]), a = dir(n[i * 3]), b = dir(n[i * 3 + 1]), d = dir(n[i * 3 + 2]), e = top(c[i * 3]), f = top(c[i * 3 + 1]), h = top(c[i * 3 + 2]);
+    let s = Math.imul(bits(x) ^ Math.imul(bits(y), 31) ^ Math.imul(bits(z), 1009) ^ Math.imul(a * 65536 + b * 256 + d, 7919) ^ Math.imul(e + Math.imul(f, 257) + Math.imul(h, 66049), 104729), -1640531535); s = (s ^ s >>> 15) & size - 1;
+    for (; ; s = s + 1 & size - 1) { const q = slots[s] - 1; if (q < 0) { slots[s] = k + 1; P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; D[k * 4] = a; D[k * 4 + 1] = b; D[k * 4 + 2] = d; C[k * 4] = e; C[k * 4 + 1] = f; C[k * 4 + 2] = h; idx[i] = k++; break }
+      if (P[q * 3] === x && P[q * 3 + 1] === y && P[q * 3 + 2] === z && D[q * 4] === a && D[q * 4 + 1] === b && D[q * 4 + 2] === d && C[q * 4] === e && C[q * 4 + 1] === f && C[q * 4 + 2] === h) { idx[i] = q; break } }
+  }
+  g.setAttribute('position', new Attr(P.slice(0, k * 3), 3)); g.setAttribute('normal', new Attr(D.slice(0, k * 4), 4, true)); g.setAttribute('color', new Attr(C.slice(0, k * 4), 4, true)); g.setIndex(new Attr(idx, 1)); return g;
 }
 function blob(b, x, y, z, r, col, seed = 1, sy = .9) {
   const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = r * (1 + .13 * sin(X * 5.1 + seed * 3) + .1 * sin(Y * 6.3 + seed) + .1 * sin(Z * 5.7 + seed * 2)); p.setXYZ(i, X * k, Y * k * sy, Z * k) } g.computeVertexNormals(); return b.add(g, col, x, y, z);

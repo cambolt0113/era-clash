@@ -5,7 +5,7 @@ const { town, T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat,
 /* the flat map's ground colours, a little richer for daylight */
 const THEME = {}; { const c = new kit.T.Color(), h = {}; for (const e in kit.D.THEME) { const t = { ...kit.D.THEME[e], ...(e === 'bc' ? { g: ['#c0b873', '#b5ad68'], spk: ['#d6cf92', '#8f9150'] } : {}) }, up = (q, sat, lit) => { c.set(q); c.getHSL(h); c.setHSL(h.h, Math.min(1, h.s * sat), Math.min(.92, h.l * lit)); return '#' + c.getHexString() }; const k = { bc: [1.05, 1.02], med: [1.12, 1.04], nap: [1.15, 1.06], ww: [1.12, 1.08], mod: [1.12, 1.02] }[e]; THEME[e] = { ...t, g: t.g.map(q => up(q, ...k)), spk: t.spk.map(q => up(q, ...k)) } } }
 const { F, CARD, PAL, NAT, TEAM, TW, CR, CW, LY, RX0, RX1, TX, TY, shade, on } = D;
-const PI = Math.PI, sin = Math.sin, cos = Math.cos, rnd = Math.random, hyp = Math.hypot, GOLD = '#d9b44a';
+const PI = Math.PI, sin = Math.sin, cos = Math.cos, rnd = Math.random, hyp = (a, b) => Math.sqrt(a * a + b * b), GOLD = '#d9b44a';
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -14,7 +14,7 @@ const cvs = document.createElement('canvas');
 const gl = new T.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
 gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.autoClear = true;
 MAT.flag.map.anisotropy = 4;
-const scene = new T.Scene(), dyn = new Stage(scene), still = new T.Group(); let fixed = new Stage(still); scene.add(still); gl.shadowMap.autoUpdate = false;
+const scene = new T.Scene(), dyn = new Stage(scene); let still = new T.Group(), fixed = new Stage(still); scene.add(still); gl.shadowMap.autoUpdate = false;
 const hemi = () => new T.HemisphereLight('#e4f0ff', '#8f7d5c', 1.55), sunL = () => new T.DirectionalLight('#ffeccc', 2.75);
 const sun = sunL(); scene.add(hemi(), sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.intensity = .82;
 const cam = new T.PerspectiveCamera(18, 1, 5, 260);
@@ -53,13 +53,15 @@ let OX = 7, GW = TX + OX * 2; const OZ = 6, EDGE = .62; let GH = TY + OZ * 2; /*
 /* scenery never moves, so its shadows are drawn once into a picture that the ground reads. Only things that move cost a shadow every frame */
 const BAKE = () => open() ? 16 : 32, baked = { value: null }, slant = { value: new T.Vector2() }, SHADE = .82;
 const bakeMat = new T.ShaderMaterial({ uniforms: { k: slant }, side: T.DoubleSide, vertexShader: 'uniform vec2 k;void main(){vec4 p=instanceMatrix*vec4(position,1.);p.xz-=p.y*k;p.y=0.;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' });
-function bakeShadows() {
-  const B = BAKE(); if (baked.value && baked.rt.width !== GW * B) { baked.rt.dispose(); baked.value = null }
-  if (!baked.value) baked.rt = new T.WebGLRenderTarget(GW * B, GH * B, { samples: 4, depthBuffer: false }), baked.value = baked.rt.texture;
+const shrink = new T.ShaderMaterial({ uniforms: { t: { value: null } }, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D t;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(t,u).r);}' });
+function bakeShadows(fixed, still) {
+  const B = BAKE(), big = new T.WebGLRenderTarget(GW * B, GH * B, { samples: 4, depthBuffer: false }), old = baked.rt; baked.rt = new T.WebGLRenderTarget(GW * B, GH * B, { depthBuffer: false, format: 1028 });
   const d = sun.position, t = sun.target.position; slant.value.set((d.x - t.x) / d.y, (d.z - t.z) / d.y);
   const c = new T.OrthographicCamera(-GW / 2, GW / 2, GH / 2, -GH / 2, 1, 100), s = new T.Scene(); c.position.set(GW / 2 - OX, 50, GH / 2 - OZ); c.up.set(0, 0, -1); c.lookAt(GW / 2 - OX, 0, GH / 2 - OZ); c.updateMatrixWorld(true);
   const off = [...fixed.b].filter(([k]) => k === 'psc_tuft' || k[0] === 's').map(([, q]) => q.mesh); for (const m of off) m.visible = false;
-  s.overrideMaterial = bakeMat; s.add(still); gl.setRenderTarget(baked.rt); gl.setClearColor('#000000', 0); gl.clear(); gl.render(s, c); gl.setRenderTarget(null); scene.add(still); for (const m of off) m.visible = true;
+  const home = still.parent; s.overrideMaterial = bakeMat; s.add(still); gl.setRenderTarget(big); gl.setClearColor('#000000', 0); gl.clear(); gl.render(s, c); s.remove(still); if (home) home.add(still); for (const m of off) m.visible = true;
+  /* the working copy takes 16 times the memory of the finished picture, so it goes at once */
+  shrink.uniforms.t.value = big.texture; const q = new T.Mesh(new T.PlaneGeometry(2, 2), shrink); q.frustumCulled = false; s.overrideMaterial = null; s.add(q); gl.setRenderTarget(baked.rt); gl.render(s, c); gl.setRenderTarget(null); q.geometry.dispose(); big.dispose(); old?.dispose(); baked.value = baked.rt.texture;
 }
 const groundMat = () => { const m = new T.MeshLambertMaterial(); m.onBeforeCompile = s => { s.uniforms.uB = baked; s.fragmentShader = 'uniform sampler2D uB;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\nreflectedLight.directDiffuse*=1.-${SHADE}*texture2D(uB,vMapUv).r;`) }; m.customProgramCacheKey = () => 'ecg'; return m };
 /* moving water. x: where the middle of the river is, mid: how deep it looks, e: 1 at the shore, pre: a line of code before them */
@@ -80,9 +82,9 @@ diffuseColor.rgb=mix(deep+net*vec3(.5,.75,.85),vec3(.86,.95,.97),foam*.8);`);
 }; return water;
 }
 const water = waterMat('16.', '1.-smoothstep(.15,1.15,abs(wP.x-16.+.12*sin(wP.z*1.3)))', 'abs(wP.x-16.)');
-let land = [], mapKey = '';
+let land = [], mapKey = '', bakeV = null;
 function paintGround(eras) {
-  const s = 56, c = document.createElement('canvas'); c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
+  const s = Math.max(cvs.width, cvs.height) < 1500 ? 44 : 56, c = document.createElement('canvas'); /* a small screen cannot show more */ c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
   for (let sd = 0; sd < 2; sd++) {
     const t = THEME[eras[sd]], R = rng(11 + sd * 101), x0 = sd ? 16 : -OX, w = 16 + OX, hx = TW[sd][2].x, more = w / 23; g.save(); g.beginPath(); g.rect(x0, -OZ, w, GH); g.clip(); const g0 = shade(t.g[0], -.03), g1 = t.g[1];
     g.fillStyle = shade(g1, -.1); g.fillRect(x0, -OZ, w, GH);
@@ -141,7 +143,7 @@ const M = {
   e_ww: () => { const b = new Build(); for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) b.box(-.25 + i * .5 + j * .22, .09 + j * .16, 0, .48, .18, .28, j ? '#b9a777' : '#a99768', { r: .08 }); return b.done(.3) },
   e_mod: () => { const b = new Build(); b.plate([[-.18, 0], [.18, 0], [.08, .18], [.06, .42], [-.06, .42], [-.08, .18]], .94, '#c6c4bb', 0, 0, 0); b.box(0, .3, .085, .5, .07, .01, '#d8a93a', { r: .003 }); b.box(0, .3, -.085, .5, .07, .01, '#d8a93a', { r: .003 }); return b.done(.35) }
 };
-const prop = (st, k, x, z, ry = 0, s = 1, tint = [1, 1, 1], y = 0) => st.put('sc_' + k, model('sc_' + k, M[k]), st === fixed ? 'p' : 's', at(null, x, y, z, ry, 0, 0, s), ...tint);
+const prop = (st, k, x, z, ry = 0, s = 1, tint = [1, 1, 1], y = 0) => st.put('sc_' + k, model('sc_' + k, M[k]), st !== dyn && st !== aSt ? 'p' : 's', at(null, x, y, z, ry, 0, 0, s), ...tint);
 const SCEN = {
   bc: { far: ['cypress', 'olive', 'cypress', 'olive', 'column'], near: ['rock', 'tuft', 'tuft', 'column'], tuft: '#a9a550' }, med: { far: ['oak', 'pine', 'oak', 'pine'], near: ['rock', 'flower', 'bush', 'flower'], tuft: '#6fae4e' },
   nap: { far: ['round', 'oak', 'hay', 'round', 'hedge'], near: ['flower', 'hay', 'bush', 'flower'], tuft: '#8fb85c' }, ww: { far: ['dead', 'pine', 'dead', 'crates', 'pine'], near: ['crater', 'wire', 'hedgehog', 'rock'], tuft: '#7b8450' }, mod: { far: ['palm', 'shrub', 'palm', 'drums', 'crates'], near: ['shrub', 'rock', 'shrub', 'drums'], tuft: '#b3a566' }
@@ -156,7 +158,7 @@ function bridge(st, era, s, cy) {
   }); st.put(key, g, 's', at(null, x0, 0, cy));
 }
 /* a wide bridge on the Conquest map, built 5 long and stretched to the width of the river */
-function bridge2(b, era) {
+function bridge2(fixed, b, era) {
   const sty = THEME[era].bridge, key = 'brw' + sty, L = 5, n = 16, B = [0, 0, L / 2], W2 = D.BW + .05, g = model(key, () => {
     const b = new Build(), y = x => deckH(B, x), xs = i => -L / 2 + i / n * L;
     if (sty === 'wood') { for (let i = 0; i < n; i++) { const x = xs(i + .5); b.box(x, y(x) - .05, 0, L / n * .9, .08, W2 * 2, i % 2 ? '#a57e50' : '#956f43', { r: .015 }) } for (const z of [-1, 1]) { for (let i = 0; i < 7; i++) { const x = -L / 2 + .15 + i * (L - .3) / 6; b.cyl(x, y(x) + .16, z * W2, .06, .07, .6, '#6f5030', { seg: 7 }) } for (let i = 0; i < n; i++) b.tube([xs(i), y(xs(i)) + .38, z * W2], [xs(i + 1), y(xs(i + 1)) + .38, z * W2], .045, '#7f5c38'); for (const x of [-.9, .9]) b.cyl(x, .05, z * W2 * .9, .1, .12, .5, '#5a4129', { seg: 7 }) } }
@@ -175,8 +177,20 @@ function iceMat() {
   for (let i = 0; i < 26; i++) { let x = R() * 128, y = R() * 1024; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (R() - .5) * 50; y += (R() - .5) * 60; g.lineTo(x, y) } g.stroke() }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return new T.MeshStandardMaterial({ map: t, roughness: .3, metalness: .05 });
 }
+/* take the old land away */
+function clearLand() {
+  for (const o of land) { scene.remove(o); o.geometry.dispose(); if (o.material !== water && o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } land = []; for (const q of fixed.b.values()) { still.remove(q.mesh); q.mesh.dispose() } scene.remove(still); still = new T.Group(); scene.add(still); fixed = new Stage(still); fixed.begin(); mills = [];
+}
+/* The big land of Conquest takes a while to paint. When you reach a new age it is made a few milliseconds a frame, and the old one stays until the new one is ready. ms: time it may take now */
+let job = null;
+function growLand(key, era, ms) {
+  if (!job || job.key !== key) { dropJob(); job = { key, era, land: [], still: new T.Group() }; job.fixed = new Stage(job.still); job.fixed.begin(); job.it = buildOpen(era, job) }
+  const t = performance.now(); let end; do end = job.it.next().done; while (!end && performance.now() - t < ms); if (!end) return false;
+  const q = job; job = null; clearLand(); scene.remove(still); still = q.still; fixed = q.fixed; land = q.land; scene.add(still, ...land); culled = null; return true;
+}
+function dropJob() { if (!job) return; for (const o of job.land) { o.geometry.dispose(); if (o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } for (const q of job.fixed.b.values()) q.mesh.dispose(); job = null }
 function buildMap(eras) {
-  for (const o of land) { scene.remove(o); o.geometry.dispose(); if (o.material !== water && o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } land = []; for (const q of fixed.b.values()) { still.remove(q.mesh); q.mesh.dispose() } fixed = new Stage(still); fixed.begin(); mills = []; if (open()) { buildOpen(eras[0]); fixed.end(); bakeShadows(); for (const q of fixed.b.values()) q.all = [q.mesh.instanceMatrix.array.slice(0, q.n * 16), q.mesh.instanceColor.array.slice(0, q.n * 3)]; culled = null; return } OX = 7; GW = TX + 14; GH = TY + 12;
+  dropJob(); clearLand(); OX = 7; GW = TX + 14; GH = TY + 12;
   /* drawn after everything that stands on it, so hidden ground costs nothing */
   const add = (geo, mat, rec = true, order = 1) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; m.renderOrder = order; scene.add(m); land.push(m); return m }, tex = paintGround(eras);
   /* two banks of ground with a river cut between them; the bank edge wanders */
@@ -202,7 +216,7 @@ function buildMap(eras) {
     for (let i = 0; i < 46 * more; i++) { const x = X(E0 - 5 + R() * (18.5 - E0)), z = i % 2 ? -1.4 - R() * 3.8 : TY + 1.5 + R() * 3.6; out(x, z, i) } for (let i = 0; i < 34; i++) out(X(E0 - 1.5 - R() * 4.5), -3 + R() * 24, i);
     if (e === 'nap') for (const [x, z] of [[X(8.5), -2], [X(E0 - 2.6), 3.2]]) { prop(fixed, 'mill', x, z, vert ? PI : -PI / 2, 1.05); mills.push([x, z]) }
   }
-  fixed.end(); bakeShadows();
+  fixed.end(); bakeShadows(fixed, still);
 }
 
 /* ================= the open map of Conquest ================= */
@@ -215,24 +229,28 @@ const M2 = {
   crag: () => { const b = new Build(); for (const [x, z, r, s, c] of [[0, 0, .72, 1.2, '#a09888'], [.55, .3, .45, 1, '#8f8778'], [-.5, .35, .42, .9, '#aba392'], [.2, -.52, .46, 1.05, '#978f80'], [-.45, -.4, .36, .8, '#8a8273']]) blob(b, x, r * .3, z, r, c, (x * 7 + z * 13 + 20) | 0, s); return b.done(.8) },
   reeds: () => { const b = new Build(); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .05 + i * .025, h = .45 + (i % 3) * .14; b.cyl(cos(a) * r, h / 2, sin(a) * r, .008, .014, h, '#7f9150', { seg: 4 }); if (i % 2) b.cyl(cos(a) * r, h + .04, sin(a) * r, .026, .026, .13, '#6d4a2c', { seg: 5 }) } return b.done(.2) }
 };
-const prop2 = (k, x, z, ry, s, tint = [1, 1, 1], sy = s) => fixed.put('s2_' + k, model('s2_' + k, M2[k]), 'p', at(null, x, 0, z, ry, 0, 0, s, sy, s), ...tint);
-function paintOpen(era) {
+const prop2 = (st, k, x, z, ry, s, tint = [1, 1, 1], sy = s) => st.put('s2_' + k, model('s2_' + k, M2[k]), 'p', at(null, x, 0, z, ry, 0, 0, s, sy, s), ...tint);
+function* paintOpen(era) {
   const small = Math.max(cvs.width, cvs.height) < 1500, s = small ? 18 : 24, c = document.createElement('canvas'); c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
   const t = THEME[era], R = rng(23), WX = D.WX, WY = D.WY, g0 = shade(t.g[0], -.03), dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() };
+  /* many dots of one colour: poured in one go, a handful at a time */
+  let dn = 0; const pour = c => { if (dn) { g.fillStyle = c; g.fill() } dn = 0 }, drop = (x, y, r, c) => { if (!dn) g.beginPath(); g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); if (++dn > 23) pour(c) };
   g.fillStyle = shade(t.g[1], -.1); g.fillRect(-OX, -OZ, GW, GH); g.fillStyle = g0; g.fillRect(0, 0, WX, WY); g.fillStyle = shade(g0, .045); for (let x = 0; x < WX; x += 2) for (let y = 0; y < WY; y += 2) if ((x + y) / 2 % 2) g.fillRect(x, y, 2, 2);
-  for (let i = 0; i < 2600; i++) { const r = .5 + R() * 2.4; g.fillStyle = [t.g[1], t.spk[0], t.spk[1]][i % 3]; g.globalAlpha = .1 + R() * .09; g.beginPath(); g.ellipse(-OX + R() * GW, -OZ + R() * GH, r, r * (.5 + R() * .4), R() * 3, 0, 7); g.fill() }
-  for (let i = 0; i < 16000; i++) { g.fillStyle = t.spk[i % 2]; g.globalAlpha = .16 + R() * .2; g.fillRect(-OX + R() * GW, -OZ + R() * GH, .05 + R() * .06, .06 + R() * .1) } g.globalAlpha = 1;
+  /* the soft patches in the grass are painted at half the size: a quarter of the work, and nobody can tell */
+  { const c2 = document.createElement('canvas'); c2.width = c.width / 2; c2.height = c.height / 2; const n = c2.getContext('2d'); n.scale(s / 2, s / 2); n.translate(OX, OZ);
+    for (let i = 0; i < 2600; i++) { const r = .5 + R() * 2.4; n.fillStyle = [t.g[1], t.spk[0], t.spk[1]][i % 3]; n.globalAlpha = .1 + R() * .09; n.beginPath(); n.ellipse(-OX + R() * GW, -OZ + R() * GH, r, r * (.5 + R() * .4), R() * 3, 0, 7); n.fill(); if (i % 200 === 199) yield } g.drawImage(c2, -OX, -OZ, GW, GH) } yield;
+  for (let i = 0; i < 16000; i++) { if (i % 1500 === 1499) yield; g.fillStyle = t.spk[i % 2]; g.globalAlpha = .16 + R() * .2; g.fillRect(-OX + R() * GW, -OZ + R() * GH, .05 + R() * .06, .06 + R() * .1) } g.globalAlpha = 1; yield;
   /* meadow under the woods and hills, wet sand round the lakes */
-  for (const q of D.TERR) for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; dot(q.x + cos(a) * q.r * .8, q.y + sin(a) * q.r * .8, q.r * (.36 + R() * .12), q.kind === 'lake' ? shade(t.bank, .1) : shade(t.g[1], q.kind === 'wood' ? -.16 : -.08)) }
-  if (D.RIV) for (const [k, c] of [[.95, shade(t.g[1], -.1)], [.5, shade(t.bank, .1)], [.2, shade(t.bank, -.12)]]) for (let y = -7; y < WY + 7; y += .3) for (const s of [-1, 1]) dot(D.rvx(y) + s * (D.rvw(y) - .5 + k * .6), y, .55 + k * .55 + R() * .2, c); /* wet sand along the river */
+  for (const q of D.TERR) { const c = q.kind === 'lake' ? shade(t.bank, .1) : shade(t.g[1], q.kind === 'wood' ? -.16 : -.08); for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; drop(q.x + cos(a) * q.r * .8, q.y + sin(a) * q.r * .8, q.r * (.36 + R() * .12), c) } pour(c) } yield;
+  if (D.RIV) for (const [k, c] of [[.95, shade(t.g[1], -.1)], [.5, shade(t.bank, .1)], [.2, shade(t.bank, -.12)]]) { for (const s of [-1, 1]) for (let y = -7; y < WY + 7; y += .3) drop(D.rvx(y) + s * (D.rvw(y) - .5 + k * .6), y, .55 + k * .55 + R() * .2, c); pour(c); yield } /* wet sand along the river */
   /* roads wander a little on their way */
-  const mod = era === 'mod', way = (grow, col, wob) => { const q = rng(5); D.WAYS.forEach(w => { const l = D.wayPts(w); for (let i = 1; i < l.length; i++) for (let u = 0; u < 1; u += .13) dot(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * u + (q() - .5) * wob, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * u + (q() - .5) * wob, .56 + grow + (q() - .5) * wob, col) }) };
-  if (mod) { way(.24, shade(t.g[1], -.14), .1); way(.14, '#8d8b84', 0); way(.06, t.path, 0); g.strokeStyle = '#e8d36a'; g.lineWidth = .08; g.setLineDash([.5, .45]); for (const w of D.WAYS) { g.beginPath(); for (const q of D.wayPts(w)) g.lineTo(...q); g.stroke() } g.setLineDash([]) } else { way(.18, shade(t.edge, -.12), .16); way(.08, t.edge, .13); way(-.03, t.path, .1) }
+  const mod = era === 'mod', roads = D.WAYS.map(D.wayPts), way = function* (grow, col, wob) { const q = rng(5); for (const l of roads) { g.strokeStyle = col; g.lineWidth = 1.12 + grow * 2 - wob * .5; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (const p of l) g.lineTo(p[0], p[1]); g.stroke(); for (let i = 1; i < l.length; i++) for (let u = 0; u < 1; u += wob ? .3 : 2) drop(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * u + (q() - .5) * wob, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * u + (q() - .5) * wob, .56 + grow + (q() - .5) * wob, col); pour(col); yield } };
+  if (mod) { yield* way(.24, shade(t.g[1], -.14), .1); yield* way(.14, '#8d8b84', 0); yield* way(.06, t.path, 0); g.strokeStyle = '#e8d36a'; g.lineWidth = .08; g.lineCap = 'butt'; g.setLineDash([.5, .45]); for (const l of roads) { g.beginPath(); for (const q of l) g.lineTo(...q); g.stroke() } g.setLineDash([]) } else { yield* way(.18, shade(t.edge, -.12), .16); yield* way(.08, t.edge, .13); yield* way(-.03, t.path, .1) }
   const col = { bc: '#d3c298', med: '#a2967f', nap: '#c8b58b', ww: '#7b6d54', mod: '#979690' }[era];
-  D.SITES.forEach(([x, y, q], b) => { const r = D.KIND[q].R; for (let i = 0; i < 60; i++) { const a = i / 60 * PI * 2; dot(x + cos(a) * (r + .85), y + sin(a) * (r + .85), .55 + R() * .25, shade(t.edge, -.06)) } dot(x, y, r + 1.25, shade(t.path, -.04)); for (let i = 0; i < 240; i++) { const a = R() * 7, d = Math.sqrt(R()) * (r + 1.1); g.globalAlpha = .25; g.fillStyle = shade(t.path, i % 2 ? .13 : -.13); g.beginPath(); g.ellipse(x + cos(a) * d, y + sin(a) * d, .1 + R() * .3, .06 + R() * .1, R() * 3, 0, 7); g.fill() } g.globalAlpha = 1;
+  for (const [b, [x, y, q]] of D.SITES.entries()) { yield; const r = D.KIND[q].R, rim = shade(t.edge, -.06); for (let i = 0; i < 60; i++) { const a = i / 60 * PI * 2; drop(x + cos(a) * (r + .85), y + sin(a) * (r + .85), .55 + R() * .25, rim) } pour(rim); dot(x, y, r + 1.25, shade(t.path, -.04)); for (let i = 0; i < 240; i++) { const a = R() * 7, d = Math.sqrt(R()) * (r + 1.1); g.globalAlpha = .25; g.fillStyle = shade(t.path, i % 2 ? .13 : -.13); g.beginPath(); g.ellipse(x + cos(a) * d, y + sin(a) * d, .1 + R() * .3, .06 + R() * .1, R() * 3, 0, 7); g.fill() } g.globalAlpha = 1;
     for (let i = 0; i < D.KIND[q].slots[2]; i++) { const [px, py] = D.plotAt(b, i); g.fillStyle = shade(col, -.24); g.beginPath(); g.roundRect(px - 1.22, py - 1.22, 2.44, 2.44, .3); g.fill(); g.fillStyle = col; g.beginPath(); g.roundRect(px - 1.12, py - 1.12, 2.24, 2.24, .24); g.fill(); g.strokeStyle = shade(col, -.14); g.lineWidth = .04; for (let u = -.74; u < 1; u += .37) { g.beginPath(); g.moveTo(px - 1.12, py + u); g.lineTo(px + 1.12, py + u); g.moveTo(px + u, py - 1.12); g.lineTo(px + u, py + 1.12); g.stroke() } }
-    const rr = q === 'home' || q === 'cap' ? 2.5 : 1.95; dot(x, y, rr + .12, shade(col, -.24)); dot(x, y, rr, col); g.strokeStyle = shade(col, -.15); g.lineWidth = .04; for (let u = rr - .4; u > .8; u -= .4) { g.beginPath(); g.arc(x, y, u, 0, 7); g.stroke(); for (let i = 0, n = Math.round(u * 8); i < n; i++) { const a = (i + (u * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(x + cos(a) * u, y + sin(a) * u); g.lineTo(x + cos(a) * (u + .4), y + sin(a) * (u + .4)); g.stroke() } } });
-  const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; x.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy()); return x;
+    const rr = q === 'home' || q === 'cap' ? 2.5 : 1.95; dot(x, y, rr + .12, shade(col, -.24)); dot(x, y, rr, col); g.strokeStyle = shade(col, -.15); g.lineWidth = .04; for (let u = rr - .4; u > .8; u -= .4) { g.beginPath(); g.arc(x, y, u, 0, 7); g.stroke(); for (let i = 0, n = Math.round(u * 8); i < n; i++) { const a = (i + (u * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(x + cos(a) * u, y + sin(a) * u); g.lineTo(x + cos(a) * (u + .4), y + sin(a) * (u + .4)); g.stroke() } } }
+  yield; const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; x.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy()); return x;
 }
 /* only the scenery on screen is sent to the graphics chip: sorted out again whenever the view has moved a little */
 let culled = null;
@@ -240,19 +258,25 @@ function cull() {
   const k = [D.PAN, D.PANY, D.ZM]; if (culled && culled[2] === k[2] && Math.abs(culled[0] - k[0]) < 1.5 && Math.abs(culled[1] - k[1]) < 1.5) return; culled = k; const x0 = k[0] - 7, x1 = k[0] + TX * k[2] + 8, y0 = k[1] - 7, y1 = k[1] + TY * k[2] + 7;
   for (const q of fixed.b.values()) { if (!q.all) continue; const [M, C] = q.all, m = q.mesh.instanceMatrix.array, c = q.mesh.instanceColor.array; let n = 0; for (let i = 0; i < M.length / 16; i++) { const x = M[i * 16 + 12], z = M[i * 16 + 14]; if (x < x0 || x > x1 || z < y0 || z > y1) continue; m.set(M.subarray(i * 16, i * 16 + 16), n * 16); c.set(C.subarray(i * 3, i * 3 + 3), n * 3); n++ } q.n = n } fixed.end();
 }
-function buildOpen(era) {
-  const WX = D.WX, WY = D.WY, S = SCEN[era], t = THEME[era], R = rng(91), mat = groundMat(); OX = 7; GW = WX + 14; GH = WY + 12; mat.map = paintOpen(era);
-  const add = (geo, m, order = 1) => { const q = new T.Mesh(geo, m); q.receiveShadow = true; q.renderOrder = order; scene.add(q); land.push(q); return q }, flatP = (w, h, x, y, z) => { const p = new T.PlaneGeometry(w, h); p.rotateX(-PI / 2); p.translate(x, y, z); return p };
+function* buildOpen(era, { fixed, land, still }) {
+  const WX = D.WX, WY = D.WY, S = SCEN[era], t = THEME[era], R = rng(91), mat = groundMat(); OX = 7; GW = WX + 14; GH = WY + 12; mat.map = yield* paintOpen(era); gl.initTexture(mat.map); yield;
+  const add = (geo, m, order = 1) => { const q = new T.Mesh(geo, m); q.receiveShadow = true; q.renderOrder = order; land.push(q); return q }, flatP = (w, h, x, y, z) => { const p = new T.PlaneGeometry(w, h); p.rotateX(-PI / 2); p.translate(x, y, z); return p };
   add(flatP(GW, GH, WX / 2, 0, WY / 2), mat); add(flatP(240, 220, WX / 2, -.05, WY / 2), new T.MeshLambertMaterial({ color: shade(t.g[1], -.12) }), 2);
-  for (const q of lakes()) { const g = new T.CircleGeometry(1, 56), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), w = q.r * (.98 + .05 * sin(a * 3 + q.x) + .03 * sin(a * 7)); p.setXY(i, cos(a) * w, sin(a) * w) } g.rotateX(-PI / 2); g.translate(q.x, .02, q.y); add(g, lakeMat, 2); for (let i = 0; i < 11; i++) { const a = i * .9 + q.x, d = q.r * 1.06; if (i % 3) prop2('reeds', q.x + cos(a) * d, q.y + sin(a) * d, a, .8 + R() * .5); else prop(fixed, 'rock', q.x + cos(a) * d, q.y + sin(a) * d, a, 1 + R() * .5) } }
+  for (const q of lakes()) { const g = new T.CircleGeometry(1, 56), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), w = q.r * (.98 + .05 * sin(a * 3 + q.x) + .03 * sin(a * 7)); p.setXY(i, cos(a) * w, sin(a) * w) } g.rotateX(-PI / 2); g.translate(q.x, .02, q.y); add(g, lakeMat, 2); for (let i = 0; i < 11; i++) { const a = i * .9 + q.x, d = q.r * 1.06; if (i % 3) prop2(fixed, 'reeds', q.x + cos(a) * d, q.y + sin(a) * d, a, .8 + R() * .5); else prop(fixed, 'rock', q.x + cos(a) * d, q.y + sin(a) * d, a, 1 + R() * .5) } }
   if (D.RIV) { const P = [], U = [], I = []; let n = 0; for (let y = -7; y <= WY + 7; y += .5, n++) { const x = D.rvx(y), w = D.rvw(y) + .1 + .07 * sin(y * 1.9); P.push(x - w, .02, y, x + w, .02, y); U.push(0, y, 1, y); if (n) I.push(n * 2 - 2, n * 2, n * 2 - 1, n * 2 - 1, n * 2, n * 2 + 1) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); add(g, rivMat, 2);
-    for (const b of D.RIV.br) bridge2(b, era); for (let y = 1; y < WY; y += 1.15) for (const s of [-1, 1]) { if (R() < .45 || D.RIV.br.some(b => Math.abs(b[1] - y) < D.BW + .7)) continue; const x = D.rvx(y) + s * (D.rvw(y) + .15); if (R() < .7) prop2('reeds', x, y, y, .8 + R() * .5); else prop(fixed, 'rock', x, y, y, .8 + R() * .6) } }
-  const hc = new T.Color(shade(t.g[0], .02)), tall = S.far.filter(k => !['hedge', 'column', 'crates', 'drums', 'hay'].includes(k)); D.TERR.forEach((q, n) => { if (q.kind === 'hill') { prop2('hill', q.x, q.y, n, q.r * .82, [hc.r, hc.g, hc.b], q.r * .95); for (const [a, d, h] of [[.6, .1, .54], [2.6, .4, .44], [4.6, .45, .46]]) prop(fixed, tall[n % tall.length], q.x + cos(a + n) * d * q.r, q.y + sin(a + n) * d * q.r, a, .75, [1, 1, 1], h * q.r) ; prop(fixed, 'rock', q.x + q.r * .8, q.y + q.r * .4, n, 1.4) } else if (q.kind === 'rock') prop2('crag', q.x, q.y, n * 1.3, q.r * .95, [1, 1, 1], q.r * 1.15); else if (q.kind === 'wood') for (let i = 0; i < 6; i++) { const a = i * 1.26 + n, d = i ? q.r * .68 : 0; prop(fixed, tall[(i + n) % tall.length], q.x + cos(a) * d, q.y + sin(a) * d, a * 3, .95 + R() * .3) } });
+    for (const b of D.RIV.br) bridge2(fixed, b, era); for (let y = 1; y < WY; y += 1.15) for (const s of [-1, 1]) { if (R() < .45 || D.RIV.br.some(b => Math.abs(b[1] - y) < D.BW + .7)) continue; const x = D.rvx(y) + s * (D.rvw(y) + .15); if (R() < .7) prop2(fixed, 'reeds', x, y, y, .8 + R() * .5); else prop(fixed, 'rock', x, y, y, .8 + R() * .6) } }
+  yield; const hc = new T.Color(shade(t.g[0], .02)), tall = S.far.filter(k => !['hedge', 'column', 'crates', 'drums', 'hay'].includes(k)); D.TERR.forEach((q, n) => { if (q.kind === 'hill') { prop2(fixed, 'hill', q.x, q.y, n, q.r * .82, [hc.r, hc.g, hc.b], q.r * .95); for (const [a, d, h] of [[.6, .1, .54], [2.6, .4, .44], [4.6, .45, .46]]) prop(fixed, tall[n % tall.length], q.x + cos(a + n) * d * q.r, q.y + sin(a + n) * d * q.r, a, .75, [1, 1, 1], h * q.r) ; prop(fixed, 'rock', q.x + q.r * .8, q.y + q.r * .4, n, 1.4) } else if (q.kind === 'rock') prop2(fixed, 'crag', q.x, q.y, n * 1.3, q.r * .95, [1, 1, 1], q.r * 1.15); else if (q.kind === 'wood') for (let i = 0; i < 6; i++) { const a = i * 1.26 + n, d = i ? q.r * .68 : 0; prop(fixed, tall[(i + n) % tall.length], q.x + cos(a) * d, q.y + sin(a) * d, a * 3, .95 + R() * .3) } });
   for (let i = 0; i < WX; i++) for (const z of [-.42, WY + .42]) prop(fixed, 'e_' + era, .5 + i, z, 0, 1); for (let i = 0; i < WY; i++) for (const x of [-.42, WX + .42]) prop(fixed, 'e_' + era, x, .5 + i, PI / 2, 1);
-  const lane = D.WAYS.flatMap(D.wayPts), road = (x, y) => lane.some(p => hyp(p[0] - x, p[1] - y) < 1.5), free = (x, y, k = 0) => !road(x, y) && !D.wet(x, y, .5 + k) && D.SITES.every(([a, b, q]) => hyp(a - x, b - y) > D.KIND[q].R + 1.7 + k) && D.TERR.every(q => hyp(q.x - x, q.y - y) > q.r + .3 + k), taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
-  for (let i = 0; i < 760; i++) { const x = .8 + R() * (WX - 1.6), y = .8 + R() * (WY - 1.6), k = S.near[i % S.near.length]; if (free(x, y, .3) && clear(x, y, 2.1)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
-  const tc = new T.Color(S.tuft); for (let i = 0; i < 3400; i++) { const x = R() * WX, y = R() * WY, v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .8 + R() * .7, [tc.r * v, tc.g * v, tc.b * v]) }
-  for (let i = 0; i < 370; i++) { const side = i % 4, x = side < 2 ? -5 + R() * (WX + 10) : side === 2 ? -1.5 - R() * 4 : WX + 1.5 + R() * 4, z = side === 0 ? -1.5 - R() * 3.6 : side === 1 ? WY + 1.5 + R() * 3.6 : R() * WY, k = S.far[i % S.far.length]; if (clear(x, z, k === 'hedge' ? 1.7 : 1.2)) prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, .85 + R() * .5) }
+  yield; const near = spots(2.2), lane = spots(1.5); for (const w of D.WAYS) for (const p of D.wayPts(w)) lane.add(p[0], p[1]); const road = (x, y) => lane.hit(x, y, 1.5), free = (x, y, k = 0) => !road(x, y) && !D.wet(x, y, .5 + k) && D.SITES.every(([a, b, q]) => hyp(a - x, b - y) > D.KIND[q].R + 1.7 + k) && D.TERR.every(q => hyp(q.x - x, q.y - y) > q.r + .3 + k), clear = (x, y, r) => !near.hit(x, y, r) && near.add(x, y);
+  for (let i = 0; i < 760; i++) { if (i % 80 === 79) yield; const x = .8 + R() * (WX - 1.6), y = .8 + R() * (WY - 1.6), k = S.near[i % S.near.length]; if (free(x, y, .3) && clear(x, y, 2.1)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
+  const tc = new T.Color(S.tuft); for (let i = 0; i < 3400; i++) { if (i % 250 === 249) yield; const x = R() * WX, y = R() * WY, v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .8 + R() * .7, [tc.r * v, tc.g * v, tc.b * v]) }
+  yield; for (let i = 0; i < 370; i++) { const side = i % 4, x = side < 2 ? -5 + R() * (WX + 10) : side === 2 ? -1.5 - R() * 4 : WX + 1.5 + R() * 4, z = side === 0 ? -1.5 - R() * 3.6 : side === 1 ? WY + 1.5 + R() * 3.6 : R() * WY, k = S.far[i % S.far.length]; if (clear(x, z, k === 'hedge' ? 1.7 : 1.2)) prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, .85 + R() * .5) }
+  yield; fixed.end(); for (const q of fixed.b.values()) q.all = [q.mesh.instanceMatrix.array.slice(0, q.n * 16), q.mesh.instanceColor.array.slice(0, q.n * 3)]; yield; bakeShadows(fixed, still);
+}
+/* points on a grid, so asking what is close by does not go through all of them. c: at least the longest distance asked for */
+function spots(c) {
+  const g = new Map(), k = (i, j) => (i + 50) * 4096 + j + 50;
+  return { add(x, y) { const q = k(Math.floor(x / c), Math.floor(y / c)), l = g.get(q); if (l) l.push(x, y); else g.set(q, [x, y]); return true }, hit(x, y, r) { const a = Math.floor(x / c), b = Math.floor(y / c), rr = r * r; for (let i = a - 1; i < a + 2; i++) for (let j = b - 1; j < b + 2; j++) { const l = g.get(k(i, j)); if (l) for (let n = 0; n < l.length; n += 2) { const u = l[n] - x, v = l[n + 1] - y; if (u * u + v * v < rr) return true } } return false } };
 }
 
 /* ================= particles ================= */
@@ -535,7 +559,10 @@ function rubble(st, r) {
   st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y));
 }
 function draw(S, sc, hover, dt) {
-  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = eras + '|' + vert + (open() ? 'cq' + D.mapSeed : '') + D.GRD; aimCam(); if (key !== mapKey) { mapKey = key; buildMap(eras) } if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
+  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV : eras + '|' + vert + D.GRD; aimCam();
+  if (key === mapKey) dropJob(); else if (open()) { const same = mapKey.split('|')[1] === key.split('|')[1]; if (!same) { dropJob(); clearLand() } if (growLand(key, eras[0], same ? 4 : 1e9)) { mapKey = key; bakeV = vert } } else { mapKey = key; buildMap(eras) }
+  if (open() && bakeV !== vert && key === mapKey) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16 } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
+  if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
   if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; for (const q of dyn.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } dyn.b.clear(); fresh = true; light = K < 22 } setLite(light);
   { const k = m.p.map(p => p.f + p.q).join(); if (m.cq && k !== warmKey) fresh = true; warmKey = k } /* a new age brings new cards */
   byId = new Map(); for (const e of m.ents) byId.set(e.id, e);
