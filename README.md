@@ -103,6 +103,7 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - The map: `mapUI` places the buttons (`SPOT`, percent), `mapShot` in `gfx3d-scene.js` draws the landscape. Move a place in `WAY` there and `SPOT` must follow: `mapShot(...).at` returns the new numbers. `mapArt` has the simple 2D version.
 - `stepBoss` sends the boss's champion down a road for free, again and again. `TWIST` holds the text of the twists.
 - `PACE` makes towers weaker in the first three eras and Ancient troops faster, so those matches do not stall. It only applies when both armies are from that era.
+- Stars (`starsOf`, texts in `goals`) always come from towers: 1 for a win, 2 for the HQ, 3 for the HQ in under 2 minutes. In battles where you hold out (`m.surv`) or destroy a war camp (`m.camp`), every outpost taken is one more star. Once the camp has fallen (`m.campT`) the win is safe and `CAMPX` seconds are left to take outposts.
 - Cards of later eras start at a higher level (`lvl`), so entering a new era is never hopeless.
 - `coach` and `TIPS` run the first battle's tips, once (`SV.tut`). The enemy waits until the basics are read.
 - For testing, `__ec.unlock()` in the browser console opens every era.
