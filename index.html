@@ -1772,11 +1772,11 @@ function landmark(e,f){
 const mightOf=e=>Math.sqrt(Math.max(0,e.hp)*((e.st.dmg||0)/(e.st.hit||1)+(e.st.star?e.st.star.dmg/2:0)+4)),might=l=>l.reduce((v,e)=>v+mightOf(e),0);
 const defOf=(s,b)=>{const q=S.m.cq.sites[b];return S.m.ents.reduce((v,e)=>v+(e.s!==s&&e.hp>0&&(e.k==='b'?e.base===b&&e.st.dmg?mightOf(e)*1.5*(q.own===NEU?1:1/Math.sqrt(q.k==='home'&&e.tower?plating(S.m):wear(S.m))):0:hyp(e.x-q.x,e.y-q.y)<9&&!hidden(e)?mightOf(e):0)),0)};
 const WORTH={home:1.6,cap:1.7,gold:1.5,food:1.2,camp:1.25};
-const struck=(s,b)=>S.m.ents.some(e=>e.s===s&&e.k==='b'&&e.base===b&&e.flash>0&&e.by>=0&&e.by<4);
+const struck=(s,b)=>S.m.ents.find(e=>e.s===s&&e.k==='b'&&e.base===b&&e.flash>0&&e.by>=0&&e.by<4);
 /* how dangerous a rival is: its troops, its bases and its age */
 const threatOf=o=>might(troopsOf(o))+basesOf(o).length*500+S.m.cq.age[o]*600;
 function cqLead(s,my,men,mine,th){
- const m=S.m,Q=m.cq,A=m.ai[s],H=Q.sites,late=m.t>CQLEN[Q.len].ripe,lz=s&&!m.watch?m.diff:'normal',two=lz!=='easy'&&Q.army[s]>=20,quiet=m.t<CQLEN[Q.len].quiet+(A.wait||0)&&!A.hurt,dist=(x,y,b)=>hyp(x-H[b].x,y-H[b].y);
+ const m=S.m,Q=m.cq,A=m.ai[s],H=Q.sites,late=m.t>CQLEN[Q.len].ripe,lz=s&&!m.watch?m.diff:'normal',two=lz!=='easy'&&Q.army[s]>=20,quiet=m.t<CQLEN[Q.len].quiet+(A.wait||0),foe=A.hurt||[],dist=(x,y,b)=>hyp(x-H[b].x,y-H[b].y);
  let G=[[],[]];for(const e of men)if(!e.mil)G[e.grp?1:0].push(e);
  if(!two||!G[0].length){for(const e of G[1])e.grp=0;G=[G[0].concat(G[1]),[]]}
  else{let v=might(G[1]);for(const e of G[0].slice())if(e.grp==null){e.grp=0;if(men.length>9&&v<mine*.34){e.grp=1;v+=mightOf(e)}}G=[G[0].filter(e=>!e.grp),G[1].concat(G[0].filter(e=>e.grp))]}
@@ -1793,7 +1793,7 @@ function cqLead(s,my,men,mine,th){
   if(R.g>=0){const d=defOf(s,R.g);if(H[R.g].own>=0&&my.length&&(p<d*.55||m.t-R.gt>25&&by(R.g,13)<d*.4)){const b=nearest(R.g);R.g=-1;R.r=m.t+10;go(b)}else go(R.g);continue}
   if(m.t<=R.r||L.length<3)continue;
   const full=Q.pop[s]>=Q.army[s]*.86,from=my.length?my:[4],l=H.map((q,b)=>{if(q.own===s||A.gr[1-g].g===b||A.gr[1-g].w===b)return null;const army=q.own>=0&&q.own<4,d=Math.min(...from.map(i=>dist(H[i].x,H[i].y,b))),need=q.own<0?60:defOf(s,b);
-   if(quiet&&(army||[0,1,2,3].some(o=>o!==s&&!m.p[o].out&&dist(H[o].x,H[o].y,b)<dist(H[s].x,H[s].y,b)-6)))return null;
+   if(quiet&&(army?!foe.includes(q.own):[0,1,2,3].some(o=>o!==s&&!m.p[o].out&&dist(H[o].x,H[o].y,b)<dist(H[s].x,H[s].y,b)-6)))return null;
    let v=g?1/Math.pow(d+6,1.6)/(need+700):WORTH[q.k]/(d+18)/(need+400)*(1+.12*townOf(q.own,b).length);if(army)v*=(g?1.5:q.own===big?4:1.2)*(late&&basesOf(q.own).length<3?3:1); /* late on, an army that is almost beaten gets finished off */if(q.own===0&&lz==='easy')v*=.5;return{b,v:v*(.85+Math.random()*.3),need}})
    .filter(q=>q&&(q.need<80||full&&(!g||p>q.need*.9)||(g||Q.pop[s]>Math.min(14,Q.army[s]*.4))&&p>q.need*(lz==='hard'?1.1:1.25))).sort((a,b)=>b.v-a.v);
   if(l.length){const b=l[0].b;if(l[0].need<80||!my.length){R.g=b;R.gt=m.t+dist(...mid(L),b)/1.1;go(b)}else{R.w=b;R.wt=m.t+30;go(nearest(b))}}
@@ -1803,8 +1803,8 @@ function cqMind(s,dt){
  const m=S.m,Q=m.cq,A=m.ai[s],P=m.p[s],lz=s&&!m.watch?m.diff:'normal',D=DIFF[lz]||DIFF.normal;A.o-=dt;A.t-=dt;if(A.t>0)return;A.t=D.think*(.7+Math.random()*.6);
  const my=basesOf(s).filter(b=>keepOf(b)),men=troopsOf(s).filter(e=>!(e.dep>0)),foes=m.ents.filter(e=>e.s!==s&&e.s!==NEU&&e.k==='t'&&e.dep<=0&&e.hp>0&&!hidden(e)),mine=might(men);
  cqPower(s,men,foes);let th=null;for(const b of my){const q=Q.sites[b],l=foes.filter(e=>hyp(e.x-q.x,e.y-q.y)<10);if(l.length){const v=might(l);if(!th||v>th.v)th={b,v,l}}}
- /* walking past is no reason for war: only a real attack on a base ends the peace early */
- if(th&&!A.hurt&&struck(s,th.b))A.hurt=1;
+ /* walking past is no reason for war: only a real attack on a base ends the peace early, and only with whoever did it */
+ if(th){const o=struck(s,th.b);if(o&&!(A.hurt=A.hurt||[]).includes(o.by))A.hurt.push(o.by)}
  if(A.o<=0){A.o=2.2;cqLead(s,my,men,mine,th)}
  if(!my.length)return;
  /* cards */
