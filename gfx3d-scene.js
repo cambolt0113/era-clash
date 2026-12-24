@@ -46,7 +46,7 @@ function proj(x, h, y) { v3.set(x, h, y).project(cam); return [(v3.x + 1) / 2 * 
 /* canvas fraction -> map point on the ground */
 const ray = new T.Vector3();
 function pick(u, v) { ray.set(u * 2 - 1, 1 - v * 2, .5).unproject(cam).sub(cam.position); const k = -cam.position.y / ray.y; return { x: cam.position.x + ray.x * k, y: cam.position.z + ray.z * k } }
-function resize(w, h, pr) { base = pr; PR = pr = Math.min(pr, TIERS[tier][0]); gl.setPixelRatio(pr); gl.setSize(w, h, false); W = w; H = h; frameCam() }
+function resize(w, h, pr) { base = pr; grown = false; PR = pr = Math.min(pr, TIERS[tier][0]); gl.setPixelRatio(pr); gl.setSize(w, h, false); W = w; H = h; frameCam() }
 
 /* ================= the map ================= */
 let OX = 7, GW = TX + OX * 2; const OZ = 6, EDGE = .62; let GH = TY + OZ * 2; /* the painted ground reaches past the arena on every side */
@@ -236,18 +236,24 @@ function* paintOpen(era) {
   /* many dots of one colour: poured in one go, a handful at a time */
   let dn = 0; const pour = c => { if (dn) { g.fillStyle = c; g.fill() } dn = 0 }, drop = (x, y, r, c) => { if (!dn) g.beginPath(); g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); if (++dn > 23) pour(c) };
   g.fillStyle = shade(t.g[1], -.1); g.fillRect(-OX, -OZ, GW, GH); g.fillStyle = g0; g.fillRect(0, 0, WX, WY); g.fillStyle = shade(g0, .045); for (let x = 0; x < WX; x += 2) for (let y = 0; y < WY; y += 2) if ((x + y) / 2 % 2) g.fillRect(x, y, 2, 2);
-  /* the soft patches in the grass are painted at half the size: a quarter of the work, and nobody can tell */
-  { const c2 = document.createElement('canvas'); c2.width = c.width / 2; c2.height = c.height / 2; const n = c2.getContext('2d'); n.scale(s / 2, s / 2); n.translate(OX, OZ);
-    for (let i = 0; i < 2600; i++) { const r = .5 + R() * 2.4; n.fillStyle = [t.g[1], t.spk[0], t.spk[1]][i % 3]; n.globalAlpha = .1 + R() * .09; n.beginPath(); n.ellipse(-OX + R() * GW, -OZ + R() * GH, r, r * (.5 + R() * .4), R() * 3, 0, 7); n.fill(); if (i % 200 === 199) yield } g.drawImage(c2, -OX, -OZ, GW, GH) } yield;
-  for (let i = 0; i < 16000; i++) { if (i % 1500 === 1499) yield; g.fillStyle = t.spk[i % 2]; g.globalAlpha = .16 + R() * .2; g.fillRect(-OX + R() * GW, -OZ + R() * GH, .05 + R() * .06, .06 + R() * .1) } g.globalAlpha = 1; yield;
+  /* soft patches and blades of grass: painted for a quarter of the land and laid down four times. No screen shows enough of the land to see it twice */
+  { const pw = Math.ceil(GW * s / 2), ph = Math.ceil(GH * s / 2), c2 = document.createElement('canvas'), TWX = pw / s, TH = ph / s; c2.width = pw; c2.height = ph; const n = c2.getContext('2d'); n.scale(s, s);
+    for (let i = 0; i < 650; i++) { const r = .5 + R() * 2.4, q = r * (.5 + R() * .4), x = R() * TWX, y = R() * TH, a = R() * 3; n.fillStyle = [t.g[1], t.spk[0], t.spk[1]][i % 3]; n.globalAlpha = .1 + R() * .09; const us = x < r ? [0, TWX] : x > TWX - r ? [0, -TWX] : [0], vs = y < r ? [0, TH] : y > TH - r ? [0, -TH] : [0]; for (const u of us) for (const v of vs) { n.beginPath(); n.ellipse(x + u, y + v, r, q, a, 0, 7); n.fill() } if (i % 100 === 99) yield }
+    for (let i = 0; i < 4000; i++) { if (i % 1000 === 999) yield; n.fillStyle = t.spk[i % 2]; n.globalAlpha = .16 + R() * .2; n.fillRect(R() * TWX, R() * TH, .05 + R() * .06, .06 + R() * .1) }
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const u of [0, pw]) for (const v of [0, ph]) g.drawImage(c2, u, v); g.restore() } yield;
   /* meadow under the woods and hills, wet sand round the lakes */
   for (const q of D.TERR) { const c = q.kind === 'lake' ? shade(t.bank, .1) : shade(t.g[1], q.kind === 'wood' ? -.16 : -.08); for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; drop(q.x + cos(a) * q.r * .8, q.y + sin(a) * q.r * .8, q.r * (.36 + R() * .12), c) } pour(c) } yield;
-  if (D.RIV) for (const [k, c] of [[.95, shade(t.g[1], -.1)], [.5, shade(t.bank, .1)], [.2, shade(t.bank, -.12)]]) { for (const s of [-1, 1]) for (let y = -7; y < WY + 7; y += .3) drop(D.rvx(y) + s * (D.rvw(y) - .5 + k * .6), y, .55 + k * .55 + R() * .2, c); pour(c); yield } /* wet sand along the river */
+  if (D.RIV) for (const [k, c] of [[.95, shade(t.g[1], -.1)], [.5, shade(t.bank, .1)], [.2, shade(t.bank, -.12)]]) { g.fillStyle = c; g.beginPath(); for (const e of [-1, 1]) for (let y = -7; y < WY + 7; y += .3) { const q = e * y * -1 + (e > 0 ? WY : 0); g.lineTo(D.rvx(q) + e * (D.rvw(q) + .05 + k * 1.15 + R() * .2), q) } g.fill() } yield; /* wet sand along the river */
   /* roads wander a little on their way */
-  const mod = era === 'mod', roads = D.WAYS.map(D.wayPts), way = function* (grow, col, wob) { const q = rng(5); for (const l of roads) { g.strokeStyle = col; g.lineWidth = 1.12 + grow * 2 - wob * .5; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (const p of l) g.lineTo(p[0], p[1]); g.stroke(); for (let i = 1; i < l.length; i++) for (let u = 0; u < 1; u += wob ? .3 : 2) drop(l[i - 1][0] + (l[i][0] - l[i - 1][0]) * u + (q() - .5) * wob, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * u + (q() - .5) * wob, .56 + grow + (q() - .5) * wob, col); pour(col); yield } };
+  const mod = era === 'mod', roads = D.WAYS.map(D.wayPts), way = function* (grow, col, wob) {
+      /* one shape a road: up along its left edge, back along its right */
+      const q = rng(5), w = .56 + grow; g.fillStyle = col; for (const l of roads) { const p = []; for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], dx = b[0] - a[0], dy = b[1] - a[1], L = hyp(dx, dy) || 1; for (let u = 0; u < (i === l.length - 1 ? 1.01 : .99); u += .25) p.push([a[0] + dx * u, a[1] + dy * u, -dy / L, dx / L]) }
+        g.beginPath(); for (const m of [1, -1]) { for (const [x, y, nx, ny] of p) { const r = m * (w + (q() - .5) * wob); g.lineTo(x + nx * r, y + ny * r) } p.reverse() } g.fill(); for (const e of [l[0], l[l.length - 1]]) dot(e[0], e[1], w, col) } yield };
   if (mod) { yield* way(.24, shade(t.g[1], -.14), .1); yield* way(.14, '#8d8b84', 0); yield* way(.06, t.path, 0); g.strokeStyle = '#e8d36a'; g.lineWidth = .08; g.lineCap = 'butt'; g.setLineDash([.5, .45]); for (const l of roads) { g.beginPath(); for (const q of l) g.lineTo(...q); g.stroke() } g.setLineDash([]) } else { yield* way(.18, shade(t.edge, -.12), .16); yield* way(.08, t.edge, .13); yield* way(-.03, t.path, .1) }
   const col = { bc: '#d3c298', med: '#a2967f', nap: '#c8b58b', ww: '#7b6d54', mod: '#979690' }[era];
-  for (const [b, [x, y, q]] of D.SITES.entries()) { yield; const r = D.KIND[q].R, rim = shade(t.edge, -.06); for (let i = 0; i < 60; i++) { const a = i / 60 * PI * 2; drop(x + cos(a) * (r + .85), y + sin(a) * (r + .85), .55 + R() * .25, rim) } pour(rim); dot(x, y, r + 1.25, shade(t.path, -.04)); for (let i = 0; i < 240; i++) { const a = R() * 7, d = Math.sqrt(R()) * (r + 1.1); g.globalAlpha = .25; g.fillStyle = shade(t.path, i % 2 ? .13 : -.13); g.beginPath(); g.ellipse(x + cos(a) * d, y + sin(a) * d, .1 + R() * .3, .06 + R() * .1, R() * 3, 0, 7); g.fill() } g.globalAlpha = 1;
+  /* trodden earth in a yard, painted once for each size */
+  const gr = {}, grit = r => { if (gr[r]) return gr[r]; const c = document.createElement('canvas'), w = r + 1.5; c.width = c.height = Math.ceil(w * 2 * s); const g = c.getContext('2d'); g.scale(s, s); g.globalAlpha = .25; const A = shade(t.path, .13), B = shade(t.path, -.13); for (let i = 0; i < 240; i++) { const a = R() * 7, d = Math.sqrt(R()) * (r + 1.1); g.fillStyle = i % 2 ? A : B; g.beginPath(); g.ellipse(w + cos(a) * d, w + sin(a) * d, .1 + R() * .3, .06 + R() * .1, R() * 3, 0, 7); g.fill() } return gr[r] = c };
+  for (const [b, [x, y, q]] of D.SITES.entries()) { yield; const r = D.KIND[q].R, rim = shade(t.edge, -.06); for (let i = 0; i < 60; i++) { const a = i / 60 * PI * 2; drop(x + cos(a) * (r + .85), y + sin(a) * (r + .85), .55 + R() * .25, rim) } pour(rim); dot(x, y, r + 1.25, shade(t.path, -.04)); { const p = grit(r), w = p.width / s; g.drawImage(p, x - w / 2, y - w / 2, w, w) }
     for (let i = 0; i < D.KIND[q].slots[2]; i++) { const [px, py] = D.plotAt(b, i); g.fillStyle = shade(col, -.24); g.beginPath(); g.roundRect(px - 1.22, py - 1.22, 2.44, 2.44, .3); g.fill(); g.fillStyle = col; g.beginPath(); g.roundRect(px - 1.12, py - 1.12, 2.24, 2.24, .24); g.fill(); g.strokeStyle = shade(col, -.14); g.lineWidth = .04; for (let u = -.74; u < 1; u += .37) { g.beginPath(); g.moveTo(px - 1.12, py + u); g.lineTo(px + 1.12, py + u); g.moveTo(px + u, py - 1.12); g.lineTo(px + u, py + 1.12); g.stroke() } }
     const rr = q === 'home' || q === 'cap' ? 2.5 : 1.95; dot(x, y, rr + .12, shade(col, -.24)); dot(x, y, rr, col); g.strokeStyle = shade(col, -.15); g.lineWidth = .04; for (let u = rr - .4; u > .8; u -= .4) { g.beginPath(); g.arc(x, y, u, 0, 7); g.stroke(); for (let i = 0, n = Math.round(u * 8); i < n; i++) { const a = (i + (u * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(x + cos(a) * u, y + sin(a) * u); g.lineTo(x + cos(a) * (u + .4), y + sin(a) * (u + .4)); g.stroke() } } }
   yield; const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; x.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy()); return x;
@@ -534,13 +540,22 @@ function works(st, e, h) { ring(st, e.x, .06, e.y, e.r + .35, .09, '#ffd166', .9
 /* ================= one frame ================= */
 let last = new Map(), lastM = null;
 /* The first time a model or effect is shown the graphics chip has to load it, which would stutter mid battle. So everything both decks can bring is loaded in the first frame, far below the map */
-let warmKey = '', fresh = false, light = false, nogo = { c: null, t: 0, l: [] }, shTick = 0;
-function warm(m) {
-  const Y = -400, put = (k, g, mat) => dyn.put(k, g, mat, at(null, 0, Y, 0), 1, 1, 1, 1);
-  for (const s of m.cq ? [0, 1, 2, 3].filter(s => !m.p[s].out) : [0, 1]) for (const id of m.p[s].q) { const f = m.p[s].f, c = CARD(f, id); if (c.t === 'spell') continue; const e = { x: -300, y: -300, r: c.r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c: c.id, id: 1, hp: 1, mhp: 1, dep: 0, k: c.t === 'bldg' ? 'b' : 't' }; if (id.includes(':')) e.c = id; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) }
-  if (m.rift) { for (const s of [0, 1]) for (const [f, c] of D.riftLooks(m)) { const e = { x: -300, y: -300, r: CARD(f, c).r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c, id: 1, hp: 1, mhp: 1, dep: 0, k: 't' }; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) } gateAt(dyn, -300, -300, 1, '#b07bff', 0) }
+let fresh = false, light = false, nogo = { c: null, t: 0, l: [] }, shTick = 0;
+/* every kind of effect once */
+function fx0(put) {
   for (const k in SHOT) put('sh' + k, shotGeo(k), 's'); for (const k of [2, 4, 6, 8, 10, 12, 20]) put('rg' + k, ringG(k), 'ring');
   put('fxp', puffG(), 'puff'); put('fxb', ball(), 'glow'); put('fxb', ball(), 'bub'); put('fxd', bit(), 'p'); put('fxc', disc(), 'disc'); put('fxq', sq(), 'disc'); put('fxs', softG(), 'soft'); put('slash', crescent(), 'ring'); put('imp', starG(), 'ring'); put('tail', tail(), 'glow');
+}
+let warmQ = [], warmed = new Set(), warmN = 0;
+/* one card's troops, standing and falling */
+function warmOne([s, f, id]) { const c = CARD(f, id); if (c.t === 'spell') return; const e = { x: -300, y: -300, r: c.r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c: c.id, id: 1, hp: 1, mhp: 1, dep: 0, k: c.t === 'bldg' ? 'b' : 't' }; if (id.includes(':')) e.c = id; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) }
+const warmDeck = (s, f, ids) => { for (const id of ids) { const k = s + f + '/' + id; if (!warmed.has(k)) { warmed.add(k); warmQ.push([s, f, id]) } } };
+/* Conquest: while somebody works on the next age, the troops of that age are loaded one card at a time */
+function warmNext(m) { for (let s = 0; s < m.p.length; s++) { if (m.p[s].out) continue; const r = m.cq && m.cq.res[s]; if (r) warmDeck(s, r.f, Object.keys(F[r.f].cards)); warmDeck(s, m.p[s].f, m.p[s].q) } }
+function warm(m) {
+  const Y = -400, put = (k, g, mat) => dyn.put(k, g, mat, at(null, 0, Y, 0), 1, 1, 1, 1);
+  warmQ = []; warmed = new Set(); warmNext(m); fx0(put);
+  if (m.rift) { for (const s of [0, 1]) for (const [f, c] of D.riftLooks(m)) { const e = { x: -300, y: -300, r: CARD(f, c).r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c, id: 1, hp: 1, mhp: 1, dep: 0, k: 't' }; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) } gateAt(dyn, -300, -300, 1, '#b07bff', 0) }
 }
 /* Keeping it smooth: each step is lighter than the one before. [picture sharpness, redraw shadows every n frames, 0 = no shadows] */
 const TIERS = [[2, 1], [1.6, 1], [1.35, 1], [1.35, 2], [1.1, 2], [1, 2], [1, 0]], QK = 'ec-quality';
@@ -564,7 +579,6 @@ function draw(S, sc, hover, dt) {
   if (open() && bakeV !== vert && key === mapKey) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16 } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
   if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
   if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; for (const q of dyn.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } dyn.b.clear(); fresh = true; light = K < 22 } setLite(light);
-  { const k = m.p.map(p => p.f + p.q).join(); if (m.cq && k !== warmKey) fresh = true; warmKey = k } /* a new age brings new cards */
   byId = new Map(); for (const e of m.ents) byId.set(e.id, e);
   /* anything that vanished with no health left falls over, burns or collapses */
   for (const [id, e] of last) if (!byId.has(id) && e.hp <= 0) {
@@ -574,7 +588,7 @@ function draw(S, sc, hover, dt) {
   }
   last = byId;
   dyn.begin(); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));
-  if (fresh) warm(m); if (sc && open()) { if (sc.t !== 'spell' && !sc.para) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, D.REACH, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell') { /* where the picked card may not go: worked out four times a second, not every frame */
+  if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if (m.cq && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { if (sc.t !== 'spell' && !sc.para) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, D.REACH, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell') { /* where the picked card may not go: worked out four times a second, not every frame */
     if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
     for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
   }
@@ -596,6 +610,7 @@ function draw(S, sc, hover, dt) {
       const rd = n > 1 ? .3 + .12 * n : 0; for (let k = 0; k < n; k++) { const a = k / n * PI * 2 + .4; unit(dyn, { x: bx + cos(a) * rd, y: by + sin(a) * rd, r: sc.r || (sc.t === 'bldg' ? .9 : .35), walk: 0, atkT: 0, hd: 0, aim: 0, s: 0, f: sc.f || f, c: sc.id, id: -1 - k, hp: 1, mhp: 1, dep: 0, flash: 0, k: sc.t === 'bldg' ? 'b' : 't' }, 1, { ghost: 1, ok }) }
     }
   }
+  if (grown) { grown = false; gl.setSize(W, H, false) } drawnAt = performance.now();
   drawFx(dyn); dyn.end(); fresh = false; setLite(false);
   aimCam(); if (shake > .004 && !calm && dt) { cam.position.x += j(shake); cam.position.z += j(shake); cam.position.y += j(shake) } cam.updateMatrixWorld(true);
   gl.setViewport(0, 0, W, H); gl.setScissorTest(false); scene.background = null; gl.setClearColor(shade(THEME[eras[eras.length - 1]].g[1], -.12), 1); const every = TIERS[tier][1]; if (every && ++shTick % every === 0) gl.shadowMap.needsUpdate = true; gl.render(scene, cam); aimCam();
@@ -603,10 +618,12 @@ function draw(S, sc, hover, dt) {
 
 /* ================= card pictures and army portraits ================= */
 const aScene = new T.Scene(), aSt = new Stage(aScene), aSun = sunL(), aCam = new T.PerspectiveCamera(20, 1, .5, 60), cache = new Map(); aSun.castShadow = true; aSun.shadow.mapSize.set(1024, 1024); aSun.shadow.normalBias = .02; aScene.add(hemi(), aSun, aSun.target);
+/* the picture is taken in a corner of the game's own canvas. In the menu that canvas is made to fit, which speeds up copying the picture; a match gives it back its own size */
+let grown = false, drawnAt = -1e9;
 function shoot(w, h, bg, eye, look, fov, span) {
   aCam.fov = fov; aCam.aspect = w / h; aCam.position.set(...eye); aCam.lookAt(...look); aCam.updateProjectionMatrix(); aSun.target.position.set(...look); aSun.position.set(look[0] - 4, 9, look[2] + 6); const c = aSun.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 30; c.updateProjectionMatrix();
-  aSt.end(); const pw = W, ph = H, pr = PR, grow = W * PR < w || H * PR < h; gl.setPixelRatio(1); if (grow) gl.setSize(w, h, false); gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h); gl.setScissorTest(true); gl.setClearColor(bg || '#000000', bg ? 1 : 0); gl.shadowMap.needsUpdate = true; gl.render(aScene, aCam); gl.setScissorTest(false);
-  const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cvs, 0, cvs.height - h, w, h, 0, 0, w, h); gl.setPixelRatio(pr); if (grow) gl.setSize(pw, ph, false); return o;
+  aSt.end(); const menu = performance.now() - drawnAt > 900; if (cvs.width < w || cvs.height < h || menu && cvs.width * cvs.height > w * h * 2) { grown = true; gl.setSize(menu ? w / PR : Math.max(w / PR, W), menu ? h / PR : Math.max(h / PR, H), false) } gl.setViewport(0, 0, w / PR, h / PR); gl.setScissor(0, 0, w / PR, h / PR); gl.setScissorTest(true); gl.setClearColor(bg || '#000000', bg ? 1 : 0); gl.shadowMap.needsUpdate = true; gl.render(aScene, aCam); gl.setScissorTest(false);
+  const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cvs, 0, cvs.height - h, w, h, 0, 0, w, h); return o;
 }
 const ground = (key, fn) => aSt.put(key, model(key, fn), 's', at(null, 0, 0, 0));
 const standGeo = (era, s) => { const b = new Build(); b.cyl(0, -.07, 0, 1, 1.04, .14, THEME[era].g[0], { seg: 40 }); b.cyl(0, -.17, 0, 1.04, .96, .08, TEAM[s], { seg: 40 }); return b.done(0) };
@@ -660,7 +677,17 @@ function spellShot(v, era, s) {
   else icon = true; o = shoot(300, 236, null, [1.9, 3.1, 6.9], [0, .52, 0], 20, 2.2); o.icon = icon; cache.set(k, o); return o;
 }
 
+/* While you are in the menu the graphics chip gets its programs for the battle, so the first frame does not have to wait for them */
+let readied = false;
+function ahead() {
+  if (readied || lastM) return; readied = true; dyn.begin(); fx0((k, g, mat) => dyn.put(k, g, mat, at(null, 0, -400, 0))); for (const k of ['s', 'p', 'g1', 'g2']) dyn.put('ready', ball(), k, at(null, 0, -400, 0)); dyn.end();
+  const gm = groundMat(); gm.map = MAT.flag.map; gm.side = T.DoubleSide; const l = [gm, water, lakeMat, rivMat].map(m => { const q = new T.Mesh(new T.PlaneGeometry(1, 1), m); q.receiveShadow = true; scene.add(q); return q }); gl.compile(scene, cam); for (const q of l) scene.remove(q);
+}
+
 const api = {
+  /* is this picture made already? Without a card: an army's portrait */
+  has: (c, f, s) => !c ? cache.has('por' + f) : cache.has(c.t === 'tower' ? 'tw' + f + c.era + s : c.t === 'spell' ? 'sp' + c.L.sp + F[f].era + s : f + c.id + s),
+  shot: (c, f) => c.t === 'tower' ? towerShot(f, c.era, 0) : c.t === 'spell' ? spellShot(c.L.sp, F[f].era, 0) : cardShot(f, c, 0), ahead,
   canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, towerShot, mapShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
 };
 return api;

@@ -9,9 +9,11 @@ const GOLD = '#d9b44a', RED = '#b3262b', STEEL = '#cfd4da', WOOD = '#7f5a34', DA
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, rnd = Math.random, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 
 /* ================= model builder ================= */
-const _c = new T.Color(), _v = new T.Vector3(), _up = new T.Vector3(0, 1, 0), _q = new T.Quaternion(), _m = new T.Matrix4(), _e = new T.Euler(), _s = new T.Vector3();
+const _c = new T.Color(), _v = new T.Vector3(), _up = new T.Vector3(0, 1, 0), _w = new T.Vector3(), _q = new T.Quaternion(), _m = new T.Matrix4(), _e = new T.Euler(), _s = new T.Vector3();
 /* On a phone a soldier is about 40 pixels tall, so there the battle uses lighter models. Card pictures and big screens keep the full ones */
 let lite = false; const fewer = (n, k, m) => lite ? Math.max(m, Math.round(n * k)) : n;
+/* Every model is put together from a few basic shapes. Each is worked out once, at size 1, and then only stretched, turned and moved */
+const PRIM = new Map(), prim = (k, make) => { let q = PRIM.get(k); if (!q) { let g = make(); if (g.index) g = g.toNonIndexed(); q = { P: g.attributes.position.array, N: g.attributes.normal.array }; PRIM.set(k, q) } return q }, r4 = v => Math.round(v * 1e4) / 1e4;
 class Build {
   constructor() { this.p = []; this.n = []; this.c = [] }
   add(g, col, x = 0, y = 0, z = 0, o = {}) {
@@ -23,18 +25,26 @@ class Build {
     for (let i = 0; i < P.length; i += 3) this.c.push(_c.r, _c.g, _c.b);
     g.dispose(); return this;
   }
+  use(q, col, x, y, z, o, sx, sy, sz) {
+    sx *= o.sx || 1; sy *= o.sy || 1; sz *= o.sz || 1; if (o.dir) _q.setFromUnitVectors(_up, o.dir); else _q.setFromEuler(_e.set(o.rx || 0, o.ry || 0, o.rz || 0, 'ZYX'));
+    const e = _m.compose(_v.set(x, y, z), _q, _s.set(sx, sy, sz)).elements, P = q.P, N = q.N, p = this.p, n = this.n, c = this.c, a = 1 / (sx * sx), b = 1 / (sy * sy), d = 1 / (sz * sz); _c.set(col); const R = _c.r, G = _c.g, B = _c.b;
+    for (let i = 0; i < P.length; i += 3) {
+      const u = P[i], v = P[i + 1], w = P[i + 2], j = N[i] * a, k = N[i + 1] * b, l = N[i + 2] * d, A = e[0] * j + e[4] * k + e[8] * l, D = e[1] * j + e[5] * k + e[9] * l, E = e[2] * j + e[6] * k + e[10] * l, f = 1 / (Math.sqrt(A * A + D * D + E * E) || 1);
+      p.push(e[0] * u + e[4] * v + e[8] * w + e[12], e[1] * u + e[5] * v + e[9] * w + e[13], e[2] * u + e[6] * v + e[10] * w + e[14]); n.push(A * f, D * f, E * f); c.push(R, G, B);
+    } return this;
+  }
+  can(rt, rb, h, seg, col, x, y, z, o) { const m = Math.max(rt, rb), t = r4(rt / m), b = r4(rb / m); return this.use(prim('c' + seg + '|' + t + '|' + b, () => new T.CylinderGeometry(t, b, 1, seg)), col, x, y, z, o, m, h, m) }
   /* rounded box centred on x,y,z: length (x), height (y), width (z) */
-  box(x, y, z, l, h, w, col, o = {}) { const r = Math.min(o.r ?? .04, l / 2.05, h / 2.05, w / 2.05); return this.add(r < .021 || r * 2 < .05 || lite && r < .075 ? new T.BoxGeometry(l, h, w) : new T.RoundedBoxGeometry(l, h, w, r > .09 && !lite ? 2 : 1, r), col, x, y, z, o) }
-  cyl(x, y, z, rt, rb, h, col, o = {}) { return this.add(new T.CylinderGeometry(rt, rb, h, fewer(o.seg || (Math.max(rt, rb) < .1 ? 7 : 13), .65, Math.min(o.seg || 5, 5))), col, x, y, z, o) }
-  sph(x, y, z, r, col, o = {}) { return this.add(new T.SphereGeometry(r, fewer(o.seg || (r < .07 ? 6 : r < .3 ? 11 : 16), .72, 5), fewer(o.vs || (r < .07 ? 4 : r < .3 ? 8 : 11), .64, 3), 0, PI * 2, 0, o.half ? PI * (o.half === true ? .5 : o.half) : PI), col, x, y, z, o) }
-  tor(x, y, z, R, r, arc, col, o = {}) { return this.add(new T.TorusGeometry(R, r, r < .03 ? lite ? 3 : 4 : fewer(6, .7, 4), fewer(o.seg || 14, .7, 7), arc), col, x, y, z, o) }
+  box(x, y, z, l, h, w, col, o = {}) { const r = Math.min(o.r ?? .04, l / 2.05, h / 2.05, w / 2.05); if (r < .021 || r * 2 < .05 || lite && r < .075) return this.use(prim('b', () => new T.BoxGeometry(1, 1, 1)), col, x, y, z, o, l, h, w); const n = r > .09 && !lite ? 2 : 1; return this.use(prim(['r', l, h, w, n, r].join(), () => new T.RoundedBoxGeometry(l, h, w, n, r)), col, x, y, z, o, 1, 1, 1) }
+  cyl(x, y, z, rt, rb, h, col, o = {}) { return this.can(rt, rb, h, fewer(o.seg || (Math.max(rt, rb) < .1 ? 7 : 13), .65, Math.min(o.seg || 5, 5)), col, x, y, z, o) }
+  sph(x, y, z, r, col, o = {}) { const a = fewer(o.seg || (r < .07 ? 6 : r < .3 ? 11 : 16), .72, 5), b = fewer(o.vs || (r < .07 ? 4 : r < .3 ? 8 : 11), .64, 3), h = o.half ? o.half === true ? .5 : o.half : 1; return this.use(prim('s' + a + '|' + b + '|' + h, () => new T.SphereGeometry(1, a, b, 0, PI * 2, 0, PI * h)), col, x, y, z, o, r, r, r) }
+  tor(x, y, z, R, r, arc, col, o = {}) { const a = r < .03 ? lite ? 3 : 4 : fewer(6, .7, 4), b = fewer(o.seg || 14, .7, 7), k = r4(r / R); return this.use(prim(['t', k, a, b, arc].join(), () => new T.TorusGeometry(1, k, a, b, arc)), col, x, y, z, o, R, R, R) }
   /* revolve [[radius,height],...] round the vertical axis */
   lathe(x, y, z, pts, col, o = {}) { return this.add(new T.LatheGeometry(pts.map(p => new T.Vector2(Math.max(p[0], .0005), p[1])), fewer(o.seg || 18, .65, 8)), col, x, y, z, o) }
   /* round bar between two points */
   tube(a, b, r, col, r2) {
-    const d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), g = new T.CylinderGeometry(r2 ?? r, r, L, r < .03 ? lite ? 3 : 5 : lite ? 5 : 8);
-    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(_up, d.normalize()));
-    return this.add(g, col, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], L = Math.sqrt(x * x + y * y + z * z) || 1e-6, t = r2 ?? r;
+    return this.can(t, r, L, r < .03 ? lite ? 3 : 5 : lite ? 5 : 8, col, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, { dir: _w.set(x / L, y / L, z / L) });
   }
   shape(pts, t, bev) { const s = new T.Shape(pts.map(p => new T.Vector2(p[0], p[1]))), b = bev ?? Math.min(.02, t * .25), g = new T.ExtrudeGeometry(s, { depth: Math.max(.002, t - 2 * b), bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 1, curveSegments: 6 }); g.translate(0, 0, -(t - 2 * b) / 2); return g }
   /* side outline in x,y given a width in z */
@@ -60,7 +70,7 @@ function weld(g, p, n, c) {
   for (let i = 0; i < N; i++) {
     const x = Math.fround(p[i * 3]), y = Math.fround(p[i * 3 + 1]), z = Math.fround(p[i * 3 + 2]), a = dir(n[i * 3]), b = dir(n[i * 3 + 1]), d = dir(n[i * 3 + 2]), e = top(c[i * 3]), f = top(c[i * 3 + 1]), h = top(c[i * 3 + 2]);
     let s = Math.imul(bits(x) ^ Math.imul(bits(y), 31) ^ Math.imul(bits(z), 1009) ^ Math.imul(a * 65536 + b * 256 + d, 7919) ^ Math.imul(e + Math.imul(f, 257) + Math.imul(h, 66049), 104729), -1640531535); s = (s ^ s >>> 15) & size - 1;
-    for (; ; s = s + 1 & size - 1) { const q = slots[s] - 1; if (q < 0) { slots[s] = k + 1; P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; D[k * 4] = a; D[k * 4 + 1] = b; D[k * 4 + 2] = d; C[k * 4] = e; C[k * 4 + 1] = f; C[k * 4 + 2] = h; idx[i] = k++; break }
+    for (; ; s = s + 1 & size - 1) { const q = slots[s] - 1; if (q < 0) { slots[s] = k + 1; P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; D[k * 4] = a; D[k * 4 + 1] = b; D[k * 4 + 2] = d; C[k * 4] = e; C[k * 4 + 1] = f; C[k * 4 + 2] = h; C[k * 4 + 3] = 65535; /* not see-through */ idx[i] = k++; break }
       if (P[q * 3] === x && P[q * 3 + 1] === y && P[q * 3 + 2] === z && D[q * 4] === a && D[q * 4 + 1] === b && D[q * 4 + 2] === d && C[q * 4] === e && C[q * 4 + 1] === f && C[q * 4 + 2] === h) { idx[i] = q; break } }
   }
   g.setAttribute('position', new Attr(P.slice(0, k * 3), 3)); g.setAttribute('normal', new Attr(D.slice(0, k * 4), 4, true)); g.setAttribute('color', new Attr(C.slice(0, k * 4), 4, true)); g.setIndex(new Attr(idx, 1)); return g;

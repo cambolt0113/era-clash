@@ -2956,7 +2956,17 @@ function spellIcon(v){
  else if(v==='shield'){Pg([-.35,-.45,.35,-.45,.35,0,0,.45,-.35,0],'#c8963e');Pg([-.22,-.33,.22,-.33,.22,-.02,0,.3,-.22,-.02],'#9e2a20')}
  else{G.strokeStyle='#ffb347';G.lineWidth=.08;for(let i=0;i<3;i++){G.beginPath();G.arc(0,0,.18+i*.15,-1,1);G.stroke()}Pg([-.35,-.15,-.05,-.15,-.05,-.3,.3,0,-.05,.3,-.05,.15,-.35,.15],'#ffd166')}
 }
-function cardArt(cv2,f,c,s){
+/* Pictures take a moment to make. The ones made before are shown at once; the others wait here and are made one after another between two frames, what is on screen first */
+const ARTQ=new Map(),AHEAD=[];let aheadN=0,aheadK='';
+function later(cv2,ready,w,h,fn){if(!GFX||ready){ARTQ.delete(cv2);fn();return}cv2.width=w;cv2.height=h;ARTQ.set(cv2,fn)}
+const cardArt=(cv2,f,c,s)=>later(cv2,GFX&&GFX.has(c,c.t==='tower'?f:c.f||f,s||0),300,236,()=>cardArtNow(cv2,f,c,s)),portraitArt=(cv2,f)=>later(cv2,GFX&&GFX.has(null,f),1280,440,()=>portraitArtNow(cv2,f));
+function pump(){
+ if(ARTQ.size){const t=performance.now();do{let q=null,b=null;for(const c of ARTQ.keys()){if(!c.isConnected){ARTQ.delete(c);continue}b=b||c;const r=c.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight){q=c;break}}q=q||b;if(!q)return;const fn=ARTQ.get(q);ARTQ.delete(q);if(GFX)fn()}while(ARTQ.size&&performance.now()-t<7);return}
+ /* nothing to show: get ready what comes next. In the menu the deck you would take into battle, in Conquest the cards of the age you are moving to */
+ if(!GFX||++aheadN%(S.scr==='setup'?4:15))return;const m=S.m,R=S.scr==='play'&&m&&m.cq&&m.cq.res[0],f=S.scr==='setup'?S.conq?SV.cq.me:S.me:R&&R.f;if(!f||!F[f])return;
+ if(aheadK!==f){aheadK=f;AHEAD.length=0;for(const k of deckOf(f,false))AHEAD.push([f,k])}if(AHEAD.length){const [f,k]=AHEAD.shift(),c=CARD(f,k);if(c&&!GFX.has(c,c.f||f,0))GFX.shot(c,c.f||f)}else if(S.scr==='setup')GFX.ahead();
+}
+function cardArtNow(cv2,f,c,s){
  if(c.t!=='tower')f=c.f||f;
  if(GFX){const o=c.t==='spell'?GFX.spellShot(c.L.sp,F[f].era,s||0):GFX.cardShot(f,c,s||0),g=cv2.getContext('2d');cv2.width=o.width;cv2.height=o.height;g.drawImage(o,0,0);
   if(o.icon){const q=G;G=g;G.setTransform(118,0,0,118,o.width/2,o.height*.44);G.shadowColor='rgba(0,0,0,.45)';G.shadowBlur=14;G.shadowOffsetY=8;OL=.03;spellIcon(c.L.sp);OL=0;G=q}
@@ -2990,7 +3000,7 @@ function drawEntArt(e,L,f,tc){
  else if(L.v)vehicle(e,L,P,tc,true);
  else human(e,L,P,tc,true);
 }
-function portraitArt(cv2,f){
+function portraitArtNow(cv2,f){
  if(GFX){const o=GFX.portrait(f);cv2.width=o.width;cv2.height=o.height;cv2.getContext('2d').drawImage(o,0,0);return}
  const W2=cv2.width=640,H2=cv2.height=220;const g2=cv2.getContext('2d');const o=G;G=g2;const T=THEME[F[f].era];
  G.fillStyle=T.g[0];G.fillRect(0,0,W2,H2);G.fillStyle=T.g[1];for(let x=0;x<W2;x+=40)for(let y=0;y<H2;y+=40)if((x+y)/40%2)G.fillRect(x,y,40,40);
@@ -3382,7 +3392,7 @@ $('road').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 let last=performance.now(),acc=0,owed=0;
 /* The rules run 60 times a second. A new picture is drawn only when there is something new to show, and a frame that is a hair early or late counts as on time, so movement stays even on 60, 90 and 120 Hz screens */
 function loop(now){
- requestAnimationFrame(loop);
+ requestAnimationFrame(loop);pump();
  const run=S.scr==='play'&&!S.paused&&S.m,real=(now-last)/1000;let dt=Math.min(.1,Math.max(0,real)),k=0;last=now;tnow=now/1000;{const n=Math.round(dt*60);if(n>0&&Math.abs(dt*60-n)<.15)dt=n/60}
  if(run){acc+=dt;while(acc>=1/60-1e-6&&S.scr==='play'){step(1/60);acc-=1/60;k++}}else acc=0;
  if(needShow){needShow=false;show()}
@@ -3400,7 +3410,7 @@ function boot(d){
  window.claude?.hot?.snapshot?.(()=>({S}));
  requestAnimationFrame(loop);
 }
-window.__ec={cqDeck,front,threatOf,rvx,rvw,wet,bank,deck,shore,walkD,get RIV(){return RIV},get mapRiv(){return mapRiv},wayPts,cardArt,info,CARD,mk,RF,warp,warpTo,bldK,supX,cmd,cqAsk,CQLEN,LAND,WORKS,SQUAD,RIDER,SITES,WAYS,setMap,layMap,KIND,TERR,plotAt,slotsOf,basesOf,keepOf,openTown,toPx:(x,y)=>{if(GFX){const p=GFX.project(x,0,y);return p}const [a,b]=V(x,y),k=cv.clientWidth/VW();return[a*k,b*k]},troopsOf,might,defOf,cqTake,cqScan,valid,WON,wonOf,cqMire,get mapN(){return SITES.length},focus,zoom,arena,townOf,cqAi,ARMY,STYLE,beats,edgeOf,trait,cqHit,TRAIT,get ZM(){return ZM},get PANY(){return PANY},get vert(){return vert},newConquest,cqKeep,cqOld,openTown,get town(){return town},get PAN(){return PAN},pan,TALE,FIN,goEra,start,openBrief,learnt,lead,get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos,get SV(){return SV},lvl,upgrade,nextOf,xtOf,XT,inAir,buyXp,offer,takeReward,deckOf,award,quickPay,newMatch,renderCareer,MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
+window.__ec={cqDeck,front,threatOf,rvx,rvw,wet,bank,deck,shore,walkD,get RIV(){return RIV},get mapRiv(){return mapRiv},wayPts,cardArt:cardArtNow,info,CARD,mk,RF,warp,warpTo,bldK,supX,cmd,cqAsk,CQLEN,LAND,WORKS,SQUAD,RIDER,SITES,WAYS,setMap,layMap,KIND,TERR,plotAt,slotsOf,basesOf,keepOf,openTown,toPx:(x,y)=>{if(GFX){const p=GFX.project(x,0,y);return p}const [a,b]=V(x,y),k=cv.clientWidth/VW();return[a*k,b*k]},troopsOf,might,defOf,cqTake,cqScan,valid,WON,wonOf,cqMire,get mapN(){return SITES.length},focus,zoom,arena,townOf,cqAi,ARMY,STYLE,beats,edgeOf,trait,cqHit,TRAIT,get ZM(){return ZM},get PANY(){return PANY},get vert(){return vert},newConquest,cqKeep,cqOld,openTown,get town(){return town},get PAN(){return PAN},pan,TALE,FIN,goEra,start,openBrief,learnt,lead,get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArtNow,get artLeft(){return ARTQ.size},F,get gfx(){return GFX},pos,get SV(){return SV},lvl,upgrade,nextOf,xtOf,XT,inAir,buyXp,offer,takeReward,deckOf,award,quickPay,newMatch,renderCareer,MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
