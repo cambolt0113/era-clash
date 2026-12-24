@@ -20,7 +20,7 @@ const sun = sunL(); scene.add(hemi(), sun, sun.target); sun.castShadow = true; s
 const cam = new T.PerspectiveCamera(18, 1, 5, 260);
 
 /* ================= camera ================= */
-const open = () => D.OPEN; /* Conquest: a big map with a winding river (D.RIV, none in matches saved before it existed), and the camera travels over it */
+const open = () => D.OPEN; /* Conquest: a big map with winding rivers (D.RIV), and the camera travels over it */
 let vert = false, W = 1, H = 1, PR = 1, K = 1, shake = 0; const camAt = new T.Vector3(), camPos = new T.Vector3(), v3 = new T.Vector3();
 const FIT = [[-.4, 0, -.45], [-.4, 0, TY + .45], [TX + .2, 0, -.45], [TX + .2, 0, TY + .45]];
 function frameCam() {
@@ -172,12 +172,12 @@ function bridge2(fixed, b, era) {
     if (sty === 'wood') { for (let i = 0; i < n; i++) { const x = xs(i + .5); b.box(x, y(x) - .05, 0, L / n * .9, .08, W2 * 2, i % 2 ? '#a57e50' : '#956f43', { r: .015 }) } for (const z of [-1, 1]) { for (let i = 0; i < 7; i++) { const x = -L / 2 + .15 + i * (L - .3) / 6; b.cyl(x, y(x) + .16, z * W2, .06, .07, .6, '#6f5030', { seg: 7 }) } for (let i = 0; i < n; i++) b.tube([xs(i), y(xs(i)) + .38, z * W2], [xs(i + 1), y(xs(i + 1)) + .38, z * W2], .045, '#7f5c38'); for (const x of [-.9, .9]) b.cyl(x, .05, z * W2 * .9, .1, .12, .5, '#5a4129', { seg: 7 }) } }
     else { const st2 = sty === 'stone', c = st2 ? '#b3aca0' : '#b9b8b1', c2 = st2 ? '#9b9488' : '#d4d3cc'; for (let i = 0; i < n; i++) { const x = xs(i + .5); b.box(x, y(x) - .12, 0, L / n * 1.04, .22, W2 * 2, st2 && i % 2 ? shade(c, -.06) : c, { r: st2 ? .02 : .003 }); for (const z of [-1, 1]) b.box(x, y(x) + .12, z * W2, L / n * 1.04, st2 ? .3 : .18, st2 ? .24 : .14, st2 && i % 2 ? shade(c2, .07) : c2, { r: st2 ? .03 : .003 }) } for (const z of [-1, 1]) for (const x of [-1, 1]) { b.box(x * (L / 2 - .12), .3, z * W2, .34, .8, .36, c2, { r: .03 }); if (st2) b.box(x * (L / 2 - .12), .74, z * W2, .44, .1, .46, c, { r: .02 }) } for (const x of [-.8, .8]) b.box(x, .06, 0, .34, .4, W2 * 1.8, shade(c, -.15), { r: .03 }); if (!st2) for (let i = 1; i < n; i += 2) b.box(xs(i), y(xs(i)) + .0, 0, .2, .012, .07, '#e8d36a', { r: .003 }) }
     return b.done(0)
-  }); fixed.put(key, g, 's', at(null, b[0], 0, b[1], 0, 0, 0, b[2] * 2 / L, 1, 1));
+  }); fixed.put(key, g, 's', at(null, b[0], 0, b[1], -Math.atan2(b[4], b[3]), 0, 0, b[2] * 2 / L, 1, 1));
 }
 /* bridges rise a little in the middle; units ride up with them */
 const arch = x => open() ? 0 : x > 14.5 && x < 17.5 ? .05 + .2 * sin((x - 14.5) / 3 * PI) : .0;
-const deckH = (b, x) => .1 + .3 * sin(clamp((x - b[0] + b[2]) / b[2] / 2, 0, 1) * PI);
-const floor = (x, y) => open() ? D.RIV ? (b => b ? deckH(b, x) : 0)(D.deck(x, y, -.2)) : 0 : Math.abs(y - (Math.abs(y - CR[0]) < Math.abs(y - CR[1]) ? CR[0] : CR[1])) < CW + .2 ? arch(x) : 0;
+const deckH = (b, x) => .1 + .3 * sin(clamp((x - b[0] + b[2]) / b[2] / 2, 0, 1) * PI), deckAt = (b, x, y) => deckH(b, b[0] + (x - b[0]) * b[3] + (y - b[1]) * b[4]);
+const floor = (x, y) => open() ? D.RIV ? (b => b ? deckAt(b, x, y) : 0)(D.deck(x, y, -.2)) : 0 : Math.abs(y - (Math.abs(y - CR[0]) < Math.abs(y - CR[1]) ? CR[0] : CR[1])) < CW + .2 ? arch(x) : 0;
 /* a frozen river: pale ice with cracks and snow drifts */
 function iceMat() {
   const c = document.createElement('canvas'), R = rng(5); c.width = 128; c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#bcdcea'; g.fillRect(0, 0, 128, 1024);
@@ -231,7 +231,7 @@ function buildMap(eras) {
 /* one big ground in the style of your own age: roads between the bases, a paved yard and building places at each base, lakes, hills and woods. M2 holds its scenery */
 const lakes = () => D.TERR.filter(t => t.kind === 'lake');
 const lakeMat = waterMat('0.', '1.-smoothstep(.2,.95,le)', '.93*le/.88', () => 'float le=length(vLe-.5)*2.;');
-const rivMat = waterMat('1.', '1.-smoothstep(.2,.95,le)', '.93*le/.88', () => 'float le=abs(vLe.x-.5)*2.;');
+const rivMat = waterMat('1.', '1.-smoothstep(.05,.95,le)', '.93*le/.88', () => 'float le=vLe.x;'); /* vLe.x: 1 at the shore, 0 where it is deep */
 const M2 = {
   hill: () => { const b = new Build(); blob(b, 0, 0, 0, 1, '#ffffff', 3, .62); blob(b, .42, 0, .3, .62, '#f4f1ea', 5, .55); blob(b, -.45, 0, .22, .6, '#ece8de', 8, .5); blob(b, .1, 0, -.5, .55, '#f7f5ef', 9, .6); return b.done(.6) },
   crag: () => { const b = new Build(); for (const [x, z, r, s, c] of [[0, 0, .72, 1.2, '#a09888'], [.55, .3, .45, 1, '#8f8778'], [-.5, .35, .42, .9, '#aba392'], [.2, -.52, .46, 1.05, '#978f80'], [-.45, -.4, .36, .8, '#8a8273']]) blob(b, x, r * .3, z, r, c, (x * 7 + z * 13 + 20) | 0, s); return b.done(.8) },
@@ -239,7 +239,7 @@ const M2 = {
 };
 const prop2 = (st, k, x, z, ry, s, tint = [1, 1, 1], sy = s) => st.put('s2_' + k, model('s2_' + k, M2[k]), 'p', at(null, x, 0, z, ry, 0, 0, s, sy, s), ...tint);
 function* paintOpen(era) {
-  const small = Math.max(cvs.width, cvs.height) < 1500, s = small ? 18 : 24, c = document.createElement('canvas'); c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
+  const small = Math.max(cvs.width, cvs.height) < 1500, s = small ? 15 : 20, c = document.createElement('canvas'); c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
   const t = THEME[era], R = rng(23), WX = D.WX, WY = D.WY, g0 = shade(t.g[0], -.03), dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() };
   /* many dots of one colour: poured in one go, a handful at a time */
   let dn = 0; const pour = c => { if (dn) { g.fillStyle = c; g.fill() } dn = 0 }, drop = (x, y, r, c) => { if (!dn) g.beginPath(); g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); if (++dn > 23) pour(c) };
@@ -251,7 +251,8 @@ function* paintOpen(era) {
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const u of [0, pw]) for (const v of [0, ph]) g.drawImage(c2, u, v); g.restore() } yield;
   /* meadow under the woods and hills, wet sand round the lakes */
   for (const q of D.TERR) { const c = q.kind === 'lake' ? shade(t.bank, .1) : shade(t.g[1], q.kind === 'wood' ? -.16 : -.08); for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; drop(q.x + cos(a) * q.r * .8, q.y + sin(a) * q.r * .8, q.r * (.36 + R() * .12), c) } pour(c) } yield;
-  if (D.RIV) for (const [k, c] of [[.95, shade(t.g[1], -.1)], [.5, shade(t.bank, .1)], [.2, shade(t.bank, -.12)]]) { g.fillStyle = c; g.beginPath(); for (const e of [-1, 1]) for (let y = -7; y < WY + 7; y += .3) { const q = e * y * -1 + (e > 0 ? WY : 0); g.lineTo(D.rvx(q) + e * (D.rvw(q) + .05 + k * 1.15 + R() * .2), q) } g.fill() } yield; /* wet sand along the river */
+  /* wet sand along the rivers */
+  if (D.RIV) for (const [k, c] of [[.95, shade(t.g[1], -.1)], [.5, shade(t.bank, .1)], [.2, shade(t.bank, -.12)]]) { for (const a of D.RIV.arms) for (let i = 0; i < a.p.length; i++) { const [x, y, w] = a.p[i]; drop(x, y, w + .05 + k * 1.15 + R() * .2, c) } pour(c); yield }
   /* roads wander a little on their way */
   const mod = era === 'mod', roads = D.WAYS.map(D.wayPts), way = function* (grow, col, wob) {
       /* one shape a road: up along its left edge, back along its right */
@@ -266,6 +267,16 @@ function* paintOpen(era) {
     const rr = q === 'home' || q === 'cap' ? 2.5 : 1.95; dot(x, y, rr + .12, shade(col, -.24)); dot(x, y, rr, col); g.strokeStyle = shade(col, -.15); g.lineWidth = .04; for (let u = rr - .4; u > .8; u -= .4) { g.beginPath(); g.arc(x, y, u, 0, 7); g.stroke(); for (let i = 0, n = Math.round(u * 8); i < n; i++) { const a = (i + (u * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(x + cos(a) * u, y + sin(a) * u); g.lineTo(x + cos(a) * (u + .4), y + sin(a) * (u + .4)); g.stroke() } } }
   yield; const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; x.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy()); return x;
 }
+/* the water as one surface: squares inside the rivers, cut along the shore. It reaches a little past the edge of the map */
+function* riverGeo() {
+  const c = .8, x0 = -7, y0 = -6, nx = Math.ceil((D.WX + 14) / c), ny = Math.ceil((D.WY + 12) / c), P = [], U = [], I = [], at = new Map(), Z = new Float32Array((nx + 1) * (ny + 1)).fill(9);
+  for (const a of D.RIV.arms) for (const [x, y, w] of a.p) { const r = w + 1.3; for (let j = Math.max(0, Math.ceil((y - y0 - r) / c)); j <= Math.min(ny, (y - y0 + r) / c); j++) for (let i = Math.max(0, Math.ceil((x - x0 - r) / c)); i <= Math.min(nx, (x - x0 + r) / c); i++) { const u = x0 + i * c - x, v = y0 + j * c - y, d = Math.sqrt(u * u + v * v) - w, k = j * (nx + 1) + i; if (d < Z[k]) Z[k] = d } } yield;
+  const E = .12, vert = (key, x, y, d) => { let n = at.get(key); if (n == null) { at.set(key, n = P.length / 3); P.push(x, .02, y); U.push(clamp(1 + (d - E) / 2.3, 0, 1), 0) } return n };
+  for (let j = 0; j < ny; j++) { if (j % 40 === 39) yield; for (let i = 0; i < nx; i++) { const n0 = j * (nx + 1) + i; if (Z[n0] > E && Z[n0 + 1] > E && Z[n0 + nx + 1] > E && Z[n0 + nx + 2] > E) continue; const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]], z = q.map(([a, b]) => Z[b * (nx + 1) + a]), l = [];
+      for (let k = 0; k < 4; k++) { const [a, b] = q[k], [e, f] = q[(k + 1) % 4], d = z[k], g = z[(k + 1) % 4], ka = b * (nx + 1) + a, kb = f * (nx + 1) + e; if (d <= E) l.push(vert(ka, x0 + a * c, y0 + b * c, d)); if (d <= E !== g <= E) { const u = (E - d) / (g - d); l.push(vert((Math.min(ka, kb) + 1) * 1e6 + Math.max(ka, kb), x0 + (a + (e - a) * u) * c, y0 + (b + (f - b) * u) * c, E)) } }
+      for (let k = 2; k < l.length; k++) I.push(l[0], l[k - 1], l[k]) } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I); return g;
+}
 /* only the scenery on screen is sent to the graphics chip: sorted out again whenever the view has moved a little */
 let culled = null;
 function cull() {
@@ -275,16 +286,16 @@ function cull() {
 function* buildOpen(era, { fixed, land, still }) {
   const WX = D.WX, WY = D.WY, S = SCEN[era], t = THEME[era], R = rng(91), mat = groundMat(); OX = 7; GW = WX + 14; GH = WY + 12; mat.map = yield* paintOpen(era); gl.initTexture(mat.map); yield;
   const add = (geo, m, order = 1) => { const q = new T.Mesh(geo, m); q.receiveShadow = true; q.renderOrder = order; land.push(q); return q }, flatP = (w, h, x, y, z) => { const p = new T.PlaneGeometry(w, h); p.rotateX(-PI / 2); p.translate(x, y, z); return p };
-  add(flatP(GW, GH, WX / 2, 0, WY / 2), mat); add(flatP(240, 220, WX / 2, -.05, WY / 2), new T.MeshLambertMaterial({ color: shade(t.g[1], -.12) }), 2);
+  add(flatP(GW, GH, WX / 2, 0, WY / 2), mat); add(flatP(270, 240, WX / 2, -.05, WY / 2), new T.MeshLambertMaterial({ color: shade(t.g[1], -.12) }), 2);
   for (const q of lakes()) { const g = new T.CircleGeometry(1, 56), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), w = q.r * (.98 + .05 * sin(a * 3 + q.x) + .03 * sin(a * 7)); p.setXY(i, cos(a) * w, sin(a) * w) } g.rotateX(-PI / 2); g.translate(q.x, .02, q.y); add(g, lakeMat, 2); for (let i = 0; i < 11; i++) { const a = i * .9 + q.x, d = q.r * 1.06; if (i % 3) prop2(fixed, 'reeds', q.x + cos(a) * d, q.y + sin(a) * d, a, .8 + R() * .5); else prop(fixed, 'rock', q.x + cos(a) * d, q.y + sin(a) * d, a, 1 + R() * .5) } }
-  if (D.RIV) { const P = [], U = [], I = []; let n = 0; for (let y = -7; y <= WY + 7; y += .5, n++) { const x = D.rvx(y), w = D.rvw(y) + .1 + .07 * sin(y * 1.9); P.push(x - w, .02, y, x + w, .02, y); U.push(0, y, 1, y); if (n) I.push(n * 2 - 2, n * 2, n * 2 - 1, n * 2 - 1, n * 2, n * 2 + 1) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); add(g, rivMat, 2);
-    for (const b of D.RIV.br) bridge2(fixed, b, era); for (let y = 1; y < WY; y += 1.15) for (const s of [-1, 1]) { if (R() < .45 || D.RIV.br.some(b => Math.abs(b[1] - y) < D.BW + .7)) continue; const x = D.rvx(y) + s * (D.rvw(y) + .15); if (R() < .7) prop2(fixed, 'reeds', x, y, y, .8 + R() * .5); else prop(fixed, 'rock', x, y, y, .8 + R() * .6) } }
+  if (D.RIV) { add(yield* riverGeo(), rivMat, 2); for (const b of D.RIV.br) bridge2(fixed, b, era); yield;
+    for (const a of D.RIV.arms) for (let i = 0; i < a.p.length; i += 2.3) for (const s of [-1, 1]) { if (R() < .45) continue; const p = a.p[i | 0], q = a.p[Math.min(a.p.length - 1, (i | 0) + 2)], L = hyp(q[0] - p[0], q[1] - p[1]) || 1, w = p[2] + .15, x = p[0] - (q[1] - p[1]) / L * s * w, y = p[1] + (q[0] - p[0]) / L * s * w; if (x < 1 || y < 1 || x > WX - 1 || y > WY - 1 || D.RIV.deep(x, y) < 0 || D.deck(x, y, -.9)) continue; if (R() < .7) prop2(fixed, 'reeds', x, y, y, .8 + R() * .5); else prop(fixed, 'rock', x, y, y, .8 + R() * .6) } }
   yield; const hc = new T.Color(shade(t.g[0], .02)), tall = S.far.filter(k => !['hedge', 'column', 'crates', 'drums', 'hay'].includes(k)); D.TERR.forEach((q, n) => { if (q.kind === 'hill') { prop2(fixed, 'hill', q.x, q.y, n, q.r * .82, [hc.r, hc.g, hc.b], q.r * .95); for (const [a, d, h] of [[.6, .1, .54], [2.6, .4, .44], [4.6, .45, .46]]) prop(fixed, tall[n % tall.length], q.x + cos(a + n) * d * q.r, q.y + sin(a + n) * d * q.r, a, .75, [1, 1, 1], h * q.r) ; prop(fixed, 'rock', q.x + q.r * .8, q.y + q.r * .4, n, 1.4) } else if (q.kind === 'rock') prop2(fixed, 'crag', q.x, q.y, n * 1.3, q.r * .95, [1, 1, 1], q.r * 1.15); else if (q.kind === 'wood') for (let i = 0; i < 6; i++) { const a = i * 1.26 + n, d = i ? q.r * .68 : 0; prop(fixed, tall[(i + n) % tall.length], q.x + cos(a) * d, q.y + sin(a) * d, a * 3, .95 + R() * .3) } });
-  for (let i = 0; i < WX; i++) for (const z of [-.42, WY + .42]) prop(fixed, 'e_' + era, .5 + i, z, 0, 1); for (let i = 0; i < WY; i++) for (const x of [-.42, WX + .42]) prop(fixed, 'e_' + era, x, .5 + i, PI / 2, 1);
+  for (let i = 0; i < WX; i++) for (const z of [-.42, WY + .42]) if (!D.wet(.5 + i, z, .3)) prop(fixed, 'e_' + era, .5 + i, z, 0, 1); for (let i = 0; i < WY; i++) for (const x of [-.42, WX + .42]) if (!D.wet(x, .5 + i, .3)) prop(fixed, 'e_' + era, x, .5 + i, PI / 2, 1);
   yield; const near = spots(2.2), lane = spots(1.5); for (const w of D.WAYS) for (const p of D.wayPts(w)) lane.add(p[0], p[1]); const road = (x, y) => lane.hit(x, y, 1.5), free = (x, y, k = 0) => !road(x, y) && !D.wet(x, y, .5 + k) && D.SITES.every(([a, b, q]) => hyp(a - x, b - y) > D.KIND[q].R + 1.7 + k) && D.TERR.every(q => hyp(q.x - x, q.y - y) > q.r + .3 + k), clear = (x, y, r) => !near.hit(x, y, r) && near.add(x, y);
-  for (let i = 0; i < 760; i++) { if (i % 80 === 79) yield; const x = .8 + R() * (WX - 1.6), y = .8 + R() * (WY - 1.6), k = S.near[i % S.near.length]; if (free(x, y, .3) && clear(x, y, 2.1)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
-  const tc = new T.Color(S.tuft); for (let i = 0; i < 3400; i++) { if (i % 250 === 249) yield; const x = R() * WX, y = R() * WY, v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .8 + R() * .7, [tc.r * v, tc.g * v, tc.b * v]) }
-  yield; for (let i = 0; i < 370; i++) { const side = i % 4, x = side < 2 ? -5 + R() * (WX + 10) : side === 2 ? -1.5 - R() * 4 : WX + 1.5 + R() * 4, z = side === 0 ? -1.5 - R() * 3.6 : side === 1 ? WY + 1.5 + R() * 3.6 : R() * WY, k = S.far[i % S.far.length]; if (clear(x, z, k === 'hedge' ? 1.7 : 1.2)) prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, .85 + R() * .5) }
+  for (let i = 0; i < 1000; i++) { if (i % 80 === 79) yield; const x = .8 + R() * (WX - 1.6), y = .8 + R() * (WY - 1.6), k = S.near[i % S.near.length]; if (free(x, y, .3) && clear(x, y, 2.1)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
+  const tc = new T.Color(S.tuft); for (let i = 0; i < 4600; i++) { if (i % 250 === 249) yield; const x = R() * WX, y = R() * WY, v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .8 + R() * .7, [tc.r * v, tc.g * v, tc.b * v]) }
+  yield; for (let i = 0; i < 460; i++) { const side = i % 4, x = side < 2 ? -5 + R() * (WX + 10) : side === 2 ? -1.5 - R() * 4 : WX + 1.5 + R() * 4, z = side === 0 ? -1.5 - R() * 3.6 : side === 1 ? WY + 1.5 + R() * 3.6 : R() * WY, k = S.far[i % S.far.length]; if (clear(x, z, k === 'hedge' ? 1.7 : 1.2)) prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, .85 + R() * .5) }
   yield; fixed.end(); for (const q of fixed.b.values()) q.all = [q.mesh.instanceMatrix.array.slice(0, q.n * 16), q.mesh.instanceColor.array.slice(0, q.n * 3)]; yield; bakeShadows(fixed, still);
 }
 /* points on a grid, so asking what is close by does not go through all of them. c: at least the longest distance asked for */
@@ -518,7 +529,7 @@ function unit(st, e, dt, o = {}) {
   if (c.para && e.dep > 0 && !o.ghost) { py = e.dep * 3; const q = at(null, e.x + sin(e.dep * 4 + e.id) * .1, h + py + 1.2, e.y, 0, 0, sin(e.dep * 3 + e.id) * .08); st.put('chute', model('chute', () => { const b = new Build(); b.sph(0, .75, 0, .72, '#ece6d2', { half: .5, seg: 12, sy: .75 }); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; b.tube([cos(a) * .7, .76, sin(a) * .7], [0, -.05, 0], .008, '#d8d2be'); b.box(cos(a) * .36, 1.12, sin(a) * .36, .5, .02, .05, '#c9c2a8', { ry: -a, rz: -.62 }) } return b.done(0) }), 's', q) }
   if (L.cav) { horseman(st, B(0, o.fall ? 0 : 0, (o.fall || 0) * 1.45), f, L, pickE(e), tint, mat); return }
   if (L.v === 'chariot') { chariot(st, B(0, 0, (o.fall || 0) * 1.2), f, L, e, tint, mat); return } if (L.v === 'elephant') { elephant(st, B(0, 0, (o.fall || 0) * 1.4), f, L, e, tint, mat); return } if (SIEGE[L.v]) { siege(st, B(-(o.fall || 0) * .8), f, L, e, tint, mat); return }
-  if (L.v === 'ship') { const now = D.S.m && live ? D.S.m.t : 0, g = [0, 1].map(i => e.fired ? Math.max(0, 1 - (now - e.fired[i]) / .7) : 0), side = sin(V.yaw) > 0 ? 1 : -1, q = o.fall || 0; e.guns3 = side > 0 ? g : [g[1], g[0]]; if (live && dt && rnd() < .3) push({ k: 'snow', x: e.x + j(.7), h: .05, y: e.y - (e.vy || 0) * 1.2 + j(.3), vx: j(.4), vh: .02, vy: -(e.vy || 0) * .5, r: .05 + rnd() * .05, t: .8 }); ship(st, at(null, e.x, h + py - q * 1.3 + (art ? .12 : 0), e.y, art ? .3 : yaw, q * .35, q * .5, z), f, L, e, tint, mat); return }
+  if (L.v === 'ship') { const now = D.S.m && live ? D.S.m.t : 0, g = [0, 1].map(i => e.fired ? Math.max(0, 1 - (now - e.fired[i]) / .7) : 0), side = open() || sin(V.yaw) > 0 ? 1 : -1, q = o.fall || 0; e.guns3 = side > 0 ? g : [g[1], g[0]]; if (live && dt && rnd() < .3) push({ k: 'snow', x: e.x - (e.vx || 0) * 1.2 + j(.7), h: .05, y: e.y - (e.vy || 0) * 1.2 + j(.3), vx: j(.4), vh: .02, vy: -(e.vy || 0) * .5, r: .05 + rnd() * .05, t: .8 }); ship(st, at(null, e.x, h + py - q * 1.3 + (art ? .12 : 0), e.y, art ? .3 : yaw, q * .35, q * .5, z), f, L, e, tint, mat); return }
   if (L.dig) { if (e.under && Math.abs(e.x - 16) < 1.1) { if (live && dt && rnd() < .3) push({ k: 'snow', x: e.x + j(.4), h: .06, y: e.y + j(.4), vx: 0, vh: .1, vy: 0, r: .06, t: .5 }); return } if (live && dt && e.under && rnd() < .16) smoke(e.x + j(.3), .15, e.y + j(.3), .08, '#b9a27a', { a: .45 }); if (live && dt && e.fuse > 0 && rnd() < .7) push({ k: 'spark', x: e.x + cos(e.hd) * .8, h: 1.0, y: e.y + sin(e.hd) * .8, vx: j(2), vh: 1 + rnd(), vy: j(2), r: .05, t: .3, c: [1, .75, .3] }); sappers(st, at(null, e.x, h + py, e.y, yaw, 0, 0, z), f, L, e, tint, mat, art); return }
   const wet = L.boat && live && e.k === 't' && (open() ? D.wet(e.x, e.y) && !D.deck(e.x, e.y) : e.x > RX0 && e.x < RX1 && Math.min(Math.abs(e.y - CR[0]), Math.abs(e.y - CR[1])) > CW - .1); if (wet) { rowboat(st, at(null, e.x, -.12 + sin(uTime.value * 3 + e.id) * .02, e.y, yaw, 0, 0, z * .92), e, tint, mat); if (dt && rnd() < .25) push({ k: 'snow', x: e.x + j(.6), h: .04, y: e.y + j(.4), vx: j(.5), vh: .05, vy: j(.3), r: .05, t: .6 }); man(st, at(null, e.x, -.1, e.y, yaw, 0, 0, z * .92), f, L, { ...pickE(e), walk: 0 }, tint, mat, { still: 1 }); return }
   if (L.v) { vehicle(st, B(-(o.fall || 0) * .7, 0, o.fall ? .12 : 0), f, L, e, tint, mat, art ? .25 : am - yaw); return }
