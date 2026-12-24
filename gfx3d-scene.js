@@ -14,7 +14,7 @@ const cvs = document.createElement('canvas');
 const gl = new T.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
 gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.02; gl.debug.checkShaderErrors = false; /* asking after every program makes the chip finish it on the spot */ gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.autoClear = true;
 MAT.flag.map.anisotropy = 4;
-const scene = new T.Scene(), dyn = new Stage(scene); let still = new T.Group(), fixed = new Stage(still); scene.add(still); gl.shadowMap.autoUpdate = false;
+const scene = new T.Scene(), dyn = new Stage(scene, true); let still = new T.Group(), fixed = new Stage(still); scene.add(still); gl.shadowMap.autoUpdate = false;
 const hemi = () => new T.HemisphereLight('#e4f0ff', '#8f7d5c', 1.55), sunL = () => new T.DirectionalLight('#ffeccc', 2.75);
 const sun = sunL(); scene.add(hemi(), sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .035; sun.shadow.intensity = .82;
 const cam = new T.PerspectiveCamera(18, 1, 5, 260);
@@ -36,10 +36,11 @@ function frameCam() {
   const a = proj(CX, 0, CY), b = vert ? proj(CX, 0, CY + 1) : proj(CX + 1, 0, CY); K = hyp(b[0] - a[0], b[1] - a[1]);
   const L = vert ? [-16, 27, -13] : [-15, 27, 13]; panX = panY = 0; sun.target.position.set(CX, 0, CY); sun.position.set(CX + L[0], L[1], CY + L[2]); const c = sun.shadow.camera; c.left = -21 * Z; c.right = 21 * Z; c.top = 17 * Z; c.bottom = -17 * Z; c.near = open() ? -30 : 4; c.far = 80; c.updateProjectionMatrix();
 }
-/* move the camera, and the sun with its shadows, along the map */
+/* move the camera along the map. The sun with its shadows follows in steps, so they need not be drawn again for every bit the view moves, and their edges stay put */
+const STEP = 2;
 let panX = 0, panY = 0;
 function aimCam() {
-  const p = D.PAN, q = D.PANY; cam.position.copy(camPos); cam.position.x += p; cam.position.z += q; cam.updateMatrixWorld(true); if (p !== panX || q !== panY) { for (const o of [sun.position, sun.target.position]) { o.x += p - panX; o.z += q - panY } panX = p; panY = q; gl.shadowMap.needsUpdate = true }
+  const p = D.PAN, q = D.PANY; cam.position.copy(camPos); cam.position.x += p; cam.position.z += q; cam.updateMatrixWorld(true); const a = Math.round(p / STEP) * STEP, b = Math.round(q / STEP) * STEP; if (a !== panX || b !== panY) { for (const o of [sun.position, sun.target.position]) { o.x += a - panX; o.z += b - panY } panX = a; panY = b; gl.shadowMap.needsUpdate = true }
 }
 /* map point + height -> pixels in the picture */
 function proj(x, h, y) { v3.set(x, h, y).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H] }
@@ -179,7 +180,7 @@ function iceMat() {
 }
 /* take the old land away */
 function clearLand() {
-  for (const o of land) { scene.remove(o); o.geometry.dispose(); if (o.material !== water && o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } land = []; for (const q of fixed.b.values()) { still.remove(q.mesh); q.mesh.dispose() } scene.remove(still); still = new T.Group(); scene.add(still); fixed = new Stage(still); fixed.begin(); mills = [];
+  for (const o of land) { scene.remove(o); o.geometry.dispose(); if (o.material !== water && o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } land = []; fixed.clear(); scene.remove(still); still = new T.Group(); scene.add(still); fixed = new Stage(still); fixed.begin(); mills = [];
 }
 /* The big land of Conquest takes a while to paint. When you reach a new age it is made a few milliseconds a frame, and the old one stays until the new one is ready. ms: time it may take now */
 let job = null;
@@ -188,7 +189,7 @@ function growLand(key, era, ms) {
   const t = performance.now(); let end; do end = job.it.next().done; while (!end && performance.now() - t < ms); if (!end) return false;
   const q = job; job = null; clearLand(); scene.remove(still); still = q.still; fixed = q.fixed; land = q.land; scene.add(still, ...land); culled = null; return true;
 }
-function dropJob() { if (!job) return; for (const o of job.land) { o.geometry.dispose(); if (o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } for (const q of job.fixed.b.values()) q.mesh.dispose(); job = null }
+function dropJob() { if (!job) return; for (const o of job.land) { o.geometry.dispose(); if (o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } job.fixed.clear(); job = null }
 function buildMap(eras) {
   dropJob(); clearLand(); OX = 7; GW = TX + 14; GH = TY + 12;
   /* drawn after everything that stands on it, so hidden ground costs nothing */
@@ -262,7 +263,7 @@ function* paintOpen(era) {
 let culled = null;
 function cull() {
   const k = [D.PAN, D.PANY, D.ZM]; if (culled && culled[2] === k[2] && Math.abs(culled[0] - k[0]) < 1.5 && Math.abs(culled[1] - k[1]) < 1.5) return; culled = k; const x0 = k[0] - 7, x1 = k[0] + TX * k[2] + 8, y0 = k[1] - 7, y1 = k[1] + TY * k[2] + 7;
-  for (const q of fixed.b.values()) { if (!q.all) continue; const [M, C] = q.all, m = q.mesh.instanceMatrix.array, c = q.mesh.instanceColor.array; let n = 0; for (let i = 0; i < M.length / 16; i++) { const x = M[i * 16 + 12], z = M[i * 16 + 14]; if (x < x0 || x > x1 || z < y0 || z > y1) continue; m.set(M.subarray(i * 16, i * 16 + 16), n * 16); c.set(C.subarray(i * 3, i * 3 + 3), n * 3); n++ } q.n = n } fixed.end();
+  for (const q of fixed.b.values()) { if (!q.all) continue; const [M, C] = q.all, m = q.mesh.instanceMatrix.array, c = q.mesh.instanceColor.array; let n = 0; for (let i = 0; i < M.length / 16; i++) { const x = M[i * 16 + 12], z = M[i * 16 + 14]; if (x < x0 || x > x1 || z < y0 || z > y1) continue; m.set(M.subarray(i * 16, i * 16 + 16), n * 16); c.set(C.subarray(i * 3, i * 3 + 3), n * 3); n++ } q.n = n; q.fresh = true } fixed.end();
 }
 function* buildOpen(era, { fixed, land, still }) {
   const WX = D.WX, WY = D.WY, S = SCEN[era], t = THEME[era], R = rng(91), mat = groundMat(); OX = 7; GW = WX + 14; GH = WY + 12; mat.map = yield* paintOpen(era); gl.initTexture(mat.map); yield;
@@ -558,7 +559,7 @@ function warm(m) {
   if (m.rift) { for (const s of [0, 1]) for (const [f, c] of D.riftLooks(m)) { const e = { x: -300, y: -300, r: CARD(f, c).r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c, id: 1, hp: 1, mhp: 1, dep: 0, k: 't' }; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) } gateAt(dyn, -300, -300, 1, '#b07bff', 0) }
 }
 /* Keeping it smooth: each step is lighter than the one before. [picture sharpness, redraw shadows every n frames, 0 = no shadows] */
-const TIERS = [[2, 1], [1.6, 1], [1.35, 1], [1.35, 2], [1.1, 2], [1, 2], [1, 0]], QK = 'ec-quality';
+const TIERS = [[2, 2], [1.6, 2], [1.35, 2], [1.1, 2], [1, 2], [1, 0]], QK = 'ec-quality';
 let tier = 0, base = 1, paceN = 0, paceT = 0, skip = 0, trial = null, locked = false;
 try { const q = JSON.parse(localStorage.getItem(QK)); if (q && Date.now() - q.t < 864e5) tier = clamp(q.l | 0, 0, TIERS.length - 1) } catch { }
 const same = (a, b) => Math.min(base, TIERS[a][0]) === Math.min(base, TIERS[b][0]) && TIERS[a][1] === TIERS[b][1];
@@ -576,9 +577,9 @@ function rubble(st, r) {
 function draw(S, sc, hover, dt) {
   const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV : eras + '|' + vert + D.GRD; aimCam();
   if (key === mapKey) dropJob(); else if (open()) { const same = mapKey.split('|')[1] === key.split('|')[1]; if (!same) { dropJob(); clearLand() } if (growLand(key, eras[0], same ? 4 : 1e9)) { mapKey = key; bakeV = vert } } else { mapKey = key; buildMap(eras) }
-  if (open() && bakeV !== vert && key === mapKey) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16 } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
+  if (open() && bakeV !== vert && key === mapKey) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16; q.fresh = true } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
   if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
-  if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; for (const q of dyn.b.values()) { scene.remove(q.mesh); q.mesh.dispose() } dyn.b.clear(); fresh = true; light = K < 22 } setLite(light);
+  if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; dyn.clear(); fresh = true; light = K < 22 } setLite(light);
   byId = new Map(); for (const e of m.ents) byId.set(e.id, e);
   /* anything that vanished with no health left falls over, burns or collapses */
   for (const [id, e] of last) if (!byId.has(id) && e.hp <= 0) {

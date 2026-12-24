@@ -2856,7 +2856,7 @@ function txt(s,x,y,size,col,bold){const c=G;
  if(GFX&&c===ctx){const px=Math.max(9,Math.round(size*K)),k=s+'|'+px+col+bold;let o=TXT.get(k);
   if(!o){if(TXT.size>160)TXT.clear();const f=`${bold?800:600} ${px}px Inter,sans-serif`;c.font=f;o=document.createElement('canvas');o.width=Math.ceil(c.measureText(s).width)+10;o.height=Math.ceil(px*1.5)+6;const g=o.getContext('2d');g.font=f;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.45)';g.strokeText(s,o.width/2,o.height/2);g.fillText(s,o.width/2,o.height/2);TXT.set(k,o)}
   c.drawImage(o,x-o.width/2/K,y-o.height/2/K,o.width/K,o.height/K);return}c.save();const t=c.getTransform();c.setTransform(1,0,0,1,0,0);const kx=t.a;c.font=`${bold?800:600} ${Math.max(9,size*kx)}px Inter,sans-serif`;c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.45)';const px=t.a*x+t.c*y+t.e,py=t.b*x+t.d*y+t.f;c.strokeText(s,px,py);c.fillText(s,px,py);c.restore()}
-function bar(x,y,w,v,col,vs){Rr(x-w/2-.03,y-.03,w+.06,.2,.06,'rgba(0,0,0,.65)');if(vs>v)Rr(x-w/2,y,Math.max(0,w*clamp(vs,0,1)),.14,.05,'#fff4d6');Rr(x-w/2,y,Math.max(0,w*clamp(v,0,1)),.14,.05,col)}
+function bar(x,y,w,v,col,vs){G.fillStyle='rgba(0,0,0,.65)';G.fillRect(x-w/2-.03,y-.03,w+.06,.2);if(vs>v){G.fillStyle='#fff4d6';G.fillRect(x-w/2,y,Math.max(0,w*clamp(vs,0,1)),.14)}G.fillStyle=col;G.fillRect(x-w/2,y,Math.max(0,w*clamp(v,0,1)),.14)}
 /* what the 3D view leaves to the flat canvas: health bars, countdowns, labels */
 function overlay3(e){
  if(S.m.cq&&(e.x<PAN-1||e.x>PAN+TX*ZM+1||e.y<PANY-1||e.y>PANY+TY*ZM+1))return;
@@ -2962,7 +2962,7 @@ const ARTQ=new Map(),AHEAD=[];let aheadN=0,aheadK='';
 function later(cv2,ready,w,h,fn){if(!GFX||ready){ARTQ.delete(cv2);const g=fn();if(g)while(!g.next().done);return}cv2.width=w;cv2.height=h;ARTQ.set(cv2,fn)}
 const cardArt=(cv2,f,c,s)=>later(cv2,GFX&&GFX.has(c,c.t==='tower'?f:c.f||f,s||0),300,236,()=>cardArtNow(cv2,f,c,s)),portraitArt=(cv2,f)=>later(cv2,GFX&&GFX.has(null,f),1280,440,()=>portraitArtNow(cv2,f));
 function pump(){
- if(ARTQ.size){const t=performance.now();do{let q=null,b=null;for(const c of ARTQ.keys()){if(!c.isConnected){ARTQ.delete(c);continue}b=b||c;const r=c.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight){q=c;break}}q=q||b;if(!q)return;const fn=ARTQ.get(q);ARTQ.delete(q);if(!GFX)continue;const g=fn.next?fn:fn();if(g&&!g.next().done&&!ARTQ.has(q))ARTQ.set(q,g)}while(ARTQ.size&&performance.now()-t<7);return}
+ if(ARTQ.size){const t=performance.now(),menu=S.scr==='setup';let n=0;do{let q=null,b=null;for(const c of ARTQ.keys()){if(!c.isConnected){ARTQ.delete(c);continue}b=b||c;const r=c.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight){q=c;break}}if(!q&&menu)q=b;if(!q)break;n++;const fn=ARTQ.get(q);ARTQ.delete(q);if(!GFX)continue;const g=fn.next?fn:fn();if(g&&!g.next().done&&!ARTQ.has(q))ARTQ.set(q,g)}while(ARTQ.size&&performance.now()-t<7);if(n)return}
  /* nothing to show: get ready what comes next. In the menu the deck you would take into battle, in Conquest the cards of the age you are moving to */
  if(!GFX||++aheadN%(S.scr==='setup'?4:15))return;const m=S.m,R=S.scr==='play'&&m&&m.cq&&m.cq.res[0],f=S.scr==='setup'?S.conq?SV.cq.me:S.me:R&&R.f;if(!f||!F[f])return;
  if(aheadK!==f){aheadK=f;AHEAD.length=0;for(const k of deckOf(f,false))AHEAD.push([f,k])}if(AHEAD.length){const [f,k]=AHEAD.shift(),c=CARD(f,k);if(c&&!GFX.has(c,c.f||f,0))GFX.shot(c,c.f||f)}else if(S.scr==='setup')GFX.ahead();
@@ -3033,11 +3033,16 @@ function buildHand(force){
 const SET={},put=(id,v,fn)=>{if(SET[id]===v)return;SET[id]=v;fn(v)},txtTo=(id,v)=>put(id,v,()=>$(id).textContent=v),htmlTo=(id,v)=>put(id,v,()=>$(id).innerHTML=v);
 let tauI=null;
 function tauntUI(){const m=S.m,q=m&&m.tau&&S.scr==='play'&&m.t<m.tau.end?m.tau:null;if(q===tauI)return;tauI=q;const el=$('taunt');el.hidden=!q;if(q){const w=q.who!=null?q.who:vilName(m),own=q.who!=null&&w!=='The Curator'&&!(w==='Hitler'||w==='Adolf Hitler');el.querySelector('b').textContent=w;el.classList.toggle('cur',w==='The Curator');el.classList.toggle('oth',own);el.classList.toggle('ju',w==='Juno');const f=$('tauP');f.innerHTML=own?faceOf(w,q.card):'';paint(f);el.querySelector('p').textContent=q.txt}}
+let hudT=0,hudK='';
 function hud(){
- tauntUI();cqHud();
  const m=S.m,P=m.p[0];
- {const L=m.les,t=m.cq?S.scr==='play'&&!S.watch&&!town&&TIPQ[m.cq.tip]||'':m.rift&&S.scr==='play'?riftTxt():L&&S.scr==='play'&&!m.tut?`${L.n>=L.need?'✓ ':''}${KC(L.k).name}: ${Math.floor(L.n)}/${L.need}${{kill:' defeated',dmg:' damage',use:' played',near:'s with troops'}[L.t]}`:'';put('les',t,()=>{$('les').hidden=!t;$('les').textContent=t;const o=m.rift&&!S.watch?m.rift.gates.map(g=>g.own):[];$('les').classList.toggle('ok',!!L&&L.n>=L.need||o.includes(0)&&!o.includes(1));$('les').classList.toggle('bad',o.includes(1)&&!o.includes(0))});put('night',!!m.surv,v=>$('nite').hidden=!v)}
  txtTo('scount',Math.floor(P.sup));put('sfill',(P.sup/10).toFixed(3),v=>$('sfill').style.transform=`scaleX(${v})`);
+ if(msgT>0&&(msgT-=1/60)<=0)$('msg').textContent='';
+ /* the rest is worked out a dozen times a second: nobody reads faster than that */
+ {const k=S.scr+S.paused+m.sel+hover.on+!!town;if(k===hudK&&tnow-hudT<.08&&tnow>=hudT)return;hudK=k;hudT=tnow}
+ tauntUI();cqHud();
+ {const L=m.les,t=m.cq?S.scr==='play'&&!S.watch&&!town&&TIPQ[m.cq.tip]||'':m.rift&&S.scr==='play'?riftTxt():L&&S.scr==='play'&&!m.tut?`${L.n>=L.need?'✓ ':''}${KC(L.k).name}: ${Math.floor(L.n)}/${L.need}${{kill:' defeated',dmg:' damage',use:' played',near:'s with troops'}[L.t]}`:'';put('les',t,()=>{$('les').hidden=!t;$('les').textContent=t;const o=m.rift&&!S.watch?m.rift.gates.map(g=>g.own):[];$('les').classList.toggle('ok',!!L&&L.n>=L.need||o.includes(0)&&!o.includes(1));$('les').classList.toggle('bad',o.includes(1)&&!o.includes(0))});put('night',!!m.surv,v=>$('nite').hidden=!v)}
+
  {const w=POW[P.f];if(w){const c=(P.pw||0)/needOf(P.f),rdy=c>=1,b=$('power'),t=P.pt>0?'Active: '+Math.ceil(P.pt)+'s':rdy?(S.watch?'Ready':'Tap to use'):Math.floor(c*100)+'% charged';
   put('power',c.toFixed(2)+rdy+t+w.name,()=>{b.style.setProperty('--c',c);b.classList.toggle('rdy',rdy);b.querySelector('small').textContent=t;b.setAttribute('aria-label',`${w.name}: ${t}`)})}}
  const left=m.free?m.t:m.surv?HOLD-m.t:m.camp?m.campT?m.campT+CAMPX-m.t:CAMPT-m.t:MATCH-m.t;txtTo('clock',fmt(m.cq?m.t:left));
@@ -3050,7 +3055,6 @@ function hud(){
  htmlTo('w1',`${esc(F[m.p[1].f].name)}<small>${m.car?'Level '+m.car.lv+' · ':''}${tl(1)}</small>`)}
  const ks=P.q.slice(0,5).map(id=>cost(0,CARD(P.f,id))),full1=ks.map((k,i)=>noRoom(0,CARD(P.f,P.q[i]))),aff=handKey+handN+ks.map((k,i)=>k+(P.sup<k?'x':'o')+(full1[i]?'n':'')).join();
  put('hand',aff,()=>document.querySelectorAll('.cd').forEach(b=>{const i=+b.dataset.i,c=CARD(P.f,P.q[i]),k=ks[i],q=b.querySelector('em');b.classList.toggle('off',P.sup<k);b.classList.toggle('noroom',full1[i]);if(q.textContent!==String(k)){q.textContent=k;q.style.background=k<c.cost?'#7be08a':''}}));
- if(msgT>0&&(msgT-=1/60)<=0)$('msg').textContent='';
 }
 function say(t){$('msg').textContent=t;msgT=2.2}
 if('scrollRestoration' in history)history.scrollRestoration='manual';

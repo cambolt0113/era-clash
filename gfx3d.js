@@ -120,30 +120,43 @@ MAT.s.customProgramCacheKey = () => 'ecs'; MAT.flag.customProgramCacheKey = () =
 const NOSHADOW = { p: 1, bub: 1, glow: 1, puff: 1, ring: 1, disc: 1, soft: 1, g1: 1, g2: 1 };
 
 /* ================= instanced batches ================= */
-const send = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true };
+const send = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true }, MATI = {}; Object.keys(MAT).forEach((k, i) => MATI[k] = i);
 class Stage {
-  constructor(scene) { this.scene = scene || new T.Scene(); this.b = new Map() }
+  /* quick: remember on each shape which batch it goes to. Only for the stage that is filled anew every frame */
+  constructor(scene, quick) { this.scene = scene || new T.Scene(); this.b = new Map(); this.quick = quick }
   put(key, geo, mat, m, r = 1, g = 1, b = 1, a = 1) {
-    const id = mat + key; let q = this.b.get(id);
-    if (!q || q.n >= q.cap) {
-      const cap = q ? q.cap * 2 : 16; let own = geo; if (FADE[mat]) { own = new T.BufferGeometry(); for (const k in geo.attributes) if (k !== 'aA') own.setAttribute(k, geo.attributes[k]); if (geo.index) own.setIndex(geo.index); own.setAttribute('aA', new T.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1).setUsage(T.DynamicDrawUsage)) }
-      const mesh = new T.InstancedMesh(own, MAT[mat], cap); mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
-      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.instanceColor.setUsage(T.DynamicDrawUsage); mesh.frustumCulled = false; mesh.castShadow = !NOSHADOW[mat]; mesh.receiveShadow = mat === 's';
-      mesh.renderOrder = mat === 'disc' || mat === 'soft' ? 1 : mat === 'ring' ? 2 : mat === 'puff' ? 4 : mat === 'bub' ? 5 : mat === 'glow' ? 4 : mat[0] === 'g' ? 3 : 0;
-      if (q) { mesh.instanceMatrix.array.set(q.mesh.instanceMatrix.array); mesh.instanceColor.array.set(q.mesh.instanceColor.array); if (FADE[mat]) own.attributes.aA.array.set(q.mesh.geometry.attributes.aA.array); this.scene.remove(q.mesh); q.mesh.dispose() }
-      q = { mesh, cap, n: q ? q.n : 0, a: FADE[mat] ? own.attributes.aA : null }; this.b.set(id, q); this.scene.add(mesh);
-    }
-    m.toArray(q.mesh.instanceMatrix.array, q.n * 16); const c = q.mesh.instanceColor.array, i = q.n * 3; c[i] = r; c[i + 1] = g; c[i + 2] = b; if (q.a) q.a.array[q.n] = a; q.n++;
+    let q; if (this.quick) { const l = geo.batches; q = l && l[MATI[mat]]; if (q && q.gone) q = null } if (!q) { q = this.b.get(mat + key); if (q && this.quick) (geo.batches || (geo.batches = []))[MATI[mat]] = q } if (!q || q.n >= q.cap) q = this.grow(mat + key, q, geo, mat);
+    const n = q.n++, e = m.elements, M = q.M, o = n * 16, C = q.C, i = n * 3;
+    M[o] = e[0]; M[o + 1] = e[1]; M[o + 2] = e[2]; M[o + 4] = e[4]; M[o + 5] = e[5]; M[o + 6] = e[6]; M[o + 8] = e[8]; M[o + 9] = e[9]; M[o + 10] = e[10]; M[o + 12] = e[12]; M[o + 13] = e[13]; M[o + 14] = e[14]; M[o + 15] = 1;
+    if (n >= q.sent || C[i] !== fround(r) || C[i + 1] !== fround(g) || C[i + 2] !== fround(b)) { C[i] = r; C[i + 1] = g; C[i + 2] = b; q.fresh = true } if (q.a) q.a.array[n] = a;
+  }
+  /* a new batch, or a full one made twice as big */
+  grow(id, q, geo, mat) {
+    const cap = q ? q.cap * 2 : 16; let own = geo; if (FADE[mat]) { own = new T.BufferGeometry(); for (const k in geo.attributes) if (k !== 'aA') own.setAttribute(k, geo.attributes[k]); if (geo.index) own.setIndex(geo.index); own.setAttribute('aA', new T.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1).setUsage(T.DynamicDrawUsage)) }
+    const mesh = new T.InstancedMesh(own, MAT[mat], cap); mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.instanceColor.setUsage(T.DynamicDrawUsage); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.castShadow = !NOSHADOW[mat]; mesh.receiveShadow = mat === 's';
+    mesh.renderOrder = mat === 'disc' || mat === 'soft' ? 1 : mat === 'ring' ? 2 : mat === 'puff' ? 4 : mat === 'bub' ? 5 : mat === 'glow' ? 4 : mat[0] === 'g' ? 3 : 0;
+    if (q) { mesh.instanceMatrix.array.set(q.M); mesh.instanceColor.array.set(q.C); if (FADE[mat]) own.attributes.aA.array.set(q.a.array); this.scene.remove(q.mesh); q.mesh.dispose() } else this.b.set(id, q = { n: 0 });
+    q.mesh = mesh; q.cap = cap; q.M = mesh.instanceMatrix.array; q.C = mesh.instanceColor.array; q.a = FADE[mat] ? own.attributes.aA : null; q.sent = 0; q.fresh = true; this.scene.add(mesh); return q;
   }
   begin() { for (const q of this.b.values()) q.n = 0; pool = 0 }
-  /* only what is on screen this frame is sent to the graphics chip */
-  end() { for (const q of this.b.values()) { q.mesh.count = q.n; q.mesh.visible = q.n > 0; if (!q.n) continue; send(q.mesh.instanceMatrix, q.n * 16); send(q.mesh.instanceColor, q.n * 3); if (q.a) send(q.a, q.n) } }
+  /* only what is on screen this frame is sent to the graphics chip, and colours only when one changed */
+  end() { for (const q of this.b.values()) { q.mesh.count = q.n; q.mesh.visible = q.n > 0; if (!q.n) continue; send(q.mesh.instanceMatrix, q.n * 16); if (q.fresh) { send(q.mesh.instanceColor, q.n * 3); q.sent = q.n; q.fresh = false } if (q.a) send(q.a, q.n) } }
+  clear() { for (const q of this.b.values()) { q.gone = true; this.scene.remove(q.mesh); q.mesh.dispose() } this.b.clear() }
 }
+const fround = Math.fround;
 /* scratch matrices, reused each frame */
 const POOL = []; let pool = 0;
 function at(parent, x, y, z, ry = 0, rz = 0, rx = 0, s = 1, sy, sz) {
-  const m = POOL[pool] || (POOL[pool] = new T.Matrix4()); pool++;
-  _q.setFromEuler(_e.set(rx, ry, rz, 'YZX')); m.compose(_v.set(x, y, z), _q, _s.set(s, sy ?? s, sz ?? s)); if (parent) m.premultiply(parent); return m;
+  const M = POOL[pool] || (POOL[pool] = new T.Matrix4()); pool++; const o = M.elements; if (sy === undefined) sy = s; if (sz === undefined) sz = s;
+  const c = ry ? cos(ry) : 1, d = ry ? sin(ry) : 0, e = rz ? cos(rz) : 1, f = rz ? sin(rz) : 0, a = rx ? cos(rx) : 1, b = rx ? sin(rx) : 0;
+  const m0 = c * e * s, m1 = f * s, m2 = -d * e * s, m4 = (b * d - a * c * f) * sy, m5 = a * e * sy, m6 = (a * d * f + b * c) * sy, m8 = (b * c * f + a * d) * sz, m9 = -b * e * sz, m10 = (a * c - b * d * f) * sz;
+  if (!parent) { o[0] = m0; o[1] = m1; o[2] = m2; o[4] = m4; o[5] = m5; o[6] = m6; o[8] = m8; o[9] = m9; o[10] = m10; o[12] = x; o[13] = y; o[14] = z; return M }
+  const p = parent.elements, p0 = p[0], p1 = p[1], p2 = p[2], p4 = p[4], p5 = p[5], p6 = p[6], p8 = p[8], p9 = p[9], p10 = p[10];
+  o[0] = p0 * m0 + p4 * m1 + p8 * m2; o[1] = p1 * m0 + p5 * m1 + p9 * m2; o[2] = p2 * m0 + p6 * m1 + p10 * m2;
+  o[4] = p0 * m4 + p4 * m5 + p8 * m6; o[5] = p1 * m4 + p5 * m5 + p9 * m6; o[6] = p2 * m4 + p6 * m5 + p10 * m6;
+  o[8] = p0 * m8 + p4 * m9 + p8 * m10; o[9] = p1 * m8 + p5 * m9 + p9 * m10; o[10] = p2 * m8 + p6 * m9 + p10 * m10;
+  o[12] = p0 * x + p4 * y + p8 * z + p[12]; o[13] = p1 * x + p5 * y + p9 * z + p[13]; o[14] = p2 * x + p6 * y + p10 * z + p[14]; return M;
 }
 
 /* e.an is the attack pose the scene keeps for each unit:
