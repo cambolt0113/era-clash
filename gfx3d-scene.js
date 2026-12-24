@@ -607,7 +607,7 @@ function draw(S, sc, hover, dt) {
   }
   last = byId;
   dyn.begin(); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));
-  if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if (m.cq && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { if (sc.t !== 'spell' && !sc.para) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, D.REACH, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell') { /* where the picked card may not go: worked out four times a second, not every frame */
+  if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if (m.cq && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { const far = D.cardReach(sc); if (far) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, far, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell') { /* where the picked card may not go: worked out four times a second, not every frame */
     if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
     for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
   }
