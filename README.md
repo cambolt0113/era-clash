@@ -99,7 +99,7 @@ Every army has one power, charged by spending supply (`PNEED`) and used with the
 The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `#pg-guide`, `#pg-set`. `go(page)` switches between them (`PAGES` is their order, used by the tab bar and by swiping). Pictures are drawn by `art()` only for the page on screen, so call it after changing a page's HTML.
 
 ### Writing the story (`story.js`)
-- All words of the campaign are in `story.js`; nothing in it changes the rules. `STORY.script.bc1` to `mod6` and `fin` hold the dialogue as plain lines, `Name: what they say`, under six moments: BEFORE, START, ENEMY TOWER FALLS, YOUR TOWER FALLS, WIN and LOSE. Empty moments are skipped. The top of the file explains it with an example.
+- All words of the campaign are in `story.js`; nothing in it changes the rules. `STORY.script.bc1` to `mod6` and `fin` hold the dialogue as plain lines, `Name: what they say`, under six moments: BEFORE, START, ENEMY TOWER FALLS, YOUR TOWER FALLS, WIN and LOSE. Empty moments are skipped. The top of the file explains it with an example. It also says what the dialogue should sound like: plain, specific and true to the moment, no speeches or jokes. The Curator's and Hitler's short lines during a battle are in `VILLAIN` in `index.html`.
 - `STORY.history` has one page per battle: the question it answers, what to know before, and what really happened. Keep the facts checked: `real: true` only when these armies, or the people they stand for, really fought there.
 - In `index.html`, `script(key)` reads the lines, `voice(moment)` plays them in a battle, `talk` shows them on a page and `openBook` is the History book.
 

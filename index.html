@@ -306,7 +306,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <li><b>Signature power</b>: every army has its own. Spending supply charges it. When the button glows, tap it or press Q.</li>
 </ul></div>
 <div><h3>Campaign and decks</h3><ul>
-<li><b>The Curator</b>, a collector from the year 3000, is stealing the best warriors in history. Follow through five ages, from <b>Ancient</b> to Present day, and win them back in the museum at the end of time.</li>
+<li><b>The Curator</b>, a collector from the year 3000, takes soldiers out of history and sets them against each other to see who is worth keeping. Follow him through five ages, from <b>Ancient</b> to Present day, and bring everyone home.</li>
 <li>Every battle puts you in charge of a <b>different army</b>. The map shows the road ahead: win five battles and a boss to open the next age.</li>
 <li>Each battle teaches you <b>one warrior</b>, marked <b>Learn</b> in your hand. Finish its lesson for XP. Bosses and the Curator send warriors too, and the ones you learned have 20% less health there.</li>
 <li>Every battle is a <b>real battle</b> from history or puts a real warrior or idea <b>to the test</b>. After a win you learn what really happened. The <b>History book</b> under the map keeps all 30 pages.</li>
@@ -740,23 +740,22 @@ const EASE={bc3:.85,bc4:.95,bc5:.97,med0:1.1,med2:.88,med3:.6,med4:.94,nap0:1.1,
 /* [army, champion card, short name, title]. The second is used when you play the first one's army */
 const BOSS={bc:[['persia','xerxes','Xerxes','King of Kings'],['sparta','champ','Leonidas','Lion of Sparta']],med:[['jerusalem','baldwin','King Baldwin','Crown of Jerusalem'],['england','knight','The Royal Champion','Sword of England']],nap:[['france','napoleon','Napoleon','Emperor of the French'],['britain','wellington','Wellington','The Iron Duke']],ww:[['germany','panzer','Adolf Hitler','Dictator of Nazi Germany','hitler'],['soviet','ot34','The Iron Column','Flame tank column']],mod:[['usmod','abrams','The Armored Brigade','Main battle tanks'],['china','mbt','The Steel Wall','Main battle tanks'],['israel','merkava','The Armored Shield','Main battle tanks'],['iran','tech','The Desert Convoy','Armed pickups']]};
 const endLv=(e,rk)=>Math.min(LVMAX,3+eraNo(e)+Math.floor((rk-1)/3));
-/* a boss with a villain key (5th entry of BOSS) is a character who taunts the player. He has no card, so nobody can play him. Rules for his lines: vain, wrong and a sore loser, never real quotes, slogans or hate */
+/* a boss with a villain key (5th entry of BOSS) is a character who talks during the battle. He has no card, so nobody can play him. Rules for Hitler's lines: vain, wrong, blames everybody else, never real quotes, slogans or hate. The Curator is calm and never jokes */
 const VILLAIN={curator:{
- start:['Careful with those. They are worth a fortune!','You again? This wing is closed to visitors.','Please do not touch the exhibits. They bite.'],
- gloat:['Lovely. I will put a rope around that ruin.','Another piece for my collection!'],
- rage:['That was an original! Do you know how old it was?','You broke it! There is a sign that says do not touch!'],
- idle:['I have warriors from every age. You have a map and a dream.','They fight so well for me. It must be the free gift shop.','Do you like the lighting? It took me a hundred years.'],
- panic:['Not the main hall! The glass alone took ten years!'],
- win:['My collection! Fine, take them home. I will collect stamps.'],lose:['Closed for today. Try again when you know your history.']},hitler:{
- start:['You dare march on my headquarters? You will not last five minutes!'],
- ride:['I will lead the tanks myself. Now you will tremble!'],
- back:['That tank was a decoy! This one is the real one!','I have more tanks. I counted them myself!','Back again! You only scratched the paint!'],
- lost:['My tank! Do you know what that cost?','That does not count! The sun was in my eyes!','Who parked my tank in front of your army?'],
- gloat:['Ha! Your outpost is rubble. Go home!','One tower down. My plan is perfect!'],
- rage:['My outpost! Which general is to blame? Not me!','Impossible! The map said we were winning!'],
- panic:['The bunker is shaking! Somebody do something!'],
- idle:['Is that your whole army? My parade is bigger!','You call that a strategy? Mine has more arrows on the map!','Surrender now and I may let you keep your boots!','My generals say you are winning. I need new generals!'],
- win:['This is all my generals\' fault! I was never wrong!'],lose:['Ha! Come back when you have learned to fight!']}};
+ start:['Go ahead. I would like to see this one again.','Take your time. I have plenty.'],
+ gloat:['That is usually where it goes wrong.','I made a note of that one.'],
+ rage:['That is not in my notes.','You have done this before.'],
+ idle:['Most of them never knew what the battle was about. I asked.','The songs always leave out the waiting.','Somebody down there is nineteen. Somebody always is.','I used to watch these from a hill. You understand more from a hill.'],
+ panic:['Not the main hall. Please.']},hitler:{
+ start:['How did they get this close? I want names.'],
+ ride:['I will command the tanks myself. Nobody else can be trusted with them.'],
+ back:['Send another one. I was told there were hundreds.','There is a fresh division north of the city. There has to be.'],
+ lost:['That crew was useless. Find me a better one.','Who ordered them to drive there? It was not me.','You all told me that armor could not be broken.'],
+ gloat:['You see? I said it would turn around.','One more day and they will be out of men.'],
+ rage:['Why did nobody tell me it had fallen?','That position was never important.'],
+ panic:['Close the door. Where is everybody?'],
+ idle:['According to this map we still hold the river.','I gave that order yesterday. Why has nothing moved?','Stop bringing me bad news.','The generals are to blame for this. All of them.'],
+ win:['It was the generals. It was everyone but me.'],lose:['Then we hold for one more day. Tell them I said so.']}};
 const vilOf=m=>m&&(m.boss&&VILLAIN[m.boss.b[4]]||m.car&&m.car.tale&&VILLAIN.curator)||null,vilName=m=>m.boss&&VILLAIN[m.boss.b[4]]&&m.boss.b[4]!=='curator'?m.boss.b[2]:'The Curator';
 /* the dialogue of story.js: script(key) gives {before,start,tower,hurt,win,lose}, each a list of [name, text, card] */
 const MOMENT={BEFORE:'before',START:'start','ENEMY TOWER FALLS':'tower','YOUR TOWER FALLS':'hurt',WIN:'win',LOSE:'lose'},STO=window.STORY||{cast:{},script:{},history:{},chapters:{}},WHO=Object.assign({},STO.cast),SCR={};
@@ -985,7 +984,7 @@ const isLes=(e,L)=>!e.s&&e.f+':'+e.c===L.k;
 function stepStory(dt){
  const m=S.m,L=m.les;
  if(L&&L.t==='near'&&L.n<L.need)for(const e of m.ents)if(isLes(e,L)&&e.hp>0&&e.dep<=0&&m.ents.filter(b=>b!==e&&!b.s&&b.k==='t'&&b.hp>0&&hyp(b.x-e.x,b.y-e.y)<3).length>=3){lesson(dt);break}
- if(!m.boss&&m.t>m.tauN){taunt('idle');m.tauN=m.t+45}
+ if(!m.boss&&!m.idl&&m.t>m.tauN+12){m.idl=1;taunt('idle')} /* in an ordinary battle the Curator speaks up once */
  if(m.surv&&m.t>=m.surv){m.held=1;end()}
  else if(m.camp){ /* once the camp has fallen the battle is won; the extra time is for taking outposts, which is what the stars are for */
   if(!m.campT&&(!byId(m.camp)||byId(m.camp).hp<=0)){m.campT=m.t;if(m.taken[0]<2){say('War camp destroyed! Now take outposts for more stars');msgT=4}}
@@ -3214,9 +3213,9 @@ function show(){
  document.body.classList.toggle('playing',S.scr!=='setup');$('setup').hidden=S.scr!=='setup';$('play').hidden=S.scr==='setup';
  $('over').hidden=S.scr!=='over';$('paused').hidden=!(S.scr==='play'&&S.paused);$('redo').hidden=!S.sand;
  $('pauseBtn').querySelector('span').textContent=S.paused?'Resume':'Pause';$('pauseBtn').setAttribute('aria-label',S.paused?'Resume':'Pause');
- if(S.scr==='over'){const m=S.m;$('overT').textContent=m.res==='win'?m.surv?'You held out!':m.car&&m.car.fin?'History is saved!':'Victory':m.res==='lose'?'Defeat':'Draw';
+ if(S.scr==='over'){const m=S.m;$('overT').textContent=m.res==='win'?m.surv?'You held out':m.car&&m.car.fin?'Everyone goes home':'Victory':m.res==='lose'?'Defeat':'Draw';
   if(m.cq){const Q=m.cq,w=m.res==='win';$('overP').textContent=(w?`You conquered all ${BASES} bases!`:'You lost your last base.')+` You played ${fmt(m.t)}, took ${Q.took[0]} base${Q.took[0]===1?'':'s'}, defeated ${Q.kills[0]} troops and reached the ${eraName(ERAS[Q.age[0]][0])} age.`;showGain()}
- else $('overP').textContent=(m.late?'The war camp is still standing. ':m.campT?`War camp destroyed in ${fmt(m.campT)}. `:'')+(m.gain&&m.gain.stars>=2&&!m.surv&&!m.camp?'':m.byHp?`Time is up. Building health left: you ${Math.ceil(m.byHp[0]*100)}%, ${F[m.p[1].f].name} ${Math.ceil(m.byHp[1]*100)}%.`:`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`)+(m.rift&&m.rift.n[0]+m.rift.n[1]?` Through the Time Rift: ${m.rift.n[0]} of yours jumped forward, ${m.rift.n[1]} were thrown back.`:'')+(m.gain?'':` Cards played: ${m.played[0]}.`)+(m.boss&&vilOf(m)&&m.res!=='draw'&&(m.car.fin||vilName(m)!=='The Curator')?` ${vilName(m)}: “${vilOf(m)[m.res][0]}”`:'');showGain()}
+ else $('overP').textContent=(m.late?'The war camp is still standing. ':m.campT?`War camp destroyed in ${fmt(m.campT)}. `:'')+(m.gain&&m.gain.stars>=2&&!m.surv&&!m.camp?'':m.byHp?`Time is up. Building health left: you ${Math.ceil(m.byHp[0]*100)}%, ${F[m.p[1].f].name} ${Math.ceil(m.byHp[1]*100)}%.`:`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`)+(m.rift&&m.rift.n[0]+m.rift.n[1]?` Through the Time Rift: ${m.rift.n[0]} of yours jumped forward, ${m.rift.n[1]} were thrown back.`:'')+(m.gain?'':` Cards played: ${m.played[0]}.`)+(m.boss&&vilOf(m)&&m.res!=='draw'&&vilName(m)!=='The Curator'?` ${vilName(m)}: “${vilOf(m)[m.res][0]}”`:'');showGain()}
  if(S.scr==='over'){const m=S.m,T=m.car&&m.car.tale?m.car:null,w=m.res==='win',h=T&&hist(T);$('overS').innerHTML=!T||m.watch?'':talk(tkey(T),w?'win':'lose')+'';$('overH').innerHTML=(w&&h&&!m.watch?`<div class="his"><b>What really happened</b><p>${esc(h.then)}</p></div>`:'');paint($('overS'))}
  if(S.scr!=='setup')requestAnimationFrame(()=>{fit();if(S.m){buildHand(true);draw();hud()}});
 }
