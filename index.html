@@ -328,7 +328,7 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <div><h3>Conquest</h3><ul>
 <li>A big open map with 16 bases and one, two or three rivals. The map is different every time. Everyone starts in a corner with a farm and a war camp nearby. There is no time limit, and you can leave and continue later. <b>Short</b> gives everyone 2.5 times the gold, so building, attacking and new ages come faster.</li>
 <li>You start with one <b>home base</b>. Tap it, or tap <b>Build</b>, to put up buildings: markets (gold), houses (room for a bigger army), barracks and stables (free troops), storehouses (supply), a workshop (stronger troops), healers and guard towers. Upgrade the centre of a base for more building places.</li>
-<li>The <b>Army space</b> box shows how much space your troops use and how much you have. A card takes as many spaces as its supply cost. Every house, every base and every upgrade of them gives more space, up to about 80: that is the largest army anybody can have.</li>
+<li>The <b>Army space</b> box shows how much space your troops use and how much you have. A card takes as many spaces as its supply cost. Every house, every base and every upgrade of them gives more space. From 120 spaces on you cannot buy more houses, but new bases still add to it.</li>
 <li>Place cards near any base you own. <b>Tactics</b>, such as airstrikes, reach much further: 18 tiles from a base, 10 from your troops, and always anyone who is attacking your buildings. Tap a base and choose <b>Attack with everyone</b> or <b>Send half</b>, and your troops march there by themselves.</li>
 <li><b>The rivers</b> wind over the whole map, around the island in the middle and past nearly every base. Troops on foot, riders and vehicles need a bridge, so a bridge is a good place to hold. Boats and aircraft cross anywhere. <b>Ships</b> are launched on the water near one of your bases and take up army space. They sail to the water closest to where you send your army, and no bridge can stop them.</li>
 <li><b>Distances matter:</b> bases lie far apart, and troops need time to get from one end of your land to the other. Use <b>Send half</b> to keep a part of your army where you may need it.</li>
@@ -1720,7 +1720,7 @@ const MK=[0,.9,1.6,2.3],ST=[0,.08,.14,.2],FG=[0,.08,.15,.22],HS=[0,4,6,8],RD=[0,
 const WORKS={
  q_market:{name:'Market',cost:120,per:1,hp:650,d:l=>`+${+(MK[l]*goldK()).toFixed(1)} gold every second`},
  q_house:{name:'Houses',cost:90,per:2,hp:600,d:l=>`Room for ${HS[l]} more in your army`},
- q_barracks:{name:'Barracks',cost:130,per:1,hp:850,d:l=>`${l+1} free soldiers every ${WAVE} seconds`},
+ q_barracks:{name:'Barracks',cost:130,per:1,hp:850,d:l=>`${l} free soldier${l>1?'s':''} every ${WAVE} seconds`},
  q_stable:{name:'Stables',cost:170,per:1,hp:800,d:l=>`A free rider or vehicle every ${RD[l]} seconds`},
  q_store:{name:'Storehouse',cost:120,per:1,hp:650,d:l=>`Supply comes in ${Math.round(ST[l]*100)}% faster`},
  q_forge:{name:'Workshop',cost:150,max:1,per:1,hp:750,d:l=>`New troops get ${Math.round(FG[l]*100)}% more health and damage`},
@@ -1806,14 +1806,14 @@ function cqHit(e,src){
 const cqPow=(f,age)=>Math.exp(.32-MIGHT[f])*(1+CQK*age);
 const cqSup=s=>S.m.cq.sup[s];
 const troopsOf=s=>S.m.ents.filter(e=>e.s===s&&e.k==='t'&&e.hp>0),popOf=s=>S.m.ents.reduce((v,e)=>v+(e.s===s&&e.k==='t'?e.pop||0:0),0);
-/* army space: what the bases and every house give together (all: also houses still being built), and the largest army anybody can have */
-const ROOM=80,armyTop=s=>ROOM+trait(S.m.p[s].f,'room'),roomOf=(s,all)=>S.m.cq.sites.reduce((v,q)=>v+(q.own===s?KIND[q.k].army+q.lv-1:0),trait(S.m.p[s].f,'room'))+townOf(s).reduce((v,e)=>v+(e.c==='q_house'&&(all||!(e.dep>0))?HS[e.bl]:0),0);
+/* army space: what the bases and every house give together (all: also houses still being built), and from how much space on nobody can buy more houses. What you own always counts in full */
+const ROOM=120,armyTop=s=>ROOM+trait(S.m.p[s].f,'room'),roomOf=(s,all)=>S.m.cq.sites.reduce((v,q)=>v+(q.own===s?KIND[q.k].army+q.lv-1:0),trait(S.m.p[s].f,'room'))+townOf(s).reduce((v,e)=>v+(e.c==='q_house'&&(all||!(e.dep>0))?HS[e.bl]:0),0);
 function cqScan(){
  const m=S.m,Q=m.cq,u=Math.min(1,m.t/CQLEN[Q.len].ripe);
  for(let s=0;s<4;s++){if(m.p[s].out)continue;const T=townOf(s).filter(e=>!(e.dep>0));Q.lm[s]=T.filter(e=>isLm(e.c)).map(e=>e.c.slice(2));
   let g=0,p=1+(cqHas(s,'usww')?.15:0),nb=0;for(const q of Q.sites)if(q.own===s){const K=KIND[q.k];g+=(K.gold+(q.lv-1)*.3)*(cqHas(s,'voc')?1.4:1)*(++nb>5?.5:1);p+=K.sup}
   for(const e of T){if(e.c==='q_market')g+=MK[e.bl];if(e.c==='q_store')p+=ST[e.bl]}
-  const f=m.p[s].f;g*=1+trait(f,'gold');p*=1+trait(f,'sup')+(wonOf(s)==='sho'?.15:0);Q.sup[s]=p;Q.army[s]=nb?clamp(roomOf(s),0,armyTop(s)):0;Q.pop[s]=popOf(s);Q.inc[s]=(g+.6*u)*CQLEN[Q.len].gold*(s&&!m.watch?{easy:.75,hard:1.35}[m.diff]||1.12:1)}
+  const f=m.p[s].f;g*=1+trait(f,'gold');p*=1+trait(f,'sup')+(wonOf(s)==='sho'?.15:0);Q.sup[s]=p;Q.army[s]=nb?Math.max(0,roomOf(s)):0;Q.pop[s]=popOf(s);Q.inc[s]=(g+.6*u)*CQLEN[Q.len].gold*(s&&!m.watch?{easy:.75,hard:1.35}[m.diff]||1.12:1)}
 }
 /* winter around the bases of an army that has it slows everybody else down (mire), and the Wonder makes its Attackers faster (mire below 0) and its Shooters reach further */
 function cqMire(){const m=S.m,L=m.cq.sites.filter(q=>q.own>=0&&q.own<4&&trait(m.p[q.own].f,'slow'));for(const e of m.ents)if(e.k==='t'){let v=0;if(!e.air)for(const q of L)if(q.own!==e.s&&hyp(q.x-e.x,q.y-e.y)<14)v=trait(m.p[q.own].f,'slow');e.mire=wonOf(e.s)==='att'?v-.15:v}
@@ -1856,7 +1856,7 @@ function newConquest(old){
 }
 /* what an order costs, and why it is not possible right now */
 function cqAsk(s,c){
- const m=S.m,Q=m.cq,P=m.p[s],k=(cqHas(s,'britain')?.85:1)*(1-trait(P.f,'build')),out=(cost,err)=>({cost,err:err||(P.gold<cost?'Not enough gold':'')}),at=()=>m.ents.find(e=>e.s===s&&e.base===c.b&&e.plot===c.i&&e.hp>0),q=Q.sites[c.b],mine=q&&q.own===s&&keepOf(c.b),big=id=>id==='q_house'&&roomOf(s,1)>=armyTop(s)?'You already have the most army space':'';
+ const m=S.m,Q=m.cq,P=m.p[s],k=(cqHas(s,'britain')?.85:1)*(1-trait(P.f,'build')),out=(cost,err)=>({cost,err:err||(P.gold<cost?'Not enough gold':'')}),at=()=>m.ents.find(e=>e.s===s&&e.base===c.b&&e.plot===c.i&&e.hp>0),q=Q.sites[c.b],mine=q&&q.own===s&&keepOf(c.b),big=id=>id==='q_house'&&roomOf(s,1)>=armyTop(s)?'Enough houses: more bases give more space now':'';
  const foes=(x,y,d)=>m.ents.some(e=>e.s!==s&&e.k==='t'&&hyp(e.x-x,e.y-y)<d);
  if(c.a==='go')return{cost:0,err:q?'':'Unknown base'};
  if(c.a==='age'){const n=Q.age[s]+1;return out(Math.round((CQAGE[n]||0)*CQLEN[Q.len].age*k),n>4?'You reached the last age':Q.res[s]?'Already on the way':!F[c.f]||F[c.f].era!==ERAS[n][0]?'That army is from another age':'')}
@@ -1951,7 +1951,7 @@ function stepCq(dt){
   if(e.tower&&e.s!==NEU&&!(e.stun>0)&&(e.mt=(e.mt||0)-dt)<=0&&(e.flash>0||foeBy(tr,N,e))){e.mt=7*wear(m);const q=Q.sites[e.base],f=m.p[e.s].f;for(let i=0;i<1+(q.lv>1)+(q.k==='home');i++){const a=e.aim+(i-.5)*.8,u=mk(e.s,f,SQUAD[f],e.x+Math.cos(a)*(e.r+.6),e.y+Math.sin(a)*(e.r+.6),.3,0);u.pop=0;u.wv=1;u.go=e.base;u.mil=1;u.st.crumble=24;m.ents.push(u)}}
   if(e.s===NEU||e.stun>0)continue;const s=e.s,P=m.p[s],xt=(cqHas(s,'soviet')?1:0)+trait(P.f,'squad');
   if(e.tower){const q=Q.sites[e.base],n=(KIND[q.k].squad||(q.k==='home'?2:0));if(n&&(e.lt=(e.lt??8)-dt)<=0){e.lt=WAVE*waveOf(s);sq(s,P.f,SQUAD[P.f],n+xt,e.x+Math.cos(e.aim),e.y+Math.sin(e.aim),e.base,1)}}
-  else if(e.c==='q_barracks'){if((e.lt=(e.lt??6)-dt)<=0){e.lt=WAVE*waveOf(s);sq(s,P.f,SQUAD[P.f],1+e.bl+xt,e.x,e.y,e.base,1)}}
+  else if(e.c==='q_barracks'){if((e.lt=(e.lt??6)-dt)<=0){e.lt=WAVE*waveOf(s);sq(s,P.f,SQUAD[P.f],e.bl+xt,e.x,e.y,e.base,1)}}
   else if(e.c==='q_stable'){if((e.lt=(e.lt??12)-dt)<=0){e.lt=RD[e.bl];sq(s,P.f,RIDER[P.f],1,e.x,e.y,e.base,1)}}
   else if(e.c==='q_heal'){for(const u of tr)if(u.s===s&&u.hp>0&&u.hp<u.mhp&&hyp(u.x-e.x,u.y-e.y)<9)u.hp=Math.min(u.mhp,u.hp+u.mhp*HL[e.bl]*dt)}
   else if(e.plot!=null&&isLm(e.c)){const f=e.c.slice(2),every=LAND[f][2];if(every){e.lt=(e.lt??10)-dt;if(e.lt<=0)e.lt=landmark(e,f)?every:1}}}
@@ -3345,8 +3345,8 @@ const TIPQ=['Tap a free town and send your troops','Tap Build and put up a marke
 const noRoom=(s,c)=>!!S.m.cq&&c.t==='troop'&&popOf(s)+c.cost>S.m.cq.army[s]+1;
 function armUI(){
  const Q=S.m.cq,n=Math.ceil(popOf(0)-.01),k=Q.army[0],f=k-n,t=troopsOf(0).length;$('armB').hidden=false;
- const w=wonOf(0);put('arm',n+'/'+k+'/'+t+w,()=>{const b=$('armB');b.className=f<1?'max':n/k>=.75?'near':'';b.innerHTML=`<span>Army space <b>${n}</b><em>of ${k}</em></span><i><u style="width:${Math.min(100,n/k*100)}%"></u></i><small>${f<1?k<armyTop(0)?'Full! Build Houses':'Full: largest army':`${t} troop${t===1?'':'s'} · ${f} free`}</small>${w?`<small class="won">▲ Wonder: ${WSHORT[w]}</small>`:''}`;b.setAttribute('aria-label',`${t} troops use ${n} of ${k} army spaces`)})}
-$('armB').addEventListener('click',()=>{const Q=S.m&&S.m.cq;if(!Q)return;say(Q.army[0]<armyTop(0)?'A card takes as many spaces as its supply cost. Houses and more bases give more space':`${armyTop(0)} is the largest army anybody leading ${nm(S.m.p[0].f)} can have`);msgT=5});
+ const w=wonOf(0);put('arm',n+'/'+k+'/'+t+w,()=>{const b=$('armB');b.className=f<1?'max':n/k>=.75?'near':'';b.innerHTML=`<span>Army space <b>${n}</b><em>of ${k}</em></span><i><u style="width:${Math.min(100,n/k*100)}%"></u></i><small>${f<1?k<armyTop(0)?'Full! Build Houses':'Full! Take more bases':`${t} troop${t===1?'':'s'} · ${f} free`}</small>${w?`<small class="won">▲ Wonder: ${WSHORT[w]}</small>`:''}`;b.setAttribute('aria-label',`${t} troops use ${n} of ${k} army spaces`)})}
+$('armB').addEventListener('click',()=>{const Q=S.m&&S.m.cq;if(!Q)return;say(Q.army[0]<armyTop(0)?'A card takes as many spaces as its supply cost. Houses and more bases give more space':'You have as many houses as you can use. More bases still give more space');msgT=5});
 function cqWho(){
  const m=S.m,Q=m.cq,n=s=>basesOf(s).length,P=m.p[0],slim=full&&!wideP(),wide=!full&&innerWidth>=760,you=wideP()?`<span class="rv" style="--c:${TEAM[0]}"><b>${n(0)}</b><small>${ERA3[Q.age[0]]}</small></span>`:'';
  htmlTo('w0',`${S.watch||full?'':'You · '}${esc(nm(P.f))}<small><b class="fl">⚑ ${n(0)}</b> of ${BASES}${slim?'':' bases'}</small>`);armUI();
