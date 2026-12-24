@@ -108,11 +108,25 @@ function draw(st, base, f, L, e, tint, mat, aim, yaw) {
   const era = F[f].era, k = 'tn' + L.k + era + e.s + (L.k === 'market' ? f : ''); st.put(k, model(k, () => { const b = new Build(); WORK[L.k](b, era, tc, NAT[f]); return b.done(.5) }), mat, b0, ...tint); pole(st, b0, FLAG[L.k], f, mat, tint, .7);
 }
 function pole(st, base, p, f, mat, tint, s) { st.put('tnp', model('tnp', () => { const b = new Build(); b.cyl(0, .65, 0, .022, .03, 1.3, '#4a3826', { seg: 6 }); b.sph(0, 1.32, 0, .05, GOLD, { seg: 7 }); return b.done(0) }), mat, at(base, p[0], p[1], p[2]), ...tint); flag(st, f, at(base, p[0], p[1] + 1.27, p[2], 0, 0, 0, s), mat) }
+/* the Ancient Wonder: a stepped pyramid with a golden top. Dark while it sleeps; then a light in the colour of whoever holds it (white: nobody) */
+const WC = ['#c9a867', '#d4b578', '#dfc48a', '#e8d09a'];
+function wonder(st, q, m, yaw, now) {
+  const b0 = at(null, q.x, 0, q.y, yaw, 0, 0, 1.35), on = m.cq.war, c = q.hold >= 0 ? TEAM[q.hold] : '#fff3c4', p = .5 + .5 * sin(now * 1.6);
+  st.put('wond', model('wond', () => {
+    const b = new Build(); for (let i = 0; i < 4; i++) { const w = 3.9 - i * .86, y = i * .62; b.box(0, y + .31, 0, w, .62, w, WC[i], { r: .03 }); b.box(0, y + .6, 0, w + .1, .09, w + .1, shade(WC[i], .12), { r: .02 }); b.box(0, y + .08, 0, w + .05, .1, w + .05, shade(WC[i], -.18), { r: .02 }); for (let k = -1; k < 2; k++) if (k || i > 2) for (const f of [-1, 1]) { b.box(k * w * .3, y + .33, f * w / 2, .3, .26, .05, shade(WC[i], -.3), { r: 0 }); b.box(f * w / 2, y + .33, k * w * .3, .05, .26, .3, shade(WC[i], -.3), { r: 0 }) } }
+    for (let i = 0; i < 12; i++) b.box(0, .1 + i * .2, 2.45 - i * .135, .85, .2, .22, i % 2 ? '#f0dcaa' : '#e2c98f', { r: .01 }); for (const x of [-.5, .5]) b.tube([x, .12, 2.55], [x, 2.55, .92], .09, '#b8975a');
+    b.box(0, 2.62, 0, .95, .28, .95, '#efe0b4', { r: .02 }); b.cyl(0, 3.14, 0, .02, .62, .78, GOLD, { seg: 4, ry: PI / 4 });
+    for (const x of [-1, 1]) for (const z of [-1, 1]) { b.box(x * 2.35, .12, z * 2.35, .5, .24, .5, '#a98c54', { r: .02 }); b.cyl(x * 2.35, .95, z * 2.35, .13, .19, 1.5, '#e2c98f', { seg: 4, ry: PI / 4 }); b.cyl(x * 2.35, 1.79, z * 2.35, .01, .15, .2, GOLD, { seg: 4, ry: PI / 4 }) }
+    return b.done(.5)
+  }), 's', b0);
+  if (!on) return; const t = new T.Color(c); st.put('wbeam', model('wbeam', () => { const b = new Build(); b.cyl(0, 6, 0, .3, .26, 12, '#ffffff', { seg: 12 }); return b.done(0) }), 'glow', at(b0, 0, 3.2, 0), t.r, t.g, t.b, .3 + .16 * p); st.put('wball', model('wball', () => { const b = new Build(); b.sph(0, 0, 0, .3, '#ffffff'); return b.done(0) }), 'glow', at(b0, 0, 3.75 + p * .12, 0), t.r * .5 + .5, t.g * .5 + .5, t.b * .5 + .5, .95);
+  if (q.hold >= 0) for (const x of [-1, 1]) flag(st, m.p[q.hold].f, at(b0, x * 2.35, 2.3, 2.35, 0, 0, 0, 1), 's');
+}
 /* on the ground of every base: who owns it, how far a capture is, where your army is going, and free building places */
 function field(st, m, D, yaw, ring, disc, rgb) {
   const Q = m.cq, Z = D.ZM, now = uTime.value; Q.sites.forEach((q, b) => {
-    if (q.x < D.PAN - 8 || q.x > D.PAN + 32 * Z + 8 || q.y < D.PANY - 8 || q.y > D.PANY + 18 * Z + 8) return; const c = q.own < 0 ? '#2b2620' : TEAM[q.own], R = D.KIND[q.k].R + 1.35, mine = q.own === 0 && !m.watch;
-    ring(st, q.x, .035, q.y, R, .16, c, .95); if (q.own < 0) { ring(st, q.x, .04, q.y, 3.4, .1, '#f2ecdc', .9); if (q.p > 0) disc(st, q.x, .045, q.y, 3.3 * Math.min(1, q.p / D.CAPT), TEAM[q.who], .75) }
+    if (q.x < D.PAN - 8 || q.x > D.PAN + 32 * Z + 8 || q.y < D.PANY - 8 || q.y > D.PANY + 18 * Z + 8) return; const c = q.hold >= 0 ? TEAM[q.hold] : q.own < 0 ? '#2b2620' : TEAM[q.own], R = D.KIND[q.k].R + 1.35, mine = q.own === 0 && !m.watch;
+    ring(st, q.x, .035, q.y, R, .16, c, .95); if (b === D.WON) { wonder(st, q, m, yaw, now); if (q.p > 0) ring(st, q.x, .05, q.y, .6 + (R - .6) * Math.min(1, q.p / D.CAPT), .3, TEAM[q.who], .95) } else if (q.own < 0) { ring(st, q.x, .04, q.y, 3.4, .1, '#f2ecdc', .9); if (q.p > 0) disc(st, q.x, .045, q.y, 3.3 * Math.min(1, q.p / D.CAPT), TEAM[q.who], .75) }
     if (!m.watch && Q.flag[0] === b) for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2 + now * .35; st.put('mk', model('mk', () => { const b = new Build(); b.box(0, .02, 0, .95, .04, .16, '#ffd166', { r: 0 }); return b.done(0) }), 'glow', at(null, q.x + cos(a) * (R + .55), .04, q.y + sin(a) * (R + .55), -a + PI / 2)) }
     if (mine) for (let i = 0, n = D.slotsOf(b); i < n; i++) if (!m.ents.some(e => e.base === b && e.plot === i)) { const [x, y] = D.plotAt(b, i); ring(st, x, .04, y, 1.0, .07, '#f2c94c', .9); st.put('plus', model('plus', () => { const b = new Build(); b.box(0, .03, 0, .7, .06, .17, '#f2c94c', { r: .02 }); b.box(0, .03, 0, .17, .06, .7, '#f2c94c', { r: .02 }); return b.done(0) }), 's', at(null, x, .02, y)) }
   })
