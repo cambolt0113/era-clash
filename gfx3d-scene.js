@@ -12,7 +12,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ================= renderer ================= */
 const cvs = document.createElement('canvas');
 const gl = new T.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
-gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.02; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.autoClear = true;
+gl.toneMapping = T.NeutralToneMapping; gl.toneMappingExposure = 1.02; gl.debug.checkShaderErrors = false; /* asking after every program makes the chip finish it on the spot */ gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.autoClear = true;
 MAT.flag.map.anisotropy = 4;
 const scene = new T.Scene(), dyn = new Stage(scene); let still = new T.Group(), fixed = new Stage(still); scene.add(still); gl.shadowMap.autoUpdate = false;
 const hemi = () => new T.HemisphereLight('#e4f0ff', '#8f7d5c', 1.55), sunL = () => new T.DirectionalLight('#ffeccc', 2.75);
@@ -667,6 +667,12 @@ function mapShot(era, T0, p) {
   return done();
   function done() { o = shoot(1000, 750, fut ? '#1c1230' : shade(t.g[0], .1), [0, 21, 16.5], [0, 0, .2], 30, 13); o.at = [...WAY.slice(1), WILD, [0, 2.2]].map(([x, z]) => { v3.set(x, 0, z).project(aCam); return [+((v3.x + 1) * 50).toFixed(1), +((1 - v3.y) * 50).toFixed(1)] }); cache.set(k, o); return o }
 }
+/* the buildings and plants of that picture, made one by one beforehand */
+function* mapParts(era, T0, p) {
+  const fut = era === 'fut', l = fut ? [['curator', p ? 0 : 1, true], ['curator', p ? 0 : 1], ['scouts', 0, true]] : T0.map((q, i) => [i < p ? q[0] : q[1], i < p ? 0 : 1, i === 5]);
+  for (const [f, s, hq] of l) { aSt.begin(); tower(aSt, { x: 0, y: 0, s, f, tower: hq ? 'hq' : 'out', hp: 1, mhp: 1, active: true }, fut ? 'mod' : era, 0, [1, 1, 1, 1], 0); yield }
+  if (!fut) for (const k of new Set([...SCEN[era].far, ...SCEN[era].near])) { model('sc_' + k, M[k]); yield }
+}
 /* picture for a tactic. The ones without an object to show come back marked icon: the page draws its symbol on the empty stand */
 function spellShot(v, era, s) {
   const k = 'sp' + v + era + s; let o = cache.get(k); if (o) return o; aSt.begin(); uTime.value = 0; let icon = false; const sh = (g, x, y, z, rz, q) => aSt.put('sh' + g, shotGeo(g), 's', at(null, x, y, z, 0, rz, 0, q)), glow = (x, y, z, r, c) => aSt.put('fxb', ball(), 'glow', at(null, x, y, z, 0, 0, 0, r), ...c), puff = (x, y, z, r) => aSt.put('fxp', puffG(), 'puff', at(null, x, y, z, x * 5, 0, 0, r), .32, .3, .28, .85);
@@ -687,6 +693,7 @@ function ahead() {
 const api = {
   /* is this picture made already? Without a card: an army's portrait */
   has: (c, f, s) => !c ? cache.has('por' + f) : cache.has(c.t === 'tower' ? 'tw' + f + c.era + s : c.t === 'spell' ? 'sp' + c.L.sp + F[f].era + s : f + c.id + s),
+  hasMap: (era, p) => cache.has('map' + era + p), mapParts,
   shot: (c, f) => c.t === 'tower' ? towerShot(f, c.era, 0) : c.t === 'spell' ? spellShot(c.L.sp, F[f].era, 0) : cardShot(f, c, 0), ahead,
   canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, towerShot, mapShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
 };

@@ -2958,10 +2958,11 @@ function spellIcon(v){
 }
 /* Pictures take a moment to make. The ones made before are shown at once; the others wait here and are made one after another between two frames, what is on screen first */
 const ARTQ=new Map(),AHEAD=[];let aheadN=0,aheadK='';
-function later(cv2,ready,w,h,fn){if(!GFX||ready){ARTQ.delete(cv2);fn();return}cv2.width=w;cv2.height=h;ARTQ.set(cv2,fn)}
+/* fn: makes the picture. A big one is a generator, which goes on for a few milliseconds each frame */
+function later(cv2,ready,w,h,fn){if(!GFX||ready){ARTQ.delete(cv2);const g=fn();if(g)while(!g.next().done);return}cv2.width=w;cv2.height=h;ARTQ.set(cv2,fn)}
 const cardArt=(cv2,f,c,s)=>later(cv2,GFX&&GFX.has(c,c.t==='tower'?f:c.f||f,s||0),300,236,()=>cardArtNow(cv2,f,c,s)),portraitArt=(cv2,f)=>later(cv2,GFX&&GFX.has(null,f),1280,440,()=>portraitArtNow(cv2,f));
 function pump(){
- if(ARTQ.size){const t=performance.now();do{let q=null,b=null;for(const c of ARTQ.keys()){if(!c.isConnected){ARTQ.delete(c);continue}b=b||c;const r=c.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight){q=c;break}}q=q||b;if(!q)return;const fn=ARTQ.get(q);ARTQ.delete(q);if(GFX)fn()}while(ARTQ.size&&performance.now()-t<7);return}
+ if(ARTQ.size){const t=performance.now();do{let q=null,b=null;for(const c of ARTQ.keys()){if(!c.isConnected){ARTQ.delete(c);continue}b=b||c;const r=c.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight){q=c;break}}q=q||b;if(!q)return;const fn=ARTQ.get(q);ARTQ.delete(q);if(!GFX)continue;const g=fn.next?fn:fn();if(g&&!g.next().done&&!ARTQ.has(q))ARTQ.set(q,g)}while(ARTQ.size&&performance.now()-t<7);return}
  /* nothing to show: get ready what comes next. In the menu the deck you would take into battle, in Conquest the cards of the age you are moving to */
  if(!GFX||++aheadN%(S.scr==='setup'?4:15))return;const m=S.m,R=S.scr==='play'&&m&&m.cq&&m.cq.res[0],f=S.scr==='setup'?S.conq?SV.cq.me:S.me:R&&R.f;if(!f||!F[f])return;
  if(aheadK!==f){aheadK=f;AHEAD.length=0;for(const k of deckOf(f,false))AHEAD.push([f,k])}if(AHEAD.length){const [f,k]=AHEAD.shift(),c=CARD(f,k);if(c&&!GFX.has(c,c.f||f,0))GFX.shot(c,c.f||f)}else if(S.scr==='setup')GFX.ahead();
@@ -3129,7 +3130,7 @@ function mapUI(f){
  $('mapN').innerHTML=(!open?'':fut?`<button class="nd fin on" style="left:50%;top:58%" data-st="0" aria-label="The Curator, final battle">${SV.fin?TICK:CROWN}</button>`:[0,1,2,3,4,5].concat(p>=STAGES?[6]:[]).map(nd).join(''))+(open&&!fut?`<div class="sum"><span class="st"><u class="y">★</u></span> ${starSum(e)}/${STARS} · ${learnt(e)}/6 learned</div>`:'')+(open?'':`<div class="lkd">${LOCK} ${fut?'Win the campaign to reach the Curator':`Beat the ${eraName(ERAS[i-1][0])} boss to travel here`}</div>`)}
 function mapArt(){
  const e=mapEra(),f=S.me,c=$('mapC'),p=e==='fut'?SV.fin:Math.min(STAGES,prog(e)),key=e+p+(GFX?3:2);if(c.dataset.k===key)return;c.dataset.k=key;
- const T=e==='fut'?null:TALE[e];if(GFX){c.getContext('2d').drawImage(GFX.mapShot(e,T,p),0,0,1000,750);return}
+ const T=e==='fut'?null:TALE[e];if(GFX){later(c,GFX.hasMap(e,p),1000,750,function*(){yield*GFX.mapParts(e,T,p);c.getContext('2d').drawImage(GFX.mapShot(e,T,p),0,0,1000,750)});return}ARTQ.delete(c);
  const o=G,g=c.getContext('2d'),P=(k,dy=0)=>[SPOT[k][0]*10,SPOT[k][1]*7.5+dy],t=THEME[e==='fut'?'ww':e];G=g;g.setTransform(1,0,0,1,0,0);g.fillStyle=e==='fut'?'#33244f':t.g[0];g.fillRect(0,0,1000,750);g.fillStyle=e==='fut'?'#3b2a5c':t.g[1];for(let x=0;x<10;x++)for(let y=0;y<8;y++)if((x+y)%2)g.fillRect(x*100,y*100,100,100);
  g.lineCap=g.lineJoin='round';if(T){for(const [w,col] of [[54,t.edge],[40,t.path]]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(-20,P(0)[1]+20);for(let k=0;k<6;k++)g.lineTo(...P(k));g.stroke()}}
  const pin=(x,y,f,s,big)=>{CUR_F=f;g.setTransform(big?90:62,0,0,big?90:62,x,y);const H=HOME2[f];OL=.04;if(big&&H)H.q(0,0);else{Rc(-.8,-1.2,1.6,1.4,H&&H.o?H.o[0]:'#b9b3a4');Rc(-.95,-1.4,1.9,.35,TEAM[s])}OL=0;flag(-.6,big?-1.6:-1.4,1,TEAM[s]);g.setTransform(1,0,0,1,0,0)};
