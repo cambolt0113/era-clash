@@ -334,7 +334,8 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <li><b>Strategies:</b> every army plays differently in Conquest. The Soviets slow down anyone near their bases and raise many soldiers, but hit softer when attacking. The Mongols outrun everyone but struggle against walls. Look at what your rivals lead before you pick your next army. Rivals do the same, and they play by their own army's strategy.</li>
 <li>Tap the <b>gold button</b> or your own base, then <b>New age</b>, to pay for the next age and pick your next army. Every army also has its own <b>landmark</b>, such as the Colosseum or the Air base. It keeps working after you move on, but a rival who takes the base takes the landmark too.</li>
 <li><b>The Ancient Wonder</b> stands near the middle of the map. It is not a base, so you do not need it to win, but whoever holds it gets a bonus that fits their army. <b>Attackers</b> march faster and hit harder, <b>Shooters</b> reach further and get more supply, and <b>Defenders</b> get tougher bases and more free soldiers. It wakes when peace time ends. Defeat its guards and stand there alone for about 10 seconds, and it is yours until a rival takes it.</li>
-<li><b>Peace time:</b> for the first minutes (3:00 in Short, 5:00 in Long) rivals only take free towns on their own part of the map, unless you attack them. After that, each rival sends one army at the biggest threat and a second one at whatever is nearest. Easy rivals have only one army.</li>
+<li><b>Peace time:</b> for the first minutes (1:15 in Short, 2:10 in Long) rivals only take free towns on their own part of the map. The first attack on anybody's base ends the peace for everyone.</li>
+<li><b>Your rivals think:</b> each one leads a main army against the biggest threat, sends raiders to weakly guarded bases, brings both home to defend, guards its most endangered base, and tries to take back what it lost. Grow much stronger than the rest, and they march on you together. Easy rivals have one army, attack less often and never team up.</li>
 <li>When one of your bases is attacked you get a warning, and it flashes red on the small map.</li>
 <li>Home bases are very hard to break early on and weaken as the match goes on.</li>
 <li><b>Winning:</b> take <b>all 16 bases</b>, from your rivals and the free towns. You lose when your last base is gone. There is no time limit, but all bases get easier to break the longer the match lasts.</li>
@@ -1382,7 +1383,7 @@ function step(dt){
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.hex)for(const b of m.ents)if(b.s!==a.s&&b.k==='t'&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<4+b.r){b.hexed=.2;b.hexBy=a.st.hex}
  for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.spot)for(const b of m.ents)if(b!==a&&b.s===a.s&&!b.tower&&hyp(b.x-a.x,b.y-a.y)<a.st.spot)b.spot=.2;
  for(const a of m.ents)if(a.sick>0){a.sick-=dt;a.hp-=a.sickD*dt;if(a.gen<3)for(const b of m.ents)if(b!==a&&b.s===a.s&&hyp(b.x-a.x,b.y-a.y)<a.r+b.r+.55)infect(b,{dps:a.sickD,dur:a.sickL},a.gen+1)}
- m.p.forEach((P,s)=>{if(m.cq&&(P.out||s===NEU))return;let r=(F[P.f].supMul||1)/2.8;r*=supX(m);if(s&&m.car&&m.car.tw==='many')r*=1.45;if(m.cq)r*=cqSup(s)*clamp(1.35-m.cq.pop[s]/42,.4,1.35); /* the bigger the army, the slower it is supplied */
+ m.p.forEach((P,s)=>{if(m.cq&&(P.out||s===NEU))return;let r=(F[P.f].supMul||1)/2.8;r*=supX(m);if(s&&m.car&&m.car.tw==='many')r*=1.45;if(m.cq)r*=cqSup(s)*(s&&s<4&&!m.watch?{easy:.9,hard:1.3}[m.diff]||1.12:1)*clamp(1.35-m.cq.pop[s]/42,.4,1.35); /* the bigger the army, the slower it is supplied */
  if(s&&!(m.cq&&m.watch))r*=DIFF[m.diff||S.diff].sup*(m.car&&m.car.tale&&EASE[m.car.era+m.car.i]||1);if(P.pt>0)P.pt-=dt;P.sup=Math.min(10,P.sup+r*dt);if(m.gold&&!s){P.sup=10;if(!(P.pt>0))P.pw=needOf(P.f)}});
  for(const s of m.cq?[0,1,2,3]:[0,1])if(on(s,'samurai'))for(const e of m.ents)if(e.s!==s&&e.k==='t'&&e.dep<=0&&!e.under){const w=e.air?2.4:e.veh||e.r>.7?1.3:2.1;e.kx=(s?-1:1)*w;e.ky=0;if(m.cq){let q=null,bd=14;for(const z of m.cq.sites)if(z.own===s){const d=hyp(z.x-e.x,z.y-e.y);if(d<bd){bd=d;q=z}}if(!q)continue;e.kx=(e.x-q.x)/(bd||1)*w;e.ky=(e.y-q.y)/(bd||1)*w}shove(e,dt);e.hp-=100*armyK(s)/POW.samurai.dur*dt}
  for(const e of m.ents.slice())if(e.hab&&e.dep<=0&&e.hp>0)stepHab(e,dt);
@@ -1583,7 +1584,7 @@ function aiSide(s,dt){
  replaced by a player on another device. m.cq holds the state (plain data, so a match can be saved and continued); gold is in
  m.p[s].gold. Side NEU owns the free towns. A base is a number: its place in SITES and in m.cq.sites */
 /* there is no time limit. Short is the same game with more gold from everything (gold). ripe: after this many seconds home bases have lost their early armor, free towns have their strongest guards, and from then on homes only get weaker, so a match cannot last forever. quiet: until then computer armies only take free towns on their own part of the map, unless somebody attacks them. */
-const CQLEN={short:{name:'Short',t:'Much more gold: build and attack fast',gold:2.5,hp:2.3,age:1.9,ripe:570,quiet:180,res:8},long:{name:'Long',t:'Normal gold: a slower build-up',gold:1,hp:2.3,age:1.9,ripe:1080,quiet:300,res:14}};
+const CQLEN={short:{name:'Short',t:'Much more gold: build and attack fast',gold:2.5,hp:2.3,age:1.9,ripe:570,quiet:75,res:8},long:{name:'Long',t:'Normal gold: a slower build-up',gold:1,hp:2.3,age:1.9,ripe:1080,quiet:130,res:14}};
 const CQAGE=[0,280,480,720,980],CQK=.14,CAPT=6,WAVE=30,LMCOST=240,LVB=3,REACH=8.6;
 /* what a kind of base gives its owner: gold a second, supply, room in the army, and building places at each level of its centre */
 const KIND={
@@ -1733,7 +1734,7 @@ function cqScan(){
  for(let s=0;s<4;s++){if(m.p[s].out)continue;const T=townOf(s).filter(e=>!(e.dep>0));Q.lm[s]=T.filter(e=>isLm(e.c)).map(e=>e.c.slice(2));
   let g=0,p=1+(cqHas(s,'usww')?.15:0),a=0,nb=0;for(const q of Q.sites)if(q.own===s){const K=KIND[q.k];g+=(K.gold+(q.lv-1)*.3)*(cqHas(s,'voc')?1.4:1)*(++nb>5?.5:1);p+=K.sup;a+=K.army+q.lv-1}
   for(const e of T){if(e.c==='q_market')g+=MK[e.bl];if(e.c==='q_store')p+=ST[e.bl];if(e.c==='q_house')a+=HS[e.bl]}
-  const f=m.p[s].f;g*=1+trait(f,'gold');p*=1+trait(f,'sup')+(wonOf(s)==='sho'?.15:0);Q.sup[s]=p;const top=armyTop(s);Q.army[s]=nb?clamp(a+trait(f,'room'),0,top):0;Q.pop[s]=popOf(s);Q.inc[s]=(g+.6*u)*CQLEN[Q.len].gold*(s&&!m.watch?{easy:.75,hard:1.2}[m.diff]||1:1)}
+  const f=m.p[s].f;g*=1+trait(f,'gold');p*=1+trait(f,'sup')+(wonOf(s)==='sho'?.15:0);Q.sup[s]=p;const top=armyTop(s);Q.army[s]=nb?clamp(a+trait(f,'room'),0,top):0;Q.pop[s]=popOf(s);Q.inc[s]=(g+.6*u)*CQLEN[Q.len].gold*(s&&!m.watch?{easy:.75,hard:1.35}[m.diff]||1.12:1)}
 }
 /* winter around the bases of an army that has it slows everybody else down (mire), and the Wonder makes its Attackers faster (mire below 0) and its Shooters reach further */
 function cqMire(){const m=S.m,L=m.cq.sites.filter(q=>q.own>=0&&q.own<4&&trait(m.p[q.own].f,'slow'));for(const e of m.ents)if(e.k==='t'){let v=0;if(!e.air)for(const q of L)if(q.own!==e.s&&hyp(q.x-e.x,q.y-e.y)<14)v=trait(m.p[q.own].f,'slow');e.mire=wonOf(e.s)==='att'?v-.15:v}
@@ -1763,7 +1764,7 @@ function newConquest(old){
  if(old){S.m=old;S.watch=!!old.watch;setMap(old.cq.seed)}
  else{
   const seed=C.seed||1+Math.random()*2e9|0;setMap(seed);if(!F[C.me]||F[C.me].era!=='bc')C.me='sparta';const bc=FK.filter(k=>F[k].era==='bc'),riv=shuffle(bc.filter(k=>k!==C.me)),n=clamp(C.riv||3,1,3),fs=[C.me,riv[0],n>1?riv[1]:null,n>2?riv[2]:null],z=v=>[0,0,0,0,0].map(()=>v),zf=fn=>[0,0,0,0,0].map(fn);
-  const m=S.m={t:0,nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:z(0),sel:-1,res:null,played:z(0),ai:zf(()=>({t:1.5+Math.random()*2,o:4,wait:Math.random()*60,gr:[0,1].map(()=>({g:-1,w:-1,r:0,gt:0,wt:0}))})),watch:S.watch,diff:C.diff,qd:C.diff,
+  const m=S.m={t:0,nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:z(0),sel:-1,res:null,played:z(0),ai:zf(()=>({t:1.5+Math.random()*2,o:4,gr:[0,1].map(()=>({g:-1,w:-1,r:0,gt:0,wt:0}))})),watch:S.watch,diff:C.diff,qd:C.diff,
    p:zf((_,s)=>{const f=s===NEU?'rome':fs[s]||bc[s],out=s!==NEU&&!fs[s];return{f,sup:5,gold:s===NEU?0:Math.round(120*(CQLEN[C.len]||CQLEN.long).gold),al:1,q:cqDeck(f),...(out?{out:true}:{})}}),
    cq:{v:6,seed,hot:{},lost:z(0),riv:n,len:CQLEN[C.len]?C.len:'long',age:z(0),res:z(null),lm:zf(()=>[]),sup:z(1),inc:z(0),army:z(20),pop:z(0),flag:[0,1,2,3,-1],tk:0,ai:zf(()=>({t:3+Math.random()*2,i:0})),kills:z(0),built:z(0),earned:z(0),took:z(0),lead:null,tip:0,
     sites:SITES.map(([x,y,k],i)=>({x,y,k,f:bc[(i*3+1)%bc.length],lv:1,own:-1,who:-1,p:0,keep:0,...(k==='won'?{hold:-1}:{})}))}};
@@ -1853,7 +1854,7 @@ function stepWonder(q,dt){
  cqScan();cqMire()}
 function wonGuard(q,s,n){const m=S.m,f=m.p[s].f;let k=m.ents.filter(e=>e.s===s&&e.wg&&e.hp>0).length;for(;n-->0&&k<4;k++){const a=m.nid*2.4,e=mk(s,f,SQUAD[f],q.x+Math.cos(a)*4.3,q.y+Math.sin(a)*4.3,.3,0);e.go=WON;e.post=e.mil=e.wg=e.wv=1;e.pop=0;m.ents.push(e)}}
 function stepCq(dt){
- const m=S.m,Q=m.cq,L=CQLEN[Q.len];if((Q.tk-=dt)<=0){Q.tk=.5;cqScan();cqMire();cqWarn();if(!Q.war&&m.t>=L.quiet){Q.war=1;if(!S.watch){say('Peace time is over: rivals may attack now, and the Ancient Wonder has awakened');msgT=4}}}
+ const m=S.m,Q=m.cq,L=CQLEN[Q.len];if((Q.tk-=dt)<=0){Q.tk=.5;cqScan();cqMire();cqWarn();cqJoint();if(!Q.war){const h=m.t>20&&m.ents.find(e=>e.tower&&e.s!==NEU&&e.flash>0&&e.by>=0&&e.by<4&&e.by!==e.s);if(h||m.t>=L.quiet){Q.war=1;if(!S.watch){say(h?'The peace is broken: every rival may attack now, and the Ancient Wonder has awakened':'Peace time is over: rivals may attack now, and the Ancient Wonder has awakened');msgT=4}}}}
  for(let s=0;s<4;s++){const P=m.p[s];if(P.out)continue;const g=Q.inc[s]*dt;P.gold+=g;Q.earned[s]+=g;const R=Q.res[s];if(R&&(R.t-=dt)<=0){Q.res[s]=null;cqAge(s,R.f)}}
  /* open bases: whoever stands there alone raises a new centre. Free towns call new guards now and then */
  Q.sites.forEach((q,b)=>{
@@ -1902,7 +1903,7 @@ const struck=(s,b)=>S.m.ents.find(e=>e.s===s&&e.k==='b'&&e.base===b&&e.flash>0&&
 /* how dangerous a rival is: its troops, its bases and its age */
 const threatOf=o=>might(troopsOf(o))+basesOf(o).length*500+S.m.cq.age[o]*600;
 function cqLead(s,my,men,mine,th){
- const m=S.m,Q=m.cq,A=m.ai[s],H=Q.sites,late=m.t>CQLEN[Q.len].ripe,lz=s&&!m.watch?m.diff:'normal',two=lz!=='easy'&&Q.army[s]>=20,mood=ARMY[m.p[s].f][0]==='def'?1.2:ARMY[m.p[s].f][0]==='att'?.9:1,raid=trait(m.p[s].f,'spd')>0?.45:mood>1?.26:.34,quiet=m.t<CQLEN[Q.len].quiet+(A.wait||0),foe=A.hurt||[],dist=(x,y,b)=>hyp(x-H[b].x,y-H[b].y);
+ const m=S.m,Q=m.cq,A=m.ai[s],H=Q.sites,late=m.t>CQLEN[Q.len].ripe,lz=s&&!m.watch?m.diff:'normal',two=lz!=='easy'&&Q.army[s]>=20,mood=ARMY[m.p[s].f][0]==='def'?1.2:ARMY[m.p[s].f][0]==='att'?.9:1,raid=trait(m.p[s].f,'spd')>0?.45:mood>1?.26:.34,quiet=!Q.war,foe=A.hurt||[],dist=(x,y,b)=>hyp(x-H[b].x,y-H[b].y);
  const has=b=>H[b].own===s||H[b].hold===s;let G=[[],[]];for(const e of men)if(!e.mil)G[e.grp?1:0].push(e);
  if(!two||!G[0].length){for(const e of G[1])e.grp=0;G=[G[0].concat(G[1]),[]]}
  else{let v=might(G[1]);for(const e of G[0].slice())if(e.grp==null){e.grp=0;if(men.length>9&&v<mine*raid){e.grp=1;v+=mightOf(e)}}G=[G[0].filter(e=>!e.grp),G[1].concat(G[0].filter(e=>e.grp))]}
@@ -1918,13 +1919,29 @@ function cqLead(s,my,men,mine,th){
    const b=nearest(R.w);if(b==null||has(R.w))R.w=-1;else if(by(b,11)>p*.7||m.t>R.wt){R.g=R.w;R.w=-1;R.gt=m.t+dist(H[b].x,H[b].y,R.g)/1.1;go(R.g)}else go(b);continue}
   if(R.g>=0){const d=defOf(s,R.g);if((H[R.g].own>=0||R.g===WON)&&my.length&&(p<d*.55||m.t-R.gt>25&&by(R.g,13)<d*.4)){const b=nearest(R.g);R.g=-1;R.r=m.t+10;go(b)}else go(R.g);continue}
   if(m.t<=R.r||L.length<3)continue;
-  const full=Q.pop[s]>=Q.army[s]*.86,from=my.length?my:[4],l=H.map((q,b)=>{if(q.own===s||A.gr[1-g].g===b||A.gr[1-g].w===b||b===WON&&(q.hold===s||!Q.war||!my.length||lz==='easy'&&q.hold<0&&m.t<CQLEN[Q.len].quiet*2))return null;const army=q.own>=0&&q.own<4,d=Math.min(...from.map(i=>dist(H[i].x,H[i].y,b))),edge=b===WON?q.hold<0?1:edgeOf(m.p[s].f,m.p[q.hold].f):q.own<0?1:edgeOf(m.p[s].f,army?m.p[q.own].f:q.f),need=b===WON?Math.max(60,defOf(s,b)/edge):q.own<0?60:defOf(s,b)/edge;
+  /* what is worth attacking. need: how much strength it takes, with help from the owner's troops close by. want: how good a target it is */
+  const pop=Q.pop[s]/Math.max(1,Q.army[s]),full=pop>=.8,push=!g&&m.t>(A.pt??0),from=my.length?my:[4],J=Q.joint,l=H.map((q,b)=>{if(q.own===s||A.gr[1-g].g===b||A.gr[1-g].w===b||b===WON&&(q.hold===s||quiet||!my.length||lz==='easy'&&q.hold<0&&m.t<CQLEN[Q.len].quiet*2))return null;const army=q.own>=0&&q.own<4,d=Math.min(...from.map(i=>dist(H[i].x,H[i].y,b))),edge=b===WON?q.hold<0?1:edgeOf(m.p[s].f,m.p[q.hold].f):q.own<0?1:edgeOf(m.p[s].f,army?m.p[q.own].f:q.f),need=b===WON?Math.max(60,defOf(s,b)/edge):q.own<0?60:(defOf(s,b)+(army?.35*might(m.ents.filter(e=>e.s===q.own&&e.k==='t'&&e.hp>0&&hyp(e.x-q.x,e.y-q.y)<24&&hyp(e.x-q.x,e.y-q.y)>=9)):0))/edge;
    if(quiet&&(army?!foe.includes(q.own):[0,1,2,3].some(o=>o!==s&&!m.p[o].out&&dist(H[o].x,H[o].y,b)<dist(H[s].x,H[s].y,b)-6)))return null;
-   let v=g?1/Math.pow(d+6,1.6)/(need+700):WORTH[q.k]/(d+18)/(need+400)*(1+.12*townOf(q.own,b).length);if(army)v*=(g?1.5:q.own===big?4:1.2)*(late&&basesOf(q.own).length<3?3:1); /* late on, an army that is almost beaten gets finished off */if(q.hold>=0)v*=1.4;v*=edge*edge;if(q.own===0&&lz==='easy')v*=.5;return{b,v:v*(.85+Math.random()*.3),need}})
-   .filter(q=>q&&(q.need<80||full&&(!g||p>q.need*.9)||(g||Q.pop[s]>Math.min(14,Q.army[s]*.4))&&p>q.need*mood*(lz==='hard'?1.1:1.25))).sort((a,b)=>b.v-a.v);
-  if(l.length){const b=l[0].b;if(l[0].need<80||!my.length){R.g=b;R.gt=m.t+dist(...mid(L),b)/1.1;go(b)}else{R.w=b;R.wt=m.t+36;go(nearest(b))}}
-  else if(my.length&&!L.every(e=>my.includes(e.go)))go(my[Math.random()*my.length|0])}
+   let v=g?1/Math.pow(d+6,1.3)/(need+500):WORTH[q.k]/(d+18)/(need+400)*(1+.12*townOf(q.own,b).length);if(army)v*=(g?1.8:q.own===big?4:1.2)*(late&&basesOf(q.own).length<3?3:1); /* late on, an army that is almost beaten gets finished off */
+   if(q.hold>=0)v*=1.4;if(army&&q.was===s)v*=1.7; /* take back what was lost */v*=edge*edge;if(q.own===0&&lz==='easy')v*=.5;return{b,army,v:v*(.85+Math.random()*.3),need}}).filter(Boolean),
+   /* sure: strong enough. Now and then a full army also risks an attack that is not sure to work, so nobody can sit behind strong walls in peace */
+   sure=q=>q.need<80||!(lz==='easy'&&q.army&&!foe.includes(q.own)&&m.t<(A.pt??0))&&(g?p>q.need*.85:(full||Q.pop[s]>Math.min(12,Q.army[s]*.35))&&p>q.need*mood*({hard:.9,easy:1.3}[lz]||1.02)),bold=q=>push&&pop>=(lz==='easy'?.95:.6)&&q.army&&p>q.need*(lz==='easy'?.9:.5);
+  let c=l.filter(sure).sort((a,b)=>b.v-a.v)[0];const jq=!g&&J&&J.o!==s&&m.t<J.t&&p>200&&l.find(q=>q.b===J.b);if(jq&&p>jq.need*.25)c=jq;
+  if((!c||!c.army&&c.need>=80)&&!g){const r=l.filter(bold).sort((a,b)=>b.v*Math.min(1,p/b.need)-a.v*Math.min(1,p/a.need))[0];if(r)c=r}
+  if(c){const b=c.b;if(c.army&&!g)A.pt=m.t+({hard:35,easy:120}[lz]||55);if(c.need<80||!my.length||c===jq&&m.t>J.t-22){R.g=b;R.gt=m.t+dist(...mid(L),b)/1.1;go(b)}else{R.w=b;R.wt=m.t+(g?14:24);go(nearest(b))}}
+  else if(my.length){const b=front(s,my);if(!L.every(e=>e.go===b))go(b)}}
 }
+/* the base of an army that is in most danger: close to strong enemy troops or to a strong neighbour. Troops without orders wait there, and guard towers go up there first */
+function front(s,my){
+ const m=S.m,H=m.cq.sites,foe=m.ents.filter(e=>e.k==='t'&&e.s!==s&&e.s<4&&e.hp>0&&!hidden(e));let b=my[0],bv=-1;
+ for(const i of my){const q=H[i];let v=0;for(const e of foe){const d=hyp(e.x-q.x,e.y-q.y);if(d<45)v+=mightOf(e)/(d+8)}H.forEach((z,k)=>{if(z.own>=0&&z.own<4&&z.own!==s)v+=(z.own===0?60:40)/(hyp(z.x-q.x,z.y-q.y)+5)*3});v*=q.k==='home'?1.15:1;if(v>bv){bv=v;b=i}}
+ return b}
+/* when one army gets much stronger than the rest, the others march on it together. Not on Easy */
+function cqJoint(){
+ const m=S.m,Q=m.cq,live=[0,1,2,3].filter(s=>!m.p[s].out);if(!Q.war||!m.watch&&m.diff==='easy'||live.length<3||m.t<(Q.jt??CQLEN[Q.len].quiet+70))return;Q.jt=m.t+20;
+ const t=live.map(s=>[s,threatOf(s)]).sort((a,b)=>b[1]-a[1]),o=t[0][0];if(t[0][1]<t[1][1]*(m.diff==='hard'?1.12:1.22)&&basesOf(o).length<6)return;
+ const R=live.filter(s=>s!==o&&s>0||S.watch&&s!==o);if(R.length<2)return;let b=-1,bv=1e9;for(const i of basesOf(o)){const q=Q.sites[i],v=defOf(9,i)*0+m.ents.reduce((v,e)=>v+(e.s===o&&e.hp>0&&hyp(e.x-q.x,e.y-q.y)<12?mightOf(e):0),0)/40+R.reduce((v,s)=>v+Math.min(99,...basesOf(s).map(k=>hyp(Q.sites[k].x-q.x,Q.sites[k].y-q.y))),0);if(v<bv){bv=v;b=i}}
+ if(b<0)return;Q.joint={o,b,t:m.t+50};Q.jt=m.t+(m.diff==='hard'?110:150);if(!o&&!S.watch){say(`You are the strongest: your rivals march on your ${siteName(b)} together!`);msgT=5;Q.hot[b]=m.t}}
 function cqMind(s,dt){
  const m=S.m,Q=m.cq,A=m.ai[s],P=m.p[s],lz=s&&!m.watch?m.diff:'normal',D=DIFF[lz]||DIFF.normal;A.o-=dt;A.t-=dt;if(A.t>0)return;A.t=D.think*(.7+Math.random()*.6);
  const my=basesOf(s).filter(b=>keepOf(b)),men=troopsOf(s).filter(e=>!(e.dep>0)),foes=m.ents.filter(e=>e.s!==s&&e.s!==NEU&&e.k==='t'&&e.dep<=0&&e.hp>0&&!hidden(e)),mine=might(men);
@@ -1957,13 +1974,13 @@ function cqPower(s,men,foes){
  if(go)power(s);
 }
 /* how the computer builds: an order of things to have, then upgrades and more buildings wherever there is room */
-const CQPLAN=['q_market','q_barracks','q_house','lm','grow','age','q_store','q_market','q_house','q_stable','up','age','lm','q_forge','grow','q_market','up','age','lm','up','up','age','lm'];
+const CQPLAN=['q_market','q_barracks','q_house','lm','grow','age','q_store','q_tower','q_market','q_house','q_stable','up','age','lm','q_forge','grow','q_market','up','age','lm','up','up','age','lm'];
 function cqAi(s,dt){
  const m=S.m,Q=m.cq,A=Q.ai[s],P=m.p[s];if((A.t-=dt)>0)return;A.t=(s&&m.diff==='easy'&&!m.watch?2.5:1)+Math.random();
  const my=basesOf(s).filter(b=>keepOf(b)&&!m.ents.some(e=>e.s!==s&&e.k==='t'&&hyp(e.x-Q.sites[b].x,e.y-Q.sites[b].y)<9));if(!my.length)return;
  const free=b=>{const t=townOf(s,b);for(let i=0;i<slotsOf(b);i++)if(!t.some(e=>e.plot===i))return i;return-1},all=townOf(s),have=id=>all.filter(e=>e.c===id).length,plan=CQPLAN[A.i];let w=plan||'any';
  const next=()=>{if(plan)A.i++},give=c=>{const e=cmd(s,c);if(!e)next();return e};
- const build=id=>{const w=workOf(id);let poor=false;for(const b of my.slice().sort((a,b)=>townOf(s,b).length-townOf(s,a).length)){const i=free(b);if(i<0)continue;const q=cqAsk(s,{a:'build',b,i,id});if(!q.err)return give({a:'build',b,i,id})===''?1:0;if(q.err==='Not enough gold')poor=true}return poor?2:0};
+ const build=id=>{const w=workOf(id);let poor=false;const fr=id==='q_tower'?front(s,my):-1;for(const b of my.slice().sort((a,b)=>(b===fr?1:0)-(a===fr?1:0)||townOf(s,b).length-townOf(s,a).length)){const i=free(b);if(i<0)continue;const q=cqAsk(s,{a:'build',b,i,id});if(!q.err)return give({a:'build',b,i,id})===''?1:0;if(q.err==='Not enough gold')poor=true}return poor?2:0};
  const grow=()=>{let poor=0;for(const b of my.slice().sort((a,b)=>Q.sites[a].lv-Q.sites[b].lv)){if(free(b)>=0&&Q.sites[b].lv>1)continue;const q=cqAsk(s,{a:'grow',b});if(!q.err)return give({a:'grow',b})===''?1:0;if(q.err==='Not enough gold')poor=2}return poor};
  const up=()=>{const l=all.filter(e=>my.includes(e.base)).map(e=>({a:'up',b:e.base,i:e.plot})).map(c=>[c,cqAsk(s,c)]).filter(([,q])=>!q.err||q.err==='Not enough gold').sort((a,b)=>a[1].cost-b[1].cost);if(!l.length)return 0;return l[0][1].err?2:give(l[0][0])===''?1:0};
  const age=()=>{if(Q.age[s]>=4||Q.res[s])return Q.res[s]?2:0;const l=FK.filter(f=>F[f].era===ERAS[Q.age[s]+1][0]&&!m.p.some((p,i)=>i!==s&&i<4&&!p.out&&p.f===f));if(!l.includes(A.f)||(A.fl=(A.fl||0)-1)<0){ /* the army that does best against the others right now. Easy rivals just pick one */
@@ -2882,7 +2899,7 @@ function hud(){
  {const w=POW[P.f];if(w){const c=(P.pw||0)/needOf(P.f),rdy=c>=1,b=$('power'),t=P.pt>0?'Active: '+Math.ceil(P.pt)+'s':rdy?(S.watch?'Ready':'Tap to use'):Math.floor(c*100)+'% charged';
   put('power',c.toFixed(2)+rdy+t+w.name,()=>{b.style.setProperty('--c',c);b.classList.toggle('rdy',rdy);b.querySelector('small').textContent=t;b.setAttribute('aria-label',`${w.name}: ${t}`)})}}
  const left=m.free?m.t:m.surv?HOLD-m.t:m.camp?m.campT?m.campT+CAMPX-m.t:CAMPT-m.t:MATCH-m.t;txtTo('clock',fmt(m.cq?m.t:left));
- if(m.cq){const Q=m.cq,R=Q.res[0];txtTo('phase',R?`${full?'':'New age in '}${eraName(F[R.f].era).split(' ')[0]} ${Math.ceil(R.t)}s`:m.t<CQLEN[Q.len].quiet?`Peace ${wideP()?'':'time '}${fmt(CQLEN[Q.len].quiet-m.t)}`:full?`Win: all ${BASES}${innerWidth<360||wideP()?'':' bases'}`:`Take all ${BASES} bases to win`)}
+ if(m.cq){const Q=m.cq,R=Q.res[0];txtTo('phase',R?`${full?'':'New age in '}${eraName(F[R.f].era).split(' ')[0]} ${Math.ceil(R.t)}s`:!Q.war?`Peace ${wideP()?'':'time '}${fmt(CQLEN[Q.len].quiet-m.t)}`:full?`Win: all ${BASES}${innerWidth<360||wideP()?'':' bases'}`:`Take all ${BASES} bases to win`)}
  else txtTo('phase',m.surv?(full?'Hold out':'Hold until sunrise'):m.campT?(full?'Take outposts':'Take outposts for more stars'):m.camp?(full?'Burn the camp':'Destroy the war camp'):m.car&&!m.car.endless&&!m.car.fin&&m.t<STAR_T?`${full?"3★":"★★★"} until ${fmt(MATCH-STAR_T)}`:m.free?'Sandbox':supX(m)>2?'Triple supply':supX(m)>1?'Double supply':'');
  const late=timed(m)&&m.t>=X2,pc=s=>Math.ceil(bldK(m,s)*100)+'%',tk=n=>n+(n===1?' tower':' towers'),ts=s=>late?`Health ${pc(s)}`:tk(m.taken[s]),tl=s=>late?`Building health: ${pc(s)}`:`Towers taken: ${m.taken[s]}`;put('info',m.sel<0||hover.on||S.scr!=='play'||S.paused,v=>$('info').classList.toggle('off',v));
  if(m.cq)cqWho();
@@ -3251,7 +3268,7 @@ function boot(d){
  window.claude?.hot?.snapshot?.(()=>({S}));
  requestAnimationFrame(loop);
 }
-window.__ec={cardArt,info,CARD,mk,RF,warp,warpTo,bldK,supX,cmd,cqAsk,CQLEN,LAND,WORKS,SQUAD,RIDER,SITES,WAYS,setMap,layMap,KIND,TERR,plotAt,slotsOf,basesOf,keepOf,openTown,toPx:(x,y)=>{if(GFX){const p=GFX.project(x,0,y);return p}const [a,b]=V(x,y),k=cv.clientWidth/VW();return[a*k,b*k]},troopsOf,might,defOf,cqTake,cqScan,valid,WON,wonOf,cqMire,get mapN(){return SITES.length},focus,zoom,arena,townOf,cqAi,ARMY,STYLE,beats,edgeOf,trait,cqHit,TRAIT,get ZM(){return ZM},get PANY(){return PANY},get vert(){return vert},newConquest,cqKeep,cqOld,openTown,get town(){return town},get PAN(){return PAN},pan,TALE,FIN,goEra,start,openBrief,learnt,lead,get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos,get SV(){return SV},lvl,upgrade,nextOf,xtOf,XT,inAir,buyXp,offer,takeReward,deckOf,award,quickPay,newMatch,renderCareer,MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
+window.__ec={front,threatOf,cardArt,info,CARD,mk,RF,warp,warpTo,bldK,supX,cmd,cqAsk,CQLEN,LAND,WORKS,SQUAD,RIDER,SITES,WAYS,setMap,layMap,KIND,TERR,plotAt,slotsOf,basesOf,keepOf,openTown,toPx:(x,y)=>{if(GFX){const p=GFX.project(x,0,y);return p}const [a,b]=V(x,y),k=cv.clientWidth/VW();return[a*k,b*k]},troopsOf,might,defOf,cqTake,cqScan,valid,WON,wonOf,cqMire,get mapN(){return SITES.length},focus,zoom,arena,townOf,cqAi,ARMY,STYLE,beats,edgeOf,trait,cqHit,TRAIT,get ZM(){return ZM},get PANY(){return PANY},get vert(){return vert},newConquest,cqKeep,cqOld,openTown,get town(){return town},get PAN(){return PAN},pan,TALE,FIN,goEra,start,openBrief,learnt,lead,get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArt,F,get gfx(){return GFX},pos,get SV(){return SV},lvl,upgrade,nextOf,xtOf,XT,inAir,buyXp,offer,takeReward,deckOf,award,quickPay,newMatch,renderCareer,MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
