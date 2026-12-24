@@ -54,6 +54,11 @@ Health bars, labels and taps stay on the flat canvas on top (`overlay3`).
 - `warm` loads every model and effect of both decks in the first frame, so nothing stutters when it first appears. A new kind of shot or effect should be added there.
 - `pace` watches the real frame time. Below about 50 frames a second it steps through `TIERS` (sharpness, then shadows) and remembers the step for a day (`ec-quality`).
 - Smoke is limited in `push`, because layers of see-through smoke are the slowest thing to draw.
+- Long jobs are cut into small steps so nothing freezes. Card pictures wait in a queue (`later`, `pump`): what you can see first, the rest while the menu is idle. The land (`growLand`, `buildOpen`, `paintOpen`) is built a few milliseconds a frame when an age changes, and the old land stays until the new one is ready.
+- `ahead` prepares shaders in the menu, and `warmNext` the models of the coming age while you research it.
+- `weld` in `gfx3d.js` packs each finished model small, and `prim` reuses the basic shapes. `Stage` remembers its batches and only sends colours that changed.
+- `fitShadows` keeps the shadow picture as sharp as the screen needs and no larger. Moving shadows are redrawn every second frame.
+- Everything on the field is a `Body`, with all its fields listed there. Add a new field to `Body`, or the rules get slower. Conquest saves hold only what differs from a blank `Body` (`slim`).
 
 ## How the code is laid out
 

@@ -446,14 +446,14 @@ const F={
   fire:Sp('Fire arrows',3,{kind:'dot',rad:2.5,dmg:280,dur:4}),
   kiai:Sp('War cry',2,{alt:1,kind:'rush',rad:3,dur:6})}},
  england:{era:'med',name:'England',col:'#3d6fb0',tac:'Longbows and castles',desc:'Out-ranges everyone, holds behind strong defenses, clears a path with a long axe, and is led by the Lionheart.',pas:'Castle builders: defenses deal 25% more damage',defDmg:1.25,cards:{
-  longbow:Tr('Longbowmen',4,{n:4,hp:54,dmg:62,hit:1.3,rng:6.5,spd:1.05,tg:'x'}),
-  maa:Tr('Men-at-arms',4,{n:3,hp:290,dmg:75,hit:1.1,rng:.8,spd:1,tg:'g',r:.42}),
+  longbow:Tr('Longbowmen',4,{n:4,hp:54,dmg:62,hit:1.3,rng:7.5,spd:1.05,tg:'x'}),
+  maa:Tr('Men-at-arms',4,{n:3,hp:290,dmg:56,hit:1.1,rng:.8,spd:1,tg:'g',r:.42}),
   knight:Tr('Knights',6,{n:2,hp:780,dmg:150,hit:1.2,rng:.9,spd:1.5,tg:'g',r:.55,ch:1}),
   axe:Tr('Housecarl',5,{hp:1000,dmg:250,hit:2.5,rng:1.1,spd:1,tg:'g',r:.52,sweep:2}),
   lion:Tr('Lionheart',5,{hp:1300,dmg:150,hit:1.2,rng:.9,spd:1.5,tg:'g',r:.56,ch:1,armor:.1,rage:1,hero:1}),
   keep:Bd('Stone keep',5,{hp:1600,dmg:95,hit:1,rng:7,tg:'x',life:45,r:1}),
   stakes:Bd('Sharpened stakes',2,{hp:900,life:30,thorn:40}),
-  levy:Tr('Peasant levy',2,{n:6,hp:60,dmg:28,hit:1,rng:.6,spd:1.3,tg:'g',r:.3}),
+  levy:Tr('Peasant levy',2,{n:6,hp:60,dmg:24,hit:1,rng:.6,spd:1.3,tg:'g',r:.3}),
   storm:Sp('Arrow storm',3,{alt:1,kind:'dmg',rad:2.5,dmg:200,delay:.6})}},
  mongols:{era:'med',name:'Mongol Empire',col:'#2f9e8f',tac:'Horse archers',desc:'The fastest army. Hit, run, spread plague, and pick fights you can win.',pas:'Steppe horses: troops move 20% faster',spdMul:1.2,cards:{
   ha:Tr('Horse archers',4,{n:3,hp:155,dmg:64,hit:1,rng:4.5,spd:1.6,tg:'x',r:.48}),
@@ -516,7 +516,7 @@ const F={
   janissary:Tr('Janissaries',4,{n:3,hp:185,dmg:62,hit:1.5,rng:4.5,spd:1.05,tg:'x'}),
   sipahi:Tr('Sipahi cavalry',5,{n:2,hp:630,dmg:125,hit:1.2,rng:.9,spd:1.6,tg:'g',r:.55,ch:1,armor:.12}),
   akinci:Tr('Akinci raiders',3,{n:3,hp:210,dmg:42,hit:.9,rng:.9,spd:1.9,tg:'g',r:.48,raid:.5,burn:25}),
-  bombard:Tr('Great bombard',6,{hp:750,dmg:380,hit:4.6,rng:10,spd:.6,tg:'g',r:.7,sp:1.5,veh:1}),
+  bombard:Tr('Great bombard',6,{hp:750,dmg:380,hit:4.6,rng:8,spd:.6,tg:'g',r:.7,sp:1.5,veh:1}),
   mehter:Tr('Mehter war band',3,{hp:600,dmg:30,hit:1,rng:.8,spd:1.05,tg:'g',r:.5,aura:'haste'}),
   suleiman:Tr('Suleiman the Magnificent',5,{hp:1400,dmg:150,hit:1.1,rng:.9,spd:1.05,tg:'g',r:.56,aura:'rally',hero:1}),
   tunnel:Tr('Sapper tunnel',3,{hp:320,dmg:720,spd:1.15,tg:'g',r:.45,sp:1.6,dig:1.3}),
@@ -2112,7 +2112,9 @@ function cqAi(s,dt){
 }
 /* the match is kept on this device every few seconds, so a long one can be finished later */
 let cqSaveT=0;
-const cqKeep=()=>{const m=S.m;if(!m||!m.cq||m.res)return;try{localStorage.setItem('ec-cq',JSON.stringify({...m,shots:[],solid:[],sel:-1}))}catch{}},cqOld=()=>{try{const m=JSON.parse(localStorage.getItem('ec-cq'));return m&&m.cq&&m.cq.v===6&&!m.res&&m.p.every(p=>F[p.f])?m:null}catch{return null}},cqDrop=()=>{try{localStorage.removeItem('ec-cq')}catch{}};
+/* a saved unit holds only what differs from a blank one */
+const BLANK=new Body({}),BKEYS=Object.keys(BLANK),slim=e=>{const o={};for(const k of BKEYS)if(e[k]!==BLANK[k])o[k]=e[k];for(const k in e)if(!(k in BLANK))o[k]=e[k];return o};
+const cqKeep=()=>{const m=S.m;if(!m||!m.cq||m.res)return;try{localStorage.setItem('ec-cq',JSON.stringify({...m,ents:m.ents.map(slim),shots:[],solid:[],sel:-1}))}catch{}},cqOld=()=>{try{const m=JSON.parse(localStorage.getItem('ec-cq'));return m&&m.cq&&m.cq.v===6&&!m.res&&m.p.every(p=>F[p.f])?m:null}catch{return null}},cqDrop=()=>{try{localStorage.removeItem('ec-cq')}catch{}};
 
 /* ---------- art ---------- */
 const PAL={
@@ -2300,7 +2302,7 @@ function weapon(w,P,a){
   case 'lance':{const x=.66+a*.15;Ln(-.26,-.05,x,-.13,'#d8c49a',.045);Pg([x,-.16,x+.14,-.13,x,-.1],steel);break}
   case 'ji':{const x=.48+a*.15;Ln(-.24,.0,x,-.17,wood,.04);Pg([x,-.2,x+.14,-.18,x,-.13],steel);G.strokeStyle=steel;G.lineWidth=.035;G.beginPath();G.arc(x-.05,-.12,.07,0,Math.PI);G.stroke();break}
   case 'sword':case 'katana':{G.save();G.translate(.1,-.1);G.rotate(-1.25+a*1.8);const L=w==='katana'?.34:.27;Ln(0,0,L,0,steel,w==='katana'?.035:.05);Ln(-.02,-.05,-.02,.05,GOLD,.035);G.restore();break}
-  case 'daxe':{G.save();G.translate(.04,-.08);G.rotate(-1.35+a*2.3);Ln(-.2,0,.56,0,'#6b4423',.05);G.fillStyle=steel;G.beginPath();G.moveTo(.4,.02);G.lineTo(.3,.24);G.quadraticCurveTo(.5,.32,.64,.2);G.lineTo(.54,.02);G.closePath();G.fill();G.restore();break}
+  case 'daxe':{G.save();G.translate(.04,-.08);G.rotate(-.95+a*1.9);Ln(-.2,0,.56,0,'#6b4423',.05);G.fillStyle=steel;G.beginPath();G.moveTo(.4,.02);G.lineTo(.3,.24);G.quadraticCurveTo(.5,.32,.64,.2);G.lineTo(.54,.02);G.closePath();G.fill();G.restore();break}
   case 'det':Ln(.1,-.14,.24,-.22,P.cl,.055);Rr(.21,-.3,.06,.12,.02,'#2a2a26');C(.24,-.31,.025,'#e5484d');break;
   case 'rock':if(a>0){Ln(.08,-.16,.3,-.3,P.sk,.06);Ln(-.08,-.16,.18,-.34,P.sk,.06)}else{Ln(-.11,-.16,-.13,-.5,P.sk,.06);Ln(.11,-.16,.13,-.5,P.sk,.06);E(0,-.6,.19,.15,'#8a847a');E(-.05,-.64,.08,.05,'#aaa498')}break;
   case 'knife':G.save();G.translate(.13,-.06);G.rotate(-.7+a*1.6);Ln(0,0,.15,0,steel,.04);Ln(0,-.035,0,.035,GOLD,.03);G.restore();break;

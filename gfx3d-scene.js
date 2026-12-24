@@ -34,7 +34,14 @@ function frameCam() {
   }
   cam.near = Math.max(1, d - 34 * Z); cam.far = d + 60 * Z; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); camPos.copy(cam.position);
   const a = proj(CX, 0, CY), b = vert ? proj(CX, 0, CY + 1) : proj(CX + 1, 0, CY); K = hyp(b[0] - a[0], b[1] - a[1]);
-  const L = vert ? [-16, 27, -13] : [-15, 27, 13]; panX = panY = 0; sun.target.position.set(CX, 0, CY); sun.position.set(CX + L[0], L[1], CY + L[2]); const c = sun.shadow.camera; c.left = -21 * Z; c.right = 21 * Z; c.top = 17 * Z; c.bottom = -17 * Z; c.near = open() ? -30 : 4; c.far = 80; c.updateProjectionMatrix();
+  const L = vert ? [-16, 27, -13] : [-15, 27, 13]; panX = panY = 0; sun.target.position.set(CX, 0, CY); sun.position.set(CX + L[0], L[1], CY + L[2]); fitShadows(Z);
+}
+/* The shadow picture covers what can be seen and not more, and is about as sharp as the screen: a phone needs half the points a big screen does */
+function fitShadows(Z) {
+  const c = sun.shadow.camera, far = open() ? 3 : 1.2, m = new T.Matrix4().lookAt(sun.position, sun.target.position, sun.up).invert(), o = [1e9, -1e9, 1e9, -1e9];
+  for (const x of [-far, TX * Z + far]) for (const z of [-far, TY * Z + far]) for (const h of [0, 4.5]) { v3.set(x, h, z).sub(sun.position).applyMatrix4(m); o[0] = Math.min(o[0], v3.x); o[1] = Math.max(o[1], v3.x); o[2] = Math.min(o[2], v3.y); o[3] = Math.max(o[3], v3.y) }
+  [c.left, c.right, c.bottom, c.top] = o; c.near = open() ? -30 : 4; c.far = 80; c.updateProjectionMatrix(); const S = sun.shadow, px = Math.min(K * PR * 1.15, 2048 / Math.max(o[1] - o[0], o[3] - o[2])), w = Math.ceil((o[1] - o[0]) * px / 128) * 128, h = Math.ceil((o[3] - o[2]) * px / 128) * 128;
+  if (S.mapSize.x !== w || S.mapSize.y !== h) { S.mapSize.set(w, h); S.map?.dispose(); S.map = null; gl.shadowMap.needsUpdate = true }
 }
 /* move the camera along the map. The sun with its shadows follows in steps, so they need not be drawn again for every bit the view moves, and their edges stay put */
 const STEP = 2;
