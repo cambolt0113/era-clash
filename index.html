@@ -324,14 +324,14 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 <li>Your progress is saved in this browser on this device.</li>
 </ul></div>
 <div><h3>Conquest</h3><ul>
-<li>A big open map with 13 bases and one, two or three rivals. Short takes 10 to 20 minutes, Long 15 to 30. You can leave and continue later.</li>
+<li>A big open map with 13 bases and one, two or three rivals. There is no time limit, and you can leave and continue later. <b>Short</b> gives everyone 2.5 times the gold, so building, attacking and new ages come faster.</li>
 <li>You start with one <b>home base</b>. Tap it, or tap <b>Build</b>, to put up buildings: markets (gold), houses (room for a bigger army), barracks and stables (free troops), storehouses (supply), a workshop (stronger troops), healers and guard towers. Upgrade the centre of a base for more building places.</li>
 <li>Place cards near any base you own. Tap a base and choose <b>Attack with everyone</b> or <b>Send half</b>, and your troops march there by themselves.</li>
 <li><b>Taking a base:</b> knock down its centre, then hold the ground for a few seconds. Every building still standing is yours too. Grey bases are free towns: their guards are the easiest start.</li>
 <li>Each kind of base gives something else: gold mines pay, farmland brings supply, war camps send free soldiers, and the Old Capital in the middle gives a bit of everything.</li>
 <li>Tap the <b>gold button</b> or your own base, then <b>New age</b>, to pay for the next age and pick your next army. Every army also has its own <b>landmark</b>, such as the Colosseum or the Air base. It keeps working after you move on, but a rival who takes the base takes the landmark too.</li>
 <li>Home bases are very hard to break early on and weaken as the match goes on.</li>
-<li><b>Winning:</b> hold most of the bases until the countdown ends, or be the last army standing. When time runs out, whoever holds the most bases wins.</li>
+<li><b>Winning:</b> hold most of the bases until the countdown ends, or be the last army standing. There is no time limit, but home bases get easier to break the longer the match lasts.</li>
 <li>Drag the map to look around, pinch or use the magnifier to zoom, or tap the small map.</li>
 </ul></div>
 <div><h3>Combat</h3><ul>
@@ -1548,7 +1548,8 @@ function aiSide(s,dt){
  Everything a side can do goes through cmd(side, order), and all sides obey the same rules, so a computer general can later be
  replaced by a player on another device. m.cq holds the state (plain data, so a match can be saved and continued); gold is in
  m.p[s].gold. Side NEU owns the free towns. A base is a number: its place in SITES and in m.cq.sites */
-const CQLEN={short:{name:'Short',t:'10 to 20 minutes',inc:1.5,hp:1.3,age:.85,cap:1200,res:8,hold:60},long:{name:'Long',t:'15 to 30 minutes',inc:1,hp:2.3,age:1.9,cap:2400,res:14,hold:90}};
+/* there is no time limit. Short is the same game with more gold from everything (gold). ripe: after this many seconds home bases have lost their early armor, free towns have their strongest guards, and from then on homes only get weaker, so a match cannot last forever. early: nobody can win by holding bases before this */
+const CQLEN={short:{name:'Short',t:'Much more gold: build and attack fast',gold:2.5,hp:2.3,age:1.9,ripe:750,early:420,res:8,hold:60},long:{name:'Long',t:'Normal gold: a slower build-up',gold:1,hp:2.3,age:1.9,ripe:2400,early:528,res:14,hold:90}};
 const CQAGE=[0,280,480,720,980],CQK=.14,CAPT=6,WAVE=30,LMCOST=240,LVB=3,REACH=8.6;
 /* what a kind of base gives its owner: gold a second, supply, room in the army, and building places at each level of its centre */
 const KIND={
@@ -1568,7 +1569,7 @@ const PLACE={8:[0,2,4,6,1,5,3,7],6:[0,3,1,4,2,5]},plotAt=(b,i)=>{const [x,y,k]=S
 const slotsOf=b=>{const q=S.m.cq.sites[b];return KIND[q.k].slots[q.lv-1]},siteName=b=>KIND[SITES[b][2]].name;
 const MK=[0,.9,1.6,2.3],ST=[0,.08,.14,.2],FG=[0,.08,.15,.22],HS=[0,4,6,8],RD=[0,55,42,32],HL=[0,.012,.02,.028];
 const WORKS={
- q_market:{name:'Market',cost:120,per:1,hp:650,d:l=>`+${MK[l]} gold every second`},
+ q_market:{name:'Market',cost:120,per:1,hp:650,d:l=>`+${+(MK[l]*goldK()).toFixed(1)} gold every second`},
  q_house:{name:'Houses',cost:90,per:2,hp:600,d:l=>`Room for ${HS[l]} more in your army`},
  q_barracks:{name:'Barracks',cost:130,per:1,hp:850,d:l=>`${l+1} free soldiers every ${WAVE} seconds`},
  q_stable:{name:'Stables',cost:170,per:1,hp:800,d:l=>`A free rider or vehicle every ${RD[l]} seconds`},
@@ -1578,12 +1579,14 @@ const WORKS={
  q_tower:{name:'Guard tower',cost:110,per:3,hp:1000,o:{dmg:60,hit:1,rng:6.5,tg:'x'},d:l=>`Shoots at everyone who comes close${l>1?`, level ${l}`:''}`}
 };
 /* one landmark per army. It stays when you move on to the next age, so what you led before still counts. It also changes hands with its base */
+/* gold of this match compared with a Long one */
+const goldK=()=>S.m&&S.m.cq?CQLEN[S.m.cq.len].gold:1;
 const PLUNDER=150,LAND={
  sparta:['Agoge','New infantry has 12% more health'],rome:['Colosseum','50% more gold for every enemy you defeat'],
  qin:['Terracotta pit','Three clay warriors march out every 40 seconds',40],persia:['Royal Road','New troops march 12% faster'],
  samurai:['Dojo','New infantry deals 12% more damage'],england:['Great Keep','A huge tower that shoots far',0,{hp:2100,dmg:105,hit:1,rng:8,tg:'x'}],
  mongols:["Khan's camp",'A horse archer rides out every 30 seconds',30],jerusalem:['Hospital','Slowly heals your troops near every base you own'],
- vikings:['Mead hall',`Every base you take pays ${PLUNDER} gold in plunder`],
+ vikings:['Mead hall',`Every base you take pays plenty of gold in plunder`],
  france:['Arc de Triomphe','Your signature power charges 40% faster'],britain:['Royal Observatory','Buildings, upgrades and new ages cost 15% less'],
  voc:['Stock Exchange','Every base pays 40% more gold'],ottoman:['Cannon foundry','You deal 20% more damage to buildings'],
  germany:['Tank works','New vehicles and aircraft have 15% more health'],japan:['Airfield','A fighter plane takes off every 50 seconds',50],
@@ -1608,11 +1611,11 @@ const cqPow=(f,age)=>Math.exp(.32-MIGHT[f])*(1+CQK*age);
 const cqSup=s=>S.m.cq.sup[s];
 const troopsOf=s=>S.m.ents.filter(e=>e.s===s&&e.k==='t'&&e.hp>0),popOf=s=>S.m.ents.reduce((v,e)=>v+(e.s===s&&e.k==='t'?e.pop||0:0),0);
 function cqScan(){
- const m=S.m,Q=m.cq,u=Math.min(1,m.t/CQLEN[Q.len].cap);
+ const m=S.m,Q=m.cq,u=Math.min(1,m.t/CQLEN[Q.len].ripe);
  for(let s=0;s<4;s++){if(m.p[s].out)continue;const T=townOf(s).filter(e=>!(e.dep>0));Q.lm[s]=T.filter(e=>isLm(e.c)).map(e=>e.c.slice(2));
   let g=0,p=1+(cqHas(s,'usww')?.15:0),a=0,nb=0;for(const q of Q.sites)if(q.own===s){const K=KIND[q.k];g+=(K.gold+(q.lv-1)*.3)*(cqHas(s,'voc')?1.4:1)*(++nb>5?.5:1);p+=K.sup;a+=K.army+q.lv-1}
   for(const e of T){if(e.c==='q_market')g+=MK[e.bl];if(e.c==='q_store')p+=ST[e.bl];if(e.c==='q_house')a+=HS[e.bl]}
-  Q.sup[s]=p;Q.army[s]=Math.min(44,a);Q.pop[s]=popOf(s);Q.inc[s]=(g+.6*u)*CQLEN[Q.len].inc*(s&&!m.watch?{easy:.75,hard:1.2}[m.diff]||1:1)}
+  Q.sup[s]=p;Q.army[s]=Math.min(44,a);Q.pop[s]=popOf(s);Q.inc[s]=(g+.6*u)*CQLEN[Q.len].gold*(s&&!m.watch?{easy:.75,hard:1.2}[m.diff]||1:1)}
 }
 /* bonuses a new troop gets from the towns */
 function cqBuff(e,c){
@@ -1620,7 +1623,7 @@ function cqBuff(e,c){
  e.hp=e.mhp=Math.round(e.hp*h);e.st.dmg*=d;if(e.st.star)e.st.star.dmg*=d;if(cqHas(s,'persia'))e.st.spd*=1.12;
 }
 /* home bases are nearly impossible to break early on and wear down late in the match, so nobody is knocked out in the first minutes */
-const PLATE=[[0,.25],[.2,.4],[.45,1],[.75,1.6],[1,3]],plating=m=>{const u=Math.min(1,m.t/CQLEN[m.cq.len].cap);for(let i=1;i<PLATE.length;i++)if(u<=PLATE[i][0]){const [a,b]=PLATE[i-1],[c,d]=PLATE[i];return b+(d-b)*(u-a)/(c-a)}return 3};
+const PLATE=[[0,.25],[.2,.4],[.45,1],[.75,1.6],[1,3]],plating=m=>{const u=m.t/CQLEN[m.cq.len].ripe;if(u>1)return 3+(u-1)*4;for(let i=1;i<PLATE.length;i++)if(u<=PLATE[i][0]){const [a,b]=PLATE[i-1],[c,d]=PLATE[i];return b+(d-b)*(u-a)/(c-a)}return 3};
 const m4go=s=>S.m.cq.flag[s]??-1;
 /* the centre of a base. Free towns are weaker than bases somebody looks after */
 const LVH=[1,1.4,1.85],LVD=[1,1.25,1.5];
@@ -1631,14 +1634,14 @@ function cqCentre(b,s){const m=S.m,q=m.cq.sites[b],hq=q.k==='home'||q.k==='cap',
 /* ships need a river, so they stay at home */
 const cqDeck=f=>{const o=S.sand;S.sand=false;const d=deckOf(f,false);S.sand=o;return shuffle(d.map(k=>home(f,k)?k.split(':')[1]:k).filter(k=>!CARD(f,k).ship))},cqLv=(f,a)=>Math.round(1+(cqPow(f,a)-1)/LVUP);
 function guard(b,n){const m=S.m,q=m.cq.sites[b],f=q.f,ids=[SQUAD[f],SQUAD[f],pickOf(f,c=>(c.rng||0)>=3&&!c.air&&!c.veh&&c.tg!=='B')||SQUAD[f]];
- for(let i=0;i<n;i++){const a=(m.nid*2.4)%6.28,e=mk(NEU,f,ids[(m.nid+i)%3],q.x+Math.cos(a)*2.9,q.y+Math.sin(a)*2.9,.1,0,Math.round(1+m.t/CQLEN[m.cq.len].cap*9));e.go=b;e.post=1;m.ents.push(e)}}
+ for(let i=0;i<n;i++){const a=(m.nid*2.4)%6.28,e=mk(NEU,f,ids[(m.nid+i)%3],q.x+Math.cos(a)*2.9,q.y+Math.sin(a)*2.9,.1,0,Math.round(1+Math.min(1,m.t/CQLEN[m.cq.len].ripe)*9));e.go=b;e.post=1;m.ents.push(e)}}
 function newConquest(old){
  arena(true);PFX=[];DEC=[];sb=null;const C=SV.cq;
  if(old){S.m=old;S.watch=!!old.watch}
  else{
   if(!F[C.me]||F[C.me].era!=='bc')C.me='sparta';const bc=FK.filter(k=>F[k].era==='bc'),riv=shuffle(bc.filter(k=>k!==C.me)),n=clamp(C.riv||3,1,3),fs=[C.me,riv[0],n>1?riv[1]:null,n>2?riv[2]:null],z=v=>[0,0,0,0,0].map(()=>v),zf=fn=>[0,0,0,0,0].map(fn);
   const m=S.m={t:0,nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:z(0),sel:-1,res:null,played:z(0),ai:zf(()=>({t:1.5+Math.random()*2,g:-1,w:-1,o:4,r:0})),watch:S.watch,diff:C.diff,qd:C.diff,
-   p:zf((_,s)=>{const f=s===NEU?'rome':fs[s]||bc[s],out=s!==NEU&&!fs[s];return{f,sup:5,gold:s===NEU?0:120,al:1,q:cqDeck(f),...(out?{out:true}:{})}}),
+   p:zf((_,s)=>{const f=s===NEU?'rome':fs[s]||bc[s],out=s!==NEU&&!fs[s];return{f,sup:5,gold:s===NEU?0:Math.round(120*(CQLEN[C.len]||CQLEN.long).gold),al:1,q:cqDeck(f),...(out?{out:true}:{})}}),
    cq:{v:2,riv:n,len:CQLEN[C.len]?C.len:'long',age:z(0),res:z(null),lm:zf(()=>[]),sup:z(1),inc:z(0),army:z(20),pop:z(0),flag:[0,1,2,3,-1],tk:0,ai:zf(()=>({t:3+Math.random()*2,i:0})),kills:z(0),built:z(0),earned:z(0),took:z(0),lead:null,tip:0,
     sites:SITES.map(([x,y,k],i)=>({x,y,k,f:bc[(i*3+1)%bc.length],lv:1,own:-1,who:-1,p:0,keep:0}))}};
   for(let s=0;s<4;s++)m.p[s].al=cqLv(m.p[s].f,0);
@@ -1702,13 +1705,13 @@ function cqFell(e){
  if(e.tower){const q=Q.sites[e.base];g=e.s===NEU?60:120;q.own=-1;q.keep=0;q.who=o;q.p=0;q.was=e.s;if(!e.s)say(`Your ${siteName(e.base)} has fallen. Take it back!`);else if(!o)say(`${siteName(e.base)} is open. Hold the ground!`);cqScan()}
  else if(e.plot!=null){g=Math.round(workOf(e.c).cost*.4);if(!e.s)say(`You lost your ${workOf(e.c).name}`)}
  else if(e.k==='t'&&P){Q.kills[o]++;if(!e.st.kam&&!e.st.dig&&!e.st.run)g=(e.pop||.5)*1.5*(cqHas(o,'rome')?1.5:1)*(e.s!==NEU&&basesOf(o).length<basesOf(e.s).length?1.6:1)}
- if(P){P.gold+=g;Q.earned[o]+=g}
+ if(P){g*=CQLEN[Q.len].gold;P.gold+=g;Q.earned[o]+=g}
 }
 /* the ground is held: a new centre goes up and every building that still stands changes sides */
 function cqTake(b,s){
  const m=S.m,q=m.cq.sites[b],e=cqCentre(b,s);e.hp=Math.round(e.mhp*.4);e.dep=e.dep0=3;m.rubble=m.rubble.filter(r=>hyp(r.x-q.x,r.y-q.y)>.5);let n=0;
  for(const o of m.ents)if(o.plot!=null&&o.base===b&&o.s!==s&&o.hp>0){o.s=s;if(!isLm(o.c))o.f=m.p[s].f;o.pk='';o.tgt=0;n++}
- m.cq.took[s]++;if(s<4&&cqHas(s,'vikings')){m.p[s].gold+=PLUNDER;m.cq.earned[s]+=PLUNDER}fx({k:'ring',x:q.x,y:q.y,r:KIND[q.k].R+1.5,t:1,m:1,c:TEAM[s]});if(!s){say(`${KIND[q.k].name} is yours${n?`, with ${n} building${n>1?'s':''}`:''}!`);msgT=4}else if(q.was===0)say(`${nm(m.p[s].f)} took your ${KIND[q.k].name}`);cqScan()}
+ m.cq.took[s]++;if(s<4&&cqHas(s,'vikings')){const g=PLUNDER*goldK();m.p[s].gold+=g;m.cq.earned[s]+=g}fx({k:'ring',x:q.x,y:q.y,r:KIND[q.k].R+1.5,t:1,m:1,c:TEAM[s]});if(!s){say(`${KIND[q.k].name} is yours${n?`, with ${n} building${n>1?'s':''}`:''}!`);msgT=4}else if(q.was===0)say(`${nm(m.p[s].f)} took your ${KIND[q.k].name}`);cqScan()}
 /* how many bases win the match: the fewer rivals, the more */
 const NEED=()=>[8,10,9,8][S.m.cq.riv];
 function stepCq(dt){
@@ -1717,7 +1720,7 @@ function stepCq(dt){
  /* open bases: whoever stands there alone raises a new centre. Free towns call new guards now and then */
  Q.sites.forEach((q,b)=>{
   if(q.own<0){const n=[0,0,0,0,0];for(const e of m.ents)if(e.k==='t'&&!e.air&&!e.under&&!(e.dep>0)&&e.hp>0&&hyp(e.x-q.x,e.y-q.y)<3.4)n[e.s]++;const l=[0,1,2,3].filter(s=>n[s]);if(l.length!==1||n[NEU]){q.p=Math.max(0,q.p-dt*.5);return}const a=l[0];if(q.who!==a){q.who=a;q.p=0}q.p+=Math.min(3,1+n[a]*.4)*dt;if(q.p>=CAPT)cqTake(b,a)}
-  else if(q.own===NEU&&(q.gt=(q.gt??40)-dt)<=0){q.gt=38;const k=keepOf(b);if(k&&k.calm>8&&m.ents.filter(e=>e.s===NEU&&e.go===b&&e.k==='t').length<(KIND[q.k].g||3)+Math.floor(m.t/300))guard(b,1)}});
+  else if(q.own===NEU&&(q.gt=(q.gt??40)-dt)<=0){q.gt=38;const k=keepOf(b);if(k&&k.calm>8&&m.ents.filter(e=>e.s===NEU&&e.go===b&&e.k==='t').length<(KIND[q.k].g||3)+Math.min(8,Math.floor(m.t/300)))guard(b,1)}});
  const sq=(s,f,id,n,x,y,b,wv)=>{for(let i=0;i<n;i++){if(Q.pop[s]>=Q.army[s])return;const q=Q.sites[b],a=Math.atan2(y-q.y,x-q.x)||0,d=hyp(x,y)&&hyp(x-q.x,y-q.y)<1?2.4:1.45,e=mk(s,f,id,x+Math.cos(a+(i-(n-1)/2)*.5)*d,y+Math.sin(a+(i-(n-1)/2)*.5)*d,.4,0);e.wv=wv;e.pop*=.7;Q.pop[s]+=e.pop;m.ents.push(e)}};
  for(const e of m.ents.slice()){
   if(e.k!=='b'||e.hp<=0||e.dep>0)continue;
@@ -1733,15 +1736,14 @@ function stepCq(dt){
  for(let s=0;s<4;s++)if(cqHas(s,'jerusalem'))for(const e of m.ents)if(e.s===s&&e.k==='t'&&e.hp>0&&e.hp<e.mhp&&near(s,e.x,e.y,9))e.hp=Math.min(e.mhp,e.hp+e.mhp*.012*dt);
  cqWin(dt);
 }
-/* out of the match: no base, and nobody left to take one. The match ends when one army is left, when somebody holds most bases for a minute, or at the time limit */
+/* out of the match: no base, and nobody left to take one. The match ends when one army is left, or when somebody holds most bases for a minute. There is no time limit */
 function cqWin(dt){
  const m=S.m,Q=m.cq,L=CQLEN[Q.len],n=[0,1,2,3].map(s=>m.p[s].out?0:basesOf(s).length);
  for(let s=0;s<4;s++){const P=m.p[s];if(P.out||n[s]){P.low=0;continue}P.low=(P.low||0)+dt;if(P.low<45&&troopsOf(s).length)continue;
   P.out=true;P.at=m.t;Q.res[s]=null;m.ents=m.ents.filter(e=>e.s!==s||(fx({k:'puff',x:e.x,y:e.y,r:e.r+.2}),false));if(!s)return cqEnd(false);m.ban={s,name:'Knocked out',t:3}}
  const live=[0,1,2,3].filter(s=>!m.p[s].out);if(live.length===1)return cqEnd(live[0]===0);
  const top=live.reduce((a,b)=>n[b]>n[a]||n[b]===n[a]&&Q.earned[b]>Q.earned[a]?b:a);
- if(n[top]>=NEED()&&m.t>L.cap*.22){if(!Q.lead||Q.lead.s!==top){Q.lead={s:top,t:L.hold};m.ban={s:top,name:'Almost there',t:3}}if((Q.lead.t-=dt)<=0)return cqEnd(top===0,1)}else Q.lead=null;
- if(m.t>=L.cap)return cqEnd(top===0,2);
+ if(n[top]>=NEED()&&m.t>L.early){if(!Q.lead||Q.lead.s!==top){Q.lead={s:top,t:L.hold};m.ban={s:top,name:'Almost there',t:3}}if((Q.lead.t-=dt)<=0)return cqEnd(top===0,1)}else Q.lead=null;
 }
 function cqEnd(win,how=0){const m=S.m;if(m.res)return;m.how=how;m.held=win?1:0;m.late=win?0:1;end()}
 /* a landmark that acts every so often. False: nothing to do yet */
@@ -2709,7 +2711,7 @@ function hud(){
  {const w=POW[P.f];if(w){const c=(P.pw||0)/needOf(P.f),rdy=c>=1,b=$('power'),t=P.pt>0?'Active: '+Math.ceil(P.pt)+'s':rdy?(S.watch?'Ready':'Tap to use'):Math.floor(c*100)+'% charged';
   put('power',c.toFixed(2)+rdy+t+w.name,()=>{b.style.setProperty('--c',c);b.classList.toggle('rdy',rdy);b.querySelector('small').textContent=t;b.setAttribute('aria-label',`${w.name}: ${t}`)})}}
  const left=m.free?m.t:m.surv?HOLD-m.t:m.camp?CAMPT-m.t:MATCH-m.t;txtTo('clock',fmt(m.cq?m.t:left));
- if(m.cq){const Q=m.cq,R=Q.res[0],r=CQLEN[Q.len].cap-m.t,L=Q.lead;put('phC',!!L,v=>$('phase').classList.toggle('hotp',v));txtTo('phase',L?`${L.s?nm(m.p[L.s].f)+' wins':'You win'} in ${Math.ceil(L.t)}s`:R?`${full?'':'New age in '}${eraName(F[R.f].era).split(' ')[0]} ${Math.ceil(R.t)}s`:r<180?`Ends in ${fmt(Math.max(0,r))}`:full?innerWidth<360?`Win: ${NEED()} ⚑`:`Win: ${NEED()} bases`:`Hold ${NEED()} bases to win`)}
+ if(m.cq){const Q=m.cq,R=Q.res[0],L=Q.lead;put('phC',!!L,v=>$('phase').classList.toggle('hotp',v));txtTo('phase',L?`${L.s?nm(m.p[L.s].f)+' wins':'You win'} in ${Math.ceil(L.t)}s`:R?`${full?'':'New age in '}${eraName(F[R.f].era).split(' ')[0]} ${Math.ceil(R.t)}s`:full?innerWidth<360?`Win: ${NEED()} ⚑`:`Win: ${NEED()} bases`:`Hold ${NEED()} bases to win`)}
  else txtTo('phase',m.surv?(full?'Hold out':'Hold until sunrise'):m.camp?(full?'Burn the camp':'Destroy the war camp'):m.car&&!m.car.endless&&!m.car.fin&&m.t<STAR_T?`${full?"3★":"★★★"} until ${fmt(MATCH-STAR_T)}`:m.free?'Sandbox':supX(m)>2?'Triple supply':supX(m)>1?'Double supply':'');
  const late=timed(m)&&m.t>=X2,pc=s=>Math.ceil(bldK(m,s)*100)+'%',tk=n=>n+(n===1?' tower':' towers'),ts=s=>late?`Health ${pc(s)}`:tk(m.taken[s]),tl=s=>late?`Building health: ${pc(s)}`:`Towers taken: ${m.taken[s]}`;put('info',m.sel<0||hover.on||S.scr!=='play'||S.paused,v=>$('info').classList.toggle('off',v));
  if(m.cq)cqWho();
@@ -2912,7 +2914,7 @@ function show(){
  $('over').hidden=S.scr!=='over';$('paused').hidden=!(S.scr==='play'&&S.paused);$('redo').hidden=!S.sand;
  $('pauseBtn').querySelector('span').textContent=S.paused?'Resume':'Pause';$('pauseBtn').setAttribute('aria-label',S.paused?'Resume':'Pause');
  if(S.scr==='over'){const m=S.m;$('overT').textContent=m.res==='win'?m.surv?'You held out!':m.car&&m.car.fin?'History is saved!':'Victory':m.res==='lose'?'Defeat':'Draw';
-  if(m.cq){const Q=m.cq,n=basesOf(0).length,w=m.res==='win',b=[0,1,2,3].filter(s=>!m.p[s].out).sort((a,b)=>basesOf(b).length-basesOf(a).length)[0];$('overP').textContent=(m.how===1?w?`You held ${n} bases until the countdown ended.`:`${nm(m.p[b].f)} held ${NEED()} bases until the countdown ended.`:m.how===2?w?`Time is up, and you hold the most bases (${n}).`:`Time is up. ${nm(m.p[b].f)} holds the most bases, you hold ${n}.`:w?'Every rival is out.':'You lost your last base.')+` You played ${fmt(m.t)}, took ${Q.took[0]} base${Q.took[0]===1?'':'s'}, defeated ${Q.kills[0]} troops and reached the ${eraName(ERAS[Q.age[0]][0])} age.`;showGain()}
+  if(m.cq){const Q=m.cq,n=basesOf(0).length,w=m.res==='win',b=[0,1,2,3].filter(s=>!m.p[s].out).sort((a,b)=>basesOf(b).length-basesOf(a).length)[0];$('overP').textContent=(m.how===1?w?`You held ${n} bases until the countdown ended.`:`${nm(m.p[b].f)} held ${NEED()} bases until the countdown ended.`:w?'Every rival is out.':'You lost your last base.')+` You played ${fmt(m.t)}, took ${Q.took[0]} base${Q.took[0]===1?'':'s'}, defeated ${Q.kills[0]} troops and reached the ${eraName(ERAS[Q.age[0]][0])} age.`;showGain()}
  else $('overP').textContent=(m.late?'The war camp is still standing. ':m.camp&&m.held?`War camp destroyed in ${fmt(m.t)}. `:'')+(m.surv||m.camp||m.gain&&m.gain.stars>=2?'':m.byHp?`Time is up. Building health left: you ${Math.ceil(m.byHp[0]*100)}%, ${F[m.p[1].f].name} ${Math.ceil(m.byHp[1]*100)}%.`:`Towers taken: you ${m.taken[0]}, ${F[m.p[1].f].name} ${m.taken[1]}.`)+(m.rift&&m.rift.n[0]+m.rift.n[1]?` Through the Time Rift: ${m.rift.n[0]} of yours jumped forward, ${m.rift.n[1]} were thrown back.`:'')+(m.gain?'':` Cards played: ${m.played[0]}.`)+(m.boss&&vilOf(m)&&m.res!=='draw'&&(m.car.fin||vilName(m)!=='The Curator')?` ${vilName(m)}: “${vilOf(m)[m.res][0]}”`:'');showGain()}
  if(S.scr==='over'){const m=S.m,T=m.car&&m.car.tale?m.car:null,w=m.res==='win',h=T&&hist(T);$('overS').innerHTML=!T||m.watch?'':talk(tkey(T),w?'win':'lose')+'';$('overH').innerHTML=(w&&h&&!m.watch?`<div class="his"><b>What really happened</b><p>${esc(h.then)}</p></div>`:'');paint($('overS'))}
  if(S.scr!=='setup')requestAnimationFrame(()=>{fit();if(S.m){buildHand(true);draw();hud()}});
