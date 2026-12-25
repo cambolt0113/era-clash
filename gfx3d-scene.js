@@ -90,7 +90,7 @@ diffuseColor.rgb=mix(deep+net*vec3(.5,.75,.85),vec3(.86,.95,.97),foam*.8);`);
 }; return water;
 }
 const water = waterMat('16.', '1.-smoothstep(.15,1.15,abs(wP.x-16.+.12*sin(wP.z*1.3)))', 'abs(wP.x-16.)');
-let land = [], mapKey = '', bakeV = null;
+let land = [], mapId = '', bakeV = null;
 function paintGround(eras) {
   const s = Math.max(cvs.width, cvs.height) < 1500 ? 44 : 56, c = document.createElement('canvas'); /* a small screen cannot show more */ c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
   for (let sd = 0; sd < 2; sd++) {
@@ -627,8 +627,8 @@ function rubble(st, r) {
 }
 function draw(S, sc, hover, dt) {
   const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV + D.WX : eras + '|' + vert + D.GRD; aimCam();
-  if (key === mapKey) dropJob(); else if (open()) { const same = mapKey.split('|')[1] === key.split('|')[1]; if (!same) { dropJob(); clearLand() } if (growLand(key, eras[0], same ? 4 : 1e9)) { mapKey = key; bakeV = vert } } else { mapKey = key; buildMap(eras) }
-  if (open() && bakeV !== vert && key === mapKey) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16; q.fresh = true } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
+  if (key === mapId) dropJob(); else if (open()) { const same = mapId.split('|')[1] === key.split('|')[1]; if (!same) { dropJob(); clearLand() } if (growLand(key, eras[0], same ? 4 : 1e9)) { mapId = key; bakeV = vert } } else { mapId = key; buildMap(eras) }
+  if (open() && bakeV !== vert && key === mapId) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16; q.fresh = true } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
   if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
   if (m !== lastM) { lastM = m; last = new Map(); P = []; DEC = []; DEAD = []; dyn.clear(); fresh = true; light = K < 22 } setLite(light);
   byId = new Map(); for (const e of m.ents) byId.set(e.id, e);
@@ -703,8 +703,9 @@ function portrait(f) {
 }
 /* the campaign map of one era as a little landscape. T: the era's battles (TALE), p: how many are won. Won battles show your outpost, the others the enemy's; the last one is the boss's HQ. The camera never moves, so SPOT in index.html can place its buttons by percent */
 const WAY = [[-7.2, 5.3], [-3.6, 5.1], [.9, 4.5], [5.2, 3.6], [4.6, .1], [.4, -.4], [-4.3, -1.0]], WILD = [2.9, -4.3];
+const mapCk = (era, T0, p) => 'map' + era + p + (T0 ? T0[5][0] : ''); /* the last battle can be led from either side */
 function mapShot(era, T0, p) {
-  const k = 'map' + era + p; let o = cache.get(k); if (o) return o; const fut = era === 'fut', t = fut ? null : THEME[era], R = rng(era.charCodeAt(0) * 7 + era.length); uTime.value = .35; setFlagYaw(-.12); aSt.begin();
+  const k = mapCk(era, T0, p); let o = cache.get(k); if (o) return o; const fut = era === 'fut', t = fut ? null : THEME[era], R = rng(era.charCodeAt(0) * 7 + era.length); uTime.value = .35; setFlagYaw(-.12); aSt.begin();
   const way = []; if (!fut) { let a = WAY[0]; for (let i = 1; i < WAY.length; i++) { const b = WAY[i], c = [(a[0] + b[0]) / 2 + (i % 2 ? .3 : -.3), (a[1] + b[1]) / 2 + (i === 4 ? 0 : .35)], A = a; for (let s = 0; s < 24; s++) { const u = s / 24, v = 1 - u; way.push([v * v * A[0] + 2 * u * v * c[0] + u * u * b[0], v * v * A[1] + 2 * u * v * c[1] + u * u * b[1]]) } a = b } way.push(a) }
   ground('mg' + era, () => {
     const b = new Build(); b.box(0, -.1, 0, 60, .2, 50, fut ? '#3a2b5e' : t.g[0], { r: .001 }); if (!fut) { const q = rng(11); for (let i = 0; i < 26; i++) b.cyl(-11 + q() * 22, .001 + i * .0001, -10 + q() * 17, 1 + q() * 1.4, 1 + q() * 1.4, .004, i % 2 ? t.g[1] : shade(t.g[0], .06), { seg: 18 }) } else for (let i = -8; i < 9; i++) { b.box(i * 1.6, .004, 0, .03, .01, 40, '#6a4fa8', { r: 0 }); b.box(0, .004, i * 1.6, 40, .01, .03, '#6a4fa8', { r: 0 }) }
@@ -745,7 +746,7 @@ function ahead() {
 const api = {
   /* is this picture made already? Without a card: an army's portrait */
   has: (c, f, s) => !c ? cache.has('por' + f) : cache.has(c.t === 'tower' ? 'tw' + f + c.era + s : c.t === 'spell' ? 'sp' + c.L.sp + F[f].era + s : f + c.id + s),
-  hasMap: (era, p) => cache.has('map' + era + p), mapParts,
+  hasMap: (era, p, T0) => cache.has(mapCk(era, T0, p)), mapParts,
   shot: (c, f) => c.t === 'tower' ? towerShot(f, c.era, 0) : c.t === 'spell' ? spellShot(c.L.sp, F[f].era, 0) : cardShot(f, c, 0), ahead,
   canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, towerShot, mapShot, spellShot, portrait, topH: e => topH(e) + floor(e.x, e.y) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
 };

@@ -90,9 +90,10 @@ function solid(o = {}) {
 }
 /* scenery: the same look from a cheaper material */
 const plain = () => { const m = new T.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rimL=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);outgoingLight+=rimL*(.10+.55*diffuseColor.rgb);\n#include <opaque_fragment>') }; m.customProgramCacheKey = () => 'ecp'; return m };
+const FLR = Math.ceil((Object.keys(F).length + 1) / 5), FLN = FLR * 5 - 1; /* rows of the flag picture, and its last place */
 const flagTex = (() => {
-  const c = document.createElement('canvas'); c.width = 640; c.height = 640; const g = c.getContext('2d'), k = Object.keys(F);
-  k.forEach((f, i) => D.paintFlag(g, f, (i % 5) * 128, (i / 5 | 0) * 128, 128, 86)); g.fillStyle = '#e9e2cf'; g.fillRect(512, 512, 128, 86); g.fillStyle = '#b5ab93'; g.fillRect(512, 512, 128, 14); g.fillRect(512, 584, 128, 14); /* the last one is the plain flag of a free town */ const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  const c = document.createElement('canvas'), ly = (FLR - 1) * 128; c.width = 640; c.height = FLR * 128; const g = c.getContext('2d'), k = Object.keys(F);
+  k.forEach((f, i) => D.paintFlag(g, f, (i % 5) * 128, (i / 5 | 0) * 128, 128, 86)); g.fillStyle = '#e9e2cf'; g.fillRect(512, ly, 128, 86); g.fillStyle = '#b5ab93'; g.fillRect(512, ly, 128, 14); g.fillRect(512, ly + 72, 128, 14); /* the last one is the plain flag of a free town */ const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 })();
 const MAT = {
   s: solid(), p: plain(), g1: solid({ transparent: true }), g2: solid({ transparent: true, opacity: .5 }),
@@ -333,29 +334,29 @@ function man(st, base, f, L, e, tint, mat = 's', o = {}) {
 }
 function flagGeo(f, plain) {
   return model((plain ? 'sg' : 'fl') + f, () => {
-    const g = new T.PlaneGeometry(1, .66, plain ? 1 : 10, plain ? 1 : 2); g.translate(plain ? 0 : .5, plain ? 0 : -.33, 0); const i = f === 'free' ? 24 : Object.keys(F).indexOf(f), u = g.attributes.uv, x0 = (i % 5) / 5, y1 = 1 - (i / 5 | 0) / 5;
-    for (let k = 0; k < u.count; k++) u.setXY(k, x0 + .004 + u.getX(k) * .192, y1 - (128 / 640) * (86 / 128) * (1 - u.getY(k)) * .98 - .002); return g
+    const g = new T.PlaneGeometry(1, .66, plain ? 1 : 10, plain ? 1 : 2); g.translate(plain ? 0 : .5, plain ? 0 : -.33, 0); const i = f === 'free' ? FLN : Object.keys(F).indexOf(f), u = g.attributes.uv, x0 = (i % 5) / 5, y1 = 1 - (i / 5 | 0) / FLR;
+    for (let k = 0; k < u.count; k++) u.setXY(k, x0 + .004 + u.getX(k) * .192, y1 - (1 / FLR) * (86 / 128) * (1 - u.getY(k)) * .98 - .002); return g
   });
 }
 const flag = (st, f, m, mat) => { if (mat && mat !== 's') return; st.put('fl' + f, flagGeo(f), 'flag', m) };
 const sign = (st, f, m) => st.put('sg' + f, flagGeo(f, true), 'sign', m);
 
 /* ================= horses, elephants, chariots ================= */
-const horseCol = (f, L) => L.horse || (f === 'mongols' ? '#a5794c' : f === 'england' || f === 'jerusalem' ? '#e4ddd0' : f === 'samurai' ? '#4a3222' : f === 'voc' ? '#8a5a34' : '#704a2c');
+const horseCol = (f, L) => (f = F[f].guest || f, L.horse) || (f === 'mongols' ? '#a5794c' : f === 'england' || f === 'jerusalem' ? '#e4ddd0' : f === 'samurai' ? '#4a3222' : f === 'voc' ? '#8a5a34' : '#704a2c');
 function horseGeo(f, hc, cloth) {
   const b = new Build(), mane = shade(hc, -.6), nc = NAT[f];
   b.sph(-.05, .72, 0, .24, hc, { sx: 1.75, sy: 1.02, sz: .95 }); b.sph(.24, .76, 0, .22, hc, { sx: 1, sy: 1.1, sz: .9 }); b.sph(-.34, .75, 0, .225, hc);
   b.tube([.28, .82, 0], [.55, 1.2, 0], .15, hc, .1); b.sph(.6, 1.22, 0, .12, hc, { sx: 1.05 }); b.tube([.6, 1.22, 0], [.82, 1.06, 0], .1, hc, .07); b.sph(.83, 1.05, 0, .075, shade(hc, -.25));
   for (const z of [-.055, .055]) { b.cyl(.54, 1.35, z, .004, .035, .12, hc, { seg: 6 }); b.sph(.67, 1.22, z * 1.6, .022, '#120c08', { seg: 6, vs: 5 }) }
   b.prof([[0, 0], [.27, .39], [.21, .46], [-.1, .06]], .07, mane, .25, .92, 0); b.tube([-.5, .82, 0], [-.68, .42, 0], .06, mane, .02);
-  if (cloth) { b.box(-.03, .72, 0, .86, .34, .5, cloth, { r: .12 }); b.box(-.03, .56, 0, .87, .05, .51, f === 'england' ? '#c8102e' : nc, { r: .02 }); b.box(.02, .74, 0, .1, .32, .52, f === 'england' ? '#c8102e' : RED, { r: .02 }) }
+  if (cloth) { b.box(-.03, .72, 0, .86, .34, .5, cloth, { r: .12 }); const bd = PAL[f].band; b.box(-.03, .56, 0, .87, .05, .51, bd || (f === 'england' ? '#c8102e' : nc), { r: .02 }); b.box(.02, .74, 0, .1, .32, .52, bd || (f === 'england' ? '#c8102e' : RED), { r: .02 }) }
   b.box(-.06, .89, 0, .34, .12, .42, nc, { r: .05 }); b.box(-.06, .95, 0, .26, .08, .28, LEATHER, { r: .035 }); b.tube([.72, 1.13, .06], [.12, 1.0, .1], .012, '#1e140c'); return b.done(.6);
 }
 const horseLeg = hc => { const b = new Build(); b.tube([0, 0, 0], [0, -.28, 0], .075, hc, .05); b.tube([0, -.26, 0], [0, -.5, 0], .045, shade(hc, -.3), .04); b.cyl(0, -.53, 0, .045, .06, .07, '#1e1610'); return b.done(0) };
 const riderLegs = P => { const b = new Build(); for (const z of [-1, 1]) { b.tube([0, .42, z * .1], [.12, .3, z * .25], .085, P.lt); b.tube([.12, .3, z * .25], [.05, .05, z * .27], .07, '#2a211a'); b.box(.09, .02, z * .27, .18, .08, .11, '#2a211a', { r: .03 }) } return b.done(0) };
 function legs4(st, key, geo, base, xs, z, y, walk, amp, tint, mat) { const w = sin(walk), v = sin(walk + 1.1); st.put(key, geo, mat, at(base, xs[0], y, z, 0, w * amp), ...tint); st.put(key, geo, mat, at(base, xs[0], y, -z, 0, -w * amp), ...tint); st.put(key, geo, mat, at(base, xs[1], y, z, 0, -v * amp), ...tint); st.put(key, geo, mat, at(base, xs[1], y, -z, 0, v * amp), ...tint) }
 function horseman(st, base, f, L, e, tint, mat) {
-  const hc = horseCol(f, L), cloth = f === 'england' || f === 'jerusalem' ? '#f2eee4' : '', w = (e.walk || 0) * .8, an = pose(e), bob = Math.abs(sin(w)) * .05, pit = sin(w) * .04 + (an.p < 0 ? -an.p * .16 : -an.p * .07), b = at(base, an.p > 0 ? an.p * .24 : an.p * .1, bob + (an.p < 0 ? -an.p * .06 : 0), 0, 0, pit), P = PAL[f];
+  const hc = horseCol(f, L), cloth = PAL[f].cloth || (f === 'england' || f === 'jerusalem' ? '#f2eee4' : ''), w = (e.walk || 0) * .8, an = pose(e), bob = Math.abs(sin(w)) * .05, pit = sin(w) * .04 + (an.p < 0 ? -an.p * .16 : -an.p * .07), b = at(base, an.p > 0 ? an.p * .24 : an.p * .1, bob + (an.p < 0 ? -an.p * .06 : 0), 0, 0, pit), P = PAL[f];
   st.put('hb' + f + hc, model('hb' + f + hc, () => horseGeo(f, hc, cloth)), mat, b, ...tint); legs4(st, 'hl' + hc, model('hl' + hc, () => horseLeg(hc)), base, [.24, -.33], .12, .58, w, .6, tint, mat);
   const r = at(b, -.06, .56, 0, 0, 0, 0, .95); st.put('rl' + f, model('rl' + f, () => riderLegs(P)), mat, r, ...tint); man(st, r, f, L, { an: e.an, walk: 0, id: e.id }, tint, mat, { rider: 1 });
 }
@@ -728,7 +729,7 @@ const HOMES = {
     q: { top: 1.76, h: 3.6, fl: [-1.45, 1.65, -1.05, 1.15], fn(b, tc) { const c = '#ead8ae', g = '#33505f'; b.box(0, .1, 0, 3.9, .2, 3.7, '#d5c69f', { r: .02 }); b.box(0, .27, 0, 3.6, .16, 3.4, c, { r: .02 }); b.box(0, .85, 0, 2.8, 1.1, 2.6, g, { r: .02 }); for (let i = 0; i < 7; i++) { b.box(-1.2 + i * .4, .85, 1.31, .04, 1.1, .03, '#8fa3ac', { r: 0 }); for (const s of [-1, 1]) b.box(s * 1.41, .85, -1.2 + i * .4, .03, 1.1, .04, '#8fa3ac', { r: 0 }) } for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { const u = -1.58 + i * .4514; b.box(u, .87, s * 1.48, .16, 1.12, .2, c, { r: .02 }); if (i && i < 7) b.box(s * 1.6, .87, u * .94, .2, 1.12, .16, c, { r: .02 }) } b.box(0, 1.44, 0, 3.66, .08, 3.46, tc, { r: .01 }); b.box(0, 1.6, 0, 3.8, .26, 3.6, shade(c, .08), { r: .02 }); b.box(0, 1.735, 0, 3.4, .03, 3.2, '#c9bd9b', { r: 0 }); for (let i = 0; i < 4; i++) for (const s of [1]) b.box(.75 + (i % 2) * .5, 1.86, -.9 - (i > 1 ? .4 : 0), .42, .04, .3, '#23405f', { rx: .45, r: 0 }); const z = 1.95, y = .2; b.box(0, y + .06, z - .1, .34, .12, .22, '#b9ab86', { r: .01 }); b.tube([0, y + .1, z - .1], [0, y + .72, z - .1], .028, GOLD); for (const r of [.12, .22, .32]) b.tor(0, y + .72, z - .1, r, .022, PI, GOLD, { rz: PI, seg: 14 }); for (let i = -3; i < 4; i++) b.sph(i * (.32 / 3), y + .75, z - .1, .032, '#fff0b0', { seg: 6 }) } }
   }
 };
-const homeOf = (f, hq) => HOMES[f] && HOMES[f][hq ? 'q' : 'o'];
+const homeOf = (f, hq) => { if (F[f].guest) f = F[f].home; return HOMES[f] && HOMES[f][hq ? 'q' : 'o'] };
 const pole = (st, base, x, y, z, f, ry, z1) => { st.put('tp', model('tp', () => { const b = new Build(); b.cyl(0, .75, 0, .025, .032, 1.5, '#4a3826'); b.sph(0, 1.52, 0, .055, GOLD, { seg: 8 }); return b.done(0) }), 's', at(base, x, y, z)); flag(st, f, at(base, x, y + 1.46, z, ry, 0, 0, z1)) };
 function tower(st, e, era, aim, tint, tm) {
   const fl = e.s === 4 ? 'free' : e.f;
