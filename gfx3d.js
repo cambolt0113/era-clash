@@ -190,6 +190,8 @@ function helm(b, h, P, L) {
     case 'mitre': b.plate([[-.17, 0], [.17, 0], [0, .38]], .09, '#a3242a', .07, 1.03, 0); b.plate([[-.1, .02], [.1, .02], [0, .26]], .03, GOLD, .13, 1.05, 0); b.sph(-.03, 1.03, 0, .175, '#a3242a', { half: true }); break;
     case 'ushanka': b.sph(0, 1.02, 0, .215, '#5a4030', { half: .55 }); b.box(.13, 1.05, 0, .1, .13, .3, '#7a5a42', { r: .04 }); for (const z of [-1, 1]) b.box(-.01, .92, z * .185, .14, .2, .06, '#7a5a42', { r: .03 }); b.sph(.19, 1.06, 0, .035, '#d22', { seg: 6 }); break;
     case 'ssh': b.sph(0, .99, 0, .215, '#4e5c3a', { half: .55 }); rim('#455233', .235, .97); break;
+    /* a miner's or builder's hard hat */
+    case 'hard': { const c = L.hc || '#f2c230'; b.sph(0, 1.0, 0, .2, c, { half: true, sy: .95 }); b.cyl(.02, 1.0, 0, .235, .24, .025, c, { seg: 18 }); b.box(0, 1.17, 0, .3, .035, .06, shade(c, .12), { r: .015 }); break }
     case 'cap': b.sph(0, 1.0, 0, .19, '#7a6a4a', { half: true, sy: .8 }); b.box(.17, 1.0, 0, .13, .025, .24, '#6a5a3a', { r: .01 }); break;
     case 'hood': b.sph(0, .96, 0, .2, '#20202b'); b.box(.13, .98, 0, .12, .07, .22, P.sk, { r: .02 }); b.box(0, 1.045, 0, .41, .05, .41, RED, { r: .06 }); b.box(-.27, 1.0, .05, .22, .05, .02, RED, { rz: .35, r: .01 }); b.box(-.26, .97, -.03, .2, .05, .02, RED, { rz: .6, r: .01 }); break;
     case 'topknot': b.sph(-.01, 1.0, 0, .185, P.hair || '#221d1a', { half: .55 }); b.sph(-.05, 1.22, 0, .065, P.hair || '#221d1a'); b.cyl(0, 1.03, 0, .188, .188, .04, P.cl2); break;
@@ -245,6 +247,8 @@ function arms(b, w, P, cl, empty) {
     case 'club': arm(R, [.08, -.04, .28], [.26, .02, .27]); b.tube([.2, .02, .27], [.66, .08, .27], .035, '#6b4423', .075); b.sph(.67, .08, .27, .08, '#7a4e2a'); return 'swing';
     case 'torch': arm(R, [.08, .0, .28], [.24, .1, .27]); b.tube([.2, .04, .27], [.5, .34, .27], .03, '#6b4423', .04); b.sph(.55, .4, .27, .1, '#ff7a1f', { sy: 1.3 }); b.sph(.58, .5, .27, .06, '#ffd257', { sy: 1.4 }); return 'swing';
     case 'pick': arm(R, [.08, -.04, .28], [.26, .02, .27]); b.tube([.14, -.02, .27], [.7, .1, .27], .028, '#7a5a35'); b.tube([.52, .34, .27], [.68, .1, .27], .012, '#6d7278', .045); b.tube([.68, .1, .27], [.66, -.18, .27], .045, '#6d7278', .012); return 'swing';
+    case 'spade': two([.04, .02, .2], [.32, -.1, .12]); b.tube([-.2, .16, .22], [.56, -.2, .1], .024, WOOD); b.box(-.22, .17, .22, .05, .05, .16, WOOD, { r: .02 }); b.slab([[0, -.1], [.2, -.09], [.28, 0], [.2, .09], [0, .1]], .025, STEEL, .55, -.2, .1, { rz: -.45 }); return 'thrust';
+    case 'wrench': arm(R, [.08, -.04, .28], [.26, .02, .27]); b.tube([.16, 0, .27], [.62, .08, .27], .03, '#b33a2e', .036); b.box(.66, .09, .27, .08, .2, .06, STEEL, { r: .015 }); for (const y of [.01, .17]) b.box(.73, y, .27, .12, .045, .06, STEEL, { r: .012 }); return 'swing';
     case 'bow': arm(Lf, [.16, .05, -.18], [.36, .07, -.08]); arm(R, [-.12, .08, .28], [.05, .09, .04]); b.tor(.18, .07, -.04, .42, .022, PI * .72, '#5a3a1e', { rz: -PI * .36 }); { const c = cos(PI * .36) * .42, s = sin(PI * .36) * .42, n = empty ? [.18 + c, .07, -.04] : [.06, .09, 0]; b.tube([.18 + c, .07 + s, -.04], n, .008, '#f1e9d2'); b.tube([.18 + c, .07 - s, -.04], n, .008, '#f1e9d2') } if (!empty) { b.tube([.06, .09, 0], [.74, .07, -.06], .018, '#e8d9b4'); b.add(new T.CylinderGeometry(.002, .045, .13, 5), STEEL, .8, .07, -.065, { rz: -PI / 2 }) } return 'shoot';
     case 'xbow': two([.08, .0, .14], [.3, .0, .04]); b.box(.22, .03, .08, .6, .06, .07, WOOD); b.tor(.36, .05, .08, .26, .022, PI * .8, '#3a2414', { rx: PI / 2, rz: 0, ry: 0 }); if (!empty) { b.tube([.2, .07, .08], [.62, .07, .08], .02, '#e8d9b4'); b.add(new T.CylinderGeometry(.002, .045, .11, 5), STEEL, .67, .07, .08, { rz: -PI / 2 }) } return 'shoot';
     case 'jav': arm(R, [-.04, .2, .3], [.02, .34, .27]); if (!empty) { pole(-.42, .5, .36, .27, WOOD, .024); tip(.5, .36, .27, .2) } for (const z of [0, .05]) b.tube([-.3, -.2, -.24 - z], [.35, .3, -.26 - z], .014, WOOD); return 'throw';
@@ -266,7 +270,7 @@ function arms(b, w, P, cl, empty) {
   }
 }
 const EMPTIES = { bow: 1, xbow: 1, jav: 1, rock: 1, star: 1, gren: 1, rpg: 1 };
-const TWOHAND = { axes: 1, twin: 1, staff: 1, ji: 1, daxe: 1, fork: 1, katana: 1, bow: 1, xbow: 1, rock: 1, star: 1, gren: 1, det: 1, rifle: 1, sniper: 1, musket: 1, musketb: 1, bayonet: 1, smg: 1, mg: 1, rpg: 1, mortar: 1, drum: 1, flamer: 1 };
+const TWOHAND = { spade: 1, axes: 1, twin: 1, staff: 1, ji: 1, daxe: 1, fork: 1, katana: 1, bow: 1, xbow: 1, rock: 1, star: 1, gren: 1, det: 1, rifle: 1, sniper: 1, musket: 1, musketb: 1, bayonet: 1, smg: 1, mg: 1, rpg: 1, mortar: 1, drum: 1, flamer: 1 };
 function shieldOn(b, sh, P, nc, x = .27, y = .6, z = -.17, k = 1) {
   if (sh === 'round') { b.sph(x - .1, y, z, .3 * k, P.mt, { half: .36, rz: -PI / 2, sy: .62, seg: 20 }); b.tor(x + .015, y, z, .24 * k, .022, PI * 2, shade(P.mt, -.25), { ry: PI / 2 }); b.sph(x + .02, y, z, .16 * k, nc, { half: .4, rz: -PI / 2, sy: .55 }); b.sph(x + .09, y, z, .035, GOLD, { seg: 8 }) }
   else if (sh === 'norse') { const q = (a0, c) => { const p = [[0, 0]]; for (let i = 0; i <= 5; i++) { const a = a0 + i / 5 * PI / 2; p.push([cos(a) * .27 * k, sin(a) * .27 * k]) } b.plate(p, .045, c, x + .02, y, z, { bev: .006 }) }; for (let i = 0; i < 4; i++) q(i * PI / 2, i % 2 ? '#efe6cf' : nc); b.tor(x + .025, y, z, .27 * k, .024, PI * 2, '#4a3422', { ry: PI / 2, seg: 18 }); b.sph(x + .045, y, z, .075 * k, P.mt, { sx: .8 }) }
@@ -304,7 +308,7 @@ function torso(b, f, L, P, rider) {
   if (!TWOHAND[L.w] && L.w) { const g = [.17, .56, -.23]; b.tube([0, .72, -.22], [.03, .6, -.29], .074, cl); b.tube([.03, .6, -.29], g, .062, cl); b.sph(g[0], g[1], g[2], .065, P.sk, { seg: 8, vs: 6 }) }
   if (L.wall === 2) shieldOn(b, L.sh, P, nc, .36, .6, 0, 1.45); else shieldOn(b, L.sh, P, nc, .27, L.wall ? .56 : .6, -.17, L.wall ? 1.22 : 1);
 }
-const keys = new WeakMap(), lkey = (f, L) => { let o = keys.get(L); if (!o) keys.set(L, o = {}); return o[f] || (o[f] = lookKey(f, L)) }, lookKey = (f, L) => f + (L.clay ? 'c' : '') + [L.h, L.w, L.sh, L.cl, L.plume, L.cloak, L.pack, L.vest, L.charges, L.kilt, L.tanks, L.wall, L.surcoat, L.hero, L.sashimono, L.robe].join();
+const keys = new WeakMap(), lkey = (f, L) => { let o = keys.get(L); if (!o) keys.set(L, o = {}); return o[f] || (o[f] = lookKey(f, L)) }, lookKey = (f, L) => f + (L.clay ? 'c' : '') + [L.h, L.w, L.sh, L.cl, L.plume, L.cloak, L.pack, L.vest, L.charges, L.hc, L.kilt, L.tanks, L.wall, L.surcoat, L.hero, L.sashimono, L.robe].join();
 const MOVE = {};
 /* the same look, turned to clay */
 const CLAYED = new WeakMap(), clayOf = L => { let c = CLAYED.get(L); if (!c) CLAYED.set(L, c = { ...L, clay: 1, cl: '', hero: 0 }); return c };

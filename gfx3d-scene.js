@@ -523,7 +523,7 @@ function attackPose(e, V, dt, L) {
   A.loaded = eng ? A.up <= 0 : s > Math.min(.55, hit * .45); A.melee = st.rng < 1.5; A.aimed += ((near ? 1 : 0) - A.aimed) * Math.min(1, dt * 9); if (e.k === 'b') A.aimed = 1; e.an = A;
 }
 function swipe(e, L, A) {
-  if (L.a || SIEGE[L.v]) return; const t = byId.get(e.tgt), a = t ? Math.atan2(t.y - e.y, t.x - e.x) : e.aim || 0, z = sizeOf(e, L), c = rgb(OWN[e.s]), h = floor(e.x, e.y) + (L.cav ? 1.3 : .72) * z;
+  if (e.wk) { smoke(e.x + cos(e.hd) * .7, .18, e.y + sin(e.hd) * .7, .07, '#b9a27a', { a: .5 }); return } if (L.a || SIEGE[L.v]) return; const t = byId.get(e.tgt), a = t ? Math.atan2(t.y - e.y, t.x - e.x) : e.aim || 0, z = sizeOf(e, L), c = rgb(OWN[e.s]), h = floor(e.x, e.y) + (L.cav ? 1.3 : .72) * z;
   if (L.v === 'elephant' || L.v === 'chariot') push({ k: 'slash', x: e.x, h: .6, y: e.y, q: -a, r: e.r + .8, d: A.n % 2 ? 1 : -1, c, t: .22 });
   else if (STAB[L.w]) push({ k: 'stab', x: e.x, h, y: e.y, q: -a, r: (L.w === 'pike' ? 1.45 : 1.15) * z, c, t: .16 }); else if (L.w && L.w !== 'drum' && !e.st.sweep) push({ k: 'slash', x: e.x, h, y: e.y, q: -a, r: (L.w === 'ji' ? 1.1 : .92) * z, d: L.cav || L.w === 'ji' ? A.n % 2 ? 1 : -1 : 1, c, t: .18 });
 }
@@ -555,10 +555,21 @@ function unit(st, e, dt, o = {}) {
   if (L.dig) { if (e.under && Math.abs(e.x - 16) < 1.1) { if (live && dt && rnd() < .3) push({ k: 'snow', x: e.x + j(.4), h: .06, y: e.y + j(.4), vx: 0, vh: .1, vy: 0, r: .06, t: .5 }); return } if (live && dt && e.under && rnd() < .16) smoke(e.x + j(.3), .15, e.y + j(.3), .08, '#b9a27a', { a: .45 }); if (live && dt && e.fuse > 0 && rnd() < .7) push({ k: 'spark', x: e.x + cos(e.hd) * .8, h: 1.0, y: e.y + sin(e.hd) * .8, vx: j(2), vh: 1 + rnd(), vy: j(2), r: .05, t: .3, c: [1, .75, .3] }); sappers(st, at(null, e.x, h + py, e.y, yaw, 0, 0, z), f, L, e, tint, mat, art); return }
   const wet = L.boat && live && e.k === 't' && (open() ? D.wet(e.x, e.y) && !D.deck(e.x, e.y) : e.x > RX0 && e.x < RX1 && Math.min(Math.abs(e.y - CR[0]), Math.abs(e.y - CR[1])) > CW - .1); if (wet) { rowboat(st, at(null, e.x, -.12 + sin(uTime.value * 3 + e.id) * .02, e.y, yaw, 0, 0, z * .92), e, tint, mat); if (dt && rnd() < .25) push({ k: 'snow', x: e.x + j(.6), h: .04, y: e.y + j(.4), vx: j(.5), vh: .05, vy: j(.3), r: .05, t: .6 }); man(st, at(null, e.x, -.1, e.y, yaw, 0, 0, z * .92), f, L, { ...pickE(e), walk: 0 }, tint, mat, { still: 1 }); return }
   if (L.v) { vehicle(st, B(-(o.fall || 0) * .7, 0, o.fall ? .12 : 0), f, L, e, tint, mat, art ? .25 : am - yaw); return }
+  if (e.wk && live && e.wb >= 0 && D.S.m.cq) L = D.tooled(L0, D.S.m.cq.sites[e.wb].res);
   if (L.wall) { V.br = lerp(V.br, e.br > 0 ? 1 : 0, Math.min(1, dt * 8)); if (V.br > .5) { L = wallL.get(L0); if (!L) { L = { ...L0, wall: 2 }; wallL.set(L0, L) } } }
   if (c.star && !c.star.crew && e.id > 0 && live && (e.thr > 0 || !e.lock && (e.seen > 0 || c.star.jav))) { L = wallL.get(L0); if (!L) { L = { ...L0, w: c.star.jav ? 'jav' : 'star' }; wallL.set(L0, L) } }
-  man(st, B(0, (o.fall || 0) * 1.5), f, L, e, tint, mat, { lean: L.lean && !art ? (e.lock ? .1 : .26) : V.br > .5 ? .16 : 0 });
+  man(st, B(0, (o.fall || 0) * 1.5), f, L, e, tint, mat, { lean: L.lean && !art ? (e.lock ? .1 : .26) : V.br > .5 || e.load ? .16 : 0 });
+  if (e.load && live) st.put('ld' + e.load, model('ld' + e.load, () => { const b = new Build(); LOAD[e.load](b); return b.done(.2) }), mat, at(B(0), -.2, .8, 0), ...tint);
 }
+/* what workers carry on their back */
+const LOAD = {
+  timber: b => { for (const z of [-.07, .07]) { b.cyl(0, 0, z, .07, .07, .8, '#7a5230', { rx: PI / 2, seg: 8 }); } },
+  iron: b => { for (const y of [0, .13]) b.box(0, y, y ? .02 : 0, .2, .11, .34, y ? '#aeb8c4' : '#8f9aa8', { r: .02 }) },
+  horse: b => { b.box(0, .04, 0, .26, .34, .36, '#d9b45e', { r: .06 }); for (const z of [-.09, .09]) b.box(0, .04, z, .28, .36, .03, '#8a643c') },
+  powder: b => { b.cyl(0, .06, 0, .15, .15, .36, '#8a6038', { seg: 12 }); for (const y of [-.06, .18]) b.cyl(0, y, 0, .16, .16, .04, '#33302c', { seg: 12 }) },
+  oil: b => { b.cyl(0, .06, 0, .15, .15, .38, '#2f6d8a', { seg: 12 }); b.cyl(0, .26, 0, .13, .13, .03, '#22252a', { seg: 12 }) },
+  rare: b => { b.box(0, 0, 0, .22, .2, .32, '#5b5f68', { r: .04 }); for (const [z, h] of [[-.08, .24], [.02, .32], [.1, .2]]) b.cyl(0, .08 + h / 2, z, .01, .05, h, '#5ce6e0', { seg: 6 }) }
+};
 const pickE = e => ({ walk: e.walk, an: e.an, id: e.id, lock: e.lock });
 function status(st, e, S, dt) {
   const c = CARD(e.f, e.c), h = floor(e.x, e.y) + .035, tc = TEAM[e.s], hide = c && c.stealth && e.s && !S.watch && !(e.seen > 0), r = e.r + .14, R = (q, w, col, a) => ring(st, e.x, h + .012, e.y, q, w, col, a), t = uTime.value;
