@@ -582,7 +582,9 @@ function status(st, e, S, dt) {
   if (e.banz) R(r + .1, .07, '#ff5a4d', 1); if (e.veh && on(e.s, 'germany')) { R(r + .14, .08, '#ffb347', 1); if (dt && rnd() < .25) smoke(e.x, .2, e.y, .12, '#b9a888') }
   if (!e.air && D.vsOn(e.s, 'england', e.x, e.y)) st.put('fxs', softG(), 'soft', at(null, e.x, h + .02, e.y, e.id, 0, 0, r + .5), ...rgb('#5a3c22'), .95);
   if (e.ret > 0 || e.dbl) R(r + .1, .07, '#7be0d0', 1); if (!e.reb && on(e.s, 'persia') && c.n >= 3) R(r + .1, .07, '#c58bff', 1); if (e.slow > 0) R(r + .1, .07, '#bfe3ff', 1);
-  if (e.shield > 0) st.put('fxb', ball(), 'bub', at(null, e.x, floor(e.x, e.y) + topH(e) * .45, e.y, 0, 0, 0, e.r + .42, topH(e) * .62, e.r + .42), 1, .85, .45, .9);
+  if (e.shield > 0) { R(r + .1, .08, '#ffd84a', 1); st.put('fxb', ball(), 'bub', at(null, e.x, floor(e.x, e.y) + topH(e) * .45, e.y, 0, 0, 0, e.r + .42, topH(e) * .62, e.r + .42), 1, .85, .45, .9) }
+  if (e.vol > 0) R(r + .1, .07, '#ffe27a', 1);
+  if (e.bless > 0) { R(r + .1, .06, '#fff0be', 1); if (dt && rnd() < .22) push({ k: 'spark', x: e.x + j(.6), h: .2 + rnd() * .5, y: e.y + j(.6), vx: 0, vh: 1.8, vy: 0, r: .05, t: .7, c: [1, .95, .7] }) }
   if (e.rush > 0) { R(r + .1, .06, '#ffb347', .9); if (dt && rnd() < .3 && !e.lock) push({ k: 'spark', x: e.x + j(.5), h: .3 + rnd() * .6, y: e.y + j(.5), vx: -cos(e.hd || 0) * 2, vh: .4, vy: -sin(e.hd || 0) * 2, r: .045, t: .3, c: [1, .7, .28] }) }
   if (e.stun > 0) for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.1; st.put('fxb', ball(), 'glow', at(null, e.x + cos(a) * .3, top + .1, e.y + sin(a) * .3, 0, 0, 0, .06), 1, .85, .35) } if (e.sick > 0 && dt && rnd() < .12) smoke(e.x + j(.4), .8, e.y + j(.4), .08, '#7ed04b', { a: .5 });
   if (e.marked > 0) { const q = r + .2 + sin(t * 6) * .05; R(q, .06, '#ff5a4d', 1); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + t; st.put('fxq', sq(), 'ring', at(null, e.x + cos(a) * q, h + .02, e.y + sin(a) * q, -a, 0, 0, .3, 1, .06), ...rgb('#ff5a4d')) } }
