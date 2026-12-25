@@ -59,7 +59,7 @@ function resize(w, h, pr) { base = pr; grown = false; PR = pr = Math.min(pr, TIE
 /* ================= the map ================= */
 let OX = 7, GW = TX + OX * 2; const OZ = 6, EDGE = .62; let GH = TY + OZ * 2; /* the painted ground reaches past the arena on every side */
 /* scenery never moves, so its shadows are drawn once into a picture that the ground reads. Only things that move cost a shadow every frame */
-const BAKE = () => open() ? 16 : 32, baked = { value: null }, slant = { value: new T.Vector2() }, SHADE = .82;
+const BAKE = () => open() ? D.big ? 13 : 16 : 32, baked = { value: null }, slant = { value: new T.Vector2() }, SHADE = .82;
 const bakeMat = new T.ShaderMaterial({ uniforms: { k: slant }, side: T.DoubleSide, vertexShader: 'uniform vec2 k;void main(){vec4 p=instanceMatrix*vec4(position,1.);p.xz-=p.y*k;p.y=0.;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' });
 const shrink = new T.ShaderMaterial({ uniforms: { t: { value: null } }, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D t;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(t,u).r);}' });
 function bakeShadows(fixed, still) {
@@ -283,6 +283,28 @@ function cull() {
   const k = [D.PAN, D.PANY, D.ZM]; if (culled && culled[2] === k[2] && Math.abs(culled[0] - k[0]) < 1.5 && Math.abs(culled[1] - k[1]) < 1.5) return; culled = k; const x0 = k[0] - 7, x1 = k[0] + TX * k[2] + 8, y0 = k[1] - 7, y1 = k[1] + TY * k[2] + 7;
   for (const q of fixed.b.values()) { if (!q.all) continue; const [M, C] = q.all, m = q.mesh.instanceMatrix.array, c = q.mesh.instanceColor.array; let n = 0; for (let i = 0; i < M.length / 16; i++) { const x = M[i * 16 + 12], z = M[i * 16 + 14]; if (x < x0 || x > x1 || z < y0 || z > y1) continue; m.set(M.subarray(i * 16, i * 16 + 16), n * 16); c.set(C.subarray(i * 3, i * 3 + 3), n * 3); n++ } q.n = n; q.fresh = true } fixed.end();
 }
+/* the clouds of Conquest: one sheet over the whole map, drawn last. A small picture (D.cldG) says how thick they are, and drifting noise gives them their shape */
+let clouds = null;
+function cloudNoise() {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), I = g.createImageData(n, n), R = rng(911), Z = new Float32Array(n * n); let amp = 1, sum = 0;
+  for (const k of [4, 8, 16, 32]) { const L = Array.from({ length: k * k }, R), s = n / k; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = x / s | 0, b = y / s | 0, u = x / s - a, v = y / s - b, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v), at = (i, j) => L[(j % k) * k + i % k]; Z[y * n + x] += amp * lerp(lerp(at(a, b), at(a + 1, b), p), lerp(at(a, b + 1), at(a + 1, b + 1), p), q) } sum += amp; amp *= .55 }
+  for (let i = 0; i < n * n; i++) { I.data[i * 4] = clamp((Z[i] / sum - .22) / .56, 0, 1) * 255; I.data[i * 4 + 3] = 255 } g.putImageData(I, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = 1000; return t;
+}
+function cloudUp(show) {
+  const f = show && D.CLD && D.cldG; if (!f) { if (clouds) clouds.visible = false; return }
+  if (!clouds) {
+    const m = new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { tF: { value: null }, tN: { value: cloudNoise() }, uT: uTime, uS: { value: new T.Vector2() } },
+      vertexShader: 'varying vec2 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xz;gl_Position=projectionMatrix*viewMatrix*p;}',
+      fragmentShader: `uniform sampler2D tF,tN;uniform float uT;uniform vec2 uS;varying vec2 w;
+void main(){float a=texture2D(tN,w*.017+vec2(uT*.0022,uT*.0009)).r,b=texture2D(tN,w*.047-vec2(uT*.0031,-uT*.0018)).r,n=a*.6+b*.4;
+vec2 q=w+(vec2(a,b)-.5)*3.4;vec4 f=texture2D(tF,vec2((q.x*.5+.5)/uS.x,1.-(q.y*.5+.5)/uS.y));
+float c=f.r,al=smoothstep(.1,.72,c+(n-.5)*2.2*c*(1.-c));al*=mix(1.,.8+.16*n,f.g);if(al<.004)discard;
+float l=smoothstep(.2,.85,n);vec3 k=mix(vec3(.55,.62,.71),vec3(.93,.955,.985),l);gl_FragColor=vec4(k,al);}` });
+    const g = new T.PlaneGeometry(420, 380); g.rotateX(-PI / 2); clouds = new T.Mesh(g, m); clouds.renderOrder = 999; clouds.frustumCulled = false; scene.add(clouds);
+  }
+  const u = clouds.material.uniforms; clouds.visible = true; clouds.position.set(D.WX / 2, .9, D.WY / 2);
+  if (!u.tF.value || u.tF.value.image !== f || clouds.w !== f.width + '|' + f.height) { u.tF.value?.dispose(); u.tF.value = new T.CanvasTexture(f); u.tF.value.generateMipmaps = false; u.tF.value.minFilter = 1006; clouds.w = f.width + '|' + f.height; clouds.n = -1 } if (clouds.n !== D.cldN) { clouds.n = D.cldN; u.tF.value.needsUpdate = true } u.uS.value.set(f.width, f.height);
+}
 function* buildOpen(era, { fixed, land, still }) {
   const WX = D.WX, WY = D.WY, S = SCEN[era], t = THEME[era], R = rng(91), mat = groundMat(); OX = 7; GW = WX + 14; GH = WY + 12; mat.map = yield* paintOpen(era); gl.initTexture(mat.map); yield;
   const add = (geo, m, order = 1) => { const q = new T.Mesh(geo, m); q.receiveShadow = true; q.renderOrder = order; land.push(q); return q }, flatP = (w, h, x, y, z) => { const p = new T.PlaneGeometry(w, h); p.rotateX(-PI / 2); p.translate(x, y, z); return p };
@@ -293,9 +315,9 @@ function* buildOpen(era, { fixed, land, still }) {
   yield; const hc = new T.Color(shade(t.g[0], .02)), tall = S.far.filter(k => !['hedge', 'column', 'crates', 'drums', 'hay'].includes(k)); D.TERR.forEach((q, n) => { if (q.kind === 'hill') { prop2(fixed, 'hill', q.x, q.y, n, q.r * .82, [hc.r, hc.g, hc.b], q.r * .95); for (const [a, d, h] of [[.6, .1, .54], [2.6, .4, .44], [4.6, .45, .46]]) prop(fixed, tall[n % tall.length], q.x + cos(a + n) * d * q.r, q.y + sin(a + n) * d * q.r, a, .75, [1, 1, 1], h * q.r) ; prop(fixed, 'rock', q.x + q.r * .8, q.y + q.r * .4, n, 1.4) } else if (q.kind === 'rock') prop2(fixed, 'crag', q.x, q.y, n * 1.3, q.r * .95, [1, 1, 1], q.r * 1.15); else if (q.kind === 'wood') for (let i = 0; i < 6; i++) { const a = i * 1.26 + n, d = i ? q.r * .68 : 0; prop(fixed, tall[(i + n) % tall.length], q.x + cos(a) * d, q.y + sin(a) * d, a * 3, .95 + R() * .3) } });
   for (let i = 0; i < WX; i++) for (const z of [-.42, WY + .42]) if (!D.wet(.5 + i, z, .3)) prop(fixed, 'e_' + era, .5 + i, z, 0, 1); for (let i = 0; i < WY; i++) for (const x of [-.42, WX + .42]) if (!D.wet(x, .5 + i, .3)) prop(fixed, 'e_' + era, x, .5 + i, PI / 2, 1);
   yield; const near = spots(2.2), lane = spots(1.5); for (const w of D.WAYS) for (const p of D.wayPts(w)) lane.add(p[0], p[1]); const road = (x, y) => lane.hit(x, y, 1.5), free = (x, y, k = 0) => !road(x, y) && !D.wet(x, y, .5 + k) && D.SITES.every(([a, b, q]) => hyp(a - x, b - y) > D.KIND[q].R + 1.7 + k) && D.TERR.every(q => hyp(q.x - x, q.y - y) > q.r + .3 + k), clear = (x, y, r) => !near.hit(x, y, r) && near.add(x, y);
-  for (let i = 0; i < 1000; i++) { if (i % 80 === 79) yield; const x = .8 + R() * (WX - 1.6), y = .8 + R() * (WY - 1.6), k = S.near[i % S.near.length]; if (free(x, y, .3) && clear(x, y, 2.1)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
-  const tc = new T.Color(S.tuft); for (let i = 0; i < 4600; i++) { if (i % 250 === 249) yield; const x = R() * WX, y = R() * WY, v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .8 + R() * .7, [tc.r * v, tc.g * v, tc.b * v]) }
-  yield; for (let i = 0; i < 460; i++) { const side = i % 4, x = side < 2 ? -5 + R() * (WX + 10) : side === 2 ? -1.5 - R() * 4 : WX + 1.5 + R() * 4, z = side === 0 ? -1.5 - R() * 3.6 : side === 1 ? WY + 1.5 + R() * 3.6 : R() * WY, k = S.far[i % S.far.length]; if (clear(x, z, k === 'hedge' ? 1.7 : 1.2)) prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, .85 + R() * .5) }
+  const more = WX * WY / 16872; for (let i = 0; i < 1000 * more; i++) { if (i % 80 === 79) yield; const x = .8 + R() * (WX - 1.6), y = .8 + R() * (WY - 1.6), k = S.near[i % S.near.length]; if (free(x, y, .3) && clear(x, y, 2.1)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
+  const tc = new T.Color(S.tuft); for (let i = 0; i < 4600 * more; i++) { if (i % 250 === 249) yield; const x = R() * WX, y = R() * WY, v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .8 + R() * .7, [tc.r * v, tc.g * v, tc.b * v]) }
+  yield; for (let i = 0; i < 460 * Math.sqrt(more); i++) { const side = i % 4, x = side < 2 ? -5 + R() * (WX + 10) : side === 2 ? -1.5 - R() * 4 : WX + 1.5 + R() * 4, z = side === 0 ? -1.5 - R() * 3.6 : side === 1 ? WY + 1.5 + R() * 3.6 : R() * WY, k = S.far[i % S.far.length]; if (clear(x, z, k === 'hedge' ? 1.7 : 1.2)) prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, .85 + R() * .5) }
   yield; fixed.end(); for (const q of fixed.b.values()) q.all = [q.mesh.instanceMatrix.array.slice(0, q.n * 16), q.mesh.instanceColor.array.slice(0, q.n * 3)]; yield; bakeShadows(fixed, still);
 }
 /* points on a grid, so asking what is close by does not go through all of them. c: at least the longest distance asked for */
@@ -593,7 +615,7 @@ function rubble(st, r) {
   st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y));
 }
 function draw(S, sc, hover, dt) {
-  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV : eras + '|' + vert + D.GRD; aimCam();
+  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV + D.WX : eras + '|' + vert + D.GRD; aimCam();
   if (key === mapKey) dropJob(); else if (open()) { const same = mapKey.split('|')[1] === key.split('|')[1]; if (!same) { dropJob(); clearLand() } if (growLand(key, eras[0], same ? 4 : 1e9)) { mapKey = key; bakeV = vert } } else { mapKey = key; buildMap(eras) }
   if (open() && bakeV !== vert && key === mapKey) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16; q.fresh = true } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
   if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
@@ -603,7 +625,7 @@ function draw(S, sc, hover, dt) {
   for (const [id, e] of last) if (!byId.has(id) && e.hp <= 0) {
     if (e.tower) { for (let i = 0; i < 4; i++) boom(e.x + j(1.6), e.y + j(1.6), 1.1, ''); dust(e.x, e.y, 2, '#cbbd9c'); for (let i = 0; i < 16; i++) deb(e.x + j(1), 1, e.y + j(1), .1 + rnd() * .1, '#b8ae98', 1.2); shake = .28; continue }
     const L = CARD(e.f, e.c).L, big = L.v || L.b || L.a; if (e.st && (e.st.kam || e.st.dig && !(e.fuse > 0))) continue; DEAD.push({ e: Object.assign(Object.create(null), e, { flash: 0, stun: 0, dep: 0, atkT: 0, an: null }), t: big ? .9 : .55, m: big ? .9 : .55 }); const V = vis.get(e); if (V) vis.set(DEAD[DEAD.length - 1].e, { ...V });
-    if (L.b) { dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 8; i++) deb(e.x, .5, e.y, .07, '#8a6a44') } else if (L.a === 'bird') { for (let i = 0; i < 16; i++) push({ k: 'snow', x: e.x + j(.6), h: 1.9 + j(.5), y: e.y + j(.6), vx: j(.8), vh: -.9 - rnd() * .5, vy: j(.8), r: .045 + rnd() * .04, t: 1.4 }) } else if (L.a) boom(e.x, e.y, .7, '', airH(e, L) - .3); else if (L.v && F[e.f].era !== 'bc' && F[e.f].era !== 'med' && L.v !== 'fieldgun') boom(e.x, e.y, .8, ''); else dust(e.x, e.y, .3)
+    if (m.cq && D.veiled(e)) continue; if (L.b) { dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 8; i++) deb(e.x, .5, e.y, .07, '#8a6a44') } else if (L.a === 'bird') { for (let i = 0; i < 16; i++) push({ k: 'snow', x: e.x + j(.6), h: 1.9 + j(.5), y: e.y + j(.6), vx: j(.8), vh: -.9 - rnd() * .5, vy: j(.8), r: .045 + rnd() * .04, t: 1.4 }) } else if (L.a) boom(e.x, e.y, .7, '', airH(e, L) - .3); else if (L.v && F[e.f].era !== 'bc' && F[e.f].era !== 'med' && L.v !== 'fieldgun') boom(e.x, e.y, .8, ''); else dust(e.x, e.y, .3)
   }
   last = byId;
   dyn.begin(); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));
@@ -611,10 +633,10 @@ function draw(S, sc, hover, dt) {
     if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
     for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
   }
-  if (m.cq) town.field(dyn, m, D, vert ? -PI / 2 : 0, ring, (st, x, h, y, r, c, a) => st.put('fxc', disc(), 'disc', at(null, x, h, y, 0, 0, 0, r), ...rgb(c), a));
+  if (m.cq) town.field(dyn, m, D, vert ? -PI / 2 : 0, ring, (st, x, h, y, r, c, a) => st.put('fxc', disc(), 'disc', at(null, x, h, y, 0, 0, 0, r), ...rgb(c), a), rgb);
   for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p); if (m.rift) for (const g of m.rift.gates) drawGate(dyn, g, dt);
   /* on the big map only what is on screen is drawn */
-  const Z = D.ZM, seen = open() ? o => o.x > D.PAN - 5 && o.x < D.PAN + TX * Z + 5 && o.y > D.PANY - 5 && o.y < D.PANY + TY * Z + 5 : () => true;
+  const Z = D.ZM, seen = open() ? o => o.x > D.PAN - 5 && o.x < D.PAN + TX * Z + 5 && o.y > D.PANY - 5 && o.y < D.PANY + TY * Z + 5 && !D.veiled(o) : () => true; cloudUp(open());
   for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; tower(dyn, e, open() ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
   for (const d of DEAD) unit(dyn, d.e, 0, { fall: 1 - d.t / d.m }); for (const p of m.shots) if (!(p.wait > 0) && seen(p)) drawShot(dyn, p, dt);
   if (open()) for (let s = 0; s < 4; s++) { const f = !m.p[s].out && m.p[s].pt > 0 ? m.p[s].f : ''; if (f === 'israel' || f === 'samurai') m.cq.sites.forEach((q, b) => { if (q.own !== s || !seen(q)) return; if (f === 'israel') dyn.put('fxb', ball(), 'bub', at(null, q.x, 0, q.y, 0, 0, 0, 7.4, 4.6, 7.4), .45, .78, 1, .75 + .15 * sin(now * 5)); else for (let i = 0; i < 26; i++) { const z = (now * 1.2 + i * .37) % 1, a = i * 2.4; dyn.put('fxb', ball(), 'glow', at(null, q.x + cos(a) * (3 + z * 8), .5 + (i % 5) * .5, q.y + sin(a) * (3 + z * 8), -a, 0, 0, .9, .018, .018), .92, .97, 1, sin(z * PI) * .7) } }) }

@@ -1,9 +1,10 @@
 /* The land of a Conquest match: where the bases, rivers, bridges, roads, hills and woods are, and how to get from one place to another
    on foot or by ship. Everything is made from one number (the seed), so a saved match finds its map again.
 
-   EraWays({ WX, WY, KIND, BW }).make(seed) returns
+   EraWays({ WX, WY, KIND, BW, more }).make(seed) returns (more: how many deposits every home has near it, 0 or 2)
      sites   [x, y, kind]: homes 0-3 in the corners (north-west, south-east, north-east, south-west), 4-7 gold mines and fortresses between
-             neighbours, 8-11 the farm and 12-15 the war camp of each home, 16 the Ancient Wonder on its island
+             neighbours, 8-11 the farm and 12-15 the war camp of each home, 16 the Ancient Wonder on its island,
+             17 and up the deposits: one for each home (home 0, 1, 2, 3), then the second ones
      arms    the rivers: { p: [[x, y, half width], ...], kind }. A ring around the island, four arms from the ring to the edges of the map,
              and a creek with a harbor for every home
      br      bridges: [x, y, half length, cos, sin] of the direction you walk over them
@@ -14,6 +15,7 @@
      free(...)           can somebody walk there in a straight line
      field(x, y, far)    how far it is on foot to that point from everywhere
      follow, trip, walk  the next stretch of a way, a field for a short trip, the distance between two points
+     goal(x, y)          the field to a point an army was sent to
      lane, sail, beat    the middle of the rivers as points with neighbours: what ships sail along */
 (root => {
 const { hypot, sin, cos, min, max, abs, floor, round, PI, atan2, ceil, sqrt } = Math, clamp = (v, a, b) => max(a, min(b, v));
@@ -21,7 +23,8 @@ const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15,
 /* what belongs to each home: 0 NW, 1 SE, 2 NE, 3 SW. SIDE: the four borders between neighbours, and the edge of the map each one runs to */
 const SIDE = [[0, 2, 'n'], [1, 3, 's'], [0, 3, 'w'], [1, 2, 'e']], WON = 16;
 
-function EraWays({ WX, WY, KIND, BW }) {
+function EraWays({ WX, WY, KIND, BW, more = 0 }) {
+  const homeOf = i => i < 4 ? i : i < 8 ? -1 : i < 16 ? i % 4 : i === 16 ? 4 : (i - 17) % 4, U = WX / 148; /* U: this map compared with the small one */
   const C = .5, GX = round(WX / C) + 1, GY = round(WY / C) + 1; /* the grid of depths */
   const NX = WX + 1, NY = WY + 1, ST = Int32Array.from([1, -1, NX, -NX, NX + 1, 1 - NX, NX - 1, -1 - NX]); /* the grid for walking: one point a step */
   const R = s => KIND[s[2]].R, d2 = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
@@ -38,7 +41,10 @@ function EraWays({ WX, WY, KIND, BW }) {
       let w = null, wv = 12; for (let t = 0; t < 80; t++) { const x = r(WX / 2 - 15, WX / 2 + 15), y = r(WY / 2 - 12, WY / 2 + 12); if (!clear(x, y, 29)) continue; const h = H.map(g => d2(g, [x, y])), v = max(...h) - min(...h); if (v < wv) { wv = v; w = [x, y, 'won'] } } if (!w) continue;
       /* a farm and a war camp for each home, clearly nearer to it than to any other, and well away from the island */
       let ok = true; for (const k of ['food', 'camp']) for (const h of H) { let q = null; for (let t = 0; t < 70 && !q; t++) { const a = r(0, 6.28), v = r(23, 33), x = h[0] + cos(a) * v, y = h[1] + sin(a) * v; if (clear(x, y, 21.5) && d2(w, [x, y]) > 26 && H.every(g => g === h || d2(g, [x, y]) > v + 9)) q = [x, y, k] } if (q) l.push(q); else ok = false }
-      if (!ok) continue; l.push(w); return l.map(([x, y, k]) => [round(x * 10) / 10, round(y * 10) / 10, k]);
+      if (!ok) continue; l.push(w);
+      /* deposits: the first of every home about as far as its farm, the second further out. Never closer to another home, but not far from the border either */
+      for (let k = 0; k < more && ok; k++) for (const h of H) { let q = null; for (let t = 0; t < 160 && !q; t++) { const a = r(0, 6.28), v = k ? r(38, 58) : r(26, 44), x = h[0] + cos(a) * v, y = h[1] + sin(a) * v; if (clear(x, y, 20.5) && d2(w, [x, y]) > 25 && H.every(g => g === h || d2(g, [x, y]) > v + 5)) q = [x, y, 'ore'] } if (q) l.push(q); else ok = false }
+      if (!ok) continue; return l.map(([x, y, k]) => [round(x * 10) / 10, round(y * 10) / 10, k]);
     }
     return null;
   }
@@ -59,7 +65,7 @@ function EraWays({ WX, WY, KIND, BW }) {
     const w = r(24, 31), ph = r(0, 6.28), n = l.length; let s = 0; return l.map((p, i) => { const a = l[max(0, i - 2)], b = l[min(n - 1, i + 2)], L = hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; if (i) s += hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]); const end = min(1, s / 9), v = sin(s / w * PI * 2 + ph) * end, A = clamp(room(p[0] + nx * v * 3, p[1] + ny * v * 3) + abs(v) * 3, 0, 6.5); return [p[0] + nx * v * A, p[1] + ny * v * A] });
   }
   function* rivers(S, r, R0) {
-    const w = S[WON], own = S.map((s, i) => i < 4 ? i : i < 8 ? -1 : i < 16 ? i % 4 : 4), turn = R0() < .5; SIDE.forEach(([a, b], i) => { own[4 + i] = turn ? [0, 1, 3, 2][i] : [2, 3, 0, 1][i] }); /* every home gets one of the two places next to it on its own shore */
+    const w = S[WON], own = S.map((s, i) => homeOf(i)), turn = R0() < .5; SIDE.forEach(([a, b], i) => { own[4 + i] = turn ? [0, 1, 3, 2][i] : [2, 3, 0, 1][i] }); /* every home gets one of the two places next to it on its own shore */
     const n1 = noise(R0), arms = [], W = 2.5, N = NX * NY;
     /* tables: how far every point is from the bases of each home (4: the island), and from each river */
     const own1 = Array.from({ length: 5 }, () => new Float32Array(N).fill(1e9)); S.forEach((s, i) => { const l = own1[own[i]], q = R(s); for (let y = 0, k = 0; y < NY; y++) for (let x = 0; x < NX; x++, k++) { const v = sqrt((s[0] - x) ** 2 + (s[1] - y) ** 2) - q; if (v < l[k]) l[k] = v } });
@@ -142,16 +148,18 @@ function EraWays({ WX, WY, KIND, BW }) {
       if (bx < 0) { /* the way starts around a corner, such as the rail of a bridge: the best point close by that can be walked to */ let bv = 1e9; const X = round(x), Y = round(y), f0 = f[clamp(X, 1, NX - 2) + clamp(Y, 1, NY - 2) * NX]; for (let j = max(1, Y - 4); j <= min(NY - 2, Y + 4); j++) for (let i = max(1, X - 4); i <= min(NX - 2, X + 4); i++) { const k = i + j * NX, L = hypot(i - x, j - y), v = f[k] / 5 + L * 1.1 + (f[k] < f0 ? 0 : 50); if (land[k] && L > .5 && v < bv && free(x, y, i, j, r)) { bv = v; bx = i; by = j } } if (bx < 0) return [i % NX, i / NX | 0]; return [bx, by] } const L = hypot(bx - x, by - y); if (L > 3) { const q = ((id * .618) % 1 - .5) * 2.4 / L, X = bx - (by - y) * q, Y = by + (bx - x) * q; if (free(x, y, X, Y, r)) return [X, Y] } return [bx, by] };
     /* fields to points that are no base, for short trips: the last ones are kept */
     const trips = new Map(), trip = (x, y) => { const k = round(x / 2) + round(y / 2) * 512; let f = trips.get(k); if (!f) { if (trips.size > 11) trips.delete(trips.keys().next().value); trips.set(k, f = field(round(x / 2) * 2, round(y / 2) * 2, 48)) } return f };
+    /* fields to points an army was sent to, from anywhere on the map */
+    const goals = new Map(), goal = (x, y) => { const k = round(x) + round(y) * 512; let f = goals.get(k); if (!f) { if (goals.size > 7) goals.delete(goals.keys().next().value); goals.set(k, f = field(round(x), round(y))) } return f };
     /* how far it is on foot between two points: at least as far as any base says it must be */
     const walk = (x, y, X, Y) => { let d = hypot(X - x, Y - y); const i = clamp(round(x), 1, NX - 2) + clamp(round(y), 1, NY - 2) * NX, j = clamp(round(X), 1, NX - 2) + clamp(round(Y), 1, NY - 2) * NX; for (const f of F) if (f) { const v = abs(f[i] - f[j]) / 5 - 1.5; if (v > d && v < 1e4) d = v } return d };
-    const m = { seed, sites: S, own, arms, br, terr, deep, deck, field, at, free, land, NX, NY, ashore, follow, trip, walk };
+    const m = { seed, sites: S, own, arms, br, terr, deep, deck, field, at, free, land, NX, NY, ashore, follow, trip, goal, walk };
     /* every place can be reached, and the way there is about as long for everybody */
     yield; let F = [0, 1, 2, 3].map(h => field(S[h][0], S[h][1])); const D = (h, b) => at(F[h], S[b][0], S[b][1]); if (S.some((_, b) => D(0, b) > 1e8)) return null;
-    { const w = [0, 1, 2, 3].map(h => D(h, WON)); if (max(...w) - min(...w) > 20) return null; for (const q of [[8, 9, 10, 11], [12, 13, 14, 15]]) for (const b of q) if (D(b % 4, b) > 62) return null; const o = [4, 5, 6, 7].map(b => D(own[b], b)); if (max(...o) - min(...o) > 30) return null }
+    { const w = [0, 1, 2, 3].map(h => D(h, WON)); if (max(...w) - min(...w) > 20 * U) return null; for (const q of [[8, 9, 10, 11], [12, 13, 14, 15]]) for (const b of q) if (D(b % 4, b) > 62) return null; for (let k = 0; k < more; k++) { const q = [0, 1, 2, 3].map(h => D(h, 17 + k * 4 + h)); if (max(...q) > (k ? 92 : 72) || max(...q) - min(...q) > 30) return null } const o = [4, 5, 6, 7].map(b => D(own[b], b)); if (max(...o) - min(...o) > 30 * U) return null }
     /* ---- a pond, then the roads: between neighbours, by the shortest way, and one road where two would run side by side ---- */
     const gap = (x, y, q, s = 0) => S.every(z => hypot(z[0] - x, z[1] - y) > R(z) + 2.6 + q + s) && terr.every(t => hypot(t.x - x, t.y - y) > t.r + q + 2.4) && deep(x, y) > q + 2.4 && br.every(b => [-1, 1].every(e => hypot(b[0] + b[3] * (b[2] + 2) * e - x, b[1] + b[4] * (b[2] + 2) * e - y) > q + 4)), put = (kind, lo, hi, n, X = [4, WX - 4], Y = [4, WY - 4], ok = () => true) => { for (let i = 0; i < 300 && n > 0; i++) { const q = r(lo, hi), x = r(...X), y = r(...Y); if (gap(x, y, q) && ok(x, y, q)) { terr.push({ x, y, r: q, kind }); n-- } } };
     put('lake', 2.2, 3.4, 1, [14, WX - 14], [14, WY - 14]); terr.push({ x: S[WON][0], y: S[WON][1], r: 2.8, kind: 'won' });
-    const ways = [], trod = new Uint8Array(NX * NY), n2 = noise(R0), pairs = []; for (let a = 0; a < 17; a++) for (let b = a + 1; b < 17; b++) { const l = d2(S[a], S[b]); if (S.some((z, i) => i !== a && i !== b && d2(z, S[a]) ** 2 + d2(z, S[b]) ** 2 < l * l)) continue; pairs.push([a, b, l]) }
+    const ways = [], trod = new Uint8Array(NX * NY), n2 = noise(R0), pairs = []; for (let a = 0; a < S.length; a++) for (let b = a + 1; b < S.length; b++) { const l = d2(S[a], S[b]); if (S.some((z, i) => i !== a && i !== b && d2(z, S[a]) ** 2 + d2(z, S[b]) ** 2 < l * l)) continue; pairs.push([a, b, l]) }
     { const lk = terr.filter(t => t.kind === 'lake'), cell = new Float32Array(NX * NY); for (let y = 0, i = 0; y < NY; y++) for (let x = 0; x < NX; x++, i++) { if (!land[i] || x < 2 || y < 2 || x > WX - 2 || y > WY - 2 || lk.some(t => hypot(t.x - x, t.y - y) < t.r + 1.9)) continue; const on = deck(x, y, -.3); if (on) { const v = abs((y - on[1]) * on[3] - (x - on[0]) * on[4]); cell[i] = v < .8 ? 1 : 0; if (!cell[i]) continue } else { const q = G[y * 2 * GX + x * 2]; cell[i] = 1 + 1.1 * n2(x / 6, y / 6) + max(0, 2.1 - q) * 1.6 } }
       for (const s of S) { const q = R(s) + 2.3; for (let j = ceil(s[1] - q); j <= s[1] + q; j++) for (let i = ceil(s[0] - q); i <= s[0] + q; i++) if (hypot(i - s[0], j - s[1]) < q && cell[i + j * NX]) cell[i + j * NX] += 1.4 }
       for (const [a, b] of pairs
@@ -159,8 +167,8 @@ function EraWays({ WX, WY, KIND, BW }) {
         let l = [S[a].slice(0, 2), ...t.slice(1, -1), S[b].slice(0, 2)]; const s = smooth(l, 5); l = s.map((p, i) => { const on = br.find(q => hypot(q[0] - p[0], q[1] - p[1]) < q[2] + 1.2); if (!on) return p; const u = (p[0] - on[0]) * on[3] + (p[1] - on[1]) * on[4], v = clamp((p[1] - on[1]) * on[3] - (p[0] - on[0]) * on[4], -.25, .25); return [on[0] + u * on[3] - v * on[4], on[1] + u * on[4] + v * on[3]] }); ways.push([a, b, even(l, 1).concat([S[b].slice(0, 2)])]) } }
     yield; const near = new Uint8Array(NX * NY); for (const w of ways) for (const [x, y] of w[2]) for (let j = -4; j < 5; j++) for (let i = -4; i < 5; i++) { const a = round(x) + i, b = round(y) + j; if (a >= 0 && b >= 0 && a < NX && b < NY) near[a + b * NX] = max(near[a + b * NX], 9 - floor(hypot(i, j) * 2)) }
     const offRoad = (x, y, q) => near[round(x) + round(y) * NX] < 9 - (q + 1.6) * 2 || !near[round(x) + round(y) * NX];
-    yield; put('hill', 1.7, 3, 9 + round(R0() * 4), undefined, undefined, offRoad); put('rock', .9, 1.8, 10 + round(R0() * 4), undefined, undefined, offRoad);
-    for (let g = 0; g < 9; g++) { const x = r(8, WX - 8), y = r(8, WY - 8); put('wood', 1, 1.9, 1 + round(R0() * 2), [x - 6, x + 6], [y - 6, y + 6], (x, y, q) => x > 2 && y > 2 && x < WX - 2 && y < WY - 2 && offRoad(x, y, q)) }
+    yield; put('hill', 1.7, 3, round((9 + R0() * 4) * U * U), undefined, undefined, offRoad); put('rock', .9, 1.8, round((10 + R0() * 4) * U * U), undefined, undefined, offRoad);
+    for (let g = 0; g < 9 * U * U; g++) { const x = r(8, WX - 8), y = r(8, WY - 8); put('wood', 1, 1.9, 1 + round(R0() * 2), [x - 6, x + 6], [y - 6, y + 6], (x, y, q) => x > 2 && y > 2 && x < WX - 2 && y < WY - 2 && offRoad(x, y, q)) }
     yield; survey(); F = S.map(() => null); F[0] = field(S[0][0], S[0][1]); if (S.some(s => at(F[0], s[0], s[1]) > 1e8)) return null;
     /* the way to every base: made when somebody first asks, and one a step at the start of a match (ready) */
     const to = b => F[b] || (F[b] = field(S[b][0], S[b][1])); let nf = 1; Object.assign(m, { ways, F, to, ready: () => { if (nf < S.length) to(nf++) } });
