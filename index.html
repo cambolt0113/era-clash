@@ -153,7 +153,7 @@ select{background:var(--card);border:0;border-radius:10px;padding:10px 12px;min-
 /* 3D picture sits under #cv, which then only carries health bars, labels and taps */
 #cv3{position:absolute;inset:0;width:100%!important;height:100%!important}.g3 #cv{position:relative}
 body.g3.full .stage{width:100%;height:100%}body.g3.full #cv{aspect-ratio:auto;height:100%}
-.over{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:safe center;justify-items:center;gap:10px;background:rgba(12,14,18,.76);text-align:center;padding:16px}
+.over{position:absolute;z-index:3;inset:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);align-content:safe center;justify-items:center;gap:10px;background:rgba(12,14,18,.76);text-align:center;padding:16px}
 .over[hidden]{display:none}
 .over h2{font-size:clamp(34px,6vw,56px);margin:0}
 .over p{margin:0;max-width:46ch}
@@ -424,7 +424,7 @@ const F={
   chariot:Tr('War chariot',5,{hp:1350,dmg:135,hit:1.2,rng:.9,spd:1.6,tg:'g',r:.65,sp:.8,ch:1,veh:1,star:{rng:5,dmg:50,hit:1.2,crew:1}}),
   ji:Tr('Ji halberdiers',4,{n:3,hp:230,dmg:85,hit:1.3,rng:1,spd:1.1,tg:'g',sp:.6,r:.42}),
   drum:Tr('War drummers',3,{hp:700,dmg:25,hit:1,rng:.8,spd:1.1,tg:'g',r:.5,aura:'haste'}),
-  huang:Tr('Qin Shi Huang',6,{hp:750,dmg:40,hit:.9,rng:.7,spd:.85,tg:'g',r:.48,brood:['clay',3,4.5],hero:1}),
+  huang:Tr('Qin Shi Huang',6,{hp:750,dmg:40,hit:.9,rng:.7,spd:.85,tg:'g',r:.48,brood:['clay',3,6],hero:1}),
   wallseg:Bd('Wall segment',3,{hp:1800,life:35}),
   xtower:Bd('Crossbow tower',4,{hp:850,dmg:75,hit:1,rng:6.5,tg:'x',life:40}),
   clay:Tr('Terracotta army',3,{alt:1,n:6,hp:170,dmg:46,hit:1.1,rng:.8,spd:1.15,tg:'g',r:.32,crumble:11})}},
@@ -3246,7 +3246,7 @@ $('flipBtn').addEventListener('click',()=>setView(vert?'horiz':'vert'));
 cv.addEventListener('pointerleave',()=>{if(!drag)hover.on=false});
 const togglePause=()=>{if(S.scr!=='play')return;S.paused=!S.paused;show()};
 $('pauseBtn').addEventListener('click',togglePause);$('resume').addEventListener('click',togglePause);
-const quit=p=>{cqKeep();town=null;arena(false);S.scr='setup';S.paused=false;S.m=null;S.page=typeof p==='string'?p:'battle';show();renderSetup();scrollTo(0,0)};
+const quit=p=>{cqKeep();town=null;arena(false);S.scr='setup';S.paused=false;S.m=null;S.page=typeof p==='string'?p:'battle';cqHud();show();renderSetup();scrollTo(0,0)};
 $('quitBtn').addEventListener('click',quit);$('quit2').addEventListener('click',quit);$('redo').addEventListener('click',newMatch);$('change').addEventListener('click',()=>quit(S.conq?'battle':S.sand||S.career&&!S.watch?'cards':'army'));
 $('again').addEventListener('click',()=>{const n=S.m&&S.m.gain&&S.m.gain.next;if(n)goEra(n);else if(S.m.gain&&S.m.gain.all)goEra('fut');else return start();SV.last=S.me;save();quit()});
 const usePower=()=>{const m=S.m;if(!m||S.scr!=='play'||S.paused||S.watch)return;const w=POW[m.p[0].f];if(w&&cmd(0,{a:'power'}))say(`${w.name}: ${w.d}. Spend supply to charge it.`)};
@@ -3332,7 +3332,7 @@ cv.addEventListener('wheel',e=>{if(!S.m||!S.m.cq||S.scr!=='play')return;e.preven
 let edgeE=null;const hold=e=>{edgeE=e.buttons||e.pointerType==='touch'?e:null};addEventListener('pointerdown',hold);addEventListener('pointermove',hold);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{edgeE=null});
 function edgePan(dt){const m=S.m;if(!edgeE||!m.cq||m.sel<0||town||pinch)return;const r=cv.getBoundingClientRect(),u=(edgeE.clientX-r.left)/r.width,v=(edgeE.clientY-r.top)/r.height;if(u<0||u>1||v<0||v>1)return;const q=t=>t<.07?-1:t>.93?1:0,a=q(u)*12*dt,b=q(v)*12*dt;if(a||b){vert?pan(PAN-b,PANY+a):pan(PAN+a,PANY+b);track(edgeE)}}
 function cqHud(){
- const m=S.m,Q=m&&m.cq,on=!!Q&&S.scr==='play';put('goldB',on,v=>{$('gold').hidden=!v;if(!v)$('armB').hidden=true;document.body.classList.toggle('cq',v)});miniMap();if(!on)return;
+ const m=S.m,Q=m&&m.cq,on=!!Q&&S.scr==='play';put('goldB',on,v=>{$('gold').hidden=!v;document.body.classList.toggle('cq',v)});$('armB').hidden=!on;if(!on){town=null;$('town').hidden=true}miniMap();if(!on)return; /* everything that belongs to Conquest is switched on and off here, and nowhere else */
  const P=m.p[0],n=ERAS[Q.age[0]+1],go=!S.watch&&(n&&!Q.res[0]&&!cqAsk(0,{a:'age',f:FK.find(f=>F[f].era===n[0])}).err||P.gold>=120&&basesOf(0).some(b=>townOf(0,b).length<slotsOf(b)));
  txtTo('goldN',Math.floor(P.gold));put('goldR',go,v=>$('gold').classList.toggle('rdy',v));if(town)townUI();
  if(Q.tip===0&&Q.flag[0]!==0)Q.tip=1;if(Q.tip===1&&Q.built[0]>0)Q.tip=2;
@@ -3343,7 +3343,7 @@ const TIPQ=['Tap a free town and send your troops','Tap Build and put up a marke
 /* how big your army is and how big it may get. A card takes as many places as its supply cost */
 const noRoom=(s,c)=>!!S.m.cq&&c.t==='troop'&&popOf(s)+c.cost>S.m.cq.army[s]+1;
 function armUI(){
- const Q=S.m.cq,n=Math.ceil(popOf(0)-.01),k=Q.army[0],f=k-n,t=troopsOf(0).length;$('armB').hidden=false;
+ const Q=S.m.cq,n=Math.ceil(popOf(0)-.01),k=Q.army[0],f=k-n,t=troopsOf(0).length;
  const w=wonOf(0);put('arm',n+'/'+k+'/'+t+w,()=>{const b=$('armB');b.className=f<1?'max':n/k>=.75?'near':'';b.innerHTML=`<span>Army space <b>${n}</b><em>of ${k}</em></span><i><u style="width:${Math.min(100,n/k*100)}%"></u></i><small>${f<1?k<armyTop(0)?'Full! Build Houses':'Full! Take more bases':`${t} troop${t===1?'':'s'} · ${f} free`}</small>${w?`<small class="won">▲ Wonder: ${WSHORT[w]}</small>`:''}`;b.setAttribute('aria-label',`${t} troops use ${n} of ${k} army spaces`)})}
 $('armB').addEventListener('click',()=>{const Q=S.m&&S.m.cq;if(!Q)return;say(Q.army[0]<armyTop(0)?'A card takes as many spaces as its supply cost. Houses and more bases give more space':'You have as many houses as you can use. More bases still give more space');msgT=5});
 function cqWho(){
