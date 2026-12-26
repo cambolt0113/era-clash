@@ -1705,7 +1705,7 @@ function stepBldg(b,dt){
  if(!b.st.dmg||(b.tower==='hq'&&!b.active)||b.stun>0)return;if(b.st.far){stepRail(b,dt);return}
  b.cdl-=dt;let t=byId(b.tgt);
  /* an outpost looks after its own half and a little more, and after everything around its HQ */
- const h=TW[b.s][2],reach=e=>m.cq||m.rd||b.tower!=='out'||(b.lane===0?e.y<=11:e.y>=7)||hyp(e.x-h.x,e.y-h.y)<=5;
+ const h=m.cq||m.rd?null:TW[b.s][2],reach=e=>!h||b.tower!=='out'||(b.lane===0?e.y<=11:e.y>=7)||hyp(e.x-h.x,e.y-h.y)<=5;
  if(!canHit(b,t)||!reach(t)||gap(b,t)>reachOf(b)){const none=m.cq&&!b.tgt;t=null;let bd=1e9;if(!none||(b.idle=(b.idle||0)-dt)<=0){b.idle=.15;const R=reachOf(b),q=R+b.r+.01,x=b.x,y=b.y;for(const e of m.ents){if(e.s===b.s)continue;const dx=e.x-x,dy=e.y-y,k=q+e.r;if(dx>k||dx<-k||dy>k||dy<-k)continue;if(canHit(b,e)&&reach(e)){const d=gap(b,e),v=d+(e.wk?4:0);if(d<=R&&v<bd){bd=v;t=e}}}}b.tgt=t?t.id:0}
  if(t)b.aim=Math.atan2(t.y-b.y,t.x-b.x);
  if(t&&b.cdl<=0){b.cdl=b.st.hit/(b.works>0?2:1);attack(b,t)}
