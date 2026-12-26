@@ -24,8 +24,8 @@ const open = () => D.OPEN; /* Conquest: a big map with winding rivers (D.RIV), a
 let vert = false, W = 1, H = 1, PR = 1, K = 1, shake = 0; const camAt = new T.Vector3(), camPos = new T.Vector3(), v3 = new T.Vector3();
 const FIT = [[-.4, 0, -.45], [-.4, 0, TY + .45], [TX + .2, 0, -.45], [TX + .2, 0, TY + .45]];
 function frameCam() {
-  /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits */
-  const Z = D.ZM, CX = TX * Z / 2, CY = TY * Z / 2, pitch = vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? FIT.map(([x, h, y]) => [x * Z, h, y * Z]) : FIT.concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
+  /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits. Crossroads is seen from higher up, so its roads lie farther apart */
+  const Z = D.ZM, CX = TX * Z / 2, CY = TY * Z / 2, pitch = D.ROADS ? vert ? 1.1 : 1 : vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? FIT.map(([x, h, y]) => [x * Z, h, y * Z]) : D.ROADS ? FIT.concat([[TX - 1.5, 2.3, 9]]) : FIT.concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
   cam.fov = vert ? 17 : 18; cam.aspect = W / H; cam.updateProjectionMatrix(); let d = 80 * Z; camAt.set(CX, 0, CY);
   for (let i = 0; i < 24; i++) {
     camPos.set(camAt.x - fwd[0] * d, -fwd[1] * d, camAt.z - fwd[2] * d); cam.position.copy(camPos); cam.lookAt(camAt); cam.updateMatrixWorld(true);
@@ -91,7 +91,7 @@ diffuseColor.rgb=mix(deep+net*vec3(.5,.75,.85),vec3(.86,.95,.97),foam*.8);`);
 }
 const water = waterMat('16.', '1.-smoothstep(.15,1.15,abs(wP.x-16.+.12*sin(wP.z*1.3)))', 'abs(wP.x-16.)');
 let land = [], mapId = '', bakeV = null;
-/* Crossroads: five straight roads from one end of the field to the other, no river and no towers. D.ROADS: where they are */
+/* Crossroads: seven straight roads from one end of the field to the other, with a small tower at both ends of each, and no river. D.ROADS: where they are */
 function paintGround(eras) {
   const RD = D.ROADS, LY = RD || D.LY;
   const s = Math.max(cvs.width, cvs.height) < 1500 ? 44 : 56, c = document.createElement('canvas'); /* a small screen cannot show more */ c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
@@ -222,8 +222,7 @@ function buildMap(eras) {
   for (let s = 0; s < 2; s++) {
     const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), E0 = 0, RD = D.ROADS, wide = (RD ? 16 : 14.4) - E0, x0 = s ? TX - wide : E0, more = wide / 14.4, hx = TW[s][2].x, X = q => s ? TX - q : q;
     for (let i = E0; i < (RD ? 16 : 14); i++) for (const z of [-.42, TY + .42]) prop(fixed, 'e_' + e, X(.5 + i), z, 0, 1); for (let i = 0; i < 18; i++) prop(fixed, 'e_' + e, X(E0 - .42), .5 + i, PI / 2, 1);
-    if (RD) for (const y of [RD[0] - 1.5, ...RD.slice(1).map((q, i) => (q + RD[i]) / 2), RD[4] + 1.5]) { fixed.put('rdtent', model('rdtent', () => { const b = new Build(); b.prof([[-.5, 0], [.5, 0], [0, .72]], .9, '#ffffff', 0, 0, 0); b.prof([[-.16, 0], [.16, 0], [0, .4]], .92, '#4a3a2c', 0, 0, 0); return b.done(.5) }), 'p', at(null, X(vert ? .5 : .7), 0, y - .28, vert ? PI / 2 : s ? -.5 : .5, 0, 0, .9), ...rgb(s ? '#f0b9b6' : '#bcd3f2')) }
-    const free = (x, y) => { if (RD) return RD.every(q => Math.abs(q - y) > 1.05) && x > 2.4 && x < TX - 2.4; if (Math.abs(y - LY[0]) < 1.15 || Math.abs(y - LY[1]) < 1.15) return false; if (Math.abs(x - hx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9) return false; for (const t of TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
+    const free = (x, y) => { if (RD) return RD.every(q => Math.abs(q - y) > .95) && x > 2.6 && x < TX - 2.6; if (Math.abs(y - LY[0]) < 1.15 || Math.abs(y - LY[1]) < 1.15) return false; if (Math.abs(x - hx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9) return false; for (const t of TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
     for (let i = 0; i < 40 * more; i++) { const x = x0 + R() * wide, y = .7 + R() * (TY - 1.4), k = S.near[i % S.near.length]; if (free(x, y) && clear(x, y, 1.7)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
     const tc = new T.Color(S.tuft); for (let i = 0; i < 260 * more; i++) { const x = x0 + R() * wide, y = .2 + R() * (TY - .4), v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .7 + R() * .6, [tc.r * v, tc.g * v, tc.b * v]) }
     /* woods and landmarks outside the arena */
@@ -509,13 +508,16 @@ const turn = (a, b, k) => { let d = b - a; d = Math.atan2(sin(d), cos(d)); retur
 const HI = { b2: 3.3, bomber: 3, ac130: 3, fighter: 2.5, dive: 2.5, kami: 2.3, heli: 2.3, hawk: 2.6, uav: 2.8, quad: 1.7, delta: 2.2, bird: 2.1, balloon: 2.3 }, SIEGE = { ram: 1, onager: 1, fieldgun: 1, bombard: 1 };
 const AIRZ = { b2: 1.15, bomber: 1.1, ac130: 1.15, fighter: 1, dive: 1, kami: 1, heli: 1, hawk: 1.05, uav: .95, quad: .95, delta: 1.05, bird: 1.25, balloon: 1.05 };
 /* how big each model is drawn: soldiers are a little larger than life so they read on a phone */
-const sizeOf = (e, L) => size0(e, L) * (e.boss ? 1.25 : D.ROADS && e.k === 't' ? L.v ? 1.08 : L.a ? 1.12 : L.cav ? 1.22 : 1.38 : 1); /* in Crossroads everybody walks alone, so they are drawn bigger */
+const sizeOf = (e, L) => size0(e, L) * (e.boss ? 1.25 : D.ROADS && e.k === 't' ? L.v ? .92 : L.cav ? 1.02 : 1.16 : 1); /* in Crossroads everybody walks alone, and the roads are close together */
 function size0(e, L) { if (L.b === 'town') return 1; if (L.b) return clamp(e.r / .85, .8, 1.15); if (L.a) return AIRZ[L.a] * 1.25; if (L.cav) return L.hero ? 1.42 : 1.3; if (L.v === 'elephant') return 1.3; if (L.v === 'chariot') return 1.2; if (SIEGE[L.v]) return 1.22; if (L.v) return L.big ? 1.3 : 1.16; return L.hero ? 1.75 : L.big ? 1.66 : 1.46 }
 const BH = { rune: 1.95, keep: 2.9, wtower: 3.3, camp: 1.5, ger: 1.35, tradefort: 1.7, stakes: .9, stonewall: 1.4, scorpio: 1.2, pill: 1.1, redoubt: 1.3, martello: 1.8, flak: 1.3, atgun: 1, howitzer: 1.2, railgun: 2, mgnest: 1.1, idome: 1.5, sam: 1.6, decoy: 1.2 }, TH = { out: { bc: 3.4, med: 3.7, nap: 3.1, ww: 2.8, mod: 3 }, hq: { bc: 4.3, med: 4.4, nap: 4, ww: 3.4, mod: 3.6 } };
-function topH(e) { if (e.tower) { const q = homeOf(e.f, e.tower === 'hq'); if (q) return q.h } if (e.tower) return TH[e.tower][D.eraOf(e.s)]; const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b === 'town') return town.topOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + (L.a === 'balloon' ? 2.4 : .5); if (L.v === 'ship') return 2.1 * z; if (e.under) return .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
+/* the towers of Crossroads are small ones, and every army brings its own, wherever it fights */
+const RDZ = .56, towE = e => D.ROADS ? F[e.f].era : D.eraOf(e.s);
+function topH(e) { if (e.tower) { const q = homeOf(e.f, e.tower === 'hq'), z = D.ROADS ? RDZ : 1; return (q ? q.h : TH[e.tower][towE(e)]) * z } const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b === 'town') return town.topOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + (L.a === 'balloon' ? 2.4 : .5); if (L.v === 'ship') return 2.1 * z; if (e.under) return .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
 function airH(e, L) { let h = HI[L.a] || 2.4; if (L.a === 'kami' || L.a === 'delta') { const t = byId.get(e.tgt); if (t && e.id > 0) h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 4, .25, 1) } if (L.a === 'bird' && e.lock) { const t = byId.get(e.tgt); if (t && t.k !== 'b') h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 3, .55, 1) } return h }
 function muzzle(e) {
-  if (e.tower) { const era = D.eraOf(e.s), q = homeOf(e.f, e.tower === 'hq'); if (q) return { h: (q.at ? q.at[0] : q.top) + { bc: 1, med: .8, nap: .4, ww: .5, mod: .6 }[era], d: era === 'bc' || era === 'med' ? .5 : 1.05 }; return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
+  if (e.tower && D.ROADS && !e.big) { const q = muzzle({ ...e, big: 1 }); return { h: q.h * RDZ, d: q.d * RDZ } }
+  if (e.tower) { const era = towE(e), q = homeOf(e.f, e.tower === 'hq'); if (q) return { h: (q.at ? q.at[0] : q.top) + { bc: 1, med: .8, nap: .4, ww: .5, mod: .6 }[era], d: era === 'bc' || era === 'med' ? .5 : 1.05 }; return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
   if (L.b === 'town') return { h: (homeOf(e.f)?.top || 2) * .7 + .4, d: .5 }; if (L.b) return { h: ({ wtower: 2.2, keep: 2.5, martello: 1.5, redoubt: .95, sam: 1, idome: 1.1, howitzer: 1, railgun: 1.6, flak: 1.1 })[L.b] || .6, d: L.b === 'wtower' || L.b === 'keep' ? .5 : 1 }; if (L.a) return { h: airH(e, L) - .1, d: .6 }; if (L.cav) return { h: 1.25 * z, d: .5 }; if (L.v === 'elephant') return { h: 2 * z, d: .3 }; if (L.v === 'onager') return { h: 1.8, d: .2 }; if (L.v === 'tank') return { h: .76 * z, d: 1.35 * z }; if (L.v) return { h: .85 * z, d: .9 * z }; if (L.w === 'mortar') return { h: .95, d: .6 }; return { h: .76 * z, d: .85 * z }
 }
 /* Works out how far through its attack a unit is, from the real attack timer: it winds up before the blow, the blow lands on the
@@ -634,11 +636,10 @@ function rubble(st, r) {
   const cols = { bc: ['#dccfae', '#b5a98a'], med: ['#bdb6a8', '#928b7e'], nap: ['#d2c39a', '#a99a74'], ww: ['#a2a398', '#77786f'], mod: ['#d4d1c6', '#a6a49b'] }[r.era], k = 'rub' + r.era + (r.r > 1.6 ? 1 : 0);
   st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y));
 }
-/* Crossroads: the flags of both sides at the ends of the field, and the front line, which moves whenever somebody gets through */
+/* Crossroads: the front line, which moves whenever somebody gets through */
 let frontX = 16;
 function front3(m, now) {
-  const RD = D.ROADS, to = 16 + m.rd.p / D.RDMAX * 13.6; if (fresh) frontX = to; frontX += (to - frontX) * .08;
-  for (const s of [0, 1]) for (let i = 0; i < 4; i++) { const y = (RD[i] + RD[i + 1]) / 2 + .55, x = s ? TX - .35 : .35; dyn.put('rdpole', model('rdpole', () => { const b = new Build(); b.cyl(0, .8, 0, .026, .035, 1.6, '#4a3826', { seg: 6 }); b.sph(0, 1.62, 0, .055, '#e0b84a', { seg: 7 }); return b.done(.2) }), 's', at(null, x, 0, y)); flag(dyn, m.p[s].f, at(null, x, 1.56, y, vert ? -PI / 2 : s ? PI : 0, 0, 0, .8)) }
+  const to = 16 + m.rd.p / D.RDMAX * 13.2; if (fresh) frontX = to; frontX += (to - frontX) * .08;
   const k = .92 + .08 * sin(now * 3); for (let i = 0; i < 24; i++) { const y = (i + .5) * .75; for (const s of [0, 1]) dyn.put('fxq', sq(), 'disc', at(null, frontX + (s ? .17 : -.17), .035, y, 0, 0, 0, .3, 1, .52), ...rgb(TEAM[s]), k) }
 }
 function draw(S, sc, hover, dt) {
@@ -650,13 +651,14 @@ function draw(S, sc, hover, dt) {
   byId = new Map(); for (const e of m.ents) byId.set(e.id, e);
   /* anything that vanished with no health left falls over, burns or collapses */
   for (const [id, e] of last) if (!byId.has(id) && e.hp <= 0) {
+    if (e.tower && D.ROADS) { boom(e.x, e.y, 1, ''); dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 9; i++) deb(e.x + j(.6), .6, e.y + j(.6), .07 + rnd() * .07, '#b8ae98', 1.1); shake = .12; continue }
     if (e.tower) { for (let i = 0; i < 4; i++) boom(e.x + j(1.6), e.y + j(1.6), 1.1, ''); dust(e.x, e.y, 2, '#cbbd9c'); for (let i = 0; i < 16; i++) deb(e.x + j(1), 1, e.y + j(1), .1 + rnd() * .1, '#b8ae98', 1.2); shake = .28; continue }
     const L = CARD(e.f, e.c).L, big = L.v || L.b || L.a; if (e.st && (e.st.kam || e.st.dig && !(e.fuse > 0))) continue; DEAD.push({ e: Object.assign(Object.create(null), e, { flash: 0, stun: 0, dep: 0, atkT: 0, an: null }), t: big ? .9 : .55, m: big ? .9 : .55 }); const V = vis.get(e); if (V) vis.set(DEAD[DEAD.length - 1].e, { ...V });
     if (m.cq && D.veiled(e)) continue; if (L.b) { dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 8; i++) deb(e.x, .5, e.y, .07, '#8a6a44') } else if (L.a === 'bird') { for (let i = 0; i < 16; i++) push({ k: 'snow', x: e.x + j(.6), h: 1.9 + j(.5), y: e.y + j(.6), vx: j(.8), vh: -.9 - rnd() * .5, vy: j(.8), r: .045 + rnd() * .04, t: 1.4 }) } else if (L.a) boom(e.x, e.y, .7, '', airH(e, L) - .3); else if (L.v && F[e.f].era !== 'bc' && F[e.f].era !== 'med' && L.v !== 'fieldgun') boom(e.x, e.y, .8, ''); else dust(e.x, e.y, .3)
   }
   last = byId;
   dyn.begin(); if (m.rd) front3(m, now); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));
-  if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if (m.cq && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { const far = D.cardReach(sc); if (far) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, far, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell') { /* where the picked card may not go: worked out four times a second, not every frame */
+  if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if (m.cq && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { const far = D.cardReach(sc); if (far) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, far, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell' && !m.rd) { /* where the picked card may not go: worked out four times a second, not every frame */
     if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
     for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
   }
@@ -664,19 +666,19 @@ function draw(S, sc, hover, dt) {
   for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p); if (m.rift) for (const g of m.rift.gates) drawGate(dyn, g, dt);
   /* on the big map only what is on screen is drawn */
   const Z = D.ZM, seen = open() ? o => o.x > D.PAN - 5 && o.x < D.PAN + TX * Z + 5 && o.y > D.PANY - 5 && o.y < D.PANY + TY * Z + 5 && !D.veiled(o) : () => true; cloudUp(open());
-  for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; tower(dyn, e, open() ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
+  for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; if (D.ROADS) e.at = V.at || (V.at = at(null, e.x, 0, e.y, 0, 0, 0, RDZ).clone()); tower(dyn, e, open() || D.ROADS ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
   for (const d of DEAD) unit(dyn, d.e, 0, { fall: 1 - d.t / d.m }); for (const p of m.shots) if (!(p.wait > 0) && seen(p)) drawShot(dyn, p, dt);
   if (open()) for (let s = 0; s < 4; s++) { const f = !m.p[s].out && m.p[s].pt > 0 ? m.p[s].f : ''; if (f === 'israel' || f === 'samurai') m.cq.sites.forEach((q, b) => { if (q.own !== s || !seen(q)) return; if (f === 'israel') dyn.put('fxb', ball(), 'bub', at(null, q.x, 0, q.y, 0, 0, 0, 7.4, 4.6, 7.4), .45, .78, 1, .75 + .15 * sin(now * 5)); else for (let i = 0; i < 26; i++) { const z = (now * 1.2 + i * .37) % 1, a = i * 2.4; dyn.put('fxb', ball(), 'glow', at(null, q.x + cos(a) * (3 + z * 8), .5 + (i % 5) * .5, q.y + sin(a) * (3 + z * 8), -a, 0, 0, .9, .018, .018), .92, .97, 1, sin(z * PI) * .7) } }) }
   else for (const s of [0, 1]) {
-    if (on(s, 'israel')) { const h = m.ents.find(e => e.tower === 'hq' && e.s === s) || m.rd && { x: s ? TX + 2 : -2, y: TY / 2 }; if (h) dyn.put('fxb', ball(), 'bub', at(null, h.x + (s ? -1.5 : 1.5), 0, h.y, 0, 0, 0, 8.4, 5, 8.6), .45, .78, 1, .75 + .15 * sin(now * 5)) }
+    if (on(s, 'israel')) { const h = m.ents.find(e => e.tower === 'hq' && e.s === s) ; if (h) dyn.put('fxb', ball(), 'bub', at(null, h.x + (s ? -1.5 : 1.5), 0, h.y, 0, 0, 0, 8.4, 5, 8.6), .45, .78, 1, .75 + .15 * sin(now * 5)) }
     if (on(s, 'samurai')) for (let i = 0; i < 60; i++) { const q = (now * 1.5 + i * .37) % 1; dyn.put('fxb', ball(), 'glow', at(null, ((i * 7.31) % 36) - 2 + D.PAN + (s ? -1 : 1) * (q * 8 - 3), .5 + (i % 5) * .5, (i * 4.77) % 19, 0, 0, 0, .9, .018, .018), .92, .97, 1, sin(q * PI) * .7) }
   }
-  /* Crossroads: the road a troop will take lights up; before you point at one, all five wait for it */
-  if (sc && m.rd && sc.t === 'troop' && !sc.para && !sc.rope) D.ROADS.forEach((y, i) => { const on = hover.on && D.roadAt(hover.y) === i, k = on ? .3 : hover.on ? .05 : .1 + .06 * sin(now * 5); dyn.put('fxq', sq(), 'disc', at(null, TX / 2, .028, y, 0, 0, 0, TX, 1, 1.5), 1, 1, 1, k); if (on || !hover.on) for (let a = 0; a < 3; a++) { const x = 2.6 + a * .8 + (now * 1.4 % .8); for (const q of [-1, 1]) dyn.put('fxq', sq(), 'disc', at(null, x, .05, y + q * .17, q * .8, 0, 0, .5, 1, .13), ...rgb(TEAM[0]), 1) } });
+  /* Crossroads: the road you point at lights up, and so does the one that waits for a troop to be loaded. Before the first troop is sent they all do */
+  if (sc && m.rd) D.ROADS.forEach((y, i) => { const on = hover.on && D.roadAt(hover.y) === i || m.p[0].order === i, all = !hover.on && !m.played[0]; if (!on && !all) return; dyn.put('fxq', sq(), 'disc', at(null, TX / 2, .028, y, 0, 0, 0, TX - 2, 1, 1.3), 1, 1, 1, on ? .26 : .08 + .06 * sin(now * 5)); for (let a = 0; a < 3; a++) { const x = 3 + a * .8 + (now * 1.4 % .8); for (const q of [-1, 1]) dyn.put('fxq', sq(), 'disc', at(null, x, .05, y + q * .17, q * .8, 0, 0, .5, 1, .13), ...rgb(TEAM[0]), 1) } });
   if (sc && hover.on) {
-    const f = m.p[0].f, ok = D.valid(0, sc, hover.x, hover.y) && m.p[0].sup >= D.cost(0, sc), n = sc.t === 'troop' ? D.count(f, sc) : 1, [bx, by] = D.berth(sc, hover.x, hover.y), rad = sc.t === 'spell' ? sc.rad : sc.t === 'bldg' ? sc.r || .9 : n > 1 ? .9 : sc.r || .4, c = ok ? '#ffffff' : '#ff5a5a';
+    const f = m.p[0].f, ok = D.valid(0, sc, hover.x, hover.y) && (m.rd || m.p[0].sup >= D.cost(0, sc)), n = sc.t === 'troop' ? D.count(f, sc) : 1, [bx, by] = D.berth(sc, hover.x, hover.y), rad = sc.t === 'spell' ? sc.rad : sc.t === 'bldg' ? sc.r || .9 : n > 1 ? .9 : sc.r || .4, c = ok ? '#ffffff' : '#ff5a5a';
     dyn.put('fxc', disc(), 'disc', at(null, bx, .055, by, 0, 0, 0, rad + .1), ...rgb(c), .7); ring(dyn, bx, .06, by, rad + .1, .09, c, 1); if (sc.t !== 'spell') {
-      const s = D.stats(f, sc); if (s.rng >= 1.5) ring(dyn, bx, .05, by, s.rng + rad, .06, '#ffffff', .55);
+      const s = D.stats(f, sc); if (s.rng >= 1.5 && !m.rd) ring(dyn, bx, .05, by, s.rng + rad, .06, '#ffffff', .55);
       const rd = n > 1 ? .3 + .12 * n : 0; for (let k = 0; k < n; k++) { const a = k / n * PI * 2 + .4; unit(dyn, { x: bx + cos(a) * rd, y: by + sin(a) * rd, r: sc.r || (sc.t === 'bldg' ? .9 : .35), walk: 0, atkT: 0, hd: 0, aim: 0, s: 0, f: sc.f || f, c: sc.id, id: -1 - k, hp: 1, mhp: 1, dep: 0, flash: 0, k: sc.t === 'bldg' ? 'b' : 't' }, 1, { ghost: 1, ok }) }
     }
   }
