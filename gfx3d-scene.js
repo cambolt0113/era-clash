@@ -22,24 +22,27 @@ const cam = new T.PerspectiveCamera(18, 1, 5, 260);
 /* ================= camera ================= */
 const open = () => D.OPEN; /* Conquest: a big map with winding rivers (D.RIV), and the camera travels over it */
 let vert = false, W = 1, H = 1, PR = 1, K = 1, shake = 0; const camAt = new T.Vector3(), camPos = new T.Vector3(), v3 = new T.Vector3();
+/* Crossroads: the piece of land that has to be in the picture. The lines are straight, one behind the other, from X0 to X1. back: where the land ends and the painted hills and the sky begin */
+const field = () => { const l = D.ROADS, a = l[0], b = l[l.length - 1], tall = H > W; return { x0: D.X0 - .3, x1: D.X1 + .3, y0: a - 1.2, y1: b + (tall ? 2.6 : 1.3), back: a - (tall ? 4.4 : 3.2), hill: tall ? 3 : 1.7, sky: tall ? 8 : 3.4 } };
+let RS = 1; /* on a phone held upright the soldiers and towers of Crossroads are drawn a little larger */
 const FIT = [[-.4, 0, -.45], [-.4, 0, TY + .45], [TX + .2, 0, -.45], [TX + .2, 0, TY + .45]];
 function frameCam() {
-  /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits. Crossroads is seen from higher up, so its roads lie farther apart */
-  const Z = D.ZM, CX = TX * Z / 2, CY = TY * Z / 2, pitch = D.ROADS ? vert ? 1.1 : 1 : vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? FIT.map(([x, h, y]) => [x * Z, h, y * Z]) : D.ROADS ? FIT.concat([[TX - 1.5, 2.3, 9]]) : FIT.concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
-  cam.fov = vert ? 17 : 18; cam.aspect = W / H; cam.updateProjectionMatrix(); let d = 80 * Z; camAt.set(CX, 0, CY);
+  /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits. Crossroads is seen from the side and from low down, with the sky behind it */
+  const Z = D.ZM, RD = D.ROADS && field(), CX = TX * Z / 2, CY = TY * Z / 2, pitch = RD ? .52 : vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? FIT.map(([x, h, y]) => [x * Z, h, y * Z]) : RD ? [[RD.x0, 0, RD.y1], [RD.x1, 0, RD.y1], [RD.x0, 0, RD.y0], [16, RD.sky, RD.back]] : FIT.concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
+  cam.fov = RD ? 11 : vert ? 17 : 18; cam.aspect = W / H; cam.updateProjectionMatrix(); let d = 80 * Z; camAt.set(CX, 0, CY);
   for (let i = 0; i < 24; i++) {
     camPos.set(camAt.x - fwd[0] * d, -fwd[1] * d, camAt.z - fwd[2] * d); cam.position.copy(camPos); cam.lookAt(camAt); cam.updateMatrixWorld(true);
     let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { v3.set(...p).project(cam); x0 = Math.min(x0, v3.x); x1 = Math.max(x1, v3.x); y0 = Math.min(y0, v3.y); y1 = Math.max(y1, v3.y) }
     const m = (y0 + y1) / 2, u = m * d * Math.tan(cam.fov * PI / 360) / sin(pitch); if (vert) camAt.x += u; else camAt.z -= u; d *= lerp(1, Math.max((x1 - x0) / 2, (y1 - y0) / 2) * 1.005, .8);
   }
   cam.near = Math.max(1, d - 34 * Z); cam.far = d + 60 * Z; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); camPos.copy(cam.position);
-  const a = proj(CX, 0, CY), b = vert ? proj(CX, 0, CY + 1) : proj(CX + 1, 0, CY); K = hyp(b[0] - a[0], b[1] - a[1]);
+  RS = RD && H > W ? 1.36 : 1; const a = proj(CX, 0, CY), b = vert ? proj(CX, 0, CY + 1) : proj(CX + 1, 0, CY); K = hyp(b[0] - a[0], b[1] - a[1]);
   const L = vert ? [-16, 27, -13] : [-15, 27, 13]; panX = panY = 0; sun.target.position.set(CX, 0, CY); sun.position.set(CX + L[0], L[1], CY + L[2]); fitShadows(Z);
 }
 /* The shadow picture covers what can be seen and not more, and is about as sharp as the screen: a phone needs half the points a big screen does */
 function fitShadows(Z) {
   const c = sun.shadow.camera, far = open() ? 3 : 1.2, m = new T.Matrix4().lookAt(sun.position, sun.target.position, sun.up).invert(), o = [1e9, -1e9, 1e9, -1e9];
-  for (const x of [-far, TX * Z + far]) for (const z of [-far, TY * Z + far]) for (const h of [0, 4.5]) { v3.set(x, h, z).sub(sun.position).applyMatrix4(m); o[0] = Math.min(o[0], v3.x); o[1] = Math.max(o[1], v3.x); o[2] = Math.min(o[2], v3.y); o[3] = Math.max(o[3], v3.y) }
+  const q = D.ROADS && field(); for (const x of q ? [q.x0 - (H > W ? 2 : 9), q.x1 + (H > W ? 2 : 9)] : [-far, TX * Z + far]) for (const z of q ? [q.back, q.y1 + 2] : [-far, TY * Z + far]) for (const h of [0, 4.5]) { v3.set(x, h, z).sub(sun.position).applyMatrix4(m); o[0] = Math.min(o[0], v3.x); o[1] = Math.max(o[1], v3.x); o[2] = Math.min(o[2], v3.y); o[3] = Math.max(o[3], v3.y) }
   [c.left, c.right, c.bottom, c.top] = o; c.near = open() ? -30 : 4; c.far = 80; c.updateProjectionMatrix(); const S = sun.shadow, px = Math.min(K * PR * 1.15, 2048 / Math.max(o[1] - o[0], o[3] - o[2])), w = Math.ceil((o[1] - o[0]) * px / 128) * 128, h = Math.ceil((o[3] - o[2]) * px / 128) * 128;
   if (S.mapSize.x !== w || S.mapSize.y !== h) { S.mapSize.set(w, h); S.map?.dispose(); S.map = null; gl.shadowMap.needsUpdate = true }
 }
@@ -47,17 +50,17 @@ function fitShadows(Z) {
 const STEP = 2;
 let panX = 0, panY = 0;
 function aimCam() {
-  const p = D.PAN, q = D.PANY; cam.position.copy(camPos); cam.position.x += p; cam.position.z += q; cam.updateMatrixWorld(true); const a = Math.round(p / STEP) * STEP, b = Math.round(q / STEP) * STEP; if (a !== panX || b !== panY) { for (const o of [sun.position, sun.target.position]) { o.x += a - panX; o.z += b - panY } panX = a; panY = b; gl.shadowMap.needsUpdate = true }
+  const p = D.ROADS ? 0 : D.PAN, q = D.ROADS ? 0 : D.PANY; cam.position.copy(camPos); cam.position.x += p; cam.position.z += q; cam.updateMatrixWorld(true); const a = Math.round(p / STEP) * STEP, b = Math.round(q / STEP) * STEP; if (a !== panX || b !== panY) { for (const o of [sun.position, sun.target.position]) { o.x += a - panX; o.z += b - panY } panX = a; panY = b; gl.shadowMap.needsUpdate = true }
 }
 /* map point + height -> pixels in the picture */
 function proj(x, h, y) { v3.set(x, h, y).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H] }
-/* canvas fraction -> map point on the ground */
+/* canvas fraction -> map point on the ground. Crossroads: at the height of a soldier's chest, so a tap on him means his line */
 const ray = new T.Vector3();
-function pick(u, v) { ray.set(u * 2 - 1, 1 - v * 2, .5).unproject(cam).sub(cam.position); const k = -cam.position.y / ray.y; return { x: cam.position.x + ray.x * k, y: cam.position.z + ray.z * k } }
+function pick(u, v) { ray.set(u * 2 - 1, 1 - v * 2, .5).unproject(cam).sub(cam.position); const k = ((D.ROADS ? .5 : 0) - cam.position.y) / ray.y; return { x: cam.position.x + ray.x * k, y: cam.position.z + ray.z * k } }
 function resize(w, h, pr) { base = pr; grown = false; PR = pr = Math.min(pr, TIERS[tier][0]); gl.setPixelRatio(pr); gl.setSize(w, h, false); W = w; H = h; frameCam() }
 
 /* ================= the map ================= */
-let OX = 7, GW = TX + OX * 2; const OZ = 6, EDGE = .62; let GH = TY + OZ * 2; /* the painted ground reaches past the arena on every side */
+let OX = 7, GW = TX + OX * 2; let OZ = 6; const EDGE = .62; let GH = TY + OZ * 2; /* the painted ground reaches past the arena on every side */
 /* scenery never moves, so its shadows are drawn once into a picture that the ground reads. Only things that move cost a shadow every frame */
 const BAKE = () => open() ? D.big ? 13 : 16 : 32, baked = { value: null }, slant = { value: new T.Vector2() }, SHADE = .82;
 const bakeMat = new T.ShaderMaterial({ uniforms: { k: slant }, side: T.DoubleSide, vertexShader: 'uniform vec2 k;void main(){vec4 p=instanceMatrix*vec4(position,1.);p.xz-=p.y*k;p.y=0.;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' });
@@ -91,39 +94,74 @@ diffuseColor.rgb=mix(deep+net*vec3(.5,.75,.85),vec3(.86,.95,.97),foam*.8);`);
 }
 const water = waterMat('16.', '1.-smoothstep(.15,1.15,abs(wP.x-16.+.12*sin(wP.z*1.3)))', 'abs(wP.x-16.)');
 let land = [], mapId = '', bakeV = null;
-/* Crossroads: seven straight roads from one end of the field to the other, with a small tower at both ends of each, and no river. D.ROADS: where they are */
+/* Crossroads: a stretch of open country, the same from end to end. Nothing is painted where the lines run, only the grass is worn a little where the armies wait */
+function paintField(era) {
+  const t = THEME[era], s = Math.max(cvs.width, cvs.height) < 1500 ? 40 : 52, c = document.createElement('canvas'), R = rng(23), q = field(), snow = D.GRD === 'snow' || D.GRD === 'ice'; c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
+  const X = () => -OX + R() * GW, Y = () => -OZ + R() * GH, soft = (x, y, r, k, col, a, turn = 0) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(1, k); const d = g.createRadialGradient(0, 0, 0, 0, 0, r); const [u, v, z] = hue(col); d.addColorStop(0, col); d.addColorStop(.35, `rgba(${u},${v},${z},.8)`); d.addColorStop(1, `rgba(${u},${v},${z},0)`); g.globalAlpha = a; g.fillStyle = d; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore() };
+  g.fillStyle = shade(t.g[1], -.03); g.fillRect(-OX, -OZ, GW, GH);
+  for (let i = 0; i < 150; i++) soft(X(), Y(), 1.6 + R() * 4.2, .3 + R() * .25, [t.g[0], shade(t.g[1], -.12), t.spk[0], shade(t.g[0], .09), t.spk[1]][i % 5], .13 + R() * .16, (R() - .5) * .3);
+  /* bare earth here and there */
+  const bare = era === 'med' || era === 'nap' ? 15 : 30; for (let i = 0; i < bare; i++) { const x = X(), y = Y(), w = .7 + R() * 2.2; for (let k = 0; k < 4; k++) soft(x + (R() - .5) * w, y + (R() - .5) * w * .4, w * (.4 + R() * .4), .35, era === 'mod' ? shade(t.g[1], k % 2 ? .1 : -.14) : k % 2 ? t.path : t.edge, .2) }
+  for (const y of D.ROADS) for (const x of [D.X0 + 1.5, D.X1 - 1.5]) for (let k = 0; k < 5; k++) soft(x + (R() - .5) * 1.4, y + (R() - .2) * .7, .8 + R() * .9, .42, era === 'mod' ? shade(t.g[1], -.2) : k % 2 ? t.edge : t.path, .2);
+  if (era === 'ww') for (let i = 0; i < 26; i++) { const x = X(), y = Y(), w = .35 + R() * .7; soft(x, y, w * 1.7, .5, '#5d5038', .5); soft(x, y, w, .5, '#3c3324', .7) }
+  for (let i = 0; i < 9000; i++) { const y = Y(), h = .06 + R() * .13; g.strokeStyle = [t.spk[0], t.spk[1], shade(t.g[1], -.16)][i % 3]; g.globalAlpha = .2 + R() * .25; g.lineWidth = .025 + R() * .025; const x = X(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - .5) * .09, y - h); g.stroke() } g.globalAlpha = 1;
+  if (snow) { g.fillStyle = '#eef5fa'; g.globalAlpha = .74; g.fillRect(-OX, -OZ, GW, GH); for (let i = 0; i < 120; i++) soft(X(), Y(), .6 + R() * 2.4, .4, i % 3 ? '#ffffff' : '#c6d8e5', .3); g.globalAlpha = 1 }
+  /* farther away the colours fade into the haze */
+  const m = g.createLinearGradient(0, q.back, 0, q.back + 6); m.addColorStop(0, HAZE[era]); m.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = .42; g.fillStyle = m; g.fillRect(-OX, -OZ, GW, GH); g.globalAlpha = 1;
+  return tex(c);
+}
+const hue = c => { const n = new T.Color(c).getHex(); return [n >> 16, n >> 8 & 255, n & 255] };
+const tex = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(K < 22 ? 2 : 4, gl.capabilities.getMaxAnisotropy()); return t };
+const HAZE = { bc: '#e9dcae', med: '#c4dcae', nap: '#d3dfb4', ww: '#b9b793', mod: '#ead9b2' };
+/* the sky and the far hills behind the field: sky from the top down to the horizon, then three rows of hills, each closer and stronger in colour. On them stands what belongs to the age */
+function paintSky(era, w, h) {
+  const s = 30, c = document.createElement('canvas'), g = c.getContext('2d'), R = rng(41); c.width = w * s; c.height = h * s; g.scale(s, s); const hz = h * .56, S = { bc: ['#6fb3df', '#f2e3bd', '#c7c39a', '#b2b07c', '#a3a565'], med: ['#64aee4', '#e6f0e4', '#a9c7ae', '#83b07b', '#669a52'], nap: ['#7fb6dc', '#f4e8cf', '#b5c9a4', '#9cb879', '#82a557'], ww: ['#7f93a0', '#d6cfb8', '#a5a58c', '#8c8f6c', '#747b51'], mod: ['#4fa3dc', '#f6e6c4', '#d9c49a', '#cfb886', '#c8b27c'] }[era], snow = D.GRD === 'snow' || D.GRD === 'ice', col = i => snow ? ['#d5e3ec', '#dfeaf0', '#e8f0f3'][i] : S[i + 2];
+  const a = g.createLinearGradient(0, 0, 0, hz); a.addColorStop(0, S[0]); a.addColorStop(1, S[1]); g.fillStyle = a; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) { const x = R() * w, y = .5 + R() * hz * .72, k = .5 + R() * 1.1; g.fillStyle = era === 'ww' ? '#c9c7bb' : '#ffffff'; for (let j = 0; j < 7; j++) { g.globalAlpha = .16; g.beginPath(); g.ellipse(x + (j - 3) * .55 * k, y + (R() - .5) * .3 * k, (.9 - Math.abs(j - 3) * .13) * k, (.34 - Math.abs(j - 3) * .05) * k, 0, 0, 7); g.fill() } } g.globalAlpha = 1;
+  const top = (i, x) => hz - [1.5, .75, .05][i] + (sin(x * [.31, .43, .37][i] + i * 2) * [.62, .4, .24][i] + sin(x * [.83, 1.1, .9][i] + i) * [.3, .17, .1][i]) * (era === 'mod' || era === 'ww' ? .7 : 1);
+  for (let i = 0; i < 3; i++) {
+    g.fillStyle = col(i); g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += .12) g.lineTo(x, top(i, x)); g.lineTo(w, h); g.fill();
+    /* woods, villages and ruins on the hills */
+    for (let k = 0; k < [16, 210, 330][i]; k++) { const u = R(), x = i ? (Math.floor(u * [1, 30, 38][i]) + .5 + (R() + R() - 1) * .8) / [1, 30, 38][i] * w : u * w, y = top(i, x) + (i === 2 ? R() * .5 : R() * .2), z = [.5, .15, .24][i] * (.6 + R() * .7), dark = shade(col(i), snow ? -.14 : -.1 - R() * .1); g.fillStyle = dark; if (i) { if (era === 'mod' && k % 2) continue; g.beginPath(); if (era === 'bc' || era === 'ww') g.ellipse(x, y - z * .8, z * .28, z, 0, 0, 7); else g.arc(x, y - z * .4, z * .6, 0, 7); g.fill(); continue }
+      const b = (dx, dy, bw, bh) => g.fillRect(x + dx * z, y + .1 - (dy + bh) * z, bw * z, bh * z + .3); g.fillStyle = shade(col(0), snow ? -.12 : -.1);
+      if (era === 'bc') { if (k % 3) continue; b(-1, 0, 2, .2); for (let j = 0; j < 5; j++) b(-.9 + j * .4, .2, .18, .8); g.beginPath(); g.moveTo(x - 1.1 * z, y + .1 - z); g.lineTo(x, y + .1 - 1.5 * z); g.lineTo(x + 1.1 * z, y + .1 - z); g.fill() }
+      else if (era === 'med') { if (k % 3) continue; b(-1.3, 0, 2.6, .7); for (const j of [-1.4, -.3, .9]) b(j, 0, .55, 1.4 + (j === -.3) * .5) }
+      else if (era === 'nap') { b(-.8, 0, 1.1, .5); b(.3, 0, .4, 1.1); g.beginPath(); g.moveTo(x + .2 * z, y + .1 - 1.1 * z); g.lineTo(x + .5 * z, y + .1 - 2 * z); g.lineTo(x + .8 * z, y + .1 - 1.1 * z); g.fill() }
+      else if (era === 'ww') { b(-1, 0, .5, 1.2); b(-.5, 0, .7, .6); b(.2, 0, .5, .9); if (k % 2) for (let j = 0; j < 9; j++) { g.globalAlpha = .13; g.fillStyle = '#4c4a45'; g.beginPath(); g.arc(x + j * .22, y - z - j * .42, .25 + j * .11, 0, 7); g.fill() } g.globalAlpha = 1 }
+      else if (k % 2) for (let j = 0; j < 5; j++) b(-1.3 + j * .55, 0, .42, .7 + R() * 1.7) }
+    g.globalAlpha = .3; const f = g.createLinearGradient(0, hz - 2, 0, hz + 1.4); f.addColorStop(0, 'rgba(255,255,255,0)'); f.addColorStop(1, S[1]); g.fillStyle = f; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  }
+  const f = g.createLinearGradient(0, hz + .5, 0, hz + 3); const e = snow ? '#e6eef2' : HAZE[era], [u, v, z] = hue(e); f.addColorStop(0, `rgba(${u},${v},${z},0)`); f.addColorStop(1, `rgba(${u},${v},${z},.6)`); g.fillStyle = f; g.fillRect(0, hz, w, h - hz);
+  return tex(c);
+}
 function paintGround(eras) {
-  const RD = D.ROADS, LY = RD || D.LY;
   const s = Math.max(cvs.width, cvs.height) < 1500 ? 44 : 56, c = document.createElement('canvas'); /* a small screen cannot show more */ c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
   for (let sd = 0; sd < 2; sd++) {
-    const t = THEME[eras[sd]], R = rng(11 + sd * 101), x0 = sd ? 16 : -OX, w = 16 + OX, hx = RD ? sd ? TX + .5 : -.5 : TW[sd][2].x, more = w / 23; g.save(); g.beginPath(); g.rect(x0, -OZ, w, GH); g.clip(); const g0 = shade(t.g[0], -.03), g1 = t.g[1];
+    const t = THEME[eras[sd]], R = rng(11 + sd * 101), x0 = sd ? 16 : -OX, w = 16 + OX, hx = TW[sd][2].x, more = w / 23; g.save(); g.beginPath(); g.rect(x0, -OZ, w, GH); g.clip(); const g0 = shade(t.g[0], -.03), g1 = t.g[1];
     g.fillStyle = shade(g1, -.1); g.fillRect(x0, -OZ, w, GH);
     for (let x = sd ? 16 : 0; x < (sd ? TX : 16); x += 2) for (let y = 0; y < TY; y += 2) { g.fillStyle = (x + y) / 2 % 2 ? shade(g0, .055) : g0; g.fillRect(x, y, 2.02, 2.02) }
     for (let i = 0; i < 300 * more; i++) { const x = x0 + R() * w, y = -OZ + R() * GH, r = .5 + R() * 2; g.fillStyle = [t.g[1], t.spk[0], t.spk[1]][i % 3]; g.globalAlpha = .1 + R() * .09; g.beginPath(); g.ellipse(x, y, r, r * (.5 + R() * .4), R() * 3, 0, 7); g.fill() }
     for (let i = 0; i < 5200 * more; i++) { g.fillStyle = t.spk[i % 2]; g.globalAlpha = .16 + R() * .2; g.fillRect(x0 + R() * w, -OZ + R() * GH, .03 + R() * .06, .05 + R() * .11) } g.globalAlpha = 1;
     /* roads: soft worn edge, then the surface */
-    const ex = RD ? 16 : sd ? RX1 : RX0, road = (grow, col, wob) => { g.fillStyle = col; const bit = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }, q = rng(5 + sd); for (const ly of LY) for (let x = Math.min(hx, ex) - .1; x < Math.max(hx, ex) + .4; x += .11) bit(x, ly + (q() - .5) * wob, EDGE + grow + (q() - .5) * wob); if (!RD) for (let y = LY[0]; y <= LY[1]; y += .11) bit(hx + (q() - .5) * wob, y, .52 + grow + (q() - .5) * wob) };
+    const ex = sd ? RX1 : RX0, road = (grow, col, wob) => { g.fillStyle = col; const bit = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }, q = rng(5 + sd); for (const ly of LY) for (let x = Math.min(hx, ex) - .1; x < Math.max(hx, ex) + .4; x += .11) bit(x, ly + (q() - .5) * wob, EDGE + grow + (q() - .5) * wob); for (let y = LY[0]; y <= LY[1]; y += .11) bit(hx + (q() - .5) * wob, y, .52 + grow + (q() - .5) * wob) };
     if (eras[sd] === 'mod') {
-      road(.2, shade(t.g[1], -.14), .1); const seg = (x1, y1, x2, y2, w) => g.fillRect(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.abs(x2 - x1) + w, Math.abs(y2 - y1) + w); for (const [w, col] of [[1.42, '#8d8b84'], [1.26, t.path]]) { g.fillStyle = col; for (const ly of LY) seg(hx, ly, ex, ly, w); if (!RD) seg(hx, LY[0], hx, LY[1], w - .2) }
-      for (let i = 0; i < (RD ? 1800 : 900); i++) { const l = LY[i % LY.length]; g.fillStyle = i % 3 ? '#6a6b6f' : '#46474b'; g.globalAlpha = .35; g.fillRect(Math.min(hx, ex) + R() * Math.abs(ex - hx), l - .6 + R() * 1.2, .06, .05) } g.globalAlpha = 1;
-      g.strokeStyle = '#e8d36a'; g.lineWidth = .07; g.setLineDash([.5, .4]); for (const ly of LY) { g.beginPath(); g.moveTo(hx, ly); g.lineTo(ex, ly); g.stroke() } if (!RD) { g.beginPath(); g.moveTo(hx, LY[0]); g.lineTo(hx, LY[1]); g.stroke() } g.setLineDash([]);
+      road(.2, shade(t.g[1], -.14), .1); const seg = (x1, y1, x2, y2, w) => g.fillRect(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.abs(x2 - x1) + w, Math.abs(y2 - y1) + w); for (const [w, col] of [[1.42, '#8d8b84'], [1.26, t.path]]) { g.fillStyle = col; for (const ly of LY) seg(hx, ly, ex, ly, w); seg(hx, LY[0], hx, LY[1], w - .2) }
+      for (let i = 0; i < 900; i++) { const l = LY[i % 2]; g.fillStyle = i % 3 ? '#6a6b6f' : '#46474b'; g.globalAlpha = .35; g.fillRect(Math.min(hx, ex) + R() * Math.abs(ex - hx), l - .6 + R() * 1.2, .06, .05) } g.globalAlpha = 1;
+      g.strokeStyle = '#e8d36a'; g.lineWidth = .07; g.setLineDash([.5, .4]); for (const ly of LY) { g.beginPath(); g.moveTo(hx, ly); g.lineTo(ex, ly); g.stroke() } g.beginPath(); g.moveTo(hx, LY[0]); g.lineTo(hx, LY[1]); g.stroke(); g.setLineDash([]);
     } else {
       road(.16, shade(t.edge, -.12), .16); road(.07, t.edge, .13); road(-.03, t.path, .1);
-      for (let i = 0; i < (RD ? 1000 : 420); i++) { const l = LY[i % LY.length], x = Math.min(hx, ex) + R() * Math.abs(ex - hx); g.fillStyle = i % 2 ? shade(t.path, .14) : shade(t.path, -.13); g.globalAlpha = .28; g.beginPath(); g.ellipse(x, l + (R() - .5) * 1.0, .08 + R() * .3, .04 + R() * .08, 0, 0, 7); g.fill() }
+      for (let i = 0; i < 420; i++) { const l = LY[i % 2], x = Math.min(hx, ex) + R() * Math.abs(ex - hx); g.fillStyle = i % 2 ? shade(t.path, .14) : shade(t.path, -.13); g.globalAlpha = .28; g.beginPath(); g.ellipse(x, l + (R() - .5) * 1.0, .08 + R() * .3, .04 + R() * .08, 0, 0, 7); g.fill() }
       if (eras[sd] !== 'bc') { g.globalAlpha = .22; g.strokeStyle = shade(t.path, -.4); g.lineWidth = .1; for (const l of LY) for (const d of [-.27, .27]) { g.beginPath(); for (let x = Math.min(hx, ex); x <= Math.max(hx, ex); x += .3) g.lineTo(x, l + d + sin(x * 1.7) * .04); g.stroke() } }
-      if (eras[sd] === 'bc') for (let i = 0; i < (RD ? 380 : 150); i++) { const l = LY[i % LY.length], x = Math.min(hx, ex) + R() * Math.abs(ex - hx); g.globalAlpha = .5; g.fillStyle = R() < .5 ? shade(t.path, .22) : shade(t.path, -.1); g.beginPath(); g.roundRect(x, l - .5 + R() * .85, .22 + R() * .22, .16 + R() * .12, .05); g.fill() } g.globalAlpha = 1;
+      if (eras[sd] === 'bc') for (let i = 0; i < 150; i++) { const l = LY[i % 2], x = Math.min(hx, ex) + R() * Math.abs(ex - hx); g.globalAlpha = .5; g.fillStyle = R() < .5 ? shade(t.path, .22) : shade(t.path, -.1); g.beginPath(); g.roundRect(x, l - .5 + R() * .85, .22 + R() * .22, .16 + R() * .12, .05); g.fill() } g.globalAlpha = 1;
     }
-    /* Crossroads: the camp ground at each end, with a line in the colour of its side */
-    if (RD) { const X = q => sd ? TX - q : q, bar = (a, b, c, al) => { g.globalAlpha = al; g.fillStyle = c; g.fillRect(Math.min(X(a), X(b)), -.05, Math.abs(b - a), TY + .1) }; bar(-.4, 1.75, shade(t.path, -.1), .55); bar(-.4, 1.75, TEAM[sd], .2); bar(1.75, 1.93, TEAM[sd], .95); bar(1.93, 2, '#ffffff', .5); g.globalAlpha = 1 }
     /* a paved yard under each tower */
-    for (const o of RD ? [] : TW[sd]) { const r = o.k === 'hq' ? 2.35 : 1.75, e = eras[sd], col = { bc: '#d9c9a3', med: '#a89c86', nap: '#cdbb93', ww: '#7b6d54', mod: '#9b9a94' }[e]; g.fillStyle = shade(col, -.22); g.beginPath(); g.arc(o.x, o.y, r + .1, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(o.x, o.y, r, 0, 7); g.fill(); g.strokeStyle = shade(col, -.16); g.lineWidth = .035; for (let q = r - .35; q > .8; q -= .35) { g.beginPath(); g.arc(o.x, o.y, q, 0, 7); g.stroke(); for (let i = 0, n = Math.round(q * 9); i < n; i++) { const a = (i + (q * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(o.x + cos(a) * q, o.y + sin(a) * q); g.lineTo(o.x + cos(a) * (q + .35), o.y + sin(a) * (q + .35)); g.stroke() } } }
+    for (const o of TW[sd]) { const r = o.k === 'hq' ? 2.35 : 1.75, e = eras[sd], col = { bc: '#d9c9a3', med: '#a89c86', nap: '#cdbb93', ww: '#7b6d54', mod: '#9b9a94' }[e]; g.fillStyle = shade(col, -.22); g.beginPath(); g.arc(o.x, o.y, r + .1, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(o.x, o.y, r, 0, 7); g.fill(); g.strokeStyle = shade(col, -.16); g.lineWidth = .035; for (let q = r - .35; q > .8; q -= .35) { g.beginPath(); g.arc(o.x, o.y, q, 0, 7); g.stroke(); for (let i = 0, n = Math.round(q * 9); i < n; i++) { const a = (i + (q * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(o.x + cos(a) * q, o.y + sin(a) * q); g.lineTo(o.x + cos(a) * (q + .35), o.y + sin(a) * (q + .35)); g.stroke() } } }
     if (D.GRD === 'ice' || D.GRD === 'snow') { g.fillStyle = '#eef5fa'; g.globalAlpha = .74; g.fillRect(x0, -OZ, w, GH); g.globalAlpha = .2; for (let i = 0; i < 160 * more; i++) { const r = .4 + R() * 1.6; g.fillStyle = i % 3 ? '#ffffff' : '#cfdfea'; g.beginPath(); g.ellipse(x0 + R() * w, -OZ + R() * GH, r, r * .5, R(), 0, 7); g.fill() } g.globalAlpha = 1 }
     /* the wet field: brown, uneven, with puddles */
     if (sd && D.GRD === 'mud') { const [a, b] = D.MUD; for (let i = 0; i < 260; i++) { const r = .35 + R() * .8; g.globalAlpha = .34; g.fillStyle = ['#4f3822', '#5d4329', '#6c5033'][i % 3]; g.beginPath(); g.ellipse(a + .5 + R() * (b - a - 1), -.5 + R() * (TY + 1), r, r * .7, R() * 3, 0, 7); g.fill() } for (let i = 0; i < 26; i++) { const r = .18 + R() * .4; g.globalAlpha = .75; g.fillStyle = i % 2 ? '#8d8f86' : '#7c7466'; g.beginPath(); g.ellipse(a + .5 + R() * (b - a - 1), R() * TY, r, r * .5, R(), 0, 7); g.fill() } g.globalAlpha = 1 }
     g.restore();
   }
-  if (RD) { const t = THEME[eras[0]], R = rng(7); for (let i = 0; i < 90; i++) { const y = -OZ + R() * GH, r = .8 + R() * 1.6; if (RD.some(q => Math.abs(q - y) < r * .5 + .75)) continue; g.fillStyle = [t.g[1], shade(t.g[0], .03), t.spk[0]][i % 3]; g.globalAlpha = .16; g.beginPath(); g.ellipse(16 + (R() - .5) * 1.6, y, r, r * .5, R() - .5, 0, 7); g.fill() } g.globalAlpha = 1 }
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(K < 22 ? 2 : 4, gl.capabilities.getMaxAnisotropy()); return t;
+  return tex(c);
 }
 /* --- scenery models --- */
 const M = {
@@ -180,7 +218,7 @@ function bridge2(fixed, b, era) {
   }); fixed.put(key, g, 's', at(null, b[0], 0, b[1], -Math.atan2(b[4], b[3]), 0, 0, b[2] * 2 / L, 1, 1));
 }
 /* bridges rise a little in the middle; units ride up with them */
-const arch = x => open() ? 0 : x > 14.5 && x < 17.5 ? .05 + .2 * sin((x - 14.5) / 3 * PI) : .0;
+const arch = x => open() || D.ROADS ? 0 : x > 14.5 && x < 17.5 ? .05 + .2 * sin((x - 14.5) / 3 * PI) : .0;
 const deckH = (b, x) => .1 + .3 * sin(clamp((x - b[0] + b[2]) / b[2] / 2, 0, 1) * PI), deckAt = (b, x, y) => deckH(b, b[0] + (x - b[0]) * b[3] + (y - b[1]) * b[4]);
 const floor = (x, y) => open() ? D.RIV ? (b => b ? deckAt(b, x, y) : 0)(D.deck(x, y, -.2)) : 0 : Math.abs(y - (Math.abs(y - CR[0]) < Math.abs(y - CR[1]) ? CR[0] : CR[1])) < CW + .2 ? arch(x) : 0;
 /* a frozen river: pale ice with cracks and snow drifts */
@@ -203,26 +241,25 @@ function growLand(key, era, ms) {
 }
 function dropJob() { if (!job) return; for (const o of job.land) { o.geometry.dispose(); if (o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } job.fixed.clear(); job = null }
 function buildMap(eras) {
-  dropJob(); clearLand(); OX = 7; GW = TX + 14; GH = TY + 12;
+  dropJob(); clearLand(); OX = 7; OZ = 6; GW = TX + 14; GH = TY + 12; if (D.ROADS) return buildField(eras[0]);
   /* drawn after everything that stands on it, so hidden ground costs nothing */
   const add = (geo, mat, rec = true, order = 1) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; m.renderOrder = order; scene.add(m); land.push(m); return m }, tex = paintGround(eras);
   /* two banks of ground with a river cut between them; the bank edge wanders */
   const wob = (z, s) => 1.12 + .13 * sin(z * 1.1 + s * 2) + .07 * sin(z * 2.7 + s), mat = groundMat(); mat.map = tex;
-  if (D.ROADS) { const g = new T.PlaneGeometry(GW, GH); g.rotateX(-PI / 2); g.translate(TX / 2, 0, TY / 2); add(g, mat) }
-  else for (let s = 0; s < 2; s++) {
+  for (let s = 0; s < 2; s++) {
     const P = [], U = [], I = [], N = 60, bank = [], bc = [], bn = [], c0 = new T.Color(THEME[eras[s]].bank), c1 = new T.Color(shade(THEME[eras[s]].bank, -.45)), far = s ? TX + OX : -OX;
     for (let i = 0; i <= N; i++) { const z = -OZ + i / N * GH, e = 16 + (s ? 1 : -1) * (wob(z, s) + .16); P.push(far, 0, z, e, 0, z); for (const x of [far, e]) U.push((x + OX) / GW, 1 - (z + OZ) / GH); if (i) { const a = i * 2; s ? I.push(a, a - 1, a + 1, a, a - 2, a - 1) : I.push(a, a + 1, a - 1, a, a - 1, a - 2) } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I); const m = add(g, mat); m.material.side = T.DoubleSide;
     for (let i = 0; i < N * 2; i++) { const z = -OZ + i / N / 2 * GH, z2 = -OZ + (i + 1) / N / 2 * GH, d = s ? 1 : -1, row = z => { const w = wob(z, s); return [[16 + d * (w + .34), .012, z], [16 + d * (w + .1), -.02, z], [16 + d * (w - .22), -.5, z]] }, a = row(s ? z2 : z), b = row(s ? z : z2); for (let k = 0; k < 2; k++) for (const [q, c] of [[a[k], k ? c0 : c0], [b[k], c0], [b[k + 1], k ? c1 : c0], [a[k], c0], [b[k + 1], k ? c1 : c0], [a[k + 1], k ? c1 : c0]]) { bank.push(...q); bc.push(c.r, c.g, c.b); bn.push(-d * (k ? .6 : .15), k ? .8 : 1, 0) } }
     const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(bank, 3)); bg.setAttribute('normal', new T.Float32BufferAttribute(bn, 3)); bg.setAttribute('color', new T.Float32BufferAttribute(bc, 3)); add(bg, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
   }
-  if (!D.ROADS) { const w = new T.PlaneGeometry(3.2, GH); w.rotateX(-PI / 2); w.translate(16, D.GRD === 'ice' ? -.03 : -.26, TY / 2); if (D.GRD === 'ice') { add(w, iceMat()) } else add(w, water) }
+  { const w = new T.PlaneGeometry(3.2, GH); w.rotateX(-PI / 2); w.translate(16, D.GRD === 'ice' ? -.03 : -.26, TY / 2); if (D.GRD === 'ice') { add(w, iceMat()) } else add(w, water) }
   for (let s = 0; s < 2; s++) { const p = new T.PlaneGeometry(60, 120); p.rotateX(-PI / 2); p.translate(s ? 47.6 : -15.6, -.04, TY / 2); add(p, new T.MeshLambertMaterial({ color: D.GRD === 'ice' || D.GRD === 'snow' ? '#dfe8e6' : shade(THEME[eras[s]].g[1], -.12) }), false, 2) }
-  if (!D.ROADS) for (const cy of CR) for (let s = 0; s < 2; s++) bridge(fixed, eras[s], s, cy);
+  for (const cy of CR) for (let s = 0; s < 2; s++) bridge(fixed, eras[s], s, cy);
   for (let s = 0; s < 2; s++) {
-    const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), E0 = 0, RD = D.ROADS, wide = (RD ? 16 : 14.4) - E0, x0 = s ? TX - wide : E0, more = wide / 14.4, hx = TW[s][2].x, X = q => s ? TX - q : q;
-    for (let i = E0; i < (RD ? 16 : 14); i++) for (const z of [-.42, TY + .42]) prop(fixed, 'e_' + e, X(.5 + i), z, 0, 1); for (let i = 0; i < 18; i++) prop(fixed, 'e_' + e, X(E0 - .42), .5 + i, PI / 2, 1);
-    const free = (x, y) => { if (RD) return RD.every(q => Math.abs(q - y) > .95) && x > 2.6 && x < TX - 2.6; if (Math.abs(y - LY[0]) < 1.15 || Math.abs(y - LY[1]) < 1.15) return false; if (Math.abs(x - hx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9) return false; for (const t of TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
+    const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), E0 = 0, wide = 14.4 - E0, x0 = s ? TX - wide : E0, more = wide / 14.4, hx = TW[s][2].x, X = q => s ? TX - q : q;
+    for (let i = E0; i < 14; i++) for (const z of [-.42, TY + .42]) prop(fixed, 'e_' + e, X(.5 + i), z, 0, 1); for (let i = 0; i < 18; i++) prop(fixed, 'e_' + e, X(E0 - .42), .5 + i, PI / 2, 1);
+    const free = (x, y) => { if (Math.abs(y - LY[0]) < 1.15 || Math.abs(y - LY[1]) < 1.15) return false; if (Math.abs(x - hx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9) return false; for (const t of TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
     for (let i = 0; i < 40 * more; i++) { const x = x0 + R() * wide, y = .7 + R() * (TY - 1.4), k = S.near[i % S.near.length]; if (free(x, y) && clear(x, y, 1.7)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
     const tc = new T.Color(S.tuft); for (let i = 0; i < 260 * more; i++) { const x = x0 + R() * wide, y = .2 + R() * (TY - .4), v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .7 + R() * .6, [tc.r * v, tc.g * v, tc.b * v]) }
     /* woods and landmarks outside the arena */
@@ -230,6 +267,24 @@ function buildMap(eras) {
     for (let i = 0; i < 46 * more; i++) { const x = X(E0 - 5 + R() * (18.5 - E0)), z = i % 2 ? -1.4 - R() * 3.8 : TY + 1.5 + R() * 3.6; out(x, z, i) } for (let i = 0; i < 34; i++) out(X(E0 - 1.5 - R() * 4.5), -3 + R() * 24, i);
     if (e === 'nap') for (const [x, z] of [[X(8.5), -2], [X(E0 - 2.6), 3.2]]) { prop(fixed, 'mill', x, z, vert ? PI : -PI / 2, 1.05); mills.push([x, z]) }
   }
+  fixed.end(); bakeShadows(fixed, still);
+}
+
+/* the open field of Crossroads: ground, sky, a line of trees at the far edge, and small things in the grass between the lines */
+function buildField(era) {
+  const q = field(), S = SCEN[era], R = rng(77), Y = D.ROADS, gap = Y[1] - Y[0], put = (k, x, z, s, tint) => prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, s, tint), mat = groundMat(); OZ = -(q.back - 1); GH = q.y1 + (H > W ? 12 : 6) + OZ; mat.map = paintField(era);
+  const add = (geo, mat, rec, order) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; m.renderOrder = order; scene.add(m); land.push(m) }, snow = D.GRD === 'ice' || D.GRD === 'snow';
+  { const g = new T.PlaneGeometry(GW, GH); g.rotateX(-PI / 2); g.translate(TX / 2, 0, GH / 2 - OZ); add(g, mat, true, 1) }
+  { const g = new T.PlaneGeometry(130, 60); g.rotateX(-PI / 2); g.translate(TX / 2, -.04, q.back + 30); add(g, new T.MeshLambertMaterial({ color: snow ? '#dfe8e6' : shade(THEME[era].g[1], -.06) }), false, 2) }
+  { const w = 64, h = 26, g = new T.PlaneGeometry(w, h); g.translate(TX / 2, q.hill + h * .06, q.back - .5); const m = new T.MeshBasicMaterial({ map: paintSky(era, w, h), toneMapped: false }); add(g, m, false, 0) }
+  const taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, (p[1] - y) * 1.4) > r) && taken.push([x, y]), l = S.far.filter(k => k !== 'crates' && k !== 'drums');
+  for (let i = 0; i < 90; i++) { const x = -7 + R() * 46, z = q.back + .1 + R() * 1.1, k = l[i % l.length]; if (clear(x, z, k === 'hedge' ? 1.5 : .95)) put(k, x, z, (.62 + R() * .4) * (H > W ? 1.3 : 1)) }
+  /* to the left and to the right of the field, where a wide screen shows more */
+  for (let i = 0; i < 60; i++) { const s = i % 2, x = s ? D.X1 + 2 + R() * 9 : D.X0 - 2 - R() * 9, z = q.back + 1.5 + R() * (q.y1 - q.back), k = S.far[i % S.far.length]; if (clear(x, z, 1.6)) put(k, x, z, .7 + R() * .4) }
+  const off = y => { let b = 9; for (const l of Y) b = Math.min(b, Math.abs(y - l)); return b };
+  for (let i = 0; i < 44; i++) { const x = D.X0 + 3 + R() * (D.X1 - D.X0 - 6), z = Y[0] - .8 + R() * (Y[5] - Y[0] + 2.2), k = S.near[i % S.near.length]; if (off(z) > gap * .33 && clear(x, z, 2.6)) put(k, x, z, (k === 'column' || k === 'hay' ? .5 : .58) + R() * .2, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : undefined) }
+  const tc = new T.Color(S.tuft); for (let i = 0; i < 420; i++) { const x = -5 + R() * 42, z = q.back + 1 + R() * (q.y1 - q.back + 1), v = .8 + R() * .5; if (off(z) > .4) put('tuft', x, z, .55 + R() * .6, [tc.r * v, tc.g * v, tc.b * v]) }
+  if (era === 'nap') { const x = 24.5, z = q.back + .8; prop(fixed, 'mill', x, z, -PI / 2, .8); mills.push([x, z, .8]) }
   fixed.end(); bakeShadows(fixed, still);
 }
 
@@ -312,7 +367,7 @@ float l=smoothstep(.2,.85,n);vec3 k=mix(vec3(.55,.62,.71),vec3(.93,.955,.985),l)
   if (!u.tF.value || u.tF.value.image !== f || clouds.w !== f.width + '|' + f.height) { u.tF.value?.dispose(); u.tF.value = new T.CanvasTexture(f); u.tF.value.generateMipmaps = false; u.tF.value.minFilter = 1006; clouds.w = f.width + '|' + f.height; clouds.n = -1 } if (clouds.n !== D.cldN) { clouds.n = D.cldN; u.tF.value.needsUpdate = true } u.uS.value.set(f.width, f.height);
 }
 function* buildOpen(era, { fixed, land, still }) {
-  const WX = D.WX, WY = D.WY, S = SCEN[era], t = THEME[era], R = rng(91), mat = groundMat(); OX = 7; GW = WX + 14; GH = WY + 12; mat.map = yield* paintOpen(era); gl.initTexture(mat.map); yield;
+  const WX = D.WX, WY = D.WY, S = SCEN[era], t = THEME[era], R = rng(91), mat = groundMat(); OX = 7; OZ = 6; GW = WX + 14; GH = WY + 12; mat.map = yield* paintOpen(era); gl.initTexture(mat.map); yield;
   const add = (geo, m, order = 1) => { const q = new T.Mesh(geo, m); q.receiveShadow = true; q.renderOrder = order; land.push(q); return q }, flatP = (w, h, x, y, z) => { const p = new T.PlaneGeometry(w, h); p.rotateX(-PI / 2); p.translate(x, y, z); return p };
   add(flatP(GW, GH, WX / 2, 0, WY / 2), mat); add(flatP(270, 240, WX / 2, -.05, WY / 2), new T.MeshLambertMaterial({ color: shade(t.g[1], -.12) }), 2);
   for (const q of lakes()) { const g = new T.CircleGeometry(1, 56), p = g.attributes.position; for (let i = 1; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), w = q.r * (.98 + .05 * sin(a * 3 + q.x) + .03 * sin(a * 7)); p.setXY(i, cos(a) * w, sin(a) * w) } g.rotateX(-PI / 2); g.translate(q.x, .02, q.y); add(g, lakeMat, 2); for (let i = 0; i < 11; i++) { const a = i * .9 + q.x, d = q.r * 1.06; if (i % 3) prop2(fixed, 'reeds', q.x + cos(a) * d, q.y + sin(a) * d, a, .8 + R() * .5); else prop(fixed, 'rock', q.x + cos(a) * d, q.y + sin(a) * d, a, 1 + R() * .5) } }
@@ -508,15 +563,15 @@ const turn = (a, b, k) => { let d = b - a; d = Math.atan2(sin(d), cos(d)); retur
 const HI = { b2: 3.3, bomber: 3, ac130: 3, fighter: 2.5, dive: 2.5, kami: 2.3, heli: 2.3, hawk: 2.6, uav: 2.8, quad: 1.7, delta: 2.2, bird: 2.1, balloon: 2.3 }, SIEGE = { ram: 1, onager: 1, fieldgun: 1, bombard: 1 };
 const AIRZ = { b2: 1.15, bomber: 1.1, ac130: 1.15, fighter: 1, dive: 1, kami: 1, heli: 1, hawk: 1.05, uav: .95, quad: .95, delta: 1.05, bird: 1.25, balloon: 1.05 };
 /* how big each model is drawn: soldiers are a little larger than life so they read on a phone */
-const sizeOf = (e, L) => size0(e, L) * (e.boss ? 1.25 : D.ROADS && e.k === 't' ? L.v ? .92 : L.cav ? 1.02 : 1.16 : 1); /* in Crossroads everybody walks alone, and the roads are close together */
+const sizeOf = (e, L) => size0(e, L) * (e.boss ? 1.25 : D.ROADS && e.k === 't' ? (L.v ? .92 : L.cav ? 1.02 : 1.16) * RS : 1); /* in Crossroads everybody walks alone, and the lines are close together */
 function size0(e, L) { if (L.b === 'town') return 1; if (L.b) return clamp(e.r / .85, .8, 1.15); if (L.a) return AIRZ[L.a] * 1.25; if (L.cav) return L.hero ? 1.42 : 1.3; if (L.v === 'elephant') return 1.3; if (L.v === 'chariot') return 1.2; if (SIEGE[L.v]) return 1.22; if (L.v) return L.big ? 1.3 : 1.16; return L.hero ? 1.75 : L.big ? 1.66 : 1.46 }
 const BH = { rune: 1.95, keep: 2.9, wtower: 3.3, camp: 1.5, ger: 1.35, tradefort: 1.7, stakes: .9, stonewall: 1.4, scorpio: 1.2, pill: 1.1, redoubt: 1.3, martello: 1.8, flak: 1.3, atgun: 1, howitzer: 1.2, railgun: 2, mgnest: 1.1, idome: 1.5, sam: 1.6, decoy: 1.2 }, TH = { out: { bc: 3.4, med: 3.7, nap: 3.1, ww: 2.8, mod: 3 }, hq: { bc: 4.3, med: 4.4, nap: 4, ww: 3.4, mod: 3.6 } };
 /* the towers of Crossroads are small ones, and every army brings its own, wherever it fights */
-const RDZ = .56, towE = e => D.ROADS ? F[e.f].era : D.eraOf(e.s);
-function topH(e) { if (e.tower) { const q = homeOf(e.f, e.tower === 'hq'), z = D.ROADS ? RDZ : 1; return (q ? q.h : TH[e.tower][towE(e)]) * z } const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b === 'town') return town.topOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + (L.a === 'balloon' ? 2.4 : .5); if (L.v === 'ship') return 2.1 * z; if (e.under) return .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
+const RDZ = () => RS > 1 ? .76 : .6, towE = e => D.ROADS ? F[e.f].era : D.eraOf(e.s);
+function topH(e) { if (e.tower) { const q = homeOf(e.f, e.tower === 'hq'), z = D.ROADS ? RDZ() : 1; return (q ? q.h : TH[e.tower][towE(e)]) * z } const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b === 'town') return town.topOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + (L.a === 'balloon' ? 2.4 : .5); if (L.v === 'ship') return 2.1 * z; if (e.under) return .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
 function airH(e, L) { let h = HI[L.a] || 2.4; if (L.a === 'kami' || L.a === 'delta') { const t = byId.get(e.tgt); if (t && e.id > 0) h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 4, .25, 1) } if (L.a === 'bird' && e.lock) { const t = byId.get(e.tgt); if (t && t.k !== 'b') h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 3, .55, 1) } return h }
 function muzzle(e) {
-  if (e.tower && D.ROADS && !e.big) { const q = muzzle({ ...e, big: 1 }); return { h: q.h * RDZ, d: q.d * RDZ } }
+  if (e.tower && D.ROADS && !e.big) { const q = muzzle({ ...e, big: 1 }); return { h: q.h * RDZ(), d: q.d * RDZ() } }
   if (e.tower) { const era = towE(e), q = homeOf(e.f, e.tower === 'hq'); if (q) return { h: (q.at ? q.at[0] : q.top) + { bc: 1, med: .8, nap: .4, ww: .5, mod: .6 }[era], d: era === 'bc' || era === 'med' ? .5 : 1.05 }; return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
   if (L.b === 'town') return { h: (homeOf(e.f)?.top || 2) * .7 + .4, d: .5 }; if (L.b) return { h: ({ wtower: 2.2, keep: 2.5, martello: 1.5, redoubt: .95, sam: 1, idome: 1.1, howitzer: 1, railgun: 1.6, flak: 1.1 })[L.b] || .6, d: L.b === 'wtower' || L.b === 'keep' ? .5 : 1 }; if (L.a) return { h: airH(e, L) - .1, d: .6 }; if (L.cav) return { h: 1.25 * z, d: .5 }; if (L.v === 'elephant') return { h: 2 * z, d: .3 }; if (L.v === 'onager') return { h: 1.8, d: .2 }; if (L.v === 'tank') return { h: .76 * z, d: 1.35 * z }; if (L.v) return { h: .85 * z, d: .9 * z }; if (L.w === 'mortar') return { h: .95, d: .6 }; return { h: .76 * z, d: .85 * z }
 }
@@ -636,14 +691,8 @@ function rubble(st, r) {
   const cols = { bc: ['#dccfae', '#b5a98a'], med: ['#bdb6a8', '#928b7e'], nap: ['#d2c39a', '#a99a74'], ww: ['#a2a398', '#77786f'], mod: ['#d4d1c6', '#a6a49b'] }[r.era], k = 'rub' + r.era + (r.r > 1.6 ? 1 : 0);
   st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y));
 }
-/* Crossroads: the front line, which moves whenever somebody gets through */
-let frontX = 16;
-function front3(m, now) {
-  const to = 16 + m.rd.p / D.RDMAX * 13.2; if (fresh) frontX = to; frontX += (to - frontX) * .08;
-  const k = .92 + .08 * sin(now * 3); for (let i = 0; i < 24; i++) { const y = (i + .5) * .75; for (const s of [0, 1]) dyn.put('fxq', sq(), 'disc', at(null, frontX + (s ? .17 : -.17), .035, y, 0, 0, 0, .3, 1, .52), ...rgb(TEAM[s]), k) }
-}
 function draw(S, sc, hover, dt) {
-  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV + D.WX : eras + '|' + vert + D.GRD + (D.ROADS ? 'rd' : ''); aimCam();
+  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV + D.WX : eras + '|' + vert + D.GRD + (D.ROADS ? 'rd' + D.ROADS[1] + D.ROADS[0] : ''); aimCam();
   if (key === mapId) dropJob(); else if (open()) { const same = mapId.split('|')[1] === key.split('|')[1]; if (!same) { dropJob(); clearLand() } if (growLand(key, eras[0], same ? 4 : 1e9)) { mapId = key; bakeV = vert } } else { mapId = key; buildMap(eras) }
   if (open() && bakeV !== vert && key === mapId) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16; q.fresh = true } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
   if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
@@ -657,7 +706,7 @@ function draw(S, sc, hover, dt) {
     if (m.cq && D.veiled(e)) continue; if (L.b) { dust(e.x, e.y, 1, '#cbbd9c'); for (let i = 0; i < 8; i++) deb(e.x, .5, e.y, .07, '#8a6a44') } else if (L.a === 'bird') { for (let i = 0; i < 16; i++) push({ k: 'snow', x: e.x + j(.6), h: 1.9 + j(.5), y: e.y + j(.6), vx: j(.8), vh: -.9 - rnd() * .5, vy: j(.8), r: .045 + rnd() * .04, t: 1.4 }) } else if (L.a) boom(e.x, e.y, .7, '', airH(e, L) - .3); else if (L.v && F[e.f].era !== 'bc' && F[e.f].era !== 'med' && L.v !== 'fieldgun') boom(e.x, e.y, .8, ''); else dust(e.x, e.y, .3)
   }
   last = byId;
-  dyn.begin(); if (m.rd) front3(m, now); for (const [x, z] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0), 1.75, z + (vert ? 0 : .62), vert ? PI : -PI / 2, 0, now * .5));
+  dyn.begin(); for (const [x, z, q = 1] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0) * q, 1.75 * q, z + (vert ? 0 : .62) * q, vert ? PI : -PI / 2, 0, now * .5, q));
   if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if (m.cq && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { const far = D.cardReach(sc); if (far) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, far, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell' && !m.rd) { /* where the picked card may not go: worked out four times a second, not every frame */
     if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
     for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
@@ -666,15 +715,15 @@ function draw(S, sc, hover, dt) {
   for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p); if (m.rift) for (const g of m.rift.gates) drawGate(dyn, g, dt);
   /* on the big map only what is on screen is drawn */
   const Z = D.ZM, seen = open() ? o => o.x > D.PAN - 5 && o.x < D.PAN + TX * Z + 5 && o.y > D.PANY - 5 && o.y < D.PANY + TY * Z + 5 && !D.veiled(o) : () => true; cloudUp(open());
-  for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; if (D.ROADS) e.at = V.at || (V.at = at(null, e.x, 0, e.y, 0, 0, 0, RDZ).clone()); tower(dyn, e, open() || D.ROADS ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
+  for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; if (D.ROADS) { if (V.ay !== e.y + RS) { V.ay = e.y + RS; V.at = at(null, e.x, 0, e.y, 0, 0, 0, RDZ()).clone() } e.at = V.at } tower(dyn, e, open() || D.ROADS ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
   for (const d of DEAD) unit(dyn, d.e, 0, { fall: 1 - d.t / d.m }); for (const p of m.shots) if (!(p.wait > 0) && seen(p)) drawShot(dyn, p, dt);
   if (open()) for (let s = 0; s < 4; s++) { const f = !m.p[s].out && m.p[s].pt > 0 ? m.p[s].f : ''; if (f === 'israel' || f === 'samurai') m.cq.sites.forEach((q, b) => { if (q.own !== s || !seen(q)) return; if (f === 'israel') dyn.put('fxb', ball(), 'bub', at(null, q.x, 0, q.y, 0, 0, 0, 7.4, 4.6, 7.4), .45, .78, 1, .75 + .15 * sin(now * 5)); else for (let i = 0; i < 26; i++) { const z = (now * 1.2 + i * .37) % 1, a = i * 2.4; dyn.put('fxb', ball(), 'glow', at(null, q.x + cos(a) * (3 + z * 8), .5 + (i % 5) * .5, q.y + sin(a) * (3 + z * 8), -a, 0, 0, .9, .018, .018), .92, .97, 1, sin(z * PI) * .7) } }) }
   else for (const s of [0, 1]) {
     if (on(s, 'israel')) { const h = m.ents.find(e => e.tower === 'hq' && e.s === s) ; if (h) dyn.put('fxb', ball(), 'bub', at(null, h.x + (s ? -1.5 : 1.5), 0, h.y, 0, 0, 0, 8.4, 5, 8.6), .45, .78, 1, .75 + .15 * sin(now * 5)) }
     if (on(s, 'samurai')) for (let i = 0; i < 60; i++) { const q = (now * 1.5 + i * .37) % 1; dyn.put('fxb', ball(), 'glow', at(null, ((i * 7.31) % 36) - 2 + D.PAN + (s ? -1 : 1) * (q * 8 - 3), .5 + (i % 5) * .5, (i * 4.77) % 19, 0, 0, 0, .9, .018, .018), .92, .97, 1, sin(q * PI) * .7) }
   }
-  /* Crossroads: the road you point at lights up, and so does the one that waits for a troop to be loaded. Before the first troop is sent they all do */
-  if (sc && m.rd) D.ROADS.forEach((y, i) => { const on = hover.on && D.roadAt(hover.y) === i || m.p[0].order === i, all = !hover.on && !m.played[0]; if (!on && !all) return; dyn.put('fxq', sq(), 'disc', at(null, TX / 2, .028, y, 0, 0, 0, TX - 2, 1, 1.3), 1, 1, 1, on ? .26 : .08 + .06 * sin(now * 5)); for (let a = 0; a < 3; a++) { const x = 3 + a * .8 + (now * 1.4 % .8); for (const q of [-1, 1]) dyn.put('fxq', sq(), 'disc', at(null, x, .05, y + q * .17, q * .8, 0, 0, .5, 1, .13), ...rgb(TEAM[0]), 1) } });
+  /* Crossroads: arrows at your end of the line you point at, and of the one that waits for a troop to be loaded. Before the first troop is sent they are on every line */
+  if (sc && m.rd) D.ROADS.forEach((y, i) => { const on = hover.on && D.roadAt(hover.y) === i || m.p[0].order === i, all = !hover.on && !m.played[0]; if (!on && !all) return; if (on) dyn.put('fxq', sq(), 'disc', at(null, TX / 2, .028, y, 0, 0, 0, D.X1 - D.X0 - 2, 1, .9), 1, 1, 1, .3); for (let a = 0; a < 3; a++) { const x = D.X0 + 2.6 + a * .8 + (now * 1.4 % .8); for (const q of [-1, 1]) dyn.put('fxq', sq(), 'disc', at(null, x, .05, y + q * .17, q * .8, 0, 0, .56, 1, .16), 1, 1, 1, on ? 1 : .75) } });
   if (sc && hover.on) {
     const f = m.p[0].f, ok = D.valid(0, sc, hover.x, hover.y) && (m.rd || m.p[0].sup >= D.cost(0, sc)), n = sc.t === 'troop' ? D.count(f, sc) : 1, [bx, by] = D.berth(sc, hover.x, hover.y), rad = sc.t === 'spell' ? sc.rad : sc.t === 'bldg' ? sc.r || .9 : n > 1 ? .9 : sc.r || .4, c = ok ? '#ffffff' : '#ff5a5a';
     dyn.put('fxc', disc(), 'disc', at(null, bx, .055, by, 0, 0, 0, rad + .1), ...rgb(c), .7); ring(dyn, bx, .06, by, rad + .1, .09, c, 1); if (sc.t !== 'spell') {

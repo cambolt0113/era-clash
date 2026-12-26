@@ -123,12 +123,14 @@ h2{font-size:26px;margin:0 0 10px}
 .say{display:grid;grid-template-columns:56px 1fr;gap:11px;align-items:start;margin:0 0 12px}.say svg{width:56px;height:56px}.say b{font-size:13px;color:#7fe0d3}.say.cu b{color:#d3b0ff}.say.ot b{color:#cfe0ee}.say canvas{width:56px;height:44px;border-radius:8px}.say{text-align:left}p.cap{font-style:italic;margin:0 0 12px}.tg{display:inline-block;background:#24503a;color:#a9ecc4;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}.tg.tst{background:#4a3c18;color:#f6d98a}.his{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin:12px 0 16px;text-align:left}.his b{font-size:17px;line-height:1.3;display:block}.his p{margin:5px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}.ordr{border:1px solid #394250;border-radius:12px;padding:12px;margin:14px 0;background:#0e111580;text-align:left}.ordr h4{margin:0;font-size:17px}.ordr p{margin:4px 0 10px;font-size:15px;line-height:1.4}.ordr button{display:block;width:100%;text-align:left;background:#222a33;border:2px solid #394250;border-radius:10px;padding:10px 12px;margin:8px 0 0;min-height:44px}.ordr button[aria-pressed="true"]{border-color:var(--gold);background:#3a3216}.ordr button b{display:block;font-size:16px}.ordr button span{display:block;font-size:14px;line-height:1.35;margin:2px 0 5px;color:var(--mute)}.ordr button small{display:block;font-size:14px;line-height:1.35;color:#8fdcae}.ordr.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.ordr.two h4,.ordr.two p{grid-column:1/3}.ordr.two .por{display:block;width:100%;height:76px;object-fit:cover;border-radius:7px;margin-bottom:6px}#overH .his+.his{margin-top:8px}.bk .his p+b{margin-top:12px}.btn:disabled{opacity:.55}.bk h4{margin:18px 0 4px;font-size:17px}.bk details{background:#0e111580;border-radius:10px;margin:6px 0;padding:0 12px}.bk summary{cursor:pointer;padding:11px 0;font-weight:700;display:flex;gap:8px;align-items:center;list-style:none}.bk summary::-webkit-details-marker{display:none}.bk summary small{margin-left:auto;color:var(--mute);font-weight:400;white-space:nowrap}.bk .his{margin:0 0 12px}.bk .tg{white-space:nowrap;flex:none}.bk .no svg{flex:none}.bk .no{display:flex;gap:8px;align-items:center;color:var(--mute);padding:11px 12px;margin:6px 0;border:1px dashed #394250;border-radius:10px;font-size:15px}#overS,#overH{display:block;width:min(100%,460px)}#overS:empty,#overH:empty{display:none}#overH .his{text-align:left;background:#0e1115c0;border-radius:0 10px 10px 0;padding:9px 12px;margin:0 0 8px}#overS .say b,#overH .his b{text-align:left;display:block}#overS .say>div{display:block;text-align:left}#overS .say{display:grid;text-align:left;margin:0 0 8px}#sh .acts{position:sticky;bottom:-18px;background:var(--panel);padding:10px 0 18px;margin-bottom:-18px;z-index:1}.say p{margin:1px 0 0;font-size:16px;line-height:1.35;color:var(--ink)}#sh .lrn{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;background:#0e111580;border-radius:12px;padding:9px;margin:0 0 14px}#sh .lrn canvas{width:104px;height:82px;border-radius:8px}#sh .lrn p{margin:3px 0 0;font-size:14px;line-height:1.35}#sh .lrn small{color:var(--gold);font-size:13px;font-weight:600}#sh .when{color:var(--mute);margin:2px 0 12px;font-size:14px}
 #pg-battle.camp .hero,#pg-battle.rdr .hero{display:none}
 .seg span{font:inherit}@media(max-width:559px){.seg button{font-size:14px;padding:0 3px}.seg button span{display:none}}@media(max-width:379px){.seg button{font-size:12.500px;padding:0 1px;letter-spacing:-.02em}}
-#wmap{position:relative;aspect-ratio:1;width:100%;--mh:min(100vw,54dvh);max-width:var(--mh);justify-self:center;border-radius:16px;overflow:hidden;background:#22506e}#wmap[hidden]{display:none}#wmapC{display:block;width:100%;height:100%}
+#wmap{position:relative;width:100%;--mh:min(100vw,54dvh);max-width:var(--mh);justify-self:center;border-radius:16px;overflow:hidden;background:#22506e}#wmap[hidden]{display:none}#wmapC{display:block;width:100%;aspect-ratio:1}#wmapN{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
 #wmapN .ld{position:absolute;transform:translate(-50%,-50%);width:13.5%;min-width:40px;aspect-ratio:1;padding:0;background:none;border-radius:50%}#wmapN .ld b{position:absolute;left:50%;top:calc(50% + 4.6%*7.4);transform:translateX(-50%);font:700 12px/1.1 Inter,system-ui,sans-serif;white-space:nowrap;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 4px #000}#wmapN .ld.near::before,#wmapN .ld.sel::before,#wmapN .ld.raid::before{content:"";position:absolute;inset:13%;border-radius:50%;border:2px solid #ffe08a;opacity:.9}#wmapN .ld.sel::before{inset:7%;border:4px solid #fff;opacity:1}#wmapN .ld.raid::before{inset:7%;border:4px solid #ff5a5a;opacity:1;animation:rdp 1s infinite alternate}@keyframes rdp{to{inset:0}}@media(prefers-reduced-motion:reduce){#wmapN .ld.raid::before{animation:none}}
-#wmapS{position:absolute;left:0;bottom:0;display:grid;gap:1px;padding:7px 11px 8px;border-radius:0 12px 0 0;background:#0d1014d9;font-size:13px;line-height:1.35;pointer-events:none}#wmapS b{font:800 21px/1.05 "Saira Condensed",Impact,sans-serif}#wmapS i{font-style:normal;color:var(--gold);font-weight:700}
+#wmapS{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;align-items:center;padding:6px 12px 7px;background:var(--panel);font-size:13px;line-height:1.35}#wmapS b{font-weight:700}#wmapS i{font-style:normal;color:var(--gold);font-weight:700}
+#wmapS u{text-decoration:none;white-space:nowrap}#wmapS u .ic,#road .ic{width:17px;height:17px;color:var(--gold);display:inline-block;vertical-align:-3px;margin-right:3px}
+#road .rde,#road .rdt{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-bottom:8px}#road .rde{display:grid;grid-template-columns:repeat(5,auto);gap:4px;justify-content:stretch}#road .rdt{gap:5px}#road .rde button,#road .rdt button{min-height:40px;padding:4px 12px;border-radius:20px;background:#0e1115;color:var(--ink);font-size:14px;font-weight:600;border:2px solid transparent;flex:1 1 auto}#road .rde button{padding:4px 0;font-size:13px;letter-spacing:-.02em}@media(max-width:559px){#road .rdt button{padding:4px 9px}}#road .rde [aria-pressed=true]{background:var(--gold);color:#1a1405}#road .rdt [aria-pressed=true]{border-color:var(--me)}#road .rdt i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid #fff6}#road .rdf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:8px 0 2px}#pg-battle.rdr #road .rdf span{display:block;white-space:normal;text-align:center;min-width:0;color:var(--ink)}#road .rdf canvas{display:block;width:100%;aspect-ratio:150/118;border-radius:8px;background:#0e111580}#road .rdf b{display:block;font:700 13px/1.05 "Saira Condensed",Inter,sans-serif;margin-top:3px;overflow-wrap:break-word}#road small b{font:inherit;font-weight:700;color:var(--ink)}
 #road .rdq{display:block;margin-top:7px;color:var(--ink)}#road .rdq i{all:unset;color:var(--gold);font-weight:700}#road .rdn{border-top:1px solid #39424e;padding-top:7px;margin-top:8px}#road .rdl{display:flex;justify-content:flex-start;gap:16px;margin-top:2px}#pg-battle.rdr #road div>span{white-space:nowrap}#road.war{box-shadow:inset 0 0 0 2px var(--foe)}
-@media(min-width:560px) and (min-height:501px){#wmap{--mh:clamp(300px,100dvh - 400px,640px)}#pg-battle.rdr .go{position:sticky;bottom:14px;z-index:2}}
-@media(max-height:500px) and (min-width:560px){#pg-battle>#wmap{grid-row:1/6;grid-column:1;align-self:start;--mh:calc(100dvh - 114px)}#wmapS{padding:4px 8px 5px;font-size:11px;gap:0}#wmapS b{font-size:16px}#pg-battle.rdr{row-gap:7px;align-content:start}#pg-battle.rdr .mini{display:none}#wmapN .ld b{font-size:10px}#pg-battle.rdr #road small{display:block;font-size:13px;margin-top:3px}#pg-battle.rdr #road .rdn{display:none}}
+@media(min-width:560px) and (min-height:501px){#wmap{--mh:clamp(300px,100dvh - 400px,640px)}}@media(min-width:761px){#pg-battle.rdr .go{position:sticky;bottom:14px;z-index:2}}
+@media(max-height:500px) and (min-width:560px){#pg-battle>#wmap{grid-row:1/6;grid-column:1;align-self:start;--mh:calc(100dvh - 140px)}#wmapS{font-size:11px;padding:4px 8px}#pg-battle.rdr{row-gap:7px;align-content:start}#pg-battle.rdr .mini{display:none}#wmapN .ld b{font-size:10px}#pg-battle.rdr #road small{display:block;font-size:13px;margin-top:3px}#pg-battle.rdr #road .rdn{display:none}}
 @media(max-width:559px) and (max-height:700px){#wmap{--mh:min(100vw,46dvh)}#pg-battle.rdr .mini{display:none}#pg-battle.rdr #road small{display:block}#pg-battle.rdr #road .rdn{display:none}}
 @media(min-width:560px) and (min-height:501px){#map{--mh:clamp(230px,100dvh - 560px,480px)}}
 @media(max-height:620px) and (max-width:559px){#mapN .nd{width:36px;height:36px;font-size:17px}#mapN .nd .st{font-size:10px;bottom:-9px}#mapH b{font-size:20px}}
@@ -264,13 +266,13 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 @media(max-width:560px){#pg-set .opts label{flex:1 1 100%}#pg-set select{width:100%}#setup .fac:not([aria-pressed=true]) :is(p,ul),#setup .fac[aria-pressed=true] ul{display:none}#setup .fac:not([aria-pressed=true]){grid-template-columns:118px minmax(0,1fr);column-gap:12px;row-gap:2px;padding:8px}#setup .fac:not([aria-pressed=true]) canvas{grid-row:1/4;height:64px;aspect-ratio:auto;object-fit:cover;margin:0;border-radius:8px}#setup .fac:not([aria-pressed=true]) h3{font-size:21px}#setup .fac:not([aria-pressed=true]) .tac{font-size:14px;line-height:1.2}#setup .facs{gap:8px}.dks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dc{padding:6px 3px}.dc canvas{width:68px}.dc b{font-size:13px}.dc em{top:3px;left:3px;width:22px;height:22px;font-size:13px}.dc .up{top:3px;right:3px}}
 /* Crossroads: the troop bar at the top, where one troop loads at a time */
 .dc.tm canvas{margin-top:13px}.dc.tm em{width:auto!important;min-width:26px;padding:0 5px;border-radius:7px;font-size:12px!important}
-.rdm #next,.rdm #gold,.rdm #scount,.rdm .sbar,.rdm #armB{display:none}
+.rdm #next,.rdm #gold,.rdm #scount,.rdm .sbar,.rdm #armB,.rdm #flipBtn{display:none!important}
 .rdm #hand{grid-template-columns:repeat(6,minmax(0,1fr))}.rdm .dock{margin:0;grid-template-columns:minmax(0,1fr)}.rdm .sup{margin:0}
 .rdm .cd{overflow:hidden;min-height:0;padding:4px 3px 5px;align-content:start;gap:1px;border-color:#39424e}.rdm .cd>*{position:relative}.rdm .cd .ldb{position:absolute;inset:0;background:#6b5519;transform-origin:50% 100%;transform:scaleY(0)}.rdm .cd em{top:0;left:0;width:auto;height:18px;padding:0 8px;border-radius:7px;font-size:13px;background:#0e1115;color:var(--ink)}.rdm .cd b{font:800 15px/1.05 "Saira Condensed",Impact,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-content:center;min-height:2.1em}
 .rdm .cd.sel{border-color:var(--gold);background:#2c333d}.rdm .cd.sel em{background:var(--gold);color:#15181c}.rdm .cd.sel.go{box-shadow:0 0 0 3px #f2c94c66}.rdm .cd.sel.go .ldb{background:#8a6a14}.rdm .cd:not(.sel){opacity:.72}.rdm .cd.wait em::after{content:" ›"}
 .rdm #power{width:100%;height:46px;justify-content:center}.rdm #power b{font-size:19px}.rdm #power small{font-size:13px}.rdm #power span{justify-items:start}
 body:not(.full) .rdm{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:8px}body:not(.full) .rdm>*{grid-column:1/-1;margin:0}body:not(.full) .rdm:is([hidden]){display:none}body:not(.full) .rdm .dock{grid-column:1}body:not(.full) .rdm .sup{grid-column:2;grid-row:2;align-items:stretch}body:not(.full) .rdm .dock{grid-row:2}body:not(.full) .rdm #power{height:100%}body.playing:not(.full) .rdm .stage{width:min(100%,calc((100dvh - 330px)*16/9))}
-body.tall #play.rdm{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr) auto;grid-template-areas:"hud tools" "dock dock" "push push" "st st" "sup sup"}.full .rdm #push{grid-area:push}.full .rdm .cd em{top:0;left:0;width:auto;height:17px;font-size:12px;padding:0 7px}.full .rdm .cd canvas.art{width:100%;height:46px;object-fit:cover}.full .rdm .cd b{font-size:14px}
+body.tall #play.rdm{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr) auto;grid-template-areas:"hud tools" "dock dock" "push push" "st st" "sup sup"}.full .rdm #push{grid-area:push}.full .rdm .cd em{top:0;left:0;width:auto;height:17px;font-size:12px;padding:0 7px}.full .rdm .cd canvas.art{width:100%;height:46px;object-fit:cover}@media(min-height:780px){.tall .rdm .cd canvas.art{height:62px}}.full .rdm .cd b{font-size:14px}
 @media(max-width:400px){.full .rdm #hand{gap:4px}.full .rdm .cd b{font-size:13px}}@media(max-height:700px){.tall .rdm .cd canvas.art{height:36px}.tall .rdm .cd b{min-height:0}.tall .rdm #power{height:40px}}
 body.wide #play.rdm{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 128px;grid-template-areas:"dock tools" "push hud" "st hud" "st sup";gap:5px 8px}.wide .rdm #hand{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto}.wide .rdm .cd{grid-template:minmax(27px,1fr) auto/32px minmax(0,1fr);align-items:center;justify-items:start;padding:3px 2px 3px 1px;text-align:left;gap:0 3px}.wide .rdm .cd canvas.art{width:32px;height:42px;grid-area:1/1/3/2}.wide .rdm .cd b{font-size:12.500px;letter-spacing:-.01em;min-height:0;grid-area:1/2}.wide .rdm .cd em{grid-area:2/2;height:15px;font-size:11px;padding:0 5px}.wide .rdm .who{display:block;text-align:center;font-size:17px;margin:4px 0}.wide .rdm #push{height:18px}.wide .rdm #push b{line-height:18px;font-size:12px}.wide .rdm .hud{grid-area:hud;justify-self:stretch;align-self:start}.wide .rdm #power span{display:grid}.wide .rdm #power canvas{width:26px;height:26px}.wide .rdm #power b{font-size:16px}.wide .rdm #power small{font-size:12px}
 </style>
@@ -376,17 +378,18 @@ body.wide #play.rdm{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 128
 <li>Drag the map to look around, pinch or use the magnifier to zoom, or tap the small map.</li>
 </ul></div>
 <div><h3>Crossroads</h3><ul>
-<li>Take over a map of <b>21 lands</b>, one battle at a time. Pick an army on the Army page. You start with its land and its 6 characters.</li>
-<li><b>The battle:</b> seven roads with a small <b>tower</b> at both ends of each. Your six troops stand at the top. Pick one, and it starts to load. When it is ready, tap a road. If you tap too early, it leaves as soon as it is loaded.</li>
-<li>Everybody walks alone and is much stronger than a man in a squad. Troops see and fight only what is <b>ahead of them on their own road</b>, and pile up where the fighting is.</li>
-<li>The towers are weak, but nobody gets past one that stands. Once it is down, that road stays open, and everyone who reaches the end moves the bar your way. Strong troops load longer and count for more. Lead by <b>16</b> and you win. After 5 minutes the side that is ahead wins.</li>
-<li><b>Charge</b> is the only power, and everybody has the same: it puts the troop you picked on all seven roads at once. The stronger the troop, the longer until the next charge. Each of these men counts 1 at the other end.</li>
-<li>Only those who walk or drive fight here: no aircraft, ships, defenses or tactics. A few armies bring extra soldiers instead.</li>
-<li><b>Keys:</b> 1 to 6 pick a troop, the arrows pick a road, Space sends it and Q is the charge.</li>
-<li><b>The map:</b> you can attack any land with a road to one of yours. A <b>crown</b> marks an army that still rules its home. Take the home and you get <b>everything</b> that army conquered.</li>
-<li>After every win you choose <b>1 of 3 new characters</b> of the people you beat. Put them among your 6 on the Cards page, where <b>gold</b> levels them up. Levels and gold here only count for this conquest.</li>
-<li>Every land pays 10 gold after each battle. The bigger you get, the stronger your enemies.</li>
-<li>The other armies take land from each other, and sometimes attack one of yours. Hold it, and a tie is enough. Lose your last land and the conquest is over. Losing an attack costs you no land.</li>
+<li>Pick an era and one of its nations. You only fight the <b>other nations of that era</b>, on a map of <b>20 real places</b>. Every nation starts with 4 or 5 of them, and you win when all 20 are yours.</li>
+<li><b>Every place has its own troops.</b> Tap it on the map to see who waits there. You can attack any place with a road to one of yours.</li>
+<li>A <b>crown</b> marks a capital. The nation's hero often fights there, and it is harder to take. It pays double gold, up to two places next to it give up as well, and the rest of that nation gets weaker.</li>
+<li><b>The battle:</b> six lines across an open field, with a small <b>tower</b> at both ends of each. Your six troops stand at the top. Pick one, and it starts to load. When it is ready, tap a line. If you tap too early, it leaves as soon as it is loaded.</li>
+<li>Everybody walks alone and is much stronger than a man in a squad. Troops walk straight ahead, see and fight only what is <b>in front of them on their own line</b>, and pile up where the fighting is.</li>
+<li>The towers are weak, but nobody gets past one that stands. Once it is down, that line stays open, and everyone who reaches the end moves the bar your way. Strong troops load longer and count for more. Lead by <b>16</b> and you win. After 5 minutes the side that is ahead wins.</li>
+<li><b>Charge</b> is the only power, and everybody has the same: it puts the troop you picked on all six lines at once. The stronger the troop, the longer until the next charge. Each of these men counts 1 at the other end.</li>
+<li>Only those who walk, ride or drive fight here: no aircraft, ships, defenses or tactics. Every nation brings a few soldiers you only meet in Crossroads.</li>
+<li><b>Keys:</b> 1 to 6 pick a troop, the arrows pick a line, Space sends it and Q is the charge.</li>
+<li>After every place you take you choose <b>1 of 3 new characters</b>, mostly from the troops you just beat. Put them among your 6 on the Cards page, where <b>gold</b> levels them up. Levels and gold here only count for this conquest.</li>
+<li>Every place pays 6 gold after each battle. The more you take, the stronger your enemies.</li>
+<li>The other nations take places from each other, and sometimes attack one of yours. Hold it, and a tie is enough. Lose your last place and the conquest is over. Losing an attack costs you nothing.</li>
 </ul></div>
 <div><h3>Combat</h3><ul>
 <li>Troops fight the nearest enemy they can see. With nothing nearby, they head for the closest enemy building, using the crossings.</li>
@@ -666,15 +669,36 @@ for(const g in GUEST){const q=GUEST[g],B=F[q.of],l=q.cards||Object.keys(B.cards)
  F[g]={...B,name:q.name,col:q.col,guest:q.of,like:q.like,home:q.home,cards:Object.fromEntries(l.map(([k,name])=>{const [a,b]=k.split(':'),c={...F[a].cards[b],from:k};if(name){c.name=name;c.alt=0}return[b,c]}))}}
 /* units that only a signature power or a story battle brings: never in a deck */
 const RDN=6,RDX={
- sparta:{skiri:['mongols:scout','Skirite scout',{h:'none',w:'jav',cl:'#7a5236'},{n:1,cost:3,hp:470,dmg:105,hit:.9,rng:.8,spd:1.65,r:.38,ch:0}]},
- france:{volt:['britain:rifles','Voltigeur',{h:'shako',w:'rifle',cl:'#3a5a8a'}]},
- voc:{horse:['britain:dragoon','Dutch horseman',{cav:1,h:'tricorne',w:'sword',horse:'#5a3a22'}],gun:['britain:rha','Field gun',{v:'fieldgun'}]},
- germany:{faust:['usww:baz','Anti-tank gunner',{h:'stahl',w:'rpg'}],scharf:['japan:sniper','Sniper',{h:'stahl',w:'sniper'}]},
- japan:{mg:['germany:mg','Machine gunner',{h:'jp',w:'mg'}],flame:['usww:flamer','Flamethrower',{h:'jp',w:'flamer',tanks:1}]},
- usmod:{ranger:['china:sof','Army Ranger',{h:'mod',w:'smg',vest:1}],sniper:['japan:sniper','Marine sniper',{h:'mod',w:'sniper',vest:1}],himars:['china:rocket','Rocket launcher truck',{v:'rocket'}]},
- china:{hj:['usmod:jav','Anti-tank gunner',{h:'mod',w:'rpg',vest:1}],scharf:['japan:sniper','Sniper',{h:'mod',w:'sniper',vest:1}]},
- iran:{tank:['china:mbt','Battle tank',{v:'tank',big:1}],truck:['china:rocket','Rocket truck',{v:'rocket'}]},
- israel:{cmdo:['china:sof','Commando',{h:'mod',w:'smg',vest:1,cl:'#4d5340'}],negev:['germany:mg','Machine gunner',{h:'mod',w:'mg',vest:1}]}},RDC={}; /* foot soldiers and vehicles that only fight in Crossroads, filled in further down: army > id > card */
+ sparta:{skiri:['mongols:scout','Skirite scout',{h:'none',w:'jav',cl:'#7a5236'},{n:1,cost:3,hp:470,dmg:105,hit:.9,rng:.8,spd:1.65,r:.38,ch:0}],
+  guard:['rome:cent','Royal guard',{h:'crest',w:'spear',s:'round',cloak:1},{hp:1000,dmg:185,hit:1.1,spd:1.1}],tarent:['mongols:ha','Tarentine rider',{cav:1,h:'crest',w:'jav',horse:'#cbb994'},{rng:3.6}],cretan:['rome:sag','Cretan archer',{h:'none',w:'bow',cl:'#8a7a5a'},{rng:5.5}]},
+ france:{volt:['britain:rifles','Voltigeur',{h:'shako',w:'rifle',cl:'#3a5a8a'}],
+  lancer:['mongols:lancer','Polish lancer',{cav:1,h:'shako',w:'lance',cl:'#24386a',horse:'#7a4a2a'}],sapper:['vikings:maiden','Sapper',{h:'bearskin',w:'axe',cl:'#e6e0d0'}],hussar:['mongols:scout','Hussar',{cav:1,h:'shako',w:'sword',cl:'#4a6a4a',horse:'#b9b2a4'}]},
+ voc:{horse:['britain:dragoon','Dutch horseman',{cav:1,h:'tricorne',w:'sword',horse:'#5a3a22'}],gun:['britain:rha','Field gun',{v:'fieldgun'}],
+  marks:['britain:rifles','Marksman',{h:'tricorne',w:'rifle',cl:'#5a6a4a'}],boarder:['vikings:raider','Boarder',{h:'none',w:'axe',cl:'#d8d0bc'}],ronin:['samurai:sam','Ronin mercenary',{h:'topknot',w:'katana',cl:'#3a3a4a'}]},
+ germany:{faust:['usww:baz','Anti-tank gunner',{h:'stahl',w:'rpg'}],scharf:['japan:sniper','Sniper',{h:'stahl',w:'sniper'}],
+  pzg:['usww:para','Grenadier',{h:'stahl',w:'smg'}],mortar:['japan:mortar','Mortar crewman',{h:'stahl',w:'mortar'}],light:['japan:lt','Light tank',{v:'tank'}]},
+ japan:{mg:['germany:mg','Machine gunner',{h:'jp',w:'mg'}],flame:['usww:flamer','Flame trooper',{h:'jp',w:'flamer',tanks:1}],
+  marine:['usww:gi','Naval infantry',{h:'jp',w:'rifle',cl:'#4a5a5a'}],at:['usww:baz','Anti-tank gunner',{h:'jp',w:'rpg'}],officer:['qin:drum','Officer',{h:'peaked',w:'katana',cl:'#8a7a4a'},{dmg:60}]},
+ usmod:{ranger:['china:sof','Army Ranger',{h:'mod',w:'smg',vest:1}],sniper:['japan:sniper','Marine sniper',{h:'mod',w:'sniper',vest:1}],himars:['china:rocket','Rocket truck',{v:'rocket'}],
+  mg:['germany:mg','Machine gunner',{h:'mod',w:'mg',vest:1}],humvee:['iran:tech','Humvee',{v:'pickup'}],ifv:['japan:lt','Fighting vehicle',{v:'tank'}]},
+ china:{hj:['usmod:jav','Anti-tank gunner',{h:'mod',w:'rpg',vest:1}],scharf:['japan:sniper','Sniper',{h:'mod',w:'sniper',vest:1}],
+  mg:['germany:mg','Machine gunner',{h:'mod',w:'mg',vest:1}],light:['japan:lt','Mountain tank',{v:'tank'}],mortar:['japan:mortar','Mortar crewman',{h:'mod',w:'mortar',vest:1}]},
+ iran:{tank:['china:mbt','Battle tank',{v:'tank',big:1}],truck:['china:rocket','Rocket truck',{v:'rocket'}],
+  sniper:['japan:sniper','Sniper',{h:'cap',w:'sniper'}],mg:['germany:mg','Machine gunner',{h:'cap',w:'mg'}],cmdo:['china:sof','Commando',{h:'cap',w:'smg',vest:1}]},
+ israel:{cmdo:['china:sof','Commando',{h:'mod',w:'smg',vest:1,cl:'#4d5340'}],negev:['germany:mg','Machine gunner',{h:'mod',w:'mg',vest:1}],
+  sniper:['japan:sniper','Sniper',{h:'mod',w:'sniper',vest:1}],mortar:['japan:mortar','Mortar crewman',{h:'mod',w:'mortar',vest:1}],jeep:['iran:tech','Patrol car',{v:'pickup'}]},
+ rome:{praet:['rome:cent','Praetorian',{h:'galea',w:'sword',s:'violin',cloak:1,cl:'#4a2a5a'},{hp:1050,dmg:165,hit:1,spd:1.1}],triar:['sparta:wall','Triarius',{h:'galea',w:'spear',s:'scutum'}],velite:['sparta:skir','Veles',{h:'fur',w:'jav',s:'round'}]},
+ persia:{kins:['rome:eq','Royal rider',{cav:1,h:'kidaris',w:'spear',scales:1,horse:'#e8e2d2'}],saka:['mongols:ha','Saka rider',{cav:1,h:'tiara',w:'bow',horse:'#8a5a34'}],greek:['sparta:hop','Greek mercenary',{h:'crest',w:'spear',s:'round',cl:'#7a6a8a'}]},
+ qin:{rider:['mongols:ha','Mounted crossbow',{cav:1,h:'topknot',w:'xbow',horse:'#6a4a30'},{rng:5,spd:1.5}],sword:['vikings:maiden','Swordsman',{h:'topknot',w:'sword',cl:'#7a4a2a'}],cata:['rome:onager','Stone thrower',{v:'onager'}]},
+ samurai:{yumi:['england:longbow','Samurai archer',{h:'kabuto',w:'bow'},{rng:6.5}],sohei:['qin:ji','Warrior monk',{h:'hood',w:'ji',cl:'#e8e0d0'}],yabu:['mongols:ha','Mounted archer',{cav:1,h:'kabuto',w:'bow',horse:'#4a3426'}]},
+ england:{bill:['qin:ji','Billman',{h:'kettle',w:'ji'}],hob:['mongols:scout','Hobelar',{cav:1,h:'kettle',w:'spear',horse:'#8a6a48'}],welsh:['jerusalem:serg','Welsh spearman',{h:'hood',w:'spear',cl:'#8a3a34'},{rng:1.1}]},
+ mongols:{xbow:['qin:xbow','Chinese crossbow',{h:'topknot',w:'xbow',cl:'#7a6a4a'}],bomb:['voc:gren','Bomb thrower',{h:'khan',w:'gren'},{rng:4}],foot:['rome:legion','Foot warrior',{h:'khan',w:'sword',s:'round'}]},
+ jerusalem:{turco:['mongols:ha','Turcopole',{cav:1,h:'turban',w:'bow',horse:'#b08a5a'}],pilgrim:['england:levy','Armed pilgrim',{h:'hood',w:'staff',cl:'#8a7252'}],teut:['england:knight','Teutonic knight',{cav:1,h:'greathelm',w:'sword',s:'kiteX',cloak:1,horse:'#2a2a2a'}]},
+ vikings:{huskarl:['rome:cent','Huskarl',{h:'nasal',w:'sword',s:'norse',scales:1},{hp:1100,dmg:170,hit:1.1,spd:1.1}],varang:['england:axe','Varangian guard',{h:'nasal',w:'daxe',cloak:1,big:1,cl:'#7a2a34'}],jav:['sparta:skir','Spear thrower',{h:'norse',w:'jav',s:'norse'},{n:1,cost:2,hp:210,dmg:125,hit:1.4,rng:4}]},
+ britain:{grena:['france:guard','Grenadier Guard',{h:'bearskin',w:'musketb'}],sepoy:['britain:redcoat','Sepoy',{h:'turbanS',w:'musket',cl:'#b8443a'}],ldrag:['mongols:scout','Light dragoon',{cav:1,h:'shako',w:'sword',cl:'#2a3a6a',horse:'#6a4428'}]},
+ ottoman:{azap:['jerusalem:serg','Azap',{h:'turbanS',w:'spear',s:'round',cl:'#a8503a'}],deli:['rome:eq','Deli rider',{cav:1,h:'fur',w:'lance',cl:'#8a5a2a',horse:'#3a2a20'},{spd:1.8}]},
+ usww:{mg:['germany:mg','Machine gunner',{h:'m1',w:'mg'}],sniper:['japan:sniper','Sharpshooter',{h:'m1',w:'sniper'}],ht:['germany:ht','Halftrack',{v:'halftrack'}]},
+ soviet:{gunner:['germany:mg','Maxim gunner',{h:'ssh',w:'mg'}],atr:['usww:baz','Anti-tank rifleman',{h:'ssh',w:'sniper'},{rng:5.8}],cossack:['mongols:scout','Cossack rider',{cav:1,h:'ushanka',w:'sword',horse:'#5a3a26'}]}},RDC={}; /* foot soldiers and vehicles that only fight in Crossroads, filled in further down: army > id > card */
 const EX={zbd:Tr('Amphibious tank',0,{hp:1050,dmg:130,hit:1.6,rng:4.5,spd:1.25,tg:'g',r:.6,sp:.5,veh:1,boat:1}),sayeret:Tr('Commandos',0,{hp:195,dmg:62,hit:.8,rng:4.2,spd:1.3,tg:'x',r:.38,av:1.5}),p51:Tr('Fighter plane',0,{hp:520,dmg:55,hit:.6,rng:3.5,spd:2,tg:'x',r:.5,air:1,crumble:13}),decoy:Bd('Decoy launcher',0,{hp:420,r:.75,life:13}),trooper:Tr('Time trooper',0,{hp:200,dmg:70,hit:.6,rng:5,spd:1.25,tg:'x'}),ftank:Tr('Hover tank',0,{hp:3000,dmg:330,hit:1.6,rng:5.5,spd:1.25,tg:'g',r:.78,sp:.9,veh:1,av:1}),cave:Tr('Cave dweller',0,{hp:120,dmg:40,hit:1.1,rng:.7,spd:1.2,tg:'g'}),ofort:Bd('Ottoman fortress',0,{hp:1500,dmg:95,hit:1.6,rng:7,tg:'g',sp:.6,life:45,r:1}),tank2:Tr('Main battle tank',0,{hp:2600,dmg:280,hit:2,rng:4.6,spd:1,tg:'g',r:.8,sp:.6,veh:1}),crew:Bd('Trapped crew',0,{hp:2600,dmg:16,hit:.3,rng:4.5,tg:'x',r:.9})};
 /* a borrowed card is named with its army, like 'rome:legion' */
 /* one tower card per era: never in the deck, it sets the level of both outposts and the HQ in campaign battles. Key 'tower:<era>', level in SV.lv like any card */
@@ -683,7 +707,7 @@ const isTw=k=>k.startsWith('tower:');
 const KC0=k=>{const [a,b]=k.split(':');return a==='tower'?TWC[b]:F[a]&&(F[a].cards[b]||RDC[a]&&RDC[a][b])},KC=k=>{const c=KC0(k);return ONE&&c?solo(k.split(':')[0],c):c};
 /* Crossroads (ONE is on): a card sends one soldier, never a squad. He costs a good bit less than the squad did, and is as much stronger as one man of that price should be: a squad of n counts as n(n+1)/2 health times damage, and value grows with cost to the power of .79, like in the cards that were always single. Cards that bring others along bring one, or nobody */
 let ONE=false;
-const ONEN={'sparta:hop':'Theban champion','sparta:skir':'Javelin thrower','sparta:helot':'Helot','sparta:wall':'Shield bearer','rome:legion':'Legionary','rome:sag':'Archer','rome:eq':'Eques','qin:xbow':'Crossbowman','qin:ji':'Halberdier','qin:clay':'Clay warrior','persia:immortal':'Immortal','persia:spara':'Wicker shield','persia:archer':'Persian archer','samurai:ashi':'Ashigaru spearman','samurai:teppo':'Arquebusier','england:longbow':'Longbowman','england:maa':'Man-at-arms','england:knight':'Knight','england:levy':'Peasant','mongols:ha':'Horse archer','mongols:lancer':'Heavy lancer','mongols:scout':'Scout','jerusalem:templar':'Knight Templar','jerusalem:hosp':'Hospitaller','jerusalem:serg':'Spear sergeant','jerusalem:xbow':'Crossbowman','vikings:maiden':'Shield maiden','vikings:bers':'Berserker','vikings:bow':'Norse bowman','vikings:raider':'Viking raider','france:line':'Line infantryman','france:guard':'Old Guard grenadier','france:cuir':'Cuirassier','britain:redcoat':'Redcoat','britain:highland':'Highlander','britain:rifles':'Rifleman','britain:dragoon':'Heavy dragoon','voc:soldier':'Musketeer','voc:pike':'Pikeman','voc:gren':'Company grenadier','voc:priv':'Privateer','ottoman:janissary':'Janissary','ottoman:sipahi':'Sipahi','ottoman:akinci':'Akinci raider','germany:rifle':'Rifleman','japan:rifle':'Bayonet charger','japan:mortar':'Mortar crewman','usww:gi':'GI','usww:baz':'Bazooka man','usww:para':'Paratrooper','usww:flamer':'Flamethrower','soviet:conscript':'Conscript','soviet:ppsh':'PPSh gunner','usmod:marines':'Marine','usmod:jav':'Javelin gunner','china:pla':'Infantryman','china:swarm':'Attack drone','china:sof':'Special forces soldier','iran:militia':'Militiaman','iran:sof':'RPG gunner','iran:fast':'Fast boat','israel:golani':'Golani soldier','israel:spike':'Spike gunner'};
+const ONEN={'sparta:hop':'Theban champion','sparta:skir':'Javelin thrower','sparta:helot':'Helot','sparta:wall':'Shield bearer','rome:legion':'Legionary','rome:sag':'Archer','rome:eq':'Eques','qin:xbow':'Crossbowman','qin:ji':'Halberdier','qin:clay':'Clay warrior','persia:immortal':'Immortal','persia:spara':'Wicker shield','persia:archer':'Persian archer','samurai:ashi':'Ashigaru spearman','samurai:teppo':'Arquebusier','england:longbow':'Longbowman','england:maa':'Man-at-arms','england:knight':'Knight','england:levy':'Peasant','mongols:ha':'Horse archer','mongols:lancer':'Heavy lancer','mongols:scout':'Scout','jerusalem:templar':'Knight Templar','jerusalem:hosp':'Hospitaller','jerusalem:serg':'Spear sergeant','jerusalem:xbow':'Crossbowman','vikings:maiden':'Shield maiden','vikings:bers':'Berserker','vikings:bow':'Norse bowman','vikings:raider':'Viking raider','france:line':'Line infantryman','france:guard':'Old Guard grenadier','france:cuir':'Cuirassier','britain:redcoat':'Redcoat','britain:highland':'Highlander','britain:rifles':'Rifleman','britain:dragoon':'Heavy dragoon','voc:soldier':'Musketeer','voc:pike':'Pikeman','voc:gren':'Company grenadier','voc:priv':'Privateer','ottoman:janissary':'Janissary','ottoman:sipahi':'Sipahi','ottoman:akinci':'Akinci raider','germany:rifle':'Rifleman','japan:rifle':'Bayonet charger','japan:mortar':'Mortar crewman','usww:gi':'GI','usww:baz':'Bazooka man','usww:para':'Paratrooper','usww:flamer':'Flame trooper','soviet:conscript':'Conscript','soviet:ppsh':'PPSh gunner','usmod:marines':'Marine','usmod:jav':'Javelin gunner','china:pla':'Infantryman','china:swarm':'Attack drone','china:sof':'Special forces soldier','iran:militia':'Militiaman','iran:sof':'RPG gunner','iran:fast':'Fast boat','israel:golani':'Golani soldier','israel:spike':'Spike gunner'};
 const solo=(f,c)=>{
  if(!c||c.t!=='troop')return c;const z=c.one||(c.one={});if(z[f])return z[f];const n=F[f]?count(f,c):c.n||1;let o=c;
  if(n>1){const k=clamp(Math.round(c.cost/n+.7),1,4),q=Math.sqrt(n*(n+1)/2)*(k/c.cost)**.79;o={...c,n:1,last:0,cost:k,hp:Math.round(c.hp*q),dmg:Math.round(c.dmg*q)};for(const w of['dps','heal'])if(c[w])o[w]=Math.round(c[w]*q);if(c.star)o.star={...c.star,dmg:Math.round(c.star.dmg*q)}}
@@ -736,8 +760,8 @@ const nearC=y=>Math.abs(y-CR[0])<Math.abs(y-CR[1])?CR[0]:CR[1];
  The rules always run on the 32 x 18 sideways map. In vertical view the camera turns a quarter: your base is at the
  bottom, the enemy at the top, and depth is squashed by SQ so the field fits a phone. V maps a map point to the screen,
  VA an angle, WT sets a canvas to draw flat ground in map coordinates, vw gives a unit as the camera sees it. */
-const SQ=.8,PT=1.2;let vert=false,K=0;
-const VW=()=>(vert?TY:TX)*ZM,VH=()=>(vert?27:TY)*ZM;
+const SQ=.8,PT=1.2;let vert=false,upr=false,K=0,RDH=18; /* vert: the field is turned upright, as on a phone. upr: so is the screen. Crossroads never turns its field, it only uses the taller screen (rdFrame) */
+const VW=()=>(vert?TY:TX)*ZM,VH=()=>S.m&&S.m.rd?RDH:(vert?27:TY)*ZM;
 const V=(x,y)=>vert?[y-PANY,(TX*ZM+PAN-x)*SQ+PT]:[x-PAN,y-PANY];
 const VA=a=>vert?Math.atan2(-Math.cos(a)*SQ,Math.sin(a)):a;
 const WT=c=>vert?c.setTransform(0,-K*SQ,K,0,-PANY*K,K*((TX*ZM+PAN)*SQ+PT)):c.setTransform(K,0,0,K,-PAN*K,-PANY*K);
@@ -768,7 +792,7 @@ const PACE={bc:{hp:.6,dmg:.6,spd:1.2},med:{hp:.75,dmg:.75},nap:{hp:.75,dmg:.7}};
 /* ---------- campaign ----------
  Everyone starts in Ancient. Each era has five battles and a boss; beating the boss opens the next era and that era's endless battles.
  SV.prog holds how many battles of each era are won. Cards of a later era start at a higher level (eraNo+1). */
-const STAGES=6,eraNo=e=>ERAS.findIndex(q=>q[0]===e),eraName=e=>ERAS[eraNo(e)][1].replace(' (BC)',''),prog=e=>SV.prog[e]||0,opened=e=>!!(S&&S.sand)||eraNo(e)<=0||prog(ERAS[eraNo(e)-1][0])>=STAGES;
+const STAGES=6,eraNo=e=>ERAS.findIndex(q=>q[0]===e),eraName=e=>ERAS[eraNo(e)][1].replace(' (BC)',''),prog=e=>SV.prog[e]||0,reached=e=>eraNo(e)<=0||prog(ERAS[eraNo(e)-1][0])>=STAGES,opened=e=>!!(S&&(S.sand||S.roads))||reached(e); /* the campaign opens the eras. In the sandbox and in Crossroads they are all open */
 /* THE CAMPAIGN. Six battles per age, in the order they happened, and the boss last. Every age after the first ends or carries on with one or two "what if" battles, that never happened: story.js says which (real: false).
  A line per battle: [your army, enemy, warrior to learn, name, when, twist, lesson, how to use the warrior]. The enemy can be a stand-in of GUEST. Lessons: kill n = defeat n troops with it, dmg n = damage to buildings, use n = play the card n times, near n = seconds with 3 of your troops around it.
  What people say, what really happened and what the commander had to decide is in story.js, under the era and the number of the battle (bc1 to mod6, and fin). Read a line with rowOf(era,i), never directly: in the last one the player picks the side */
@@ -918,7 +942,7 @@ const lvC=new Map(),atLv=(c,l)=>{
 const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||Math.round(P.al||1)},armyK=s=>lvk(S.m.p[s].al||1);
 /* cards every new player can already borrow, one from each army */
 const STARTERS={bc:['sparta:hop','rome:scorpio','qin:xbow','persia:elephant'],med:['samurai:ninja','england:longbow','mongols:lancer','jerusalem:hosp','vikings:maiden'],nap:['france:cuir','britain:rifles','voc:gren','ottoman:bombard'],ww:['germany:panzer','japan:sniper','usww:baz','soviet:katyusha'],mod:['usmod:apache','china:swarm','iran:kam','israel:spike']};
-const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{},rank:{},prog:{},stars:{},learn:{},seen:{},pick:{},side:'',cv:2,qe:'on',fin:0,rift:0,tut:0,tw:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1},cq:{me:'sparta',len:'long',diff:'normal',riv:3},rd:null,rdw:0});
+const blank=()=>({v:1,mode:'career',coins:100,lv:{},xp:{},own:{},deck:{},qdeck:{},rank:{},prog:{},stars:{},learn:{},seen:{},pick:{},side:'',cv:2,qe:'on',fin:0,rift:0,tut:0,tw:0,pend:null,last:null,sdeck:{},sb:{me:'sparta',foe:'random',diff:'normal',energy:'normal',even:'off',lv:1},cq:{me:'sparta',len:'long',diff:'normal',riv:3},rd:null,rdw:0,rde:[]});
 let SV=blank(),svOk=true;
 const save=()=>{try{localStorage.setItem('ec-save',JSON.stringify(SV))}catch{svOk=false}};
 /* cards that were replaced: saved decks, levels and rewards move to the new card */
@@ -1069,7 +1093,7 @@ const homeArmy=()=>{const l=SV.last&&F[SV.last]&&FK.includes(SV.last)&&opened(F[
 const fresh=()=>{const sand=SV.mode==='sandbox',me=sand&&F[SV.sb.me]?SV.sb.me:homeArmy();const conq=SV.mode==='conquest',roads=ONE=SV.mode==='roads';return{scr:'setup',era:F[me].era,me,stage:null,career:!sand&&!conq&&!roads&&SV.mode!=='quick',sand,conq,roads,foe:'random',diff:'normal',page:'battle',view:savedView(),paused:false,m:null}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* the length of the map and where the HQs stand */
-function arena(big){GRD='';if(!big)CLD=null;RIV=big?mapRiv:null;X1=big?WX:TX;Y1=big?WY:TY;PAN=PANY=0;ZM=big?1.2:1;RX0=big?-99:15;RX1=big?-99:17;RM=big?-99:16}
+function arena(big){GRD='';if(!big)CLD=null;RIV=big?mapRiv:null;X1=big?WX:TX;Y1=big?WY:TY;PAN=PANY=0;X0=0;ZM=big?1.2:1;RX0=big?-99:15;RX1=big?-99:17;RM=big?-99:16}
 const TW=[[{k:'out',x:6,y:4},{k:'out',x:6,y:14},{k:'hq',x:2.6,y:9}],[{k:'out',x:26,y:4},{k:'out',x:26,y:14},{k:'hq',x:29.4,y:9}]];
 function newMatch(){
  if(S.conq)return newConquest();if(S.roads)return newRoads();ONE=false;
@@ -1141,7 +1165,7 @@ class Body{constructor(o){this.id=0;this.s=0;this.x=0;this.y=0;this.r=0;this.hp=
 function mk(s,f,id,x,y,dep,lane,lv){ /* a borrowed card keeps its own army's look but gets the bonus of the army that plays it */
  const c=CARD(f,id),m=S.m;f=c.f||f;id=c.id;lv=lv||lvOf(s,c);const st=stats(m.p[s].f,atLv(c,lv));if(m.pace&&m.pace.spd)st.spd*=m.pace.spd;if(s&&m.boss&&m.car&&SV.learn[c.from||c.key])st.hp=Math.round(st.hp*KNOW);if(s&&m.foeHp&&c.t==='troop')st.hp=Math.round(st.hp*m.foeHp);if(!s&&m.ord&&c.t==='troop'){const q=m.ord,k=1+(q.dmg||0)/100;st.dmg*=k;if(st.star)st.star.dmg*=k;st.hp=Math.round(st.hp*(1+(q.hp||0)/100));st.spd*=1+(q.spd||0)/100}
  const e=new Body({id:m.nid++,s,f,c:id,lv,hab:!s&&!m.watch?habOf(f+':'+id):'',k:c.t==='bldg'?'b':'t',x,y,r:c.r||(c.t==='bldg'?.9:.35),hp:st.hp,mhp:st.hp,air:!!c.air,veh:!!c.veh,st,dep,cdl:.3,tgt:0,lock:0,scan:0,dep0:dep,stun:0,rush:0,shield:0,flash:0,run:0,spT:st.every,lane:lane??(y<9?0:1),face:s?-1:1,hd:s?Math.PI:0,aim:s?Math.PI:0,by:null,walk:Math.random()*6,g:glyph(c.name)});
- if(m.cq)cqBuff(e,c);if(m.rd){e.rd=roadAt(y);e.oy=clamp(y-RDY[e.rd],-.75,.75)}return e;
+ if(m.cq)cqBuff(e,c);if(m.rd){e.rd=roadAt(y);e.oy=clamp(y-RDY[e.rd],-.2,.2)}return e;
 }
 
 /* ---------- rules ---------- */
@@ -1224,7 +1248,7 @@ const buyable=s=>S.m.ents.filter(e=>e.s!==s&&e.k==='t'&&!e.wk&&e.dep<=0&&e.hp>0&
 function shove(e,dt){const nx=e.x+e.kx*dt,ny=e.y+e.ky*dt;if(GRD!=='ice'&&nx>RX0-e.r&&nx<RX1+e.r&&Math.abs(ny-nearC(ny))>CW-e.r*.6)return;e.x=nx;e.y=ny}
 /* tactics that are fired or thrown leave the side's nearest standing tower and arc to the target. Airstrikes (sky:1) still drop from above */
 function launch(s,x,y){
- if(S.m.rd)return{x:s?X1-.3:.3,y:RDY[roadAt(y)],id:0}; /* Crossroads: from the end of the road */
+ if(S.m.rd)return{x:rdX(s,.3),y:RDY[roadAt(y)],id:0}; /* Crossroads: from the end of the road */
  const t=S.m.ents.filter(e=>e.tower&&e.s===s&&e.hp>0).sort((a,b)=>hyp(a.x-x,a.y-y)-hyp(b.x-x,b.y-y))[0];if(!t)return null;
  const a=Math.atan2(y-t.y,x-t.x);t.aim=a;t.atkT=.22;fx({k:'flash',aid:t.id,x:t.x+Math.cos(a)*.6,y:t.y+Math.sin(a)*.6,up:-1.3,a,pk:'mshell',r:.32});return{x:t.x,y:t.y,id:t.id}}
 /* where a projectile of p is after a share u (0 to 1) of its flight, and how high; ox, oy: where in the target area it lands */
@@ -1505,7 +1529,7 @@ function stepTroop(u,dt){
  u.banz=!u.veh&&!u.air&&on(u.s,'japan');if(u.banz)u.hp-=u.mhp*.02*dt;
  if(u.veh&&on(u.s,'germany'))for(const e of S.m.ents)if(e.s!==u.s&&e.k==='t'&&!e.air&&!e.veh&&!e.under&&e.hp>0&&gap(u,e)<.25){e.hp-=90*armyK(u.s)*dt*(1-e.st.armor)*soft(e);e.flash=.06}
  if(u.ret>0){ /* feigned retreat: ride for home, then wheel round and charge */
-  u.ret-=dt;let hx=u.s?Math.min(TX-3,u.x+4):Math.max(3,u.x-4),hy=S.m.rd?RDY[u.rd]:LY[u.lane];if(S.m.cq){let bd=1e9;hx=u.x;hy=u.y;for(const q of S.m.cq.sites)if(q.own===u.s){const d=hyp(q.x-u.x,q.y-u.y);if(d<bd){bd=d;hx=q.x;hy=q.y}}}const [gx,gy]=around(u,null,...goal(u,hx,hy),dt),dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1,v=u.st.spd*1.9*dt;
+  u.ret-=dt;let hx=u.s?Math.min(X1-3,u.x+4):Math.max(X0+3,u.x-4),hy=S.m.rd?RDY[u.rd]:LY[u.lane];if(S.m.cq){let bd=1e9;hx=u.x;hy=u.y;for(const q of S.m.cq.sites)if(q.own===u.s){const d=hyp(q.x-u.x,q.y-u.y);if(d<bd){bd=d;hx=q.x;hy=q.y}}}const [gx,gy]=around(u,null,...goal(u,hx,hy),dt),dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1,v=u.st.spd*1.9*dt;
   if(dd>.05){u.x+=dx/dd*Math.min(v,dd);u.y+=dy/dd*Math.min(v,dd);u.walk=(u.walk||0)+v*9;u.hd=Math.atan2(dy,dx);u.face=Math.sign(dx)||u.face}
   if(u.ret<=0){u.rush=4;u.dbl=1;u.tgt=0;u.vx=u.vy=0}return}
  u.cdl-=dt;if(u.st.star&&u.st.star.crew)crewBow(u,dt);
@@ -1579,7 +1603,7 @@ function separate(){
   const ma=a.r*a.r*(a.trap?1e5:a.lock?4:1)*(a.dep>0?4:1),mb=b.r*b.r*(b.trap?1e5:b.lock?4:1)*(b.dep>0?4:1),o=(mn-d)/d*.3;
   a.x-=dx*o*mb/(ma+mb);a.y-=dy*o*mb/(ma+mb);b.x+=dx*o*ma/(ma+mb);b.y+=dy*o*ma/(ma+mb)}}
  for(const a of tr){
-  if(!a.air){for(const b of m.cq?solids(a):m.ents)if((b.k==='b'||b.k==='g')&&b.hp>0&&!(b.s===a.s&&(b.gate||a.thru>0&&!b.tower))){const dx=a.x-b.x,dy=a.y-b.y;if(dx>5||dx<-5||dy>5||dy<-5)continue;const d=hyp(dx,dy),mn=a.r+b.r*.95;if(d<mn&&d>1e-3){a.x=b.x+dx/d*mn;a.y=b.y+dy/d*mn}}
+  if(!a.air){for(const b of m.cq?solids(a):m.ents)if((b.k==='b'||b.k==='g')&&b.hp>0&&b.rd===a.rd&&!(b.s===a.s&&(b.gate||a.thru>0&&!b.tower))){const dx=a.x-b.x,dy=a.y-b.y;if(dx>5||dx<-5||dy>5||dy<-5)continue;const d=hyp(dx,dy),mn=a.r+b.r*.95;if(d<mn&&d>1e-3){a.x=b.x+dx/d*mn;a.y=b.y+dy/d*mn}}
    if(!a.st.boat&&GRD!=='ice'&&a.x>RX0-a.r&&a.x<RX1+a.r){const c=nearC(a.y),lim=CW-a.r*.6;if(Math.abs(a.y-c)>lim){if(a.x>RX0+.05&&a.x<RX1-.05)a.y=c+Math.sign(a.y-c)*lim;else if(Math.abs(a.y-c)<lim+.3)a.y=c+Math.sign(a.y-c)*Math.max(lim-.01,Math.abs(a.y-c)-.05);else a.x=a.x<RM?RX0-a.r:RX1+a.r}}}
   if(RIV&&!a.air&&!a.st.boat){const q=RIV.deep(a.x,a.y),ar=a.r*.7;if(q<ar){const b=RIV.deck(a.x,a.y,-.35,1),lim=BW-a.r*.6;let k=null; /* on a bridge: stay between its rails. Beside it: back to the shore */
    if(b){const dx=a.x-b[0],dy=a.y-b[1],v=dy*b[3]-dx*b[4];if(Math.abs(v)<=lim)k=0;else if(Math.abs(dx*b[3]+dy*b[4])<b[2])k=clamp(v,-lim,lim)-v;if(k){a.x-=b[4]*k;a.y+=b[3]*k}}
@@ -1657,7 +1681,7 @@ function step(dt){
  for(const e of m.ents)if(e.hab==='sparta:champ'&&!e.dead&&e.hp<1){if(!e.stood){e.stood=1;e.stand=5;e.shield=5;e.hp=1;say('Leonidas makes his last stand');fx({k:'ring',x:e.x,y:e.y,r:1.6,t:.6,m:.6,c:'#f2c94c'})}else if(e.stand>0)e.hp=1}
  for(const e of m.ents)if(e.hp<=0&&!e.dead){e.dead=1;if(m.cq)cqFell(e);if(e.cmdr)taunt('lost');if(e.grp)for(const b of m.ents)if(b!==e&&b.grp===e.grp&&b.hp>0){b.fury=(b.fury||0)+1;fx({k:'ring',x:b.x,y:b.y,r:.8,c:'#ffb347'})}if(e.decoy>m.t+.5){const Q=m.p[e.s];Q.sup=Math.min(10,Q.sup+1)}
   if(e.tower){fx({k:'boom',x:e.x,y:e.y,r:2.2});(m.rubble=m.rubble||[]).push({x:e.x,y:e.y,r:e.r,era:eraOf(e.s)});
-   if(m.cq);else if(m.rd)say(e.s?'Enemy tower down: that road is open':'You lost a tower');else if(e.tower==='hq'){m.taken[1-e.s]=3;end()}
+   if(m.cq);else if(m.rd)say(e.s?'Enemy tower down: that line is open':'You lost a tower');else if(e.tower==='hq'){m.taken[1-e.s]=3;end()}
    else{m.taken[1-e.s]++;const hq=m.ents.find(x=>x.tower==='hq'&&x.s===e.s);if(hq)hq.active=true;say(e.s?'Enemy outpost destroyed':'Your outpost fell');if(!voice(e.s?'tower':'hurt'))taunt(e.s?'rage':'gloat')}}
   else{fx({k:'puff',x:e.x,y:e.y,r:e.r+.2,t:.35,m:.35,c:'#e6e1d6'});
    if(e.k==='t'&&!e.air&&on(e.s,'vikings')){blast(e.s,e.x,e.y,1.6,90*armyK(e.s),{s:e.s,tg:'g',av:1},false,'glory')}
@@ -1825,19 +1849,24 @@ function aiSide(s,dt){
 
 /* ---------- Crossroads: the battle ----------
  Every card sends one single soldier or vehicle (solo). Only those who walk or drive: no aircraft, ships, defenses or tactics.
- Seven roads (RDY), no river. A weak tower stands at both ends of every road and shoots at whoever comes along it (rdTower). A troop starts
- at its own end, sees and fights only what is ahead of it on its own road, and walks on. When the tower at the far end is down for good,
+ Six straight lines (RDY, called roads in the code) over an open field, from X0 to X1 (RDL long), no river. How far apart they are only
+ matters for the picture: rdRows moves them to suit the screen. A weak tower stands at both ends of every line and shoots at whoever comes
+ along it (rdTower). A troop starts at its own end, sees and fights only what is ahead of it on its own line, and walks on. When the tower at the far end is down for good,
  everyone who gets there pushes the front line by the card's cost (rdWorth): m.rd.p runs from -RDMAX to RDMAX, and at either end the battle
  is over. When time is up the side that is ahead wins; if nobody is, the defender (m.rd.def: the person) holds the land.
  There is no supply bar: one of the six troops loads at a time (P.ld), P.sup counts up to its cost and then it can be sent. P.order: the road
  that was tapped too early, it goes there as soon as it is loaded. The only power is the charge (rdCharge), the same for everybody */
-const RDY=[1.8,4.2,6.6,9,11.4,13.8,16.2],RDMAX=16,RDS=2.2,roadAt=y=>clamp(Math.round((y-RDY[0])/2.4),0,RDY.length-1),rdX=(s,x)=>s?X1-x:x,rdCard=P=>CARD(P.f,P.q[P.ld]),
+const RDY=[3,5.4,7.8,10.2,12.6,15],RDL=22,RDMAX=16,RDS=2.2,roadAt=y=>clamp(Math.round((y-RDY[0])/(RDY[1]-RDY[0])),0,RDY.length-1),
+ /* rdX: a place so far from the own end. rdD: how far from its own end somebody is */
+ rdX=(s,d)=>s?X1-d:X0+d,rdD=(s,x)=>s?X1-x:x-X0,rdCard=P=>CARD(P.f,P.q[P.ld]),
  rdWorth=e=>e.sum?.5:e.chg?1:Math.max(.5,CARD(e.f,e.c).cost),rdRate=s=>(F[S.m.p[s].f].supMul||1)/2.8*supX(S.m),rdCd=(c,f)=>Math.round((20+7*c.cost)*(f==='usmod'?.85:1)),rdSec=(f,c)=>c.cost*2.8/RDS/(F[f].supMul||1);
-const rdBerth=(c,x,y,s)=>[rdX(s,3),RDY[roadAt(y)]],rdValid=(s,c,x,y)=>c.t==='troop'&&x>=0&&x<=X1&&y>=0&&y<=TY;
+const rdBerth=(c,x,y,s)=>[rdX(s,3),RDY[roadAt(y)]],rdValid=(s,c,x,y)=>c.t==='troop'&&y>-20&&y<40,
+ rdOpen=()=>{X0=(TX-RDL)/2;X1=X0+RDL;RX0=RX1=RM=-99},
+ rdRows=g=>{const o=RDY.slice(),d=q=>9+(q-(RDY.length-1)/2)*g;if(Math.abs(d(0)-o[0])<.02)return;const m=S.m,by=y=>{const i=roadAt(y);return d(i)-o[i]},l=m&&m.rd?[m.ents,m.shots,m.pend,m.zones,m.rubble||[],m.rd.at].map(a=>a.map(e=>[e,e.rd!=null?d(e.rd)-o[e.rd]:by(e.y),e.gy!=null?by(e.gy):0])):[];o.forEach((_,i)=>RDY[i]=d(i));for(const a of l)for(const [e,v,w] of a){e.y+=v;if(e.gy!=null)e.gy+=w}NB.clear()};
 /* passives that need aircraft, defenses, tactics or squads do something else here (RDPAS has the words): Rome's towers have more health, England's hit harder, Iran's reach farther, and today's USA charges more often */
 const RDPAS={rome:'Engineers: your towers have 20% more health',qin:'Conscription: foot soldiers are a little stronger',persia:'Royal Road: troops load 10% faster',england:'Castle builders: your towers deal 25% more damage',voc:'Spice trade: troops load 8% faster',usww:'Arsenal: troops load 10% faster',soviet:'Mass mobilisation: foot soldiers are a little stronger',usmod:'Air support: your charge is ready 15% sooner',china:'Rapid deployment: troops leave the tower twice as fast',iran:'Missile doctrine: your towers shoot farther'};
 /* somebody steps out of the tower at the end of a road */
-function rdGo(s,id,r,chg){const m=S.m,P=m.p[s],e=mk(s,P.f,id,rdX(s,1.1),RDY[r]+(Math.random()-.5)*.8,F[P.f].depFast?.25:.5,r<3?0:1);if(chg)e.chg=1;m.ents.push(e);fx({k:'drop',x:e.x,y:e.y,r:e.r+.1})}
+function rdGo(s,id,r,chg){const m=S.m,P=m.p[s],e=mk(s,P.f,id,rdX(s,1.1),RDY[r]+(Math.random()-.5)*.3,F[P.f].depFast?.25:.5,r<3?0:1);if(chg)e.chg=1;m.ents.push(e);fx({k:'drop',x:e.x,y:e.y,r:e.r+.1})}
 /* another troop is chosen: what is loaded already counts for it */
 function rdLoad(s,i){const P=S.m.p[s];if(!P.q[i])return 'No such troop';if(P.ld!==i){P.ld=i;P.order=-1;P.sup=Math.min(P.sup,rdCard(P).cost)}if(!s&&!S.m.watch)S.m.sel=i;return ''}
 function rdSend(s,i,y){
@@ -1863,93 +1892,91 @@ function rdDig(u){const d=u.s?-1:1;let t=null,bd=9;for(const e of S.m.ents)if(e.
 function stepRoads(dt){
  const m=S.m,R=m.rd;for(const w of R.at)w.t-=dt;if(R.at.length&&R.at[0].t<=0)R.at.shift();
  m.p.forEach((P,s)=>{if(P.order>=0)rdSend(s,null,RDY[P.order])});
- for(const e of m.ents){if(e.k!=='t'||e.dead||e.hp<=0||e.dep>0||e.fuse>0||rdX(e.s,e.x)<X1-.55-e.r*.5||rdTower(1-e.s,e.rd))continue;
+ for(const e of m.ents){if(e.k!=='t'||e.dead||e.hp<=0||e.dep>0||e.fuse>0||rdD(e.s,e.x)<RDL-.55-e.r*.5||rdTower(1-e.s,e.rd))continue;
   const w=rdWorth(e),v=e.s?-w:w;e.dead=1;NB.delete(e.id);R.p=clamp(R.p+v,-RDMAX,RDMAX);R.got[e.s]+=w;const l=R.at[R.at.length-1];if(l&&l.s===e.s&&l.rd===e.rd&&l.t>1.2)l.n+=w;else R.at.push({s:e.s,rd:e.rd,n:w,t:2,x:e.x,y:RDY[e.rd]});
   fx({k:'ring',x:e.x,y:e.y,r:1.5,t:.6,m:.6,c:TEAM[e.s]})}
  if(m.ents.some(e=>e.dead))m.ents=m.ents.filter(e=>!e.dead);if(Math.abs(R.p)>=RDMAX-.01)rdEnd()}
 function rdEnd(){const m=S.m,p=m.rd.p;if(m.res)return;m.res=p>.01?'win':p<-.01?'lose':m.rd.def?'win':'lose';m.byT=Math.abs(p)<RDMAX-.01;S.scr='over';award();msgT=0;$('msg').textContent='';needShow=true}
 /* what is going on on each road, seen from side s: how much is walking there (foe, me), the first enemy (lead) and how far it still is from our end (x), and whose towers stand (own, ot) */
 const rdVal=e=>(e.sum?.5:CARD(e.f,e.c).cost)*(.35+.65*Math.max(0,e.hp)/e.mhp),
- rdLook=s=>{const l=RDY.map((y,i)=>({i,y,foe:0,me:0,x:X1,lead:null,own:0,ot:0}));for(const e of S.m.ents){if(e.hp<=0)continue;const q=l[e.rd];if(e.tower)q[e.s===s?'own':'ot']=e.hp/e.mhp;else if(e.s===s)q.me+=rdVal(e);else{q.foe+=rdVal(e);const x=rdX(s,e.x);if(x<q.x&&!hidden(e)){q.x=x;q.lead=e}}}return l};
+ rdLook=s=>{const l=RDY.map((y,i)=>({i,y,foe:0,me:0,x:RDL,lead:null,own:0,ot:0}));for(const e of S.m.ents){if(e.hp<=0)continue;const q=l[e.rd];if(e.tower)q[e.s===s?'own':'ot']=e.hp/e.mhp;else if(e.s===s)q.me+=rdVal(e);else{q.foe+=rdVal(e);const x=rdD(s,e.x);if(x<q.x&&!hidden(e)){q.x=x;q.lead=e}}}return l};
 /* the computer: it loads what it wants to send next. Somebody who is getting through on a road comes first, otherwise it attacks where little stands in the way */
 function rdAi(s,dt){
  const m=S.m,A=m.ai[s],P=m.p[s];A.cw=(A.cw||0)-dt;if((A.t-=dt)>0)return;const D=DIFF[s?m.diff:'normal'];A.t=D.think*(.4+Math.random()*.5);
  const L=rdLook(s),hand=P.q.map((id,i)=>({i,c:CARD(P.f,id)})),sup=c=>!!(c.heal||c.aura||!c.dmg),
-  need=q=>q.lead?q.foe*(1.75-q.x/X1)-q.me*.9-q.own*1.1:0,T=L.slice().sort((a,b)=>need(b)-need(a))[0],bad=need(T)>.7&&(T.x<21||need(T)>3.5);
+  need=q=>q.lead?q.foe*(1.75-q.x/RDL)-q.me*.9-q.own*1.1:0,T=L.slice().sort((a,b)=>need(b)-need(a))[0],bad=need(T)>.7&&(T.x<14||need(T)>3.5);
  if(P.pw>=1){ /* the charge: at once against theirs, otherwise a moment after it is ready */
   if(A.chg==null){A.chg=1;A.cw={first:20,easy:14,normal:6,hard:2}[s?m.diff:'normal']*(.4+Math.random())}
   if(A.cw<=0||m.ban&&m.ban.s!==s&&m.diff!=='easy'){const l=hand.filter(h=>!sup(h.c)&&h.c.tg!=='B').map(h=>({h,v:h.c.cost+Math.random()*3})).sort((a,b)=>b.v-a.v)[0]||{h:hand[0]},ld=P.ld,su=P.sup;P.ld=l.h.i;rdCharge(s);P.ld=ld;P.sup=su;A.chg=null}}
  const late=h=>Math.max(0,h.c.cost-P.sup);
  if(bad){if(!(A.plan&&A.plan.def&&A.plan.r===T.i)){const th=m.ents.filter(e=>e.s!==s&&e.rd===T.i&&e.k==='t');
-   A.plan={def:1,r:T.i,i:hand.map(h=>({h,v:score(h.c,T.lead,th)+Math.min(h.c.cost,T.foe)*.28-late(h)*(T.x<13?.45:.12)-(sup(h.c)?1.5:0)})).sort((a,b)=>b.v-a.v)[0].h.i}}}
+   A.plan={def:1,r:T.i,i:hand.map(h=>({h,v:score(h.c,T.lead,th)+Math.min(h.c.cost,T.foe)*.28-late(h)*(T.x<9?.45:.12)-(sup(h.c)?1.5:0)})).sort((a,b)=>b.v-a.v)[0].h.i}}}
  else if(!A.plan||A.plan.def)A.plan={r:-1,i:-1};
  const way=()=>L.map(q=>({q,v:q.me*.5-q.foe*.85-(q.ot?1.1+q.ot:0)+Math.random()*2.6})).sort((a,b)=>b.v-a.v)[0].q;
  if(A.plan.i<0){const w=way(),on=w.me>=2;A.plan.i=hand.map(h=>({h,v:(on?(h.c.rng||0)>=3||sup(h.c)?1.5:.3:tankV(h.c)/900-(sup(h.c)?3:0))+(w.ot&&h.c.tg==='B'?.8:0)+h.c.cost*.1+Math.random()*1.2})).sort((a,b)=>b.v-a.v)[0].h.i}
  if(P.ld!==A.plan.i)rdLoad(s,A.plan.i);
  if(P.sup>=rdCard(P).cost-1e-6){rdSend(s,P.ld,RDY[A.plan.def?A.plan.r:way().i]);A.plan=null}}
 /* how much stronger or weaker an army's cards get in Crossroads, so that all 21 armies are an even match there */
-const RDT={sparta:0.336,persia:0.027,france:0.101,israel:-0.382,iran:-0.155,voc:0.032,ottoman:0.035,england:0.109,jerusalem:0.1,vikings:0.147,usww:-0.03,japan:-0.086,usmod:-0.313,soviet:0.089,britain:0.221,rome:0.217,samurai:-0.116,mongols:0.231,germany:-0.327,china:-0.128,qin:-0.107},rdK=(f,l,u=0)=>1+(Math.exp(.31-(MIGHT[f]||0)+(RDT[f]||0)+u)*lvk(l)-1)/LVUP;
+const RDT={sparta:0.164,persia:-0.095,france:0.022,israel:-0.168,iran:0.097,voc:-0.063,ottoman:-0.113,england:0.06,jerusalem:0.027,vikings:0.023,usww:0.035,japan:-0.014,usmod:-0.042,soviet:0.179,britain:0.157,rome:0.121,samurai:-0.279,mongols:0.173,germany:-0.203,china:0.108,qin:-0.187},rdK=(f,l,u=0)=>1+(Math.exp(.31-(MIGHT[f]||0)+(RDT[f]||0)+u)*lvk(l)-1)/LVUP;
 /* the same for single soldiers, found with random mixed teams: a tank is worth more and a cannon less than the time it takes to load */
-const RDU={};Object.entries({sparta:'wall-.19 helot+.11 skiri-.08 skir-.11',britain:'dragoon-.48 redcoat-.12 rha+.12 wellington+.16 highland-.04',voc:'horse-.44 gren+.16 soldier+.07 gun+.15 priv-.14',persia:'scythe-.38 elephant+.19 xerxes+.29 immortal-.12',usmod:'abrams-.4 sniper+.28 ranger+.41 himars+.54 marines+.1 jav-.06',samurai:'teppo+.09 sam-.13 kiba-.12 ninja+.18 musashi-.28 ashi+.18',usww:'flamer+.25 murphy+.44 sherman-.44 baz+.09 para+.07 gi+.08',iran:'truck+.38 bomber+.25 tech+.14 tank-.45',ottoman:'akinci+.08 mehter+.14 janissary-.18 sipahi-.33 tunnel+.04 bombard-.2 suleiman+.17',vikings:'bers-.27 ragnar-.06 bow-.1 raider+.05',germany:'ht+.28 faust+.11 scharf+.22 mg+.37 panzer-.42',japan:'lt-.44 sniper+.08 mg+.28 flame+.23 mortar+.11',mongols:'keshig-.3 mang+.67 lancer-.28',israel:'negev+.51 golani-.09 cmdo+.35 spike-.07 merkava-.27',england:'lion-.47 longbow-.17 knight-.43 maa-.08 levy+.04 axe+.14',rome:'caesar+.23 cent-.27 onager+.59 eq-.33 sag-.06',soviet:'katyusha+.62 t34-.52 lady+.1 conscript+.07 ot34-.11',china:'pla+.11 rocket+.43 scharf+.16 mbt-.48 sof+.23 hj-.15',qin:'huang-.16 drum+.18 ji+.1 chariot-.3 clay-.07',france:'napoleon+.13 cuir-.45 art+.14 line+.05',jerusalem:'serg-.06 balian-.29 templar-.27'}).forEach(([f,t])=>t.split(' ').forEach(q=>{const [,k,v]=q.match(/^(\w+?)([+-].+)$/);RDU[f+':'+k]=+v}));const rdKU=(k,l)=>rdK(k.split(':')[0],l,RDU[k]);
+const RDU={};Object.entries({sparta:'wall-.33 hop+.09 helot+.43 skiri+.14 champ-.21 skir-.25 guard-.33 cretan-.25 tarent-.26',britain:'dragoon-.52 redcoat-.03 rha+.16 highland-.25 grena-.07 sepoy+.07 ldrag-.04',voc:'horse-.50 gren+.44 soldier+.15 pike-.09 gun+.19 priv-.27 marks-.18 ronin-.47 boarder+.13',persia:'scythe-.26 elephant+.03 archer-.05 immortal+.24 spara+.24 saka-.27 greek+.41',usmod:'abrams-.37 sniper+.18 ranger+.30 himars+.68 marines+.08 jav-.21 mg+.30 ifv-.10 humvee+.23',mongols:'scout+.11 keshig-.33 khan-.25 ha-.28 mang+1.16 lancer-.28 xbow-.34 bomb+.34 foot-.04',usww:'flamer+.34 murphy+.71 sherman-.45 baz-.04 para+.21 mg+.19 ht+.16 sniper-.31',iran:'truck+.47 sof-.18 bomber+.14 tech+.03 militia-.03 tank-.40 cmdo+.13 mg+.24',vikings:'bers-.26 ragnar-.28 bow-.32 raider+.06 maiden+.07 seer-.06 varang-.06 huskarl-.32 jav-.18',germany:'ht+.25 faust+.14 rifle+.04 scharf-.17 mg+.64 panzer-.51 pzg+.14 light-.32',japan:'lt-.45 sniper-.24 rifle-.15 mg+.39 flame+.34 mortar+.11 at+.11 marine-.10 officer+.03',ottoman:'mehter+.50 janissary-.06 sipahi-.34 tunnel+.45 bombard-.12 suleiman+.10 deli-.16',israel:'negev+.60 golani-.03 cmdo+.28 nlos-.14 spike-.29 merkava-.17 jeep+.20 sniper+.09',england:'lion-.37 longbow-.49 knight-.28 levy+.21 axe+.04 hob+.22 welsh+.08 bill+.08',rome:'caesar+.07 cent-.34 onager+1.03 eq-.18 sag-.30 praet-.27 triar-.09 velite-.29',soviet:'katyusha+.66 t34-.52 lady+.06 conscript+.22 gunner+.15 cossack+.29 atr-.45',china:'pla+.10 rocket+.41 scharf+.08 mbt-.40 sof+.11 hj-.39 light-.32 mortar+.10 mg+.31',samurai:'sam-.14 kiba+.06 ninja+.37 musashi-.21 ashi+.21 yumi-.19 sohei+.28',jerusalem:'baldwin-.19 serg+.11 xbow+.06 balian-.36 templar-.18 teut-.32 turco-.23 pilgrim+.19',qin:'huang-.51 drum+.47 ji+.09 chariot-.31 clay+.24 cata+.51 rider-.07 sword+.08',france:'napoleon+.12 guard+.08 cuir-.45 art+.19 line+.25 volt+.04 lancer-.37 sapper-.20 hussar+.13'}).forEach(([f,t])=>t.split(' ').forEach(q=>{const [,k,v]=q.match(/^(\w+?)([+-].+)$/);RDU[f+':'+k]=+v}));const rdKU=(k,l)=>rdK(k.split(':')[0],l,RDU[k]);
 /* whom an army has here: its own people on foot, on horseback and on wheels, then its other cards, then those who only fight in Crossroads. The first RDN march */
 const rdFit=c=>!!c&&c.t==='troop'&&!c.air&&!c.ship&&!c.hov&&!c.rope,rdAll=f=>[...Object.values(F[f].cards).filter(rdFit).sort((a,b)=>(a.alt?1:0)-(b.alt?1:0)),...Object.values(RDC[f]||{})].map(c=>c.key),rdBase=f=>rdAll(f).slice(0,RDN);
 /* decks: [mine, theirs] as full keys; lv: how high each side's cards are, a number or one for each card */
 function newRoads(o){
- o=o||rdJob();arena(false);ONE=true;RX0=RX1=RM=-99;sb=null;PFX=[];DEC=[];
+ o=o||rdJob();arena(false);ONE=true;rdOpen();sb=null;PFX=[];DEC=[];
  const lv=[1,1],side=s=>{const f=o.f[s],d=o.decks&&o.decks[s]||rdBase(f),L=o.lv&&o.lv[s]||1,l=k=>typeof L==='number'?L:L[k]||1,P={f,sup:0,ld:0,order:-1,rr:3,pw:0,cd:30,q:d.slice().sort((a,b)=>KC(a).cost-KC(b).cost).map(k=>home(f,k)?k.split(':')[1]:k)};lv[s]=d.reduce((a,k)=>a+l(k),0)/d.length;P.lv=Object.fromEntries(d.map(k=>[k,rdKU(k,l(k))]));P.al=rdK(f,d.reduce((a,k)=>a+l(k),0)/d.length);return P};
- const m=S.m={t:0,nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:[0,0],bld:[0,0],sel:-1,res:null,played:[0,0],ai:[{t:2},{t:2.5}],watch:S.watch,diff:o.diff||'normal',pace:{},rd:{v:2,p:0,got:[0,0],at:[],era:F[o.def?o.f[0]:o.f[1]].era,def:o.def?1:0,land:o.land||'',lv:o.show||0},p:[side(0),side(1)]};if(!S.watch)m.sel=0;rdTowers(m,lv);
- S.scr='play';S.paused=false;msgT=0;$('msg').textContent='';coach();buildHand(true);show();if(!S.watch&&SV.rd&&SV.rd.turn<2){say(SV.rd.turn?'Knock down the tower at the end of a road to open it':'Pick a troop at the top, then tap a road');msgT=7}$('play').scrollIntoView({block:'start'});return m}
+ const m=S.m={t:0,nid:1,rubble:[],ents:[],shots:[],zones:[],pend:[],taken:[0,0],bld:[0,0],sel:-1,res:null,played:[0,0],ai:[{t:2},{t:2.5}],watch:S.watch,diff:o.diff||'normal',pace:{},rd:{v:3,p:0,got:[0,0],at:[],era:F[o.def?o.f[0]:o.f[1]].era,def:o.def?1:0,land:o.land||'',lv:o.show||0},p:[side(0),side(1)]};if(!S.watch)m.sel=0;rdTowers(m,lv);
+ S.scr='play';S.paused=false;msgT=0;$('msg').textContent='';coach();buildHand(true);show();if(!S.watch&&SV.rd&&SV.rd.turn<2){say(SV.rd.turn?'Knock down the tower at the end of a line to open it':'Pick a troop at the top, then tap a line');msgT=7}$('play').scrollIntoView({block:'start'});return m}
 /* ---------- Crossroads: the world ----------
- 21 lands (world.js), and at first each belongs to the army that comes from it. A run lives in SV.rd:
-  f, diff   my army and the difficulty        own   {land: who holds it}      turn, won   battles fought and won
+ One map for each era (world.js) with 20 places, shared by the 4 or 5 nations of that era. Every place has its own garrison. A run lives in SV.rd:
+  era, f, diff   the era, my nation and the difficulty   own   {place: who holds it}   turn, won   battles fought and won
   ros       my characters                     deck  the 6 that march          lv          {character: level}, only for this run
   gold      for levels                        pick  {land, keys} a new character waits to be chosen
-  raid      {by, land, from} somebody attacks a land of mine                  news        what the others did last turn
-  sel       the land that is picked           over  'win' or 'lose'
- Take the land an army comes from while it still rules there (home) and everything it conquered is yours too. After every battle the
- others take a turn (rdTurn): somebody takes a neighbouring land, and now and then somebody comes for one of mine */
-const RW=EraWorld,RLAND=Object.keys(RW.lands),RGOLD=[0,25,45,70,100,135,175,220,270,325],RDIFF={easy:{lv:-2.5,raid:.1,moves:1.3,load:1},normal:{lv:-1,raid:.15,moves:1.7,load:.93},hard:{lv:.3,raid:.22,moves:2,load:.95}}; /* lv: levels added to theirs, raid: how often they come, moves: lands taken a turn, load: how fast their troops load */
-const rdRun=()=>SV.rd,rdOwn=o=>RLAND.filter(l=>SV.rd.own[l]===o),rdHome=l=>SV.rd.own[l]===l,rdReach=l=>SV.rd.own[l]!==SV.rd.f&&RW.near(l).some(k=>SV.rd.own[k]===SV.rd.f),rdLv=k=>SV.rd&&SV.rd.lv[k]||1,rdIncome=()=>10*rdOwn(SV.rd.f).length;
-/* how strong the army is that waits in a land: stronger the more I own and the more it owns, and strongest at home */
-const rdFoeLv=(l,o=SV.rd.own[l])=>{const R=SV.rd,n=rdOwn(o).length,v=1+.34*(rdOwn(R.f).length-1)+.4*(n-1)+(n>1&&rdHome(l)?1:0)+RDIFF[R.diff].lv;return clamp(Math.round(v),1,14)},
- /* its 6 troops: its own, and up to three from the lands it took */
- rdFoeDeck=o=>{const d=rdBase(o);rdOwn(o).filter(l=>l!==o).slice(0,3).forEach((l,i)=>{const k=rdBase(l).filter(k=>!d.includes(k)).sort((a,b)=>KC(b).cost-KC(a).cost)[0],j=d.findIndex(q=>q.startsWith(o+':')&&!KC(q).hero&&!KC(q).sig&&Math.abs(KC(q).cost-KC(k||q).cost)<=2);if(k&&j>=0)d[j]=k});return d},
- rdPrize=l=>{const o=SV.rd.own[l];return rdHome(l)?rdOwn(o):[l]},rdPay=lv=>40+12*lv;
-function rdNew(f,diff){const d=rdBase(f);SV.rd={v:2,f,diff,own:Object.fromEntries(RLAND.map(l=>[l,l])),ros:rdAll(f),deck:d.slice(),lv:{},gold:50,turn:0,won:0,news:[],pick:null,raid:null,raidT:0,sel:'',over:''};SV.rd.sel=rdBest();SV.last=f;save()}
-/* the easiest land I can march to */
-const rdBest=()=>RLAND.filter(rdReach).sort((a,b)=>rdFoeLv(a)-rdFoeLv(b)||rdPrize(b).length-rdPrize(a).length)[0]||'';
-/* what the next battle is: somebody's raid first, then the land I picked */
-function rdJob(){const R=SV.rd,q=R.raid,l=q?q.land:R.sel,o=q?q.by:R.own[l],lv=q?Math.max(1,rdFoeLv(l,o)-1):rdFoeLv(l);return{f:[R.f,o],decks:[R.deck,rdFoeDeck(o)],lv:[R.lv,lv],diff:R.diff,def:!!q,land:l,show:lv}}
-/* three characters of the people whose land I took */
-function rdOffer(ls){const R=SV.rd;return shuffle(ls.flatMap(rdAll).filter((k,i,a)=>!R.ros.includes(k)&&a.indexOf(k)===i)).slice(0,3)}
+  raid      {by, land, from} somebody attacks a place of mine                 news        what the others did last turn
+  sel       the place that is picked          over  'win' or 'lose'
+ A crown marks a capital that its own nation still holds. There the hero waits, and whoever takes it gets up to two of that nation's
+ places next to it as well (rdPrize). After every battle the others take a turn (rdTurn): somebody takes a neighbouring place, and now and then somebody
+ comes for one of mine. SV.rde: the eras conquered so far */
+const RW=EraWorld,RGOLD=[0,25,45,70,100,135,175,220,270,325],RDIFF={easy:{lv:-2,raid:.1,moves:.45,load:1},normal:{lv:-.8,raid:.15,moves:.7,load:.93},hard:{lv:.4,raid:.22,moves:.95,load:.95}}; /* lv: levels added to theirs, raid: how often they come, moves: places taken a turn, load: how fast their troops load */
+const rdRun=()=>SV.rd,rdM=()=>RW.map(SV.rd?SV.rd.era:F[S.me].era),rdL=l=>rdM().lands[l],rdOwn=o=>rdM().keys.filter(l=>SV.rd.own[l]===o),rdFirst=o=>rdM().keys.filter(l=>rdL(l).f===o),rdCap=o=>rdFirst(o)[0],rdHome=l=>rdL(l).home&&SV.rd.own[l]===rdL(l).f,rdReach=l=>!!l&&SV.rd.own[l]!==SV.rd.f&&rdM().near(l).some(k=>SV.rd.own[k]===SV.rd.f),rdLv=k=>SV.rd&&SV.rd.lv[k]||1,rdIncome=()=>6*rdOwn(SV.rd.f).length;
+/* how strong the garrison of a place is: stronger the more I have taken and the more its nation has, strongest in a capital, and weaker once that nation has lost its own */
+const rdFoeLv=(l,o=SV.rd.own[l])=>{const R=SV.rd,more=f=>Math.max(0,rdOwn(f).length-rdFirst(f).length);return clamp(Math.round(1+.36*more(R.f)+.25*more(o)+(rdHome(l)?1:0)-(R.own[rdCap(o)]!==o?1:0)+RDIFF[R.diff].lv),1,14)},
+ /* who fights there: the garrison of the place. A conqueror brings four from one of his own, and two of the locals serve with them */
+ rdMen=(l,o=SV.rd?SV.rd.own[l]:rdL(l).f)=>{const L=rdL(l),key=q=>q.men.map(m=>q.f+':'+m);if(o===L.f)return key(L);const own=rdFirst(o),q=key(rdL(own[1+rdM().keys.indexOf(l)%(own.length-1)]));return[...q.slice(0,4),...key(L).filter(k=>!KC(k).hero).slice(0,2)]},
+ rdPrize=l=>{const o=SV.rd.own[l];return rdHome(l)?[l,...rdM().near(l).filter(k=>SV.rd.own[k]===o).slice(0,2)]:[l]},rdPay=(lv,l)=>(30+10*lv)*(l&&rdHome(l)?2:1);
+function rdNew(f,diff){const d=rdBase(f),M=RW.map(F[f].era);SV.rd={v:3,era:F[f].era,f,diff,own:Object.fromEntries(M.keys.map(l=>[l,M.lands[l].f])),ros:rdAll(f),deck:d.slice(),lv:{},gold:50,turn:0,won:0,news:[],pick:null,raid:null,raidT:0,sel:'',over:''};SV.rd.sel=rdBest();SV.last=f;save()}
+/* the easiest place I can march to */
+const rdBest=()=>rdM().keys.filter(rdReach).sort((a,b)=>rdFoeLv(a)-rdFoeLv(b)||(rdHome(a)?1:0)-(rdHome(b)?1:0))[0]||'';
+/* what the next battle is: somebody's raid first, then the place I picked. A raid brings the garrison of the place it comes from */
+function rdJob(){const R=SV.rd,q=R.raid,l=q?q.land:R.sel,o=q?q.by:R.own[l],lv=q?Math.max(1,rdFoeLv(l,o)-1):rdFoeLv(l);return{f:[R.f,o],decks:[R.deck,rdMen(q?q.from:l,o)],lv:[R.lv,lv],diff:R.diff,def:!!q,land:l,show:lv}}
+/* three new characters: from the garrison that was beaten, then others of its nation, then of mine */
+function rdOffer(men,o){const R=SV.rd,l=[];for(const g of[men,rdAll(o),rdAll(R.f)])for(const k of shuffle(g.slice()))if(l.length<3&&!R.ros.includes(k)&&!l.includes(k))l.push(k);return l}
 function rdTake(o,ls){const R=SV.rd;for(const l of ls)R.own[l]=o}
-/* the battle is over */
+/* the battle is over. Coins are for the campaign, so an age it has not reached yet pays no more than the first */
 function rdDone(){
- const m=S.m,R=SV.rd,w=m.res==='win',def=!!m.rd.def,l=m.rd.land,o=m.p[1].f,lv=m.rd.lv||1;if(!R||m.gain||!l)return;const g=m.gain={road:1,land:l,foe:o,def,gold:w?rdPay(lv):15,coins:Math.round(quickPay(R.f,o,R.diff)*(w?.6:.15)),got:[]};
+ const m=S.m,R=SV.rd,w=m.res==='win',def=!!m.rd.def,l=m.rd.land,o=m.p[1].f,lv=m.rd.lv||1;if(!R||m.gain||!l)return;const g=m.gain={road:1,land:l,foe:o,def,gold:w?rdPay(lv,def?'':l):15,coins:Math.round((reached(R.era)?quickPay(R.f,o,R.diff):quickPay('sparta','rome',R.diff))*(w?.6:.15)),got:[]};
  R.gold+=g.gold;R.raid=null;if(w)R.won++;
- if(w&&!def){g.home=rdHome(l);g.got=rdPrize(l);rdTake(R.f,g.got);const keys=rdOffer(g.got);if(keys.length)R.pick={land:l,keys}}
+ if(w&&!def){g.home=rdHome(l);g.got=rdPrize(l);const keys=rdOffer(rdMen(l),o);rdTake(R.f,g.got);if(keys.length)R.pick={land:l,keys};g.fell=!rdOwn(o).length}
  else if(!w&&def)R.own[l]=o;
- const n=rdOwn(R.f).length;if(n===RLAND.length){R.over='win';R.pick=null;g.coins+=1000;SV.rdw=(SV.rdw||0)+1}else if(!n)R.over='lose';else rdTurn(def);
- if(R.over!=='win'&&(!R.sel||!rdReach(R.sel)))R.sel=rdBest();SV.coins+=g.coins;save()}
+ const n=rdOwn(R.f).length;if(n===rdM().keys.length){R.over='win';R.pick=null;g.first=!(SV.rde||[]).includes(R.era);g.coins+=g.first?800:300;SV.rdw=(SV.rdw||0)+1;if(g.first)SV.rde=[...(SV.rde||[]),R.era]}else if(!n)R.over='lose';else rdTurn(def);
+ if(R.over!=='win'&&!rdReach(R.sel))R.sel=rdBest();SV.coins+=g.coins;save()}
 /* the others' turn */
 function rdTurn(def){
- const R=SV.rd,D=RDIFF[R.diff],me=R.f;R.turn++;R.gold+=rdIncome();R.news=[];
+ const R=SV.rd,D=RDIFF[R.diff],me=R.f,M=rdM(),max=M.nations.length>4?7:8;R.turn++;R.gold+=rdIncome();R.news=[];
  let k=Math.floor(D.moves)+(Math.random()<D.moves%1?1:0);while(k-->0){
-  const all=[];for(const l of RLAND){const a=R.own[l];if(a===me||rdOwn(a).length>=5)continue;for(const t of RW.near(l)){const b=R.own[t];if(b!==a&&b!==me)all.push([a,t,b,rdOwn(a).length-rdOwn(b).length*.8+Math.random()*3])}}
-  if(!all.length)break;const [a,t,b]=all.sort((x,y)=>y[3]-x[3])[0],ls=rdPrize(t).length>1&&rdOwn(a).length+rdPrize(t).length>6?[t]:rdPrize(t);rdTake(a,ls);R.news.push({by:a,land:t,from:b,n:ls.length})}
- /* a raid on one of my lands, never twice in a row. On Easy nobody comes for the last one */
+  const all=[];for(const l of M.keys){const a=R.own[l];if(a===me||rdOwn(a).length>=max)continue;for(const t of M.near(l)){const b=R.own[t];if(b!==a&&b!==me)all.push([a,t,b,rdOwn(a).length-rdOwn(b).length*.8-(rdHome(t)?1.5:0)+Math.random()*4])}}
+  if(!all.length)break;const [a,t,b]=all.sort((x,y)=>y[3]-x[3])[0],p=rdPrize(t),ls=rdOwn(a).length+p.length>max?[t]:p;rdTake(a,ls);R.news.push({by:a,land:t,from:b,n:ls.length})}
+ /* a raid on one of my places, never twice in a row. On Easy nobody comes for the last one */
  if(R.raidT>0)R.raidT--;else if(R.turn>=3&&Math.random()<D.raid&&(R.diff!=='easy'||rdOwn(me).length>1)){
-  const all=RLAND.filter(l=>R.own[l]===me).flatMap(l=>RW.near(l).filter(k=>R.own[k]!==me).map(k=>({by:R.own[k],land:l,from:k})));if(all.length){R.raid=shuffle(all).sort((a,b)=>rdOwn(b.by).length-rdOwn(a.by).length+Math.random()*3-1.5)[0];R.raidT=2}}}
+  const all=rdOwn(me).flatMap(l=>M.near(l).filter(k=>R.own[k]!==me).map(k=>({by:R.own[k],land:l,from:k})));if(all.length){R.raid=shuffle(all).sort((a,b)=>rdOwn(b.by).length-rdOwn(a.by).length+Math.random()*3-1.5)[0];R.raidT=2}}}
 function rdPick(k){const R=SV.rd;if(!R||!R.pick||!R.pick.keys.includes(k))return;R.ros.push(k);R.lv[k]=Math.max(1,Math.round(R.deck.reduce((a,q)=>a+rdLv(q),0)/R.deck.length)-1);R.pick=null;save()}
 const rdCost=k=>{const l=rdLv(k);return l>=LVMAX?0:RGOLD[l]},rdCan=k=>{const c=rdCost(k);return!!c&&SV.rd.gold>=c};
 function rdUp(k){if(!SV.rd||!rdCan(k))return false;SV.rd.gold-=rdCost(k);SV.rd.lv[k]=rdLv(k)+1;save();return true}
-/* a saved run that does not fit the game is dropped */
-function rdCheck(){const R=SV.rd;if(!R)return;const k=q=>typeof q==='string'&&rdFit(KC0(q)),only=a=>[...new Set(a)];
- /* until version 1 eight cards marched, and aircraft, defenses and tactics were among them. They stay behind, and the gold for their levels comes back */
- if(R.v===1&&FK.includes(R.f)&&Array.isArray(R.ros)&&Array.isArray(R.deck)){const all=rdAll(R.f);for(const q of R.ros)if(!k(q)&&R.lv&&R.lv[q]>1)for(let l=1;l<R.lv[q];l++)R.gold+=RGOLD[l]||0;
-  R.ros=only([...R.ros.filter(k),...all]);R.deck=only([...R.deck.filter(k),...all,...R.ros]).slice(0,RDN);if(R.pick){const l=(R.pick.keys||[]).filter(k);R.pick=l.length?{...R.pick,keys:l}:null}R.v=2}
- if(R.v!==2||!FK.includes(R.f)||!RDIFF[R.diff]||!R.own||!RLAND.every(l=>FK.includes(R.own[l]))||!Array.isArray(R.ros)||!Array.isArray(R.deck)||!R.ros.every(k)||R.deck.length!==RDN||!R.deck.every(q=>R.ros.includes(q))){SV.rd=null;return}
- if(R.pick&&!(Array.isArray(R.pick.keys)&&R.pick.keys.every(k)))R.pick=null;if(R.raid&&!(FK.includes(R.raid.by)&&R.own[R.raid.land]===R.f))R.raid=null;R.gold=Math.max(0,+R.gold||0);R.lv=R.lv||{};R.news=R.news||[]}
+/* a saved run that does not fit the game is dropped: also those from before version 3, when all 21 nations shared one map */
+function rdCheck(){const R=SV.rd;if(!Array.isArray(SV.rde))SV.rde=[];if(!R)return;const k=q=>typeof q==='string'&&rdFit(KC0(q)),M=R.v===3&&FK.includes(R.f)&&F[R.f].era===R.era&&RW.map(R.era);
+ if(!M||!RDIFF[R.diff]||!R.own||!M.keys.every(l=>M.nations.includes(R.own[l]))||!Array.isArray(R.ros)||!Array.isArray(R.deck)||!R.ros.every(k)||R.deck.length!==RDN||!R.deck.every(q=>R.ros.includes(q))){SV.rd=null;return}
+ if(R.pick&&!(Array.isArray(R.pick.keys)&&R.pick.keys.every(k)))R.pick=null;if(R.raid&&!(M.nations.includes(R.raid.by)&&R.own[R.raid.land]===R.f&&M.lands[R.raid.from]))R.raid=null;R.gold=Math.max(0,+R.gold||0);R.lv=R.lv||{};R.news=R.news||[]}
 
 /* ---------- Conquest ----------
  One long match through all five ages on a big open map: up to four armies, each with a home base, and free towns between them.
@@ -3227,11 +3254,21 @@ function decor(c,era,x,y,big,R){
  });
 }
 let fieldE='';
+/* Crossroads: open country. Grass with bare spots, the same everywhere, and things from the age between the lines */
+function paintRows(c){
+ const e=eraOf(0),T=THEME[e],x0=PAN-1,y0=PANY-1,w=VW()+2,h=VH()+2;let seed=29;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,X=()=>x0+R()*w,Y=()=>y0+R()*h;
+ c.fillStyle=T.g[0];c.fillRect(x0,y0,w,h);const el=(x,y,r,k,col,a)=>{c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,r*k,0,0,7);c.fill()};
+ for(let i=0;i<120;i++)el(X(),Y(),.5+R()*2,.4,i%3?T.g[1]:T.spk[0],.22);for(let i=0;i<14;i++){const x=X(),y=Y();for(let k=0;k<4;k++)el(x+(R()-.5)*1.4,y+(R()-.5)*.5,.4+R()*.7,.4,e==='mod'?shade(T.g[1],-.14):T.path,.22)}
+ for(const y of RDY)for(const x of[X0+1.5,X1-1.5])for(let k=0;k<4;k++)el(x+(R()-.5),y+.5+(R()-.5)*.4,.6+R()*.5,.4,e==='mod'?shade(T.g[1],-.2):T.path,.25);
+ c.lineWidth=.03;for(let i=0;i<1500;i++){const x=X(),y=Y();c.globalAlpha=.45;c.strokeStyle=T.spk[i%2];c.beginPath();c.moveTo(x,y);c.lineTo(x+(R()-.5)*.08,y-.08-R()*.1);c.stroke()}c.globalAlpha=1;
+ const l=[];for(let i=0;i<26;i++){const x=X0+3+R()*(RDL-6),y=RDY[0]-1+R()*(RDY[5]-RDY[0]+1.6);if(RDY.every(q=>Math.abs(q-y)>.75))l.push([x,y,false])}for(let i=0;i<34;i++)l.push([X(),PANY+.2+R()*.6,true]);l.sort((a,b)=>a[1]-b[1]);for(const [x,y,b] of l)decor(c,e,x,y,b,R);
+ if(GRD==='ice'||GRD==='snow'){c.fillStyle='rgba(240,247,252,.62)';c.fillRect(x0,y0,w,h)}
+}
 function paintField(){
- if(S.m&&S.m.cq){paintOpen();return}field.width=cv.width;field.height=cv.height;const c=field.getContext('2d');WT(c);
+ if(S.m&&S.m.cq){paintOpen();return}field.width=cv.width;field.height=cv.height;const c=field.getContext('2d');WT(c);if(S.m&&S.m.rd){paintRows(c);return}
  const eras=[eraOf(0),eraOf(1)];
  for(let s=0;s<2;s++){
-  const T=THEME[eras[s]],x0=s?16:0,RD=S.m&&S.m.rd,LY=RD?RDY:[4,14],hx=RD?s?TX+.5:-.5:TW[s][2].x,gw=16+(vert&&s?1.6:0);let seed=11+s*101;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const T=THEME[eras[s]],x0=s?16:0,LY=[4,14],hx=TW[s][2].x,gw=16+(vert&&s?1.6:0);let seed=11+s*101;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
   c.save();c.beginPath();c.rect(s?16:-2,0,18,TY);c.clip();
   c.fillStyle=T.g[0];c.fillRect(s?16:-2,0,18,TY);
   for(let i=0;i<170;i++){const bx=x0+R()*gw,by=R()*TY,r=.4+R()*1.5;c.fillStyle=T.g[1];c.globalAlpha=.38;c.beginPath();c.ellipse(bx,by,r,r*.65,R()*3,0,7);c.fill()}
@@ -3239,23 +3276,22 @@ function paintField(){
   c.setTransform(K,0,0,K,0,0);c.lineWidth=.028;for(let i=0;i<240;i++){const wx=x0+R()*gw,[bx,by]=V(wx,R()*TY);c.strokeStyle=T.spk[i%2];c.globalAlpha=.5;c.beginPath();c.moveTo(bx,by);c.lineTo(bx-.05,by-.15);c.moveTo(bx,by);c.lineTo(bx+.05,by-.13);c.moveTo(bx,by);c.lineTo(bx,by-.17);c.stroke()}c.globalAlpha=1;WT(c);
   for(let i=0;i<1100;i++){c.fillStyle=T.spk[i%2];c.globalAlpha=.3+R()*.2;c.fillRect(x0+R()*gw,R()*TY,.05+R()*.07,.05+R()*.1)}c.globalAlpha=1;
   const seg=(x1,y1,x2,y2,w)=>{c.fillStyle=T.edge;c.beginPath();c.roundRect(Math.min(x1,x2)-w/2-.08,Math.min(y1,y2)-w/2-.08,Math.abs(x2-x1)+w+.16,Math.abs(y2-y1)+w+.16,.3);c.fill();c.fillStyle=T.path;c.beginPath();c.roundRect(Math.min(x1,x2)-w/2,Math.min(y1,y2)-w/2,Math.abs(x2-x1)+w,Math.abs(y2-y1)+w,.25);c.fill()};
-  const ex=RD?16:s?RX1:RX0;for(const ly of LY)seg(hx,ly,ex,ly,1.25);if(!RD)seg(hx,LY[0],hx,LY[1],1.0);
-  if(T===THEME.mod){c.strokeStyle='#e8d36a';c.lineWidth=.06;c.setLineDash([.4,.35]);for(const ly of LY){c.beginPath();c.moveTo(hx,ly);c.lineTo(ex,ly);c.stroke()}if(!RD){c.beginPath();c.moveTo(hx,LY[0]);c.lineTo(hx,LY[1]);c.stroke()}c.setLineDash([])}
+  const ex=s?RX1:RX0;for(const ly of LY)seg(hx,ly,ex,ly,1.25);seg(hx,LY[0],hx,LY[1],1.0);
+  if(T===THEME.mod){c.strokeStyle='#e8d36a';c.lineWidth=.06;c.setLineDash([.4,.35]);for(const ly of LY){c.beginPath();c.moveTo(hx,ly);c.lineTo(ex,ly);c.stroke()}c.beginPath();c.moveTo(hx,LY[0]);c.lineTo(hx,LY[1]);c.stroke();c.setLineDash([])}
   else{c.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<220;i++){const ly=LY[i%LY.length],xx=Math.min(hx,ex)+R()*Math.abs(ex-hx);c.fillRect(xx,ly-.5+R(),.08,.05)}
    for(let i=0;i<90;i++){const ly=LY[i%LY.length],xx=Math.min(hx,ex)+R()*Math.abs(ex-hx);c.fillStyle='rgba(255,255,255,.08)';c.beginPath();c.ellipse(xx,ly+(R()-.5)*.8,.3+R()*.4,.12,0,0,7);c.fill()}
    for(let i=0;i<260;i++){const ly=LY[i%LY.length],xx=Math.min(hx,ex)+R()*Math.abs(ex-hx),sd=R()<.5?-1:1;c.fillStyle=shade(T.edge,-.1-R()*.15);c.beginPath();c.ellipse(xx,ly+sd*(.66+R()*.08),.06+R()*.06,.04+R()*.03,0,0,7);c.fill()}
    c.strokeStyle='rgba(0,0,0,.1)';c.lineWidth=.04;for(const ly of LY)for(const d of[-.22,.22]){c.beginPath();c.moveTo(Math.min(hx,ex),ly+d);for(let xx=Math.min(hx,ex);xx<=Math.max(hx,ex);xx+=.5)c.lineTo(xx,ly+d+Math.sin(xx*1.7)*.03);c.stroke()}}
-  const towers=TW[s],ok=(x,y)=>{if(RD)return x>2.4&&x<TX-2.4&&RDY.every(q=>Math.abs(q-y)>.95);if(Math.abs(y-LY[0])<1.1||Math.abs(y-LY[1])<1.1)return false;if(Math.abs(x-hx)<1&&y>3&&y<15)return false;if(x>RX0-1.3&&x<RX1+1.3)return false;for(const t of towers)if(hyp(t.x-x,t.y-y)<(t.k==='hq'?3:2.4))return false;return true};
+  const towers=TW[s],ok=(x,y)=>{if(Math.abs(y-LY[0])<1.1||Math.abs(y-LY[1])<1.1)return false;if(Math.abs(x-hx)<1&&y>3&&y<15)return false;if(x>RX0-1.3&&x<RX1+1.3)return false;for(const t of towers)if(hyp(t.x-x,t.y-y)<(t.k==='hq'?3:2.4))return false;return true};
   const dq=[],put=(x,y,big)=>vert?dq.push([...V(x,y),big]):decor(c,eras[s],x,y,big,R);
   for(let i=0;i<30;i++){const x=x0+R()*16,y=R()*TY;if(ok(x,y))put(x,y,false)}
   for(let i=0;i<26;i++){const edge=R()<.5,x=x0+.4+R()*15.2,y=edge?.3+R()*.9:TY-.25-R()*.7;if(ok(x,y))put(x,y,true)}
   if(vert){c.setTransform(K,0,0,K,0,0);dq.sort((a,b)=>a[1]-b[1]);for(const [x,y,big] of dq)decor(c,eras[s],x,y,big,R)}
   c.restore();if(GRD==='ice'||GRD==='snow'){c.fillStyle='rgba(240,247,252,.62)';c.fillRect(s?16:-2,-2,18,TY+4)}
   if(s&&GRD==='mud')for(let i=0;i<70;i++){const w=MUD[1]-MUD[0],r=.5+R()*.8;c.fillStyle=i%4?'rgba(84,58,34,.42)':'rgba(120,92,62,.5)';c.beginPath();c.ellipse(MUD[0]+.6+R()*(w-1.2),R()*TY,r,r*.55,0,0,7);c.fill()}
-  if(RD){const X=q=>s?TX-q:q,b=(a,z,col,al)=>{c.globalAlpha=al;c.fillStyle=col;c.fillRect(Math.min(X(a),X(z)),0,Math.abs(z-a),TY)};b(-2,1.75,T.path,.6);b(-2,1.75,TEAM[s],.28);b(1.75,1.95,TEAM[s],1);c.globalAlpha=1;continue}
   c.fillStyle=T.bank;c.fillRect(s?RX1:RX0-.35,0,.35,TY);
  }
- if(!(S.m&&S.m.rd)){
+ {
  const g=c.createLinearGradient(RX0,0,RX1,0);const wa=GRD==='ice'?['#b9d9e8','#dcedf5']:['#2e6e98','#3f8cbc'];g.addColorStop(0,wa[0]);g.addColorStop(.5,wa[1]);g.addColorStop(1,wa[0]);c.fillStyle=g;c.fillRect(RX0,0,RX1-RX0,TY);
  c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=.045;if(vert){c.save();c.setTransform(K,0,0,K,0,0);for(let i=0;i<22;i++){const [x,y]=V(RX0+.3+(i*.37%1)*1.4,.2+i*.82);c.beginPath();c.moveTo(x-.35,y);c.quadraticCurveTo(x,y-.14,x+.35,y);c.stroke()}c.restore()}
  else for(let y=.6;y<TY;y+=1.3){c.beginPath();c.moveTo(RX0+.35,y);c.quadraticCurveTo(16,y-.25,RX1-.35,y);c.stroke()}
@@ -3273,7 +3309,10 @@ function paintField(){
  
 }
 let CVQ=1; /* overlay pixels per page pixel */
-function fit(){const w=cv.clientWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1);
+/* Crossroads: the six lines stand as far apart as the screen has room for, and the flat picture is cut to the field */
+function rdFrame(h){const w=X1-X0+.8;if(GFX){rdRows(clamp(Math.round((w*h-(upr?13.4:4.8))/(RDY.length-1)/.5*10)/10,2.1,upr?8:3.6));PAN=PANY=0;ZM=1;return}
+ rdRows(upr?4.6:1.84);ZM=w/TX;PAN=X0-.4;PANY=RDY[0]-2.6;RDH=RDY[5]+1-PANY}
+function fit(){const w=cv.clientWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1),rd=S.m&&S.m.rd;if(rd)rdFrame(cv.clientHeight/w);cv.style.aspectRatio=rd&&!GFX?VW()+'/'+VH():'';
  if(GFX){const h=cv.clientHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);GFX.setView(vert);GFX.resize(w,h,d);K=GFX.K*d;CVQ=cv.width/w/K;return}
  cv.width=Math.round(w*d);cv.height=Math.round(w*VH()/VW()*d);K=cv.width/VW();paintField()}
 document.fonts?.ready?.then(()=>TXT.clear());
@@ -3301,7 +3340,7 @@ function overlay3(e){
 }
 /* at: where a place on the map is on the screen */
 function rdMark(at){
- const m=S.m,P=m.p[0];if(!m.rd||m.watch||S.scr!=='play'||!(P.order>=0||P.key))return;const w=P.order>=0,y=RDY[w?P.order:P.rr],q=.35*Math.sin(tnow*(w?9:4)),[ax,ay]=at(3.1+q,y),[bx,by]=at(4.3+q,y),dx=(bx-ax)/2,dy=(by-ay)/2;
+ const m=S.m,P=m.p[0];if(!m.rd||m.watch||S.scr!=='play'||!(P.order>=0||P.key))return;const w=P.order>=0,y=RDY[w?P.order:P.rr],q=.35*Math.sin(tnow*(w?9:4)),[ax,ay]=at(X0+2.9+q,y),[bx,by]=at(X0+4.1+q,y),dx=(bx-ax)/2,dy=(by-ay)/2;
  Pg([bx,by,ax-dy*1.1,ay+dx*1.1,ax+dx*.6,ay+dy*.6,ax+dy*1.1,ay-dx*1.1],w?GOLD:'#ffffff')}
 function banner(){const m=S.m;if(!m.ban)return;const w=GFX?cv.width/K:VW(),h=GFX?cv.height/K:VH(),q=Math.min(1,m.ban.t*2.5),cx=w/2,cy=h/2-(vert?4.5:4);G.save();G.globalAlpha=q;Rr(cx-(vert?6.4:7),cy-1.15,vert?12.8:14,2.3,.3,'rgba(12,14,18,.82)');Rc(cx-(vert?6.4:7),cy-1.15,.22,2.3,TEAM[m.ban.s]);txt(F[m.p[m.ban.s].f].name,cx,cy-.52,.62,TEAML[m.ban.s],true);txt(m.ban.name+'!',cx,cy+.38,1.05,'#f2c94c',true);G.restore()}
 /* the open map of Conquest: painted once in map units, then turned and squashed by the camera */
@@ -3349,11 +3388,10 @@ function draw(){
   for(const z of m.zones)if(z.trade){const n=(z.m-z.t)*z.rate,f=n%1;if(n>=1&&f<.5){const q=CVQ,[x,y]=GFX.project(z.x,1.6+f*2,z.y);G.save();G.globalAlpha=1-f*2;txt('+1',x*q,y*q,.7,'#f2c94c',true);G.restore()}}
   if(m.cq){const at=(x,y,h)=>{const [a,b]=GFX.project(x,h,y);return[a*CVQ,b*CVQ]};drawIdle(at);drawArmies(at)}if(m.rd)rdMark((x,y)=>{const [a,b]=GFX.project(x,.1,y);return[a*CVQ,b*CVQ]});banner();return}
  G=ctx;const m=S.m;G.setTransform(1,0,0,1,0,0);if(m.cq){const T=THEME[eraOf(0)];if(!field2||field2.e!==T||field2.map!==mapSeed||field2.width!==WX*20)paintOpen();G.fillStyle=shade(T.g[1],-.2);G.fillRect(0,0,cv.width,cv.height);WT(G);G.drawImage(field2,0,0,WX,WY)}else G.drawImage(field,0,0);G.setTransform(K,0,0,K,0,0);
- if(m.rd){const x=16+m.rd.p/RDMAX*13.2;G.save();WT(G);for(const s of[0,1]){G.fillStyle=TEAM[s];G.globalAlpha=.8;G.fillRect(x+(s?.02:-.28),0,.26,TY)}G.restore()}
  drawDec();
  for(const r of m.rubble||[])rubble(at(r));
  const sc=m.sel>=0?CARD(m.p[0].f,m.p[0].q[m.sel]):null;
- if(sc&&m.rd){G.save();WT(G);RDY.forEach((y,i)=>{const on=hover.on&&roadAt(hover.y)===i||m.p[0].order===i;if(!on&&(hover.on||m.played[0]))return;G.fillStyle=`rgba(255,255,255,${on?.3:.12+.07*Math.sin(tnow*5)})`;G.fillRect(1,y-.65,TX-2,1.3)});G.restore()}
+ if(sc&&m.rd){G.save();WT(G);RDY.forEach((y,i)=>{const on=hover.on&&roadAt(hover.y)===i||m.p[0].order===i;if(!on&&(hover.on||m.played[0]))return;G.fillStyle=`rgba(255,255,255,${on?.3:.12+.07*Math.sin(tnow*5)})`;G.fillRect(X0+1,y-.5,RDL-2,1)});G.restore()}
  if(sc&&sc.t!=='spell'&&!m.cq&&!m.rd){G.save();WT(G);G.fillStyle='rgba(229,72,77,.2)';G.beginPath();for(let x=X0;x<X1;x++)for(let y=0;y<TY;y++)if(!valid(0,sc,x+.5,y+.5))G.rect(x,y,1,1);G.fill();G.restore()}
  if(m.cq){drawSites();if(sc&&cardReach(sc))for(const b of basesOf(0)){const [x,y]=V(...SITES[b]),q=cardReach(sc);Ring(x,y,q,q*(vert?SQ:1),'#ffffff',.12)}}
  for(const z of m.zones)drawZone(at(z));
@@ -3484,11 +3522,11 @@ function rdHand(force){
   const b=$('power');b.hidden=false;b.querySelector('b').textContent='Charge';const o=G;G=b.querySelector('canvas').getContext('2d');G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,88,88);G.setTransform(62,0,0,62,44,48);OL=.03;for(const y of[-.42,-.02,.38])Pg([-.42,y+.2,0,y-.18,.42,y+.2,.42,y+.02,0,y-.36,-.42,y+.02],GOLD);OL=0;G=o}
  const c=rdCard(P),pick='rd'+P.ld+full+key;if(!force&&pick===pickKey)return;if(pickKey.startsWith('rd')&&!force)rdT=tnow;pickKey=pick;
  document.querySelectorAll('#hand .cd').forEach((b,i)=>{b.classList.toggle('sel',P.ld===i&&!m.watch);b.setAttribute('aria-pressed',P.ld===i)});
- $('info').textContent=m.watch?'':c.name+': '+info(P.f,atLv(c,lvOf(0,c)))+(full?'':'. Tap a road to send it, or use the keys: 1 to 6 pick a troop, arrows pick a road, Space sends it, Q is the charge.')}
+ $('info').textContent=m.watch?'':c.name+': '+info(P.f,atLv(c,lvOf(0,c)))+(full?'':'. Tap a line to send it, or use the keys: 1 to 6 pick a troop, arrows pick a line, Space sends it, Q is the charge.')}
 function rdBar(){
  const m=S.m,P=m.p[0],c=rdCard(P),k=clamp(P.sup/c.cost,0,1),go=k>=1-1e-6;put('rdF',P.ld+'|'+k.toFixed(3),()=>document.querySelectorAll('#hand .ldb').forEach((b,i)=>b.style.transform=`scaleY(${i===P.ld?k:0})`));
  const left=(c.cost-P.sup)/rdRate(0),t=go?'Ready':sec(Math.max(.1,left)),x=supX(m);put('rdL',P.ld+t+x+(P.order>=0),()=>document.querySelectorAll('#hand .cd').forEach((b,i)=>{const q=CARD(P.f,P.q[i]),w=i===P.ld?t:sec(rdS(0,q));b.querySelector('em').textContent=w;b.classList.toggle('go',i===P.ld&&go);b.classList.toggle('wait',i===P.ld&&P.order>=0);b.setAttribute('aria-label',`${q.name}, loads in ${sec(rdS(0,q))}`)}));
- const w=P.pw>=1,u=w?m.watch?'Ready':`${c.name} on all ${RDY.length} roads`:`Ready in ${Math.ceil((1-P.pw)*P.cd)}s`;put('power',P.pw.toFixed(2)+u,()=>{const b=$('power');b.style.setProperty('--c',P.pw);b.classList.toggle('rdy',w);b.querySelector('small').textContent=u;b.setAttribute('aria-label','Charge: '+u)})}
+ const w=P.pw>=1,u=w?m.watch?'Ready':`${c.name} on all ${RDY.length} lines`:`Ready in ${Math.ceil((1-P.pw)*P.cd)}s`;put('power',P.pw.toFixed(2)+u,()=>{const b=$('power');b.style.setProperty('--c',P.pw);b.classList.toggle('rdy',w);b.querySelector('small').textContent=u;b.setAttribute('aria-label','Charge: '+u)})}
 function buildHand(force){
  if(S.m.rd)return rdHand(force);const m=S.m,P=m.p[0],key=P.q.slice(0,5).join()+(m.les&&m.les.n>=m.les.need?'!':'');if(force||key!==handKey){handKey=key;handN++;delete SET.power;
  $('hand').innerHTML=[0,1,2,3].map(i=>{const c=CARD(P.f,P.q[i]),k=kind(c),n=c.t==='troop'?count(P.f,c):1;
@@ -3536,7 +3574,7 @@ function rdHud(){
  const m=S.m,R=m.rd;put('push',!!R,v=>$('push').hidden=!v);if(!R){if(thruL.size){thruL.clear();$('thru').innerHTML=''}return}
  const p=Math.round(R.p*10)/10,a=Math.abs(p),n=v=>String(Math.round(v*10)/10);put('pushW',p,()=>$('push').querySelector('i').style.width=clamp(50+p/RDMAX*50,1,99)+'%');
  put('pushT',p+'|'+S.watch,()=>$('push').querySelector('b').textContent=a<.05?`Even · first to lead by ${RDMAX} wins`:`${p>0?S.watch?nm(m.p[0].f)+(many(m.p[0].f)?' lead':' leads'):'You lead':nm(m.p[1].f)+(many(m.p[1].f)?' lead':' leads')} by ${n(a)} of ${RDMAX}`);
- for(const w of R.at){let e=thruL.get(w);if(!e){e=document.createElement('b');e.style.setProperty('--c',w.s?'#ff8d8a':'#8dc1ff');const [x,y]=toPx(clamp(w.x,1.6,TX-1.6),w.y);e.style.left=x+'px';e.style.top=y+'px';$('thru').append(e);thruL.set(w,e)}const t='+'+n(w.n);if(e.textContent!==t)e.textContent=t}
+ for(const w of R.at){let e=thruL.get(w);if(!e){e=document.createElement('b');e.style.setProperty('--c',w.s?'#ff8d8a':'#8dc1ff');const [x,y]=toPx(clamp(w.x,X0+1.6,X1-1.6),w.y);e.style.left=x+'px';e.style.top=y+'px';$('thru').append(e);thruL.set(w,e)}const t='+'+n(w.n);if(e.textContent!==t)e.textContent=t}
  for(const [w,e] of thruL)if(!R.at.includes(w)){e.remove();thruL.delete(w)}}
 const toPx=(x,y)=>{if(GFX)return GFX.project(x,0,y);const [a,b]=V(x,y),k=cv.clientWidth/VW();return[a*k,b*k]};
 function say(t){$('msg').textContent=t;msgT=2.2}
@@ -3548,7 +3586,7 @@ function go(p){
  document.querySelectorAll('#nav [data-p]').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(o!==n)scrollTo(0,0);art()}
 /* pictures are only drawn on the page being looked at */
-function art(){if(S.scr!=='setup')return;const el=$('pg-'+S.page);paint(el);el.querySelectorAll('.por').forEach(q=>portraitArt(q,q.dataset.p));if(S.page==='battle'){if(S.career)mapArt();else if(S.roads&&SV.rd)rdMapArt();else portraitArt($('heroC'),S.me);if(S.conq)el.querySelectorAll('canvas[data-tw]').forEach(c=>cardArt(c,c.dataset.tw,KC('tower:bc'),0))}}
+function art(){if(S.scr!=='setup')return;const el=$('pg-'+S.page);paint(el);el.querySelectorAll('.por').forEach(q=>portraitArt(q,q.dataset.p));if(S.page==='battle'){if(S.career)mapArt();else if(S.roads)rdMapArt();else portraitArt($('heroC'),S.me);if(S.conq)el.querySelectorAll('canvas[data-tw]').forEach(c=>cardArt(c,c.dataset.tw,KC('tower:bc'),0))}}
 function renderSetup(){
  if(S.career){if(S.fin&&prog('mod')<STAGES)S.fin=false;lead()}else{S.fin=false;S.peek=null;if(S.roads&&SV.rd){S.me=SV.rd.f;S.era=S.page==='army'?S.era:F[S.me].era}}
  const lockd=S.roads&&SV.rd;$('eras').innerHTML=ERAS.map(([k,n])=>`<button class="chip" data-era="${k}" aria-pressed="${S.era===k}"${opened(k)?'':` disabled aria-label="${n}, locked"`}>${opened(k)?'':LOCK}${n}</button>`).join('');
@@ -3648,39 +3686,45 @@ function road(f){
  return `<div><b>${esc(T.name)}</b><span>Enemy level ${T.lv}</span></div><small><em>Rank ${T.rank} · random enemy</em> You choose your army here. Enemies get stronger every 3 wins.</small><button class="btn" data-go="army" style="margin-top:9px;width:100%">Army: ${esc(nm(f))}</button>`}
 $('road').addEventListener('click',e=>{if(e.target.closest('[data-book]'))openBook();else if(e.target.closest('[data-brief]'))openBrief(stageOf(F[S.me].era,curStage(),S.me))});
 /* ---------- Crossroads: the pages ---------- */
-const the=f=>({vikings:'the Vikings',voc:'the Dutch',ottoman:'the Ottomans',mongols:'the Mongols',soviet:'the Soviets',samurai:'the Samurai',usww:'the USA of WWII',usmod:'the USA of today'})[f]||nm(f),cap=t=>t[0].toUpperCase()+t.slice(1),many=f=>['vikings','voc','ottoman','mongols','soviet','samurai'].includes(f),
- land=l=>({vikings:'the North',voc:'Holland',ottoman:'Anatolia',mongols:'the Steppe',soviet:'Russia',samurai:'Edo',usww:'America 1944',usmod:'America',qin:'Qin',england:'England'})[l]||(l?nm(l):''),list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],nLand=n=>n+(n===1?' land':' lands'),bat=n=>n+(n===1?' battle':' battles');
+const the=f=>({vikings:'the Vikings',voc:'the Dutch',ottoman:'the Ottomans',mongols:'the Mongols',soviet:'the Soviets',samurai:'the Samurai',usww:'the USA',usmod:'the USA'})[f]||nm(f),cap=t=>t[0].toUpperCase()+t.slice(1),many=f=>['vikings','voc','ottoman','mongols','soviet','samurai'].includes(f),
+ land=l=>{const n=l&&rdL(l)?rdL(l).name:'';return(/^(Great|Arde|Negev)/.test(n)?'the ':'')+n},list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],bat=n=>n+(n===1?' battle':' battles'),plc=n=>n+(n===1?' place':' places');
 const rdRew=()=>`<div class="rew">${SV.rd.pick.keys.map(k=>cell(k,{plain:1,sub:nm(KC(k).f)})).join('')}</div>`;
-const rdGoT=()=>{const R=SV.rd;return!R?'Start':R.over?'New conquest':R.pick?'Choose a character first':R.raid?`Defend ${land(R.raid.land)}`:R.sel&&rdReach(R.sel)?`Attack ${land(R.sel)}`:'Pick a land next to yours'};
+const ERAT={bc:'The ancient world',med:'The medieval world',nap:'The Modern Era',ww:'World War II',mod:'The present day'};
+const rdGoT=()=>{const R=SV.rd;return!R?`Lead ${the(S.me)}`:R.over?'New conquest':R.pick?'Choose a character first':R.raid?`Defend ${land(R.raid.land)}`:rdReach(R.sel)?`Attack ${land(R.sel)}`:'Pick a place next to yours'};
 function rdStart(){const R=SV.rd;if(!R){rdNew(S.me,S.diff in RDIFF?S.diff:'normal');S.page='battle';renderSetup();scrollTo(0,0);return}if(R.over){SV.rd=null;save();renderSetup();return}if(!R.pick)newRoads()}
+/* before a run the map shows the era to choose from, and the places of the nation I would lead are blue */
+const rdView=()=>SV.rd||{era:F[S.me].era,f:S.me,own:Object.fromEntries(rdM().keys.map(l=>[l,rdL(l).f])),sel:'',over:'',none:1};
 function rdMap(){
- const R=SV.rd,n=rdOwn(R.f).length,st=l=>{const o=R.own[l],q=R.raid&&R.raid.land===l;return q?'raid':o===R.f?'mine':!R.over&&rdReach(l)?'near':'far'};
- $('wmapN').innerHTML=RLAND.map(l=>{const [x,y]=RW.lands[l],o=R.own[l],s=st(l);return `<button class="ld ${s}${R.sel===l&&!R.raid?' sel':''}" style="left:${x}%;top:${y}%" data-l="${l}" aria-label="${cap(land(l))}, ${o===R.f?'yours':`held by ${the(o)}, level ${rdFoeLv(l)}`}${s==='near'?', you can attack it':s==='raid'?', under attack':''}"><b>${cap(land(l).replace('the ','').replace('America 1944','USA 1944'))}</b></button>`}).join('');
- $('wmapS').innerHTML=`<b>${n} of ${RLAND.length} lands</b><span>Battle ${R.turn+1}</span><span><i>+${rdIncome()} gold</i> a battle</span>`}
-function rdMapArt(){const R=SV.rd,c=$('wmapC'),k=JSON.stringify([R.own,R.raid?'':R.sel,R.over]);if(c.dataset.k===k)return;c.dataset.k=k;RW.paint(c,{own:R.own,me:R.f,sel:R.raid?R.raid.land:R.sel,dark:R.over==='lose',col:o=>o===R.f?TEAM[0]:F[o].col,home:rdHome,flag:(g,f,x,y,w,h)=>{const o=G;G=g;natFlag(f,x,y,w,h);G=o}})}
+ const R=rdView(),M=rdM(),n=M.keys.filter(l=>R.own[l]===R.f).length,st=l=>{const o=R.own[l],q=R.raid&&R.raid.land===l;return q?'raid':o===R.f?'mine':!R.none&&!R.over&&rdReach(l)?'near':'far'};
+ $('wmapN').innerHTML=M.keys.map(l=>{const L=M.lands[l],o=R.own[l],s=st(l),c=L.home&&o===L.f;return `<button class="ld ${s}${R.sel===l&&!R.raid?' sel':''}" style="left:${L.x}%;top:${L.y}%" data-l="${l}" aria-label="${esc(L.name)}, ${c?'capital, ':''}${R.none?nm(o):o===R.f?'yours':`held by ${the(o)}, level ${rdFoeLv(l)}`}${s==='near'?', you can attack it':s==='raid'?', under attack':''}"><b>${esc(L.name)}</b></button>`}).join('');
+ $('wmapS').innerHTML=(R.none?`<b>${eraName(R.era)}</b><span>${M.keys.length} places</span>`:`<b>${n} of ${M.keys.length} places</b><span>Battle ${R.turn+1}</span><span title="after every battle"><i>+${rdIncome()} gold</i></span>`)+`<u>${CROWN}Capital</u>`}
+function rdMapArt(){const R=rdView(),c=$('wmapC'),k=JSON.stringify([R.f,R.own,R.raid?'':R.sel,R.over]);if(c.dataset.k===k)return;c.dataset.k=k;RW.paint(c,{era:R.era,own:R.own,me:R.f,plain:R.none,sel:R.raid?R.raid.land:R.sel,dark:R.over==='lose',col:o=>o===R.f?TEAM[0]:F[o].col,flag:(g,f,x,y,w,h)=>{const o=G;G=g;natFlag(f,x,y,w,h);G=o}})}
+/* who waits in a place, as small pictures */
+const rdFaces=(l,o)=>`<div class="rdf">${rdMen(l,o).map(k=>`<span><canvas data-c="${k}" width="150" height="118" aria-hidden="true"></canvas><b>${esc(KC(k).name)}</b></span>`).join('')}</div>`;
 function rdPage(){
- const R=SV.rd;if(!R)return `<div><b>Take over the world</b>${SV.rdw?`<span>Won ${SV.rdw}×</span>`:''}</div><small>You start with one land and six characters. March to a land next to yours and win the battle to take it: pick a troop, wait until it is loaded and send it down one of <strong>seven roads</strong>. Knock down the tower at the other end, and everyone who gets through counts.</small><small>Each land you take pays gold and lets you choose a <strong>new character</strong> of its people. The other 20 armies fight over the map too, and some will come for you.</small>`;
- const news=R.news.length?`<small class="rdn">Meanwhile: ${R.news.map(q=>`${the(q.by)} took ${land(q.land)}${q.n>1?` and ${q.n-1} more from ${the(q.from)}`:q.from!==q.land?` from ${the(q.from)}`:''}`).join('; ')}.</small>`:'',over=`<div class="rdl"><button class="lnk" data-rdnew>Start over</button></div>`;
- if(R.over)return `<div><b>${R.over==='win'?'The world is yours':'Your last land is gone'}</b></div><small>${R.over==='win'?`You led ${the(R.f)} from one land to all ${RLAND.length} in ${bat(R.turn+1)}, and won ${R.won} of them.`:`You won ${R.won} of ${bat(R.turn+1)}. Try again, perhaps with another army, and level up your characters before you march on.`}</small>`;
- if(R.raid){const lv=rdJob().show;return `<div><b>${cap(the(R.raid.by))} attack${many(R.raid.by)?'':'s'} ${land(R.raid.land)}!</b><span>Level ${lv}</span></div><small>Hold the roads until time runs out, or push ${many(R.raid.by)?'them':'the attackers'} back. A tie counts as held. If you lose, the land is gone.</small><small class="rdq">Win: <i>+${rdPay(lv)} gold</i></small><div class="rdl"><button class="lnk" data-rdgive>Give it up</button></div>`}
- const l=R.sel,o=l&&R.own[l];if(!l)return over;const ls=rdPrize(l).filter(q=>q!==l),lv=rdFoeLv(l);
- if(o===R.f)return `<div><b>${cap(land(l))}</b><span>Yours</span></div><small>Pays you 10 gold after every battle. Pick a land next to yours to attack.</small>${news}${over}`;
- return `<div><b>${cap(land(l))}</b><span>Level ${lv}</span></div><small>${rdHome(l)?`The home of ${the(o)}. How they fight: ${esc(F[o].tac)}.${ls.length?` ${cap(the(o))} also hold${many(o)?'':'s'} ${list(ls.map(land))}. Take the home and all ${ls.length+1} lands are yours.`:''}`:`Held by ${the(o)}, who rule${many(o)?'':'s'} from ${land(o)}. ${R.own[o]===o?`Take ${land(o)} to get all their lands at once.`:''}`}</small>${rdReach(l)?`<small class="rdq">Win: <i>+${rdPay(lv)} gold</i> · ${ls.length?nLand(ls.length+1)+' · ':''}a new character</small>`:'<small class="rdq">Too far away. You can only attack a land with a road to one of yours.</small>'}${news}${over}`}
+ const R=SV.rd,f=S.me,E=F[f].era;if(!R){const fs=FK.filter(k=>F[k].era===E),n=rdFirst(f).length;return `<div class="rde">${ERAS.map(([e,n])=>`<button data-rde="${e}" aria-pressed="${e===E}">${{nap:'Modern',mod:'Present'}[e]||esc(n.replace(/ \(.*/,''))}${(SV.rde||[]).includes(e)?' ✓':''}</button>`).join('')}</div><div class="rdt">${fs.map(k=>`<button data-rdf="${k}" aria-pressed="${k===f}"><i style="background:${k===f?TEAM[0]:F[k].col}"></i>${esc(cap(nm(k)))}</button>`).join('')}</div><small>You lead <b>${the(f)}</b> against ${list(fs.filter(k=>k!==f).map(the))}. Everybody starts with ${plc(n)}, and every place has its own troops. Take all ${rdM().keys.length}.</small>`}
+ const news=R.news.length?`<small class="rdn">Meanwhile: ${R.news.map(q=>`${the(q.by)} took ${land(q.land)}${q.n>1?` and ${q.n-1} more`:''} from ${the(q.from)}`).join('; ')}.</small>`:'',over=`<div class="rdl"><button class="lnk" data-rdnew>Start over</button></div>`;
+ if(R.over)return `<div><b>${R.over==='win'?`${ERAT[E]} is yours`:'Your last place is gone'}</b></div><small>${R.over==='win'?`You led ${the(R.f)} from ${plc(rdFirst(R.f).length)} to all ${rdM().keys.length} in ${bat(R.turn+1)}, and won ${R.won} of them.`:`You won ${R.won} of ${bat(R.turn+1)}. Try again, perhaps with another nation, and level up your characters before you march on.`}</small>`;
+ if(R.raid){const lv=rdJob().show,q=R.raid;return `<div><b>${cap(the(q.by))} attack${many(q.by)?'':'s'} ${land(q.land)}!</b><span>Level ${lv}</span></div><small>Hold the lines until time runs out, or push ${many(q.by)?'them':'the attackers'} back. A tie counts as held. If you lose, the place is gone.</small>${rdFaces(q.from,q.by)}<small class="rdq">Win: <i>+${rdPay(lv)} gold</i></small><div class="rdl"><button class="lnk" data-rdgive>Give it up</button></div>`}
+ const l=R.sel,o=l&&R.own[l];if(!l)return over;const L=rdL(l),ls=rdPrize(l).filter(q=>q!==l),lv=rdFoeLv(l),was=o!==L.f;
+ if(o===R.f)return `<div><b>${esc(L.name)}</b><span>Yours</span></div><small>${esc(L.note)}</small><small>Pays you 6 gold after every battle. Pick a place next to yours to attack.</small>${news}${over}`;
+ return `<div><b>${esc(L.name)}</b><span>${rdHome(l)?CROWN:''}${esc(cap(nm(o)))} · Level ${lv}</span></div><small>${esc(L.note)}</small>${was?`<small>${cap(the(o))} took it from ${the(L.f)}, and some of the locals fight for them.</small>`:''}${rdFaces(l)}${rdHome(l)?`<small>Capital of ${the(o)}${ls.length?`. Take it, and ${list(ls.map(land))} give${ls.length===1?'s':''} up too`:''}.</small>`:''}${rdReach(l)?`<small class="rdq">Win: <i>+${rdPay(lv,l)} gold</i> · ${ls.length?plc(ls.length+1)+' · ':''}a new character</small>`:'<small class="rdq">Too far away. You can only attack a place with a road to one of yours.</small>'}${news}${over}`}
 function rdOver(m){const g=m.gain,w=m.res==='win',l=land(m.rd.land),p=Math.abs(Math.round(m.rd.p*10)/10),how=m.byT?p<.05?'Time ran out with both sides even, and a tie counts as held.':w?`Time ran out while you led by ${p}.`:`Time ran out while ${the(m.p[1].f)} led by ${p}.`:w?'Your army broke through.':`${cap(the(m.p[1].f))} broke through.`;if(!g)return[w?'Victory':'Defeat',how];
- const R=SV.rd;if(R&&R.over==='win')return['The world is yours',`${how} All ${RLAND.length} lands follow ${the(R.f)} now.`];if(R&&R.over==='lose')return['Your last land is gone',how];
- return[g.def?w?`${cap(l)} holds`:`${cap(l)} is lost`:w?`${cap(l)} is yours`:'Defeat',how+(w&&g.got.length>1?` ${cap(the(g.foe))} fall${many(g.foe)?'':'s'}, and ${list(g.got.filter(q=>q!==m.rd.land).map(land))} ${g.got.length>2?'are':'is'} yours too.`:!w&&!g.def?' You keep all your lands. Level up your characters and try again, or march somewhere else.':'')]}
-function rdGain(g){const R=SV.rd;if(R&&R.over)return `<span class="coins">+${g.coins} coins</span><p>${R.over==='win'?'1000 of them for conquering the whole world. ':''}Spend them on XP on the Cards page of the campaign.</p>`;return `<span class="coins">+${g.gold} gold</span><p>For levels in this conquest. You also earned ${g.coins} coins for the campaign.</p>${R&&R.pick?`<h3>Choose a new character</h3>${rdRew()}`:g.took?`<p class="sxp">${esc(KC(g.took).name)} joined you. Put new characters among your ${RDN} under My characters.</p>`:''}`}
-$('wmapN').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||!SV.rd||SV.rd.over)return;const l=b.dataset.l;if(SV.rd.raid)return;SV.rd.sel=l;save();renderCareer();const n=$('wmapN').querySelector(`[data-l="${l}"]`);if(n)n.focus({preventScroll:true})});
-$('road').addEventListener('click',e=>{if(!S.roads)return;if(e.target.closest('[data-rdnew]'))openSheet(`<h3 id="shT">Start over?</h3><p>This ends the conquest you are in: its lands, characters and gold are gone. Your campaign stays as it is.</p><div class="acts"><button class="btn" data-x>Keep going</button><button class="btn" style="background:var(--foe);color:#fff" data-rnew>Start over</button></div>`);
- else if(e.target.closest('[data-rdgive]')){const R=SV.rd,q=R.raid;if(!q)return;R.own[q.land]=q.by;R.raid=null;if(!rdOwn(R.f).length)R.over='lose';else rdTurn(1);if(!R.sel||!rdReach(R.sel))R.sel=rdBest();save();renderCareer()}});
+ const R=SV.rd,o=g.foe,more=g.got.filter(q=>q!==m.rd.land);if(R&&R.over==='win')return[`${ERAT[R.era]} is yours`,`${how} All ${rdM().keys.length} places follow ${the(R.f)} now.`];if(R&&R.over==='lose')return['Your last place is gone',how];
+ return[g.def?w?`${cap(l)} holds`:`${cap(l)} is lost`:w?`${cap(l)} is yours`:'Defeat',how+(w&&!g.def?(more.length?` The capital has fallen, and ${list(more.map(land))} give${more.length===1?'s':''} up too.`:'')+(g.fell?` ${cap(the(o))} ${many(o)?'are':'is'} out.`:''):!w&&!g.def?' You keep all your places. Level up your characters and try again, or march somewhere else.':'')]}
+function rdGain(g){const R=SV.rd;if(R&&R.over)return `<span class="coins">+${g.coins} coins</span><p>${R.over==='win'?`${g.first?800:300} of them for conquering the whole era. `:''}Spend them on XP on the Cards page of the campaign.</p>`;return `<span class="coins">+${g.gold} gold</span><p>For levels in this conquest. You also earned ${g.coins} coins for the campaign.</p>${R&&R.pick?`<h3>Choose a new character</h3>${rdRew()}`:g.took?`<p class="sxp">${esc(KC(g.took).name)} joined you. Put new characters among your ${RDN} under My characters.</p>`:''}`}
+$('wmapN').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||SV.rd&&(SV.rd.over||SV.rd.raid))return;const l=b.dataset.l;if(!SV.rd){S.me=rdL(l).f;renderSetup()}else{SV.rd.sel=l;save();renderCareer()}const n=$('wmapN').querySelector(`[data-l="${l}"]`);if(n)n.focus({preventScroll:true})});
+$('road').addEventListener('click',e=>{if(!S.roads)return;const eb=e.target.closest('[data-rde],[data-rdf]');if(eb){const {rde,rdf}=eb.dataset;S.me=rdf||FK.find(k=>F[k].era===rde);S.era=F[S.me].era;renderSetup();const n=$('road').querySelector(rdf?`[data-rdf="${rdf}"]`:`[data-rde="${rde}"]`);if(n)n.focus({preventScroll:true})}
+ else if(e.target.closest('[data-rdnew]'))openSheet(`<h3 id="shT">Start over?</h3><p>This ends the conquest you are in: its places, characters and gold are gone. Your campaign stays as it is.</p><div class="acts"><button class="btn" data-x>Keep going</button><button class="btn" style="background:var(--foe);color:#fff" data-rnew>Start over</button></div>`);
+ else if(e.target.closest('[data-rdgive]')){const R=SV.rd,q=R.raid;if(!q)return;R.own[q.land]=q.by;R.raid=null;if(!rdOwn(R.f).length)R.over='lose';else rdTurn(1);if(!rdReach(R.sel))R.sel=rdBest();save();renderCareer()}});
 /* a random but playable deck: at least four troops, at most two defenses, two tactics and two siege units */
 function mixDeck(){const d=[],n={};for(const k of shuffle(poolOf(S.me))){const c=KC(k),t=c.t==='troop'&&c.tg==='B'?'siege':c.t;if(t!=='troop'&&(n[t]||0)>=2||d.length-(n.troop||0)>=4&&t!=='troop')continue;n[t]=(n[t]||0)+1;d.push(k);if(d.length===8)break}return d}
 function renderCareer(){
  const f=S.me,car=S.career,dk=deckOf(f,car),pool=poolOf(f),n=dk.filter(k=>!home(f,k)).length,by=(a,b)=>KC(a).cost-KC(b).cost;let rest=pool.filter(k=>!dk.includes(k));
  document.querySelectorAll('#modes [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(car?'career':S.sand?'sandbox':S.conq?'conquest':S.roads?'roads':'quick')));
- $('map').hidden=!car;$('pg-battle').classList.toggle('camp',car);if(car)mapUI(f);$('go').disabled=!!(car&&S.peek);const run=S.roads&&SV.rd;$('wmap').hidden=!run;$('pg-battle').classList.toggle('rdr',!!run);if(run)rdMap();$('road').classList.toggle('war',!!(run&&run.raid));
+ $('map').hidden=!car;$('pg-battle').classList.toggle('camp',car);if(car)mapUI(f);$('go').disabled=!!(car&&S.peek);const run=S.roads&&SV.rd;$('wmap').hidden=!S.roads;$('pg-battle').classList.toggle('rdr',!!S.roads);if(S.roads)rdMap();$('road').classList.toggle('war',!!(run&&run.raid));
  $('coins').hidden=!!S.sand;$('coins').textContent=run?run.gold+' gold':SV.coins+' coins';$('supL').hidden=$('lvL').hidden=!S.sand;$('modeL').hidden=car||S.sand||S.roads;$('foeL').hidden=car||S.conq||S.roads;$('diffL').hidden=car||!!run;$('pg-battle').classList.toggle('conq',!!S.conq);$('dkN').textContent=S.roads?'Your characters':F[f].name+' deck';document.querySelector('#pg-cards .hd [data-go]').hidden=!!run;
- $('dkT').textContent=(S.roads?run?`These ${RDN} march into battle. Tap one to level it up with gold or to swap it. `:`These ${RDN} start with you, and every land you take brings new characters. `:S.sand?'Any card from any army and era. Tap a card to swap it. ':car?'Tap a card to level it up or swap it. ':'Every card is at the same level here. Tap a card to swap it. ')+(S.sand||S.roads?'':`Borrowed ${n} of ${MAXB}. `)+(S.roads?`Average loading time ${sec(dk.reduce((a,k)=>a+rdSec(f,KC(k)),0)/dk.length)}.`:`Average cost ${(dk.reduce((a,k)=>a+KC(k).cost,0)/8).toFixed(1)}.`)+(svOk?'':' This browser is not saving, so progress will be lost when you close the page.');
+ $('dkT').textContent=(S.roads?run?`These ${RDN} march into battle. Tap one to level it up with gold or to swap it. `:`These ${RDN} start with you, and every place you take brings new characters. `:S.sand?'Any card from any army and era. Tap a card to swap it. ':car?'Tap a card to level it up or swap it. ':'Every card is at the same level here. Tap a card to swap it. ')+(S.sand||S.roads?'':`Borrowed ${n} of ${MAXB}. `)+(S.roads?`Average loading time ${sec(dk.reduce((a,k)=>a+rdSec(f,KC(k)),0)/dk.length)}.`:`Average cost ${(dk.reduce((a,k)=>a+KC(k).cost,0)/8).toFixed(1)}.`)+(svOk?'':' This browser is not saving, so progress will be lost when you close the page.');
  $('dks').innerHTML=dk.map(k=>cell(k)).join('');
  const tw='tower:'+F[f].era,tl=lvl(tw),tu=nextOf(tw).can;
  $('xps').innerHTML=car?typesOf(f,pool).map(t=>`<button data-xp="${t}" aria-label="${XT[t][0]} XP: ${xpOf(t)}. Buy more">${xic(t)}<b>${xpOf(t)}</b><small>${XT[t][0]}</small></button>`).join(''):'';
@@ -3734,7 +3778,7 @@ $('sh').addEventListener('click',e=>{
  else if('rnew' in d){SV.rd=null;save();sheet.close();renderSetup()}
  else if(d.swap)openSwap(d.swap);
  else if(d.k){const a=b.closest('[data-from]').dataset.from,inD=deckOf(S.me,car).includes(a);setDeck(S.me,car,inD?a:d.k,inD?d.k:a);sheet.close();renderCareer()}
- else if('wipe' in d){const {qdeck,sdeck,sb}=SV;SV={...blank(),qdeck,sdeck,sb,cq:SV.cq,rd:SV.rd,rdw:SV.rdw};save();loadSave();Object.assign(S,{me:'sparta',era:'bc',foe:'random',stage:null,peek:null,fin:false,career:true,sand:false,conq:false,roads:false});sheet.close();renderSetup()}});
+ else if('wipe' in d){const {qdeck,sdeck,sb}=SV;SV={...blank(),qdeck,sdeck,sb,cq:SV.cq,rd:SV.rd,rdw:SV.rdw,rde:SV.rde};save();loadSave();Object.assign(S,{me:'sparta',era:'bc',foe:'random',stage:null,peek:null,fin:false,career:true,sand:false,conq:false,roads:false});sheet.close();renderSetup()}});
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
 $('deck').addEventListener('click',e=>{const q=e.target.closest('[data-pe],[data-mk]');if(q){const d=q.dataset;if(d.pe)S.pera=d.pe;else{if(d.mk==='own')delete SV.sdeck[S.me];else SV.sdeck[S.me]=mixDeck();save()}renderCareer();return}
  const x=e.target.closest('[data-xp]');if(x)return openXp(x.dataset.xp);
@@ -3758,10 +3802,10 @@ function showGain(){
  if(g.quick){$('gain').innerHTML=`<span class="coins">+${g.coins} coins</span><p>Spend them on XP on the Cards page of the campaign.</p>`;return}
  $('gain').innerHTML=`${g.stars!=null&&m.res==='win'?`<div class="stars${g.shown?'':' pop'}" role="img" aria-label="${g.stars} of 3 stars">${starRow(g.stars)}</div><p class="sth">${m.surv||m.camp?(g.stars===3?'Perfect!':goals(m.car)[g.stars]+' for '+(g.stars+1)+' stars.')+(g.best>g.stars?` Your best is ${g.best}.`:''):g.stars===3?`HQ taken in ${fmt(m.t)}. Perfect!`:(g.stars===2?`HQ taken in ${fmt(m.t)}. Take it in under ${fmt(STAR_T)} for 3 stars.`:'Take the enemy HQ for 2 stars.')+(g.best>g.stars?` Your best is ${g.best}.`:'')}</p>`:''}<span class="coins">+${g.coins} coins</span>${g.sx?`<p class="sxp">${xpText(g.sx)} for ${g.stars-g.best} new star${g.stars-g.best>1?'s':''}</p>`:''}${g.les||g.join?`<p class="sxp">${g.les?`${esc(KC(m.les.k).name)} learned: +${g.les} ${XT[xtOf(m.les.k)][0]} XP. `:''}${g.join?`${g.les?'It':esc(KC(g.join).name)} can now join any deck of this age.`:''}</p>`:''}${m.les&&!g.les&&!SV.learn[m.les.k]?`<p>Not learned yet: ${esc(KC(m.les.k).name)} (${Math.floor(m.les.n)}/${m.les.need}).</p>`:''}${g.perf?`<p class="unl"><span class="st"><u class="y">★</u></span><span><b>All ${STARS} stars in ${eraName(m.car.era)}!</b> ${g.px?'Bonus: '+xpText(g.px)+'.':heroesOf(m.car.era).map(k=>esc(KC(k).name)).join(', ').replace(/, ([^,]*)$/,' and $1')+' now have special abilities.'}</span></p>`:''}${g.next?`<p class="unl">${CROWN}<span><b>${eraName(m.car.era)} conquered!</b> ${ERAS[eraNo(g.next)][1]} is now open.</span></p>`:g.all?`<p class="unl">${CROWN}<span><b>You led every army in history!</b> The way to the year 3000 is open.</span></p>`:''}${pick?`<p><b>Choose a reward:</b></p>${rewards()}`:`<p>${g.got?esc(g.got)+'. ':''}${g.next||g.all?'':g.first?(g.rank?`You reached rank ${g.rank}.`:(q=>`Next: ${esc(q.name)}, enemy level ${q.lv}.`)(stageOf(m.car.era,prog(m.car.era),m.p[0].f))):m.res==='win'?'':(c=>c?'You keep your progress. Try the other order under Story, or level up a card.':'You keep your progress. Level up a card or try another deck.')(choOf(m.car))}</p>`}`;g.shown=1;paint($('gain'))}
 function applyView(){
- const v=S.view==='vert'||(S.view!=='horiz'&&innerHeight>innerWidth);
+ const rd=S.m&&S.m.rd;upr=rd?innerHeight>innerWidth:S.view==='vert'||(S.view!=='horiz'&&innerHeight>innerWidth);const v=upr&&!rd;
  if(v!==vert){vert=v;PFX=[];DEC=[];hover.on=false}
- const on=S.scr!=='setup',wide=!vert&&innerHeight<500&&innerWidth>innerHeight,cl=document.body.classList;full=on&&(vert||wide);
- cl.toggle('full',full);cl.toggle('tall',on&&vert);cl.toggle('wide',on&&wide);$('play').classList.toggle('rdm',!!(on&&S.m&&S.m.rd));
+ const on=S.scr!=='setup',wide=!upr&&innerHeight<500&&innerWidth>innerHeight,cl=document.body.classList;full=on&&(upr||wide);
+ cl.toggle('full',full);cl.toggle('tall',on&&upr);cl.toggle('wide',on&&wide);$('play').classList.toggle('rdm',!!(on&&S.m&&S.m.rd));
 }
 function setView(v){S.view=v;try{localStorage.setItem('ec-view',v)}catch{}$('view').value=v;show();if(!full&&S.scr!=='setup')$('play').scrollIntoView({block:'start'})}
 function show(){
@@ -3822,7 +3866,7 @@ addEventListener('keydown',e=>{if(S.scr!=='play'||!S.m)return;
 /* the 3D view: gfx3d.js and gfx3d-scene.js draw, this file only hands them the match. Without WebGL the flat drawing above takes over */
 let GFX3=null;
 function set3d(want){
- if(want&&!GFX3&&window.EraGfx)try{GFX3=EraGfx({F,CARD,PAL,CLAY,NAT,TEAM,THEME,TW,CR,CW,LY,RX0:15,RX1:17,TX,TY,RF,roadAt,gateOn,gateCol,riftLooks,ARC,SITES,KIND,TERR,WAYS,wayPts,get RIV(){return RIV},wet,deck,berth,cardReach,BW,get mapSeed(){return RIV?mapSeed+'r':mapSeed},get WX(){return WX},get WY(){return WY},get big(){return bigLand},get CLD(){return CLD},get cldG(){return cldG},get cldN(){return cldN},veiled,veil,covered:b=>covered(b),propAt,spotOf,armyOf,ARC3,RES,tooled,REACH,CAPT,WON,wonOf,plotAt,slotsOf,vsOn,get OPEN(){return X1>TX},get GRD(){return GRD},get ROADS(){return S&&S.m&&S.m.rd?RDY:null},RDMAX,MUD,get ZM(){return ZM},get PAN(){return PAN},get PANY(){return PANY},shade,on,valid,cost,count,stats,eraOf,inAir,get S(){return S},paintFlag(g,f,x,y,w,h){const o=G;G=g;natFlag(f,x,y,w,h);G=o}});GFX3.canvas.id='cv3';cv.before(GFX3.canvas)}catch(e){console.warn('3D view unavailable',e)}
+ if(want&&!GFX3&&window.EraGfx)try{GFX3=EraGfx({F,CARD,PAL,CLAY,NAT,TEAM,THEME,TW,CR,CW,LY,RX0:15,RX1:17,TX,TY,RF,roadAt,gateOn,gateCol,riftLooks,ARC,SITES,KIND,TERR,WAYS,wayPts,get RIV(){return RIV},wet,deck,berth,cardReach,BW,get mapSeed(){return RIV?mapSeed+'r':mapSeed},get WX(){return WX},get WY(){return WY},get big(){return bigLand},get CLD(){return CLD},get cldG(){return cldG},get cldN(){return cldN},veiled,veil,covered:b=>covered(b),propAt,spotOf,armyOf,ARC3,RES,tooled,REACH,CAPT,WON,wonOf,plotAt,slotsOf,vsOn,get OPEN(){return X1>TX},get GRD(){return GRD},get ROADS(){return S&&S.m&&S.m.rd?RDY:null},get X0(){return X0},get X1(){return X1},MUD,get ZM(){return ZM},get PAN(){return PAN},get PANY(){return PANY},shade,on,valid,cost,count,stats,eraOf,inAir,get S(){return S},paintFlag(g,f,x,y,w,h){const o=G;G=g;natFlag(f,x,y,w,h);G=o}});GFX3.canvas.id='cv3';cv.before(GFX3.canvas)}catch(e){console.warn('3D view unavailable',e)}
  GFX=want?GFX3:null;document.body.classList.toggle('g3',!!GFX);if(GFX3)GFX3.canvas.hidden=!GFX;PFX=[];DEC=[];$('gfx').value=GFX?'3d':'2d';
 }
 /* ---------- the town panel, the small map and moving the view (Conquest) ---------- */
@@ -3969,13 +4013,13 @@ function loop(now){
 let paced=false,drawn=0;
 function boot(d){
  loadSave();S=d&&d.S&&d.S.scr?d.S:fresh();if(S.career==null)S.career=SV.mode==='career';
- if(S.m&&S.m.cq&&!(S.m.cq.v>6&&S.m.cq.v<11)){S.m=null}if(S.m&&S.m.rd&&S.m.rd.v!==2)S.m=null;if(S.m)S.m.ents=S.m.ents.map(e=>new Body(e));if(S.scr!=='setup'&&!S.m)S.scr='setup';if(S.conq==null)S.conq=SV.mode==='conquest';if(S.roads==null)S.roads=SV.mode==='roads';ONE=!!S.roads;if(S.m&&S.m.rd)RX0=RX1=RM=-99;if(S.m&&S.m.cq){cqFix(S.m);setMap(S.m.cq.seed,S.m.cq.big);arena(true);cldStart()}
+ if(S.m&&S.m.cq&&!(S.m.cq.v>6&&S.m.cq.v<11)){S.m=null}if(S.m&&S.m.rd&&S.m.rd.v!==3)S.m=null;if(S.m)S.m.ents=S.m.ents.map(e=>new Body(e));if(S.scr!=='setup'&&!S.m)S.scr='setup';if(S.conq==null)S.conq=SV.mode==='conquest';if(S.roads==null)S.roads=SV.mode==='roads';ONE=!!S.roads;if(S.m&&S.m.rd)rdOpen();if(S.m&&S.m.cq){cqFix(S.m);setMap(S.m.cq.seed,S.m.cq.big);arena(true);cldStart()}
  if(S.scr==='play')S.paused=true;
  set3d(saved3d());renderSetup();show();
  window.claude?.hot?.snapshot?.(()=>({S}));
  requestAnimationFrame(loop);
 }
-window.__ec={rdAll,rdFit,RDC,RDN,rdLoad,rdSend,rdCharge,rdCard,rdRate,RDTW,rdCheck,rdNew,rdRun,rdJob,rdDone,rdTurn,rdPick,rdUp,rdCan,rdCost,rdOwn,rdReach,rdFoeLv,rdFoeDeck,rdBest,rdPrize,rdLv,setMode,start,quit,newRoads,rdBase,rdK,rdKU,RDT,RDU,RDY,RDMAX,rdLook,rdWorth,roadAt,rdAi,EASE,CHOICE,GUEST,rowOf,stageOf,choOf,effT,toPick,tkey,WK,TOOL,tooled,crewOf,roomW,jobOf,hire,freeW,sentW,restW,wantW,homeOf,yieldOf,propAt:b=>propAt(b),hum,armyOf,GOV,RES,RK,NEED,AGER,resAt,resN,needs,lack,dealPx,market,bigOf,strong,perk,govAi,govGain,vetGain,veil,veiled,known:b=>known(b),get CLD(){return CLD},cldLook,spotOf,SIZE,cqFix,get WX(){return WX},get WY(){return WY},cqDeck,front,threatOf,wet,deck,walkD,LANDS,aheadLand,get nextLand(){return nextLand},BW,PORT,berth,get RIV(){return RIV},get mapRiv(){return mapRiv},wayPts,cardArt:cardArtNow,info,CARD,mk,RF,warp,warpTo,bldK,supX,cmd,cqAsk,CQLEN,LAND,WORKS,SQUAD,RIDER,SITES,WAYS,setMap,KIND,TERR,plotAt,slotsOf,basesOf,keepOf,openTown,toPx,troopsOf,might,defOf,cqTake,cqScan,valid,WON,wonOf,cqMire,get mapN(){return SITES.length},focus,zoom,arena,townOf,cqAi,ARMY,STYLE,beats,edgeOf,trait,cqHit,TRAIT,get ZM(){return ZM},get PANY(){return PANY},get vert(){return vert},newConquest,cqKeep,cqOld,openTown,get town(){return town},get PAN(){return PAN},pan,TALE,FIN,goEra,start,openBrief,learnt,lead,get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArtNow,get artLeft(){return ARTQ.size},F,get gfx(){return GFX},pos,get SV(){return SV},lvl,upgrade,nextOf,xtOf,XT,inAir,buyXp,offer,takeReward,deckOf,award,quickPay,newMatch,evenOn,renderCareer,MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
+window.__ec={rdAll,rdFit,RDC,RDN,rdLoad,rdSend,rdCharge,rdCard,rdRate,RDTW,rdCheck,rdNew,rdRun,rdJob,rdDone,rdTurn,rdPick,rdUp,rdCan,rdCost,rdOwn,rdReach,rdFoeLv,rdMen,rdM,rdL,rdRows,rdView,rdFirst,rdCap,the,land,rdBest,rdPrize,rdLv,setMode,start,quit,newRoads,rdBase,rdK,rdKU,RDT,RDU,RDY,RDMAX,rdLook,rdWorth,roadAt,rdAi,EASE,CHOICE,GUEST,rowOf,stageOf,choOf,effT,toPick,tkey,WK,TOOL,tooled,crewOf,roomW,jobOf,hire,freeW,sentW,restW,wantW,homeOf,yieldOf,propAt:b=>propAt(b),hum,armyOf,GOV,RES,RK,NEED,AGER,resAt,resN,needs,lack,dealPx,market,bigOf,strong,perk,govAi,govGain,vetGain,veil,veiled,known:b=>known(b),get CLD(){return CLD},cldLook,spotOf,SIZE,cqFix,get WX(){return WX},get WY(){return WY},cqDeck,front,threatOf,wet,deck,walkD,LANDS,aheadLand,get nextLand(){return nextLand},BW,PORT,berth,get RIV(){return RIV},get mapRiv(){return mapRiv},wayPts,cardArt:cardArtNow,info,CARD,mk,RF,warp,warpTo,bldK,supX,cmd,cqAsk,CQLEN,LAND,WORKS,SQUAD,RIDER,SITES,WAYS,setMap,KIND,TERR,plotAt,slotsOf,basesOf,keepOf,openTown,toPx,troopsOf,might,defOf,cqTake,cqScan,valid,WON,wonOf,cqMire,get mapN(){return SITES.length},focus,zoom,arena,townOf,cqAi,ARMY,STYLE,beats,edgeOf,trait,cqHit,TRAIT,get ZM(){return ZM},get PANY(){return PANY},get vert(){return vert},newConquest,cqKeep,cqOld,openTown,get town(){return town},get PAN(){return PAN},pan,TALE,FIN,goEra,start,openBrief,learnt,lead,get S(){return S},step:n=>{for(let i=0;i<n&&S.scr==='play';i++)step(1/60)},play:(i,x,y)=>play(0,i,x,y),playS:(s,i,x,y)=>play(s,i,x,y),power,POW,PNEED,art:cardArtNow,get artLeft(){return ARTQ.size},F,get gfx(){return GFX},pos,get SV(){return SV},lvl,upgrade,nextOf,xtOf,XT,inAir,buyXp,offer,takeReward,deckOf,award,quickPay,newMatch,evenOn,renderCareer,MIGHT,MATCHUP,boost,end,deckOf,setDeck,poolOf,offer,atLv,lvk,stageOf,PACE,BOSS,opened,renderSetup,unlock(){for(const [e] of ERAS)SV.prog[e]=STAGES;save();renderSetup()}};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
