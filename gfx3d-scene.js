@@ -23,12 +23,11 @@ const cam = new T.PerspectiveCamera(18, 1, 5, 260);
 const open = () => D.OPEN; /* Conquest: a big map with winding rivers (D.RIV), and the camera travels over it */
 let vert = false, W = 1, H = 1, PR = 1, K = 1, shake = 0; const camAt = new T.Vector3(), camPos = new T.Vector3(), v3 = new T.Vector3();
 /* Crossroads: the piece of land that has to be in the picture. The lines are straight, one behind the other, from X0 to X1. back: where the land ends and the painted hills and the sky begin */
-const field = () => { const l = D.ROADS, a = l[0], b = l[l.length - 1], tall = H > W; return { x0: D.X0 - .3, x1: D.X1 + .3, y0: a - 1.2, y1: b + (tall ? 2.6 : 1.3), back: a - (tall ? 4.4 : 3.2), hill: tall ? 3 : 1.7, sky: tall ? 8 : 3.4 } };
-let RS = 1; /* on a phone held upright the soldiers and towers of Crossroads are drawn a little larger */
+const field = () => { const l = D.ROADS, a = l[0], b = l[l.length - 1]; return { x0: D.X0 - .3, x1: D.X1 + .3, y0: a - 1.2, y1: b + 1.4, back: a - 3.2, hill: 1.7, sky: 3.8 } };
 const FIT = [[-.4, 0, -.45], [-.4, 0, TY + .45], [TX + .2, 0, -.45], [TX + .2, 0, TY + .45]];
 function frameCam() {
   /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits. Crossroads is seen from the side and from low down, with the sky behind it */
-  const Z = D.ZM, RD = D.ROADS && field(), CX = TX * Z / 2, CY = TY * Z / 2, pitch = RD ? .52 : vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? FIT.map(([x, h, y]) => [x * Z, h, y * Z]) : RD ? [[RD.x0, 0, RD.y1], [RD.x1, 0, RD.y1], [RD.x0, 0, RD.y0], [16, RD.sky, RD.back]] : FIT.concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
+  const Z = D.ZM, RD = D.ROADS && field(), CX = TX * Z / 2, CY = TY * Z / 2, pitch = RD ? .52 : vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? FIT.map(([x, h, y]) => [x * Z, h, y * Z]) : RD ? [[RD.x0, 0, RD.y1], [RD.x1, 0, RD.y1], [RD.x0, 0, RD.y0], [TX / 2, RD.sky, RD.back]] : FIT.concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
   cam.fov = RD ? 11 : vert ? 17 : 18; cam.aspect = W / H; cam.updateProjectionMatrix(); let d = 80 * Z; camAt.set(CX, 0, CY);
   for (let i = 0; i < 24; i++) {
     camPos.set(camAt.x - fwd[0] * d, -fwd[1] * d, camAt.z - fwd[2] * d); cam.position.copy(camPos); cam.lookAt(camAt); cam.updateMatrixWorld(true);
@@ -36,13 +35,13 @@ function frameCam() {
     const m = (y0 + y1) / 2, u = m * d * Math.tan(cam.fov * PI / 360) / sin(pitch); if (vert) camAt.x += u; else camAt.z -= u; d *= lerp(1, Math.max((x1 - x0) / 2, (y1 - y0) / 2) * 1.005, .8);
   }
   cam.near = Math.max(1, d - 34 * Z); cam.far = d + 60 * Z; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); camPos.copy(cam.position);
-  RS = RD && H > W ? 1.36 : 1; const a = proj(CX, 0, CY), b = vert ? proj(CX, 0, CY + 1) : proj(CX + 1, 0, CY); K = hyp(b[0] - a[0], b[1] - a[1]);
+  const a = proj(CX, 0, CY), b = vert ? proj(CX, 0, CY + 1) : proj(CX + 1, 0, CY); K = hyp(b[0] - a[0], b[1] - a[1]);
   const L = vert ? [-16, 27, -13] : [-15, 27, 13]; panX = panY = 0; sun.target.position.set(CX, 0, CY); sun.position.set(CX + L[0], L[1], CY + L[2]); fitShadows(Z);
 }
 /* The shadow picture covers what can be seen and not more, and is about as sharp as the screen: a phone needs half the points a big screen does */
 function fitShadows(Z) {
   const c = sun.shadow.camera, far = open() ? 3 : 1.2, m = new T.Matrix4().lookAt(sun.position, sun.target.position, sun.up).invert(), o = [1e9, -1e9, 1e9, -1e9];
-  const q = D.ROADS && field(); for (const x of q ? [q.x0 - (H > W ? 2 : 9), q.x1 + (H > W ? 2 : 9)] : [-far, TX * Z + far]) for (const z of q ? [q.back, q.y1 + 2] : [-far, TY * Z + far]) for (const h of [0, 4.5]) { v3.set(x, h, z).sub(sun.position).applyMatrix4(m); o[0] = Math.min(o[0], v3.x); o[1] = Math.max(o[1], v3.x); o[2] = Math.min(o[2], v3.y); o[3] = Math.max(o[3], v3.y) }
+  const q = D.ROADS && field(); for (const x of q ? [q.x0 - 5, q.x1 + 5] : [-far, TX * Z + far]) for (const z of q ? [q.back, q.y1 + 2] : [-far, TY * Z + far]) for (const h of [0, 4.5]) { v3.set(x, h, z).sub(sun.position).applyMatrix4(m); o[0] = Math.min(o[0], v3.x); o[1] = Math.max(o[1], v3.x); o[2] = Math.min(o[2], v3.y); o[3] = Math.max(o[3], v3.y) }
   [c.left, c.right, c.bottom, c.top] = o; c.near = open() ? -30 : 4; c.far = 80; c.updateProjectionMatrix(); const S = sun.shadow, px = Math.min(K * PR * 1.15, 2048 / Math.max(o[1] - o[0], o[3] - o[2])), w = Math.ceil((o[1] - o[0]) * px / 128) * 128, h = Math.ceil((o[3] - o[2]) * px / 128) * 128;
   if (S.mapSize.x !== w || S.mapSize.y !== h) { S.mapSize.set(w, h); S.map?.dispose(); S.map = null; gl.shadowMap.needsUpdate = true }
 }
@@ -241,7 +240,7 @@ function growLand(key, era, ms) {
 }
 function dropJob() { if (!job) return; for (const o of job.land) { o.geometry.dispose(); if (o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } job.fixed.clear(); job = null }
 function buildMap(eras) {
-  dropJob(); clearLand(); OX = 7; OZ = 6; GW = TX + 14; GH = TY + 12; if (D.ROADS) return buildField(eras[0]);
+  dropJob(); clearLand(); OX = 7; OZ = 6; GW = TX + 14; GH = TY + 12; if (D.ROADS) { OX = 11; GW = TX + 22; return buildField(eras[0]) }
   /* drawn after everything that stands on it, so hidden ground costs nothing */
   const add = (geo, mat, rec = true, order = 1) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; m.renderOrder = order; scene.add(m); land.push(m); return m }, tex = paintGround(eras);
   /* two banks of ground with a river cut between them; the bank edge wanders */
@@ -272,18 +271,18 @@ function buildMap(eras) {
 
 /* the open field of Crossroads: ground, sky, a line of trees at the far edge, and small things in the grass between the lines */
 function buildField(era) {
-  const q = field(), S = SCEN[era], R = rng(77), Y = D.ROADS, gap = Y[1] - Y[0], put = (k, x, z, s, tint) => prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, s, tint), mat = groundMat(); OZ = -(q.back - 1); GH = q.y1 + (H > W ? 12 : 6) + OZ; mat.map = paintField(era);
+  const q = field(), S = SCEN[era], R = rng(77), Y = D.ROADS, gap = Y[1] - Y[0], put = (k, x, z, s, tint) => prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, s, tint), mat = groundMat(); OZ = -(q.back - 1); GH = q.y1 + 6 + OZ; mat.map = paintField(era);
   const add = (geo, mat, rec, order) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; m.renderOrder = order; scene.add(m); land.push(m) }, snow = D.GRD === 'ice' || D.GRD === 'snow';
   { const g = new T.PlaneGeometry(GW, GH); g.rotateX(-PI / 2); g.translate(TX / 2, 0, GH / 2 - OZ); add(g, mat, true, 1) }
   { const g = new T.PlaneGeometry(130, 60); g.rotateX(-PI / 2); g.translate(TX / 2, -.04, q.back + 30); add(g, new T.MeshLambertMaterial({ color: snow ? '#dfe8e6' : shade(THEME[era].g[1], -.06) }), false, 2) }
-  { const w = 64, h = 26, g = new T.PlaneGeometry(w, h); g.translate(TX / 2, q.hill + h * .06, q.back - .5); const m = new T.MeshBasicMaterial({ map: paintSky(era, w, h), toneMapped: false }); add(g, m, false, 0) }
+  { const w = 72, h = 26, g = new T.PlaneGeometry(w, h); g.translate(TX / 2, q.hill + h * .06, q.back - .5); const m = new T.MeshBasicMaterial({ map: paintSky(era, w, h), toneMapped: false }); add(g, m, false, 0) }
   const taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, (p[1] - y) * 1.4) > r) && taken.push([x, y]), l = S.far.filter(k => k !== 'crates' && k !== 'drums');
-  for (let i = 0; i < 90; i++) { const x = -7 + R() * 46, z = q.back + .1 + R() * 1.1, k = l[i % l.length]; if (clear(x, z, k === 'hedge' ? 1.5 : .95)) put(k, x, z, (.62 + R() * .4) * (H > W ? 1.3 : 1)) }
+  for (let i = 0; i < 110; i++) { const x = D.X0 - 6 + R() * (D.X1 - D.X0 + 12), z = q.back + .1 + R() * 1.1, k = l[i % l.length]; if (clear(x, z, k === 'hedge' ? 1.5 : .95)) put(k, x, z, (.62 + R() * .4) * .9) }
   /* to the left and to the right of the field, where a wide screen shows more */
   for (let i = 0; i < 60; i++) { const s = i % 2, x = s ? D.X1 + 2 + R() * 9 : D.X0 - 2 - R() * 9, z = q.back + 1.5 + R() * (q.y1 - q.back), k = S.far[i % S.far.length]; if (clear(x, z, 1.6)) put(k, x, z, .7 + R() * .4) }
   const off = y => { let b = 9; for (const l of Y) b = Math.min(b, Math.abs(y - l)); return b };
   for (let i = 0; i < 44; i++) { const x = D.X0 + 3 + R() * (D.X1 - D.X0 - 6), z = Y[0] - .8 + R() * (Y[5] - Y[0] + 2.2), k = S.near[i % S.near.length]; if (off(z) > gap * .33 && clear(x, z, 2.6)) put(k, x, z, (k === 'column' || k === 'hay' ? .5 : .58) + R() * .2, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : undefined) }
-  const tc = new T.Color(S.tuft); for (let i = 0; i < 420; i++) { const x = -5 + R() * 42, z = q.back + 1 + R() * (q.y1 - q.back + 1), v = .8 + R() * .5; if (off(z) > .4) put('tuft', x, z, .55 + R() * .6, [tc.r * v, tc.g * v, tc.b * v]) }
+  const tc = new T.Color(S.tuft); for (let i = 0; i < 520; i++) { const x = D.X0 - 4 + R() * (D.X1 - D.X0 + 8), z = q.back + 1 + R() * (q.y1 - q.back + 1), v = .8 + R() * .5; if (off(z) > .4) put('tuft', x, z, .55 + R() * .6, [tc.r * v, tc.g * v, tc.b * v]) }
   if (era === 'nap') { const x = 24.5, z = q.back + .8; prop(fixed, 'mill', x, z, -PI / 2, .8); mills.push([x, z, .8]) }
   fixed.end(); bakeShadows(fixed, still);
 }
@@ -563,15 +562,15 @@ const turn = (a, b, k) => { let d = b - a; d = Math.atan2(sin(d), cos(d)); retur
 const HI = { b2: 3.3, bomber: 3, ac130: 3, fighter: 2.5, dive: 2.5, kami: 2.3, heli: 2.3, hawk: 2.6, uav: 2.8, quad: 1.7, delta: 2.2, bird: 2.1, balloon: 2.3 }, SIEGE = { ram: 1, onager: 1, fieldgun: 1, bombard: 1 };
 const AIRZ = { b2: 1.15, bomber: 1.1, ac130: 1.15, fighter: 1, dive: 1, kami: 1, heli: 1, hawk: 1.05, uav: .95, quad: .95, delta: 1.05, bird: 1.25, balloon: 1.05 };
 /* how big each model is drawn: soldiers are a little larger than life so they read on a phone */
-const sizeOf = (e, L) => size0(e, L) * (e.boss ? 1.25 : D.ROADS && e.k === 't' ? (L.v ? .92 : L.cav ? 1.02 : 1.16) * RS : 1); /* in Crossroads everybody walks alone, and the lines are close together */
+const sizeOf = (e, L) => size0(e, L) * (e.boss ? 1.25 : D.ROADS && e.k === 't' ? (L.v ? .74 : L.cav ? .82 : .9) : 1); /* in Crossroads everybody walks alone, and the lines are close together */
 function size0(e, L) { if (L.b === 'town') return 1; if (L.b) return clamp(e.r / .85, .8, 1.15); if (L.a) return AIRZ[L.a] * 1.25; if (L.cav) return L.hero ? 1.42 : 1.3; if (L.v === 'elephant') return 1.3; if (L.v === 'chariot') return 1.2; if (SIEGE[L.v]) return 1.22; if (L.v) return L.big ? 1.3 : 1.16; return L.hero ? 1.75 : L.big ? 1.66 : 1.46 }
 const BH = { rune: 1.95, keep: 2.9, wtower: 3.3, camp: 1.5, ger: 1.35, tradefort: 1.7, stakes: .9, stonewall: 1.4, scorpio: 1.2, pill: 1.1, redoubt: 1.3, martello: 1.8, flak: 1.3, atgun: 1, howitzer: 1.2, railgun: 2, mgnest: 1.1, idome: 1.5, sam: 1.6, decoy: 1.2 }, TH = { out: { bc: 3.4, med: 3.7, nap: 3.1, ww: 2.8, mod: 3 }, hq: { bc: 4.3, med: 4.4, nap: 4, ww: 3.4, mod: 3.6 } };
 /* the towers of Crossroads are small ones, and every army brings its own, wherever it fights */
-const RDZ = () => RS > 1 ? .76 : .6, towE = e => D.ROADS ? F[e.f].era : D.eraOf(e.s);
-function topH(e) { if (e.tower) { const q = homeOf(e.f, e.tower === 'hq'), z = D.ROADS ? RDZ() : 1; return (q ? q.h : TH[e.tower][towE(e)]) * z } const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b === 'town') return town.topOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + (L.a === 'balloon' ? 2.4 : .5); if (L.v === 'ship') return 2.1 * z; if (e.under) return .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
+const RDZ = .52, towE = e => D.ROADS ? F[e.f].era : D.eraOf(e.s);
+function topH(e) { if (e.tower) { const q = homeOf(e.f, e.tower === 'hq'), z = D.ROADS ? RDZ : 1; return (q ? q.h : TH[e.tower][towE(e)]) * z } const L = CARD(e.f, e.c).L, z = sizeOf(e, L); if (L.b === 'town') return town.topOf(e, L); if (L.b) return BH[L.b] * z; if (L.a) return airH(e, L) + (L.a === 'balloon' ? 2.4 : .5); if (L.v === 'ship') return 2.1 * z; if (e.under) return .5; if (L.cav) return 1.75 * z; if (L.v === 'elephant') return 2.35 * z; if (L.v === 'chariot') return 1.45 * z; if (L.v) return 1.15 * z; return (L.h === 'bearskin' || L.h === 'mitre' || L.h === 'kidaris' ? 1.45 : 1.25) * z }
 function airH(e, L) { let h = HI[L.a] || 2.4; if (L.a === 'kami' || L.a === 'delta') { const t = byId.get(e.tgt); if (t && e.id > 0) h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 4, .25, 1) } if (L.a === 'bird' && e.lock) { const t = byId.get(e.tgt); if (t && t.k !== 'b') h *= clamp((hyp(t.x - e.x, t.y - e.y) - t.r) / 3, .55, 1) } return h }
 function muzzle(e) {
-  if (e.tower && D.ROADS && !e.big) { const q = muzzle({ ...e, big: 1 }); return { h: q.h * RDZ(), d: q.d * RDZ() } }
+  if (e.tower && D.ROADS && !e.big) { const q = muzzle({ ...e, big: 1 }); return { h: q.h * RDZ, d: q.d * RDZ } }
   if (e.tower) { const era = towE(e), q = homeOf(e.f, e.tower === 'hq'); if (q) return { h: (q.at ? q.at[0] : q.top) + { bc: 1, med: .8, nap: .4, ww: .5, mod: .6 }[era], d: era === 'bc' || era === 'med' ? .5 : 1.05 }; return { h: ({ bc: 3, med: 3, nap: 1.8, ww: 1.65, mod: 1.9 })[era] + (e.tower === 'hq' ? .4 : 0), d: era === 'bc' || era === 'med' ? .5 : 1.05 } } const L = CARD(e.f, e.c).L, z = sizeOf(e, L);
   if (L.b === 'town') return { h: (homeOf(e.f)?.top || 2) * .7 + .4, d: .5 }; if (L.b) return { h: ({ wtower: 2.2, keep: 2.5, martello: 1.5, redoubt: .95, sam: 1, idome: 1.1, howitzer: 1, railgun: 1.6, flak: 1.1 })[L.b] || .6, d: L.b === 'wtower' || L.b === 'keep' ? .5 : 1 }; if (L.a) return { h: airH(e, L) - .1, d: .6 }; if (L.cav) return { h: 1.25 * z, d: .5 }; if (L.v === 'elephant') return { h: 2 * z, d: .3 }; if (L.v === 'onager') return { h: 1.8, d: .2 }; if (L.v === 'tank') return { h: .76 * z, d: 1.35 * z }; if (L.v) return { h: .85 * z, d: .9 * z }; if (L.w === 'mortar') return { h: .95, d: .6 }; return { h: .76 * z, d: .85 * z }
 }
@@ -715,7 +714,7 @@ function draw(S, sc, hover, dt) {
   for (const r of m.rubble || []) rubble(dyn, r); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p); if (m.rift) for (const g of m.rift.gates) drawGate(dyn, g, dt);
   /* on the big map only what is on screen is drawn */
   const Z = D.ZM, seen = open() ? o => o.x > D.PAN - 5 && o.x < D.PAN + TX * Z + 5 && o.y > D.PANY - 5 && o.y < D.PANY + TY * Z + 5 && !D.veiled(o) : () => true; cloudUp(open());
-  for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; if (D.ROADS) { if (V.ay !== e.y + RS) { V.ay = e.y + RS; V.at = at(null, e.x, 0, e.y, 0, 0, 0, RDZ()).clone() } e.at = V.at } tower(dyn, e, open() || D.ROADS ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
+  for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; if (D.ROADS) { if (V.ay !== e.y) { V.ay = e.y; V.at = at(null, e.x, 0, e.y, 0, 0, 0, RDZ).clone() } e.at = V.at } tower(dyn, e, open() || D.ROADS ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
   for (const d of DEAD) unit(dyn, d.e, 0, { fall: 1 - d.t / d.m }); for (const p of m.shots) if (!(p.wait > 0) && seen(p)) drawShot(dyn, p, dt);
   if (open()) for (let s = 0; s < 4; s++) { const f = !m.p[s].out && m.p[s].pt > 0 ? m.p[s].f : ''; if (f === 'israel' || f === 'samurai') m.cq.sites.forEach((q, b) => { if (q.own !== s || !seen(q)) return; if (f === 'israel') dyn.put('fxb', ball(), 'bub', at(null, q.x, 0, q.y, 0, 0, 0, 7.4, 4.6, 7.4), .45, .78, 1, .75 + .15 * sin(now * 5)); else for (let i = 0; i < 26; i++) { const z = (now * 1.2 + i * .37) % 1, a = i * 2.4; dyn.put('fxb', ball(), 'glow', at(null, q.x + cos(a) * (3 + z * 8), .5 + (i % 5) * .5, q.y + sin(a) * (3 + z * 8), -a, 0, 0, .9, .018, .018), .92, .97, 1, sin(z * PI) * .7) } }) }
   else for (const s of [0, 1]) {

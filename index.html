@@ -271,10 +271,20 @@ body.wide #play{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 178px;grid-t
 .rdm .cd{overflow:hidden;min-height:0;padding:4px 3px 5px;align-content:start;gap:1px;border-color:#39424e}.rdm .cd>*{position:relative}.rdm .cd .ldb{position:absolute;inset:0;background:#6b5519;transform-origin:50% 100%;transform:scaleY(0)}.rdm .cd em{top:0;left:0;width:auto;height:18px;padding:0 8px;border-radius:7px;font-size:13px;background:#0e1115;color:var(--ink)}.rdm .cd b{font:800 15px/1.05 "Saira Condensed",Impact,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-content:center;min-height:2.1em}
 .rdm .cd.sel{border-color:var(--gold);background:#2c333d}.rdm .cd.sel em{background:var(--gold);color:#15181c}.rdm .cd.sel.go{box-shadow:0 0 0 3px #f2c94c66}.rdm .cd.sel.go .ldb{background:#8a6a14}.rdm .cd:not(.sel){opacity:.72}.rdm .cd.wait em::after{content:" ›"}
 .rdm #power{width:100%;height:46px;justify-content:center}.rdm #power b{font-size:19px}.rdm #power small{font-size:13px}.rdm #power span{justify-items:start}
-body:not(.full) .rdm{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:8px}body:not(.full) .rdm>*{grid-column:1/-1;margin:0}body:not(.full) .rdm:is([hidden]){display:none}body:not(.full) .rdm .dock{grid-column:1}body:not(.full) .rdm .sup{grid-column:2;grid-row:2;align-items:stretch}body:not(.full) .rdm .dock{grid-row:2}body:not(.full) .rdm #power{height:100%}body.playing:not(.full) .rdm .stage{width:min(100%,calc((100dvh - 330px)*16/9))}
-body.tall #play.rdm{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr) auto;grid-template-areas:"hud tools" "dock dock" "push push" "st st" "sup sup"}.full .rdm #push{grid-area:push}.full .rdm .cd em{top:0;left:0;width:auto;height:17px;font-size:12px;padding:0 7px}.full .rdm .cd canvas.art{width:100%;height:46px;object-fit:cover}@media(min-height:780px){.tall .rdm .cd canvas.art{height:62px}}.full .rdm .cd b{font-size:14px}
-@media(max-width:400px){.full .rdm #hand{gap:4px}.full .rdm .cd b{font-size:13px}}@media(max-height:700px){.tall .rdm .cd canvas.art{height:36px}.tall .rdm .cd b{min-height:0}.tall .rdm #power{height:40px}}
-body.wide #play.rdm{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 128px;grid-template-areas:"dock tools" "push hud" "st hud" "st sup";gap:5px 8px}.wide .rdm #hand{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto}.wide .rdm .cd{grid-template:minmax(27px,1fr) auto/32px minmax(0,1fr);align-items:center;justify-items:start;padding:3px 2px 3px 1px;text-align:left;gap:0 3px}.wide .rdm .cd canvas.art{width:32px;height:42px;grid-area:1/1/3/2}.wide .rdm .cd b{font-size:12.500px;letter-spacing:-.01em;min-height:0;grid-area:1/2}.wide .rdm .cd em{grid-area:2/2;height:15px;font-size:11px;padding:0 5px}.wide .rdm .who{display:block;text-align:center;font-size:17px;margin:4px 0}.wide .rdm #push{height:18px}.wide .rdm #push b{line-height:18px;font-size:12px}.wide .rdm .hud{grid-area:hud;justify-self:stretch;align-self:start}.wide .rdm #power span{display:grid}.wide .rdm #power canvas{width:26px;height:26px}.wide .rdm #power b{font-size:16px}.wide .rdm #power small{font-size:12px}
+body:not(.full) .rdm{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:8px}body:not(.full) .rdm>*{grid-column:1/-1;margin:0}body:not(.full) .rdm:is([hidden]){display:none}body:not(.full) .rdm .dock{grid-column:1}body:not(.full) .rdm .sup{grid-column:2;grid-row:2;align-items:stretch}body:not(.full) .rdm .dock{grid-row:2}body:not(.full) .rdm #power{height:100%}body.playing:not(.full) .rdm .stage{width:min(100%,calc((100dvh - 330px)*2.3))}.rdm #cv{aspect-ratio:2.3}
+@media(max-width:860px){body:not(.full) .rdm{grid-template-columns:minmax(0,1fr)}body:not(.full) .rdm .sup{grid-column:1;grid-row:3}body:not(.full) .rdm #power{height:44px}body:not(.full) .rdm #hand{gap:5px}body:not(.full) .rdm .cd canvas.art{width:100%;height:56px;object-fit:cover}}
+/* on phones and tablets: troops, charge and pause in one row, the score below, and the field over the whole width */
+.full .rdm #push{grid-area:push}.full .rdm .cd em{top:0;left:0;width:auto;height:17px;font-size:12px;padding:0 7px}
+body.wide #play.rdm{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) minmax(92px,13%) 44px;grid-template-areas:"dock sup tools" "push push push" "st st st";gap:5px 6px;padding:6px 8px}
+body.turned #play.rdm{inset:0 auto auto 0;width:var(--w);height:var(--h);transform-origin:0 0;transform:translateX(var(--h)) rotate(90deg)}
+.wide .rdm .stage{width:min(100cqw,calc(100cqh*2.3))}.wide .rdm .dock{align-self:stretch}.wide .rdm #hand{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:4px;height:100%}
+.wide .rdm .cd{grid-template:minmax(27px,1fr) auto/32px minmax(0,1fr);align-items:center;justify-items:start;padding:3px 2px 3px 1px;text-align:left;gap:0 3px}.wide .rdm .cd canvas.art{width:32px;height:42px;object-fit:cover;grid-area:1/1/3/2}.wide .rdm .cd b{font-size:12.500px;letter-spacing:-.01em;min-height:0;grid-area:1/2}.wide .rdm .cd em{grid-area:2/2;height:15px;font-size:11px;padding:0 5px}
+.wide .rdm .sup{align-items:stretch}.wide .rdm #power{height:100%;padding:0 4px}.wide .rdm #power span{display:grid;justify-items:center}.wide .rdm #power :is(canvas,svg){display:none}.wide .rdm #power b{font-size:18px}.wide .rdm #power small{font-size:11.500px}.wide .rdm .tools .btn{height:100%}
+.wide .rdm #push{height:22px}.wide .rdm #push b{line-height:22px;font-size:12px}.wide .rdm .hud{grid-area:push;position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;align-self:stretch;justify-self:stretch;padding:0 9px;pointer-events:none}.wide .rdm .who{display:block;font-size:15px;line-height:22px;color:#fff;text-shadow:0 1px 2px #000a}.wide .rdm .who small{display:inline;margin-left:6px;font-size:12px;color:#ffffffd0}
+.wide .rdm:has(#over:not([hidden])) .hud>div:nth-child(2){visibility:hidden}.wide .rdm .hud>div:nth-child(2){position:absolute;top:calc(100% + 11px);left:50%;transform:translateX(-50%);padding:1px 9px;border-radius:8px;background:rgba(12,14,18,.6)}.wide .rdm #clock{font-size:19px;line-height:1.2}.wide .rdm #phase,.wide .rdm:has(#over:not([hidden])) #clock{display:none}.wide .rdm #msg{margin-top:36px}
+.slim .rdm .cd{grid-template:none;justify-items:center;text-align:center;padding:2px}.slim .rdm .cd :is(canvas.art,b){grid-area:auto}.slim .rdm .cd canvas.art{width:30px;height:28px;margin-left:24px}.slim .rdm .cd em{position:absolute;top:1px;left:1px}.slim .rdm .cd b{font-size:11.500px;min-height:0}
+.roomy .rdm .cd{grid-template:none;justify-items:center;text-align:center;padding:4px 3px 6px}.roomy .rdm .cd :is(canvas.art,b,em){grid-area:auto}.roomy .rdm .cd em{height:18px;font-size:13px}.roomy .rdm .cd canvas.art{width:100%;height:64px}.roomy .rdm .cd b{font-size:15px;min-height:2.1em}
+#turn{position:fixed;inset:0;z-index:5;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;background:var(--bg);text-align:center}#turn[hidden]{display:none}#turn svg{width:150px;height:150px;fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#turn .ph{transform-origin:60px 55px;animation:turn 2.6s ease-in-out infinite}#turn h2{margin:0;font-size:32px}#turn p{margin:0 0 8px;max-width:32ch;color:var(--mute)}@keyframes turn{0%,20%{transform:none}55%,85%{transform:rotate(-90deg)}100%{transform:none}}@media(prefers-reduced-motion:reduce){#turn .ph{animation:none;transform:rotate(-90deg)}}
 </style>
 </head>
 <body>
@@ -382,8 +392,8 @@ body.wide #play.rdm{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 128
 <li><b>Every place has its own troops.</b> Tap it on the map to see who waits there. You can attack any place with a road to one of yours.</li>
 <li>A <b>crown</b> marks a capital. The nation's hero often fights there, and it is harder to take. It pays double gold, up to two places next to it give up as well, and the rest of that nation gets weaker.</li>
 <li><b>The battle:</b> six lines across an open field, with a small <b>tower</b> at both ends of each. Your six troops stand at the top. Pick one, and it starts to load. When it is ready, tap a line. If you tap too early, it leaves as soon as it is loaded.</li>
-<li>Everybody walks alone and is much stronger than a man in a squad. Troops walk straight ahead, see and fight only what is <b>in front of them on their own line</b>, and pile up where the fighting is.</li>
-<li>The towers are weak, but nobody gets past one that stands. Once it is down, that line stays open, and everyone who reaches the end moves the bar your way. Strong troops load longer and count for more. Lead by <b>16</b> and you win. After 5 minutes the side that is ahead wins.</li>
+<li>Crossroads is always played <b>sideways</b>: on a phone you turn the phone. Everybody walks alone and is much stronger than a man in a squad. Troops walk straight ahead, see and fight only what is <b>in front of them on their own line</b>, and pile up where the fighting is.</li>
+<li>The towers are weak, but nobody gets past one that stands. Once it is down, that line stays open, and everyone who reaches the end moves the bar your way. Strong troops load longer and count for more. Lead by <b>12</b> and you win. After 5 minutes the side that is ahead wins.</li>
 <li><b>Charge</b> is the only power, and everybody has the same: it puts the troop you picked on all six lines at once. The stronger the troop, the longer until the next charge. Each of these men counts 1 at the other end.</li>
 <li>Only those who walk, ride or drive fight here: no aircraft, ships, defenses or tactics. Every nation brings a few soldiers you only meet in Crossroads.</li>
 <li><b>Keys:</b> 1 to 6 pick a troop, the arrows pick a line, Space sends it and Q is the charge.</li>
@@ -431,6 +441,7 @@ body.wide #play.rdm{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 128
 <div class="line"><p id="info">Pick a card, then tap or drag onto your side of the map.</p><span id="msg"></span>
 <div class="tools"><button class="btn" id="flipBtn" aria-label="Flip between vertical and horizontal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="9" height="15" rx="2"/><path d="M15 12h4a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9M16 3a5 5 0 0 1 4 5M22 6l-2 2.4L17.700 6.300"/></svg><span>Flip view</span></button><button class="btn" id="pauseBtn" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button><button class="btn" id="quitBtn">Quit</button></div></div>
 </section>
+<div id="turn" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><rect class="ph" x="42" y="22" width="36" height="66" rx="7"/><path d="M20 62a42 42 0 0 0 20 38M40 100l-3-12M40 100l-12 1"/></svg><h2>Turn your phone sideways</h2><p>Crossroads is played across a long field. If the picture does not turn, just turn the phone.</p><button class="btn hot" id="turnOk">Start the battle</button></div>
 <dialog id="sheet" aria-labelledby="shT"><div id="sh"></div></dialog>
 </div></main>
 
@@ -760,7 +771,7 @@ const nearC=y=>Math.abs(y-CR[0])<Math.abs(y-CR[1])?CR[0]:CR[1];
  The rules always run on the 32 x 18 sideways map. In vertical view the camera turns a quarter: your base is at the
  bottom, the enemy at the top, and depth is squashed by SQ so the field fits a phone. V maps a map point to the screen,
  VA an angle, WT sets a canvas to draw flat ground in map coordinates, vw gives a unit as the camera sees it. */
-const SQ=.8,PT=1.2;let vert=false,upr=false,K=0,RDH=18; /* vert: the field is turned upright, as on a phone. upr: so is the screen. Crossroads never turns its field, it only uses the taller screen (rdFrame) */
+const SQ=.8,PT=1.2;let vert=false,upr=false,turned=false,K=0,RDH=18; /* vert: the field is turned upright, as on a phone. upr: so is the screen. Crossroads is only played across: on a phone held upright its whole page lies on its side (turned), so that you turn the phone */
 const VW=()=>(vert?TY:TX)*ZM,VH=()=>S.m&&S.m.rd?RDH:(vert?27:TY)*ZM;
 const V=(x,y)=>vert?[y-PANY,(TX*ZM+PAN-x)*SQ+PT]:[x-PAN,y-PANY];
 const VA=a=>vert?Math.atan2(-Math.cos(a)*SQ,Math.sin(a)):a;
@@ -1559,7 +1570,7 @@ function stepTroop(u,dt){
 function march(u,t,gx,gy,dt,far){
  [gx,gy]=around(u,t,gx,gy,dt);
  const dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1;
- let v=(S.m.cq&&!u.lock&&far>6?1.3:1)*u.st.spd*(u.rush>0?1.4:1)*(u.slow>0?.5:1)*(u.br>0?.5:1)*(u.banz?1.7:1)*(1-(u.mire||0))*(!u.air&&vsOn(u.s,'england',u.x,u.y)?.42:1);if(u.st.ch&&u.run>2)v*=1.7;
+ let v=(S.m.cq&&!u.lock&&far>6?1.3:S.m.rd?RDV:1)*u.st.spd*(u.rush>0?1.4:1)*(u.slow>0?.5:1)*(u.br>0?.5:1)*(u.banz?1.7:1)*(1-(u.mire||0))*(!u.air&&vsOn(u.s,'england',u.x,u.y)?.42:1);if(u.st.ch&&u.run>2)v*=1.7;
  {const ac=Math.min(1,dt*7);u.vx=(u.vx||0)+(dx/dd*v-(u.vx||0))*ac;u.vy=(u.vy||0)+(dy/dd*v-(u.vy||0))*ac}
  let mx=u.vx*dt,my=u.vy*dt;const ml=hyp(mx,my);if(ml>dd){mx*=dd/ml;my*=dd/ml}
  u.x+=mx;u.y+=my;const st=hyp(mx,my);u.run+=st;u.walk=(u.walk||0)+st*9;if(Math.abs(u.vx)>.25)u.face=Math.sign(u.vx);
@@ -1849,14 +1860,14 @@ function aiSide(s,dt){
 
 /* ---------- Crossroads: the battle ----------
  Every card sends one single soldier or vehicle (solo). Only those who walk or drive: no aircraft, ships, defenses or tactics.
- Six straight lines (RDY, called roads in the code) over an open field, from X0 to X1 (RDL long), no river. How far apart they are only
+ Six straight lines (RDY, called roads in the code) over an open field, from X0 to X1 (RDL long), no river; to get along it everybody walks RDV times as fast as elsewhere. How far apart they are only
  matters for the picture: rdRows moves them to suit the screen. A weak tower stands at both ends of every line and shoots at whoever comes
  along it (rdTower). A troop starts at its own end, sees and fights only what is ahead of it on its own line, and walks on. When the tower at the far end is down for good,
  everyone who gets there pushes the front line by the card's cost (rdWorth): m.rd.p runs from -RDMAX to RDMAX, and at either end the battle
  is over. When time is up the side that is ahead wins; if nobody is, the defender (m.rd.def: the person) holds the land.
  There is no supply bar: one of the six troops loads at a time (P.ld), P.sup counts up to its cost and then it can be sent. P.order: the road
  that was tapped too early, it goes there as soon as it is loaded. The only power is the charge (rdCharge), the same for everybody */
-const RDY=[3,5.4,7.8,10.2,12.6,15],RDL=22,RDMAX=16,RDS=2.2,roadAt=y=>clamp(Math.round((y-RDY[0])/(RDY[1]-RDY[0])),0,RDY.length-1),
+const RDY=[3,5.4,7.8,10.2,12.6,15],RDL=36,RDV=1.5,RDMAX=12,RDS=2.2,roadAt=y=>clamp(Math.round((y-RDY[0])/(RDY[1]-RDY[0])),0,RDY.length-1),
  /* rdX: a place so far from the own end. rdD: how far from its own end somebody is */
  rdX=(s,d)=>s?X1-d:X0+d,rdD=(s,x)=>s?X1-x:x-X0,rdCard=P=>CARD(P.f,P.q[P.ld]),
  rdWorth=e=>e.sum?.5:e.chg?1:Math.max(.5,CARD(e.f,e.c).cost),rdRate=s=>(F[S.m.p[s].f].supMul||1)/2.8*supX(S.m),rdCd=(c,f)=>Math.round((20+7*c.cost)*(f==='usmod'?.85:1)),rdSec=(f,c)=>c.cost*2.8/RDS/(F[f].supMul||1);
@@ -1904,22 +1915,22 @@ const rdVal=e=>(e.sum?.5:CARD(e.f,e.c).cost)*(.35+.65*Math.max(0,e.hp)/e.mhp),
 function rdAi(s,dt){
  const m=S.m,A=m.ai[s],P=m.p[s];A.cw=(A.cw||0)-dt;if((A.t-=dt)>0)return;const D=DIFF[s?m.diff:'normal'];A.t=D.think*(.4+Math.random()*.5);
  const L=rdLook(s),hand=P.q.map((id,i)=>({i,c:CARD(P.f,id)})),sup=c=>!!(c.heal||c.aura||!c.dmg),
-  need=q=>q.lead?q.foe*(1.75-q.x/RDL)-q.me*.9-q.own*1.1:0,T=L.slice().sort((a,b)=>need(b)-need(a))[0],bad=need(T)>.7&&(T.x<14||need(T)>3.5);
+  need=q=>q.lead?q.foe*(1.75-q.x/26)-q.me*.9-q.own*1.1:0,T=L.slice().sort((a,b)=>need(b)-need(a))[0],bad=need(T)>.7&&(T.x<16||need(T)>3.5);
  if(P.pw>=1){ /* the charge: at once against theirs, otherwise a moment after it is ready */
   if(A.chg==null){A.chg=1;A.cw={first:20,easy:14,normal:6,hard:2}[s?m.diff:'normal']*(.4+Math.random())}
   if(A.cw<=0||m.ban&&m.ban.s!==s&&m.diff!=='easy'){const l=hand.filter(h=>!sup(h.c)&&h.c.tg!=='B').map(h=>({h,v:h.c.cost+Math.random()*3})).sort((a,b)=>b.v-a.v)[0]||{h:hand[0]},ld=P.ld,su=P.sup;P.ld=l.h.i;rdCharge(s);P.ld=ld;P.sup=su;A.chg=null}}
  const late=h=>Math.max(0,h.c.cost-P.sup);
  if(bad){if(!(A.plan&&A.plan.def&&A.plan.r===T.i)){const th=m.ents.filter(e=>e.s!==s&&e.rd===T.i&&e.k==='t');
-   A.plan={def:1,r:T.i,i:hand.map(h=>({h,v:score(h.c,T.lead,th)+Math.min(h.c.cost,T.foe)*.28-late(h)*(T.x<9?.45:.12)-(sup(h.c)?1.5:0)})).sort((a,b)=>b.v-a.v)[0].h.i}}}
+   A.plan={def:1,r:T.i,i:hand.map(h=>({h,v:score(h.c,T.lead,th)+Math.min(h.c.cost,T.foe)*.28-late(h)*(T.x<11?.45:.12)-(sup(h.c)?1.5:0)})).sort((a,b)=>b.v-a.v)[0].h.i}}}
  else if(!A.plan||A.plan.def)A.plan={r:-1,i:-1};
  const way=()=>L.map(q=>({q,v:q.me*.5-q.foe*.85-(q.ot?1.1+q.ot:0)+Math.random()*2.6})).sort((a,b)=>b.v-a.v)[0].q;
  if(A.plan.i<0){const w=way(),on=w.me>=2;A.plan.i=hand.map(h=>({h,v:(on?(h.c.rng||0)>=3||sup(h.c)?1.5:.3:tankV(h.c)/900-(sup(h.c)?3:0))+(w.ot&&h.c.tg==='B'?.8:0)+h.c.cost*.1+Math.random()*1.2})).sort((a,b)=>b.v-a.v)[0].h.i}
  if(P.ld!==A.plan.i)rdLoad(s,A.plan.i);
  if(P.sup>=rdCard(P).cost-1e-6){rdSend(s,P.ld,RDY[A.plan.def?A.plan.r:way().i]);A.plan=null}}
 /* how much stronger or weaker an army's cards get in Crossroads, so that all 21 armies are an even match there */
-const RDT={sparta:0.164,persia:-0.095,france:0.022,israel:-0.168,iran:0.097,voc:-0.063,ottoman:-0.113,england:0.06,jerusalem:0.027,vikings:0.023,usww:0.035,japan:-0.014,usmod:-0.042,soviet:0.179,britain:0.157,rome:0.121,samurai:-0.279,mongols:0.173,germany:-0.203,china:0.108,qin:-0.187},rdK=(f,l,u=0)=>1+(Math.exp(.31-(MIGHT[f]||0)+(RDT[f]||0)+u)*lvk(l)-1)/LVUP;
+const RDT={sparta:0.124,persia:-0.083,france:0.021,israel:-0.187,iran:0.118,voc:-0.039,ottoman:-0.155,england:0.106,jerusalem:0.006,vikings:0.013,usww:0.022,japan:-0.013,usmod:-0.039,soviet:0.199,britain:0.173,rome:0.104,samurai:-0.324,mongols:0.2,germany:-0.206,china:0.107,qin:-0.144},rdK=(f,l,u=0)=>1+(Math.exp(.31-(MIGHT[f]||0)+(RDT[f]||0)+u)*lvk(l)-1)/LVUP;
 /* the same for single soldiers, found with random mixed teams: a tank is worth more and a cannon less than the time it takes to load */
-const RDU={};Object.entries({sparta:'wall-.33 hop+.09 helot+.43 skiri+.14 champ-.21 skir-.25 guard-.33 cretan-.25 tarent-.26',britain:'dragoon-.52 redcoat-.03 rha+.16 highland-.25 grena-.07 sepoy+.07 ldrag-.04',voc:'horse-.50 gren+.44 soldier+.15 pike-.09 gun+.19 priv-.27 marks-.18 ronin-.47 boarder+.13',persia:'scythe-.26 elephant+.03 archer-.05 immortal+.24 spara+.24 saka-.27 greek+.41',usmod:'abrams-.37 sniper+.18 ranger+.30 himars+.68 marines+.08 jav-.21 mg+.30 ifv-.10 humvee+.23',mongols:'scout+.11 keshig-.33 khan-.25 ha-.28 mang+1.16 lancer-.28 xbow-.34 bomb+.34 foot-.04',usww:'flamer+.34 murphy+.71 sherman-.45 baz-.04 para+.21 mg+.19 ht+.16 sniper-.31',iran:'truck+.47 sof-.18 bomber+.14 tech+.03 militia-.03 tank-.40 cmdo+.13 mg+.24',vikings:'bers-.26 ragnar-.28 bow-.32 raider+.06 maiden+.07 seer-.06 varang-.06 huskarl-.32 jav-.18',germany:'ht+.25 faust+.14 rifle+.04 scharf-.17 mg+.64 panzer-.51 pzg+.14 light-.32',japan:'lt-.45 sniper-.24 rifle-.15 mg+.39 flame+.34 mortar+.11 at+.11 marine-.10 officer+.03',ottoman:'mehter+.50 janissary-.06 sipahi-.34 tunnel+.45 bombard-.12 suleiman+.10 deli-.16',israel:'negev+.60 golani-.03 cmdo+.28 nlos-.14 spike-.29 merkava-.17 jeep+.20 sniper+.09',england:'lion-.37 longbow-.49 knight-.28 levy+.21 axe+.04 hob+.22 welsh+.08 bill+.08',rome:'caesar+.07 cent-.34 onager+1.03 eq-.18 sag-.30 praet-.27 triar-.09 velite-.29',soviet:'katyusha+.66 t34-.52 lady+.06 conscript+.22 gunner+.15 cossack+.29 atr-.45',china:'pla+.10 rocket+.41 scharf+.08 mbt-.40 sof+.11 hj-.39 light-.32 mortar+.10 mg+.31',samurai:'sam-.14 kiba+.06 ninja+.37 musashi-.21 ashi+.21 yumi-.19 sohei+.28',jerusalem:'baldwin-.19 serg+.11 xbow+.06 balian-.36 templar-.18 teut-.32 turco-.23 pilgrim+.19',qin:'huang-.51 drum+.47 ji+.09 chariot-.31 clay+.24 cata+.51 rider-.07 sword+.08',france:'napoleon+.12 guard+.08 cuir-.45 art+.19 line+.25 volt+.04 lancer-.37 sapper-.20 hussar+.13'}).forEach(([f,t])=>t.split(' ').forEach(q=>{const [,k,v]=q.match(/^(\w+?)([+-].+)$/);RDU[f+':'+k]=+v}));const rdKU=(k,l)=>rdK(k.split(':')[0],l,RDU[k]);
+const RDU={};Object.entries({qin:'xbow-.07 huang-.58 drum+.57 ji+.13 chariot-.42 clay+.33 cata+.79 rider-.10 sword+.15',sparta:'wall-.35 hop+.09 helot+.38 skiri+.15 champ-.18 skir-.36 guard-.31 cretan-.19 tarent-.20',britain:'dragoon-.59 rha+.21 wellington-.12 highland-.34 grena-.14 sepoy+.10',voc:'horse-.51 gren+.46 soldier+.21 pike-.08 gun+.24 priv-.27 marks-.18 ronin-.54 boarder+.13',persia:'scythe-.33 elephant-.04 archer-.12 immortal+.29 spara+.27 saka-.20 greek+.35',usmod:'abrams-.42 sniper+.22 ranger+.25 himars+.73 marines+.13 jav-.33 mg+.30 ifv-.18 humvee+.26',samurai:'teppo+.08 sam-.08 kiba+.09 ninja+.41 musashi-.17 ashi+.23 yumi-.04 sohei+.24 yabu+.10',usww:'flamer+.33 murphy+.72 sherman-.43 baz+.05 para+.28 mg+.34 ht+.13 sniper-.29',iran:'truck+.58 sof-.18 bomber+.13 militia-.11 tank-.48 cmdo+.12 mg+.22',vikings:'bers-.27 ragnar-.27 bow-.39 raider+.08 huskarl-.29 jav-.20',germany:'ht+.27 faust+.17 rifle-.05 scharf-.19 mg+.52 panzer-.49 pzg+.17 light-.36 mortar+.06',japan:'lt-.46 sniper-.25 rifle-.16 mg+.42 flame+.34 mortar+.13 at+.14 marine-.17',mongols:'keshig-.40 khan-.31 ha-.28 mang+1.18 lancer-.35 xbow-.39 bomb+.41 foot-.09',ottoman:'mehter+.71 janissary-.04 sipahi-.34 tunnel+.48 suleiman+.04 deli-.17 azap-.05',jerusalem:'hosp-.10 baldwin-.19 serg+.12 xbow+.10 balian-.37 templar-.19 teut-.36 turco-.24 pilgrim+.21',israel:'negev+.51 golani-.08 cmdo+.27 nlos-.14 spike-.33 merkava-.18 mortar+.08 jeep+.27 sniper+.33',england:'lion-.45 longbow-.38 knight-.36 maa-.04 levy+.14 hob+.17 welsh+.20 bill+.09',rome:'caesar+.07 cent-.37 legion+.08 onager+1.03 eq-.21 sag-.20 praet-.32 triar-.29 velite-.31',soviet:'katyusha+.75 t34-.56 lady+.07 conscript+.24 ppsh-.08 ot34-.06 gunner+.17 cossack+.25 atr-.51',china:'pla+.09 rocket+.54 scharf+.06 mbt-.46 sof+.11 hj-.47 light-.36 mortar+.14 mg+.38',france:'guard+.08 cuir-.49 art+.26 line+.31 volt-.03 lancer-.40 sapper-.21 hussar+.14'}).forEach(([f,t])=>t.split(' ').forEach(q=>{const [,k,v]=q.match(/^(\w+?)([+-].+)$/);RDU[f+':'+k]=+v}));const rdKU=(k,l)=>rdK(k.split(':')[0],l,RDU[k]);
 /* whom an army has here: its own people on foot, on horseback and on wheels, then its other cards, then those who only fight in Crossroads. The first RDN march */
 const rdFit=c=>!!c&&c.t==='troop'&&!c.air&&!c.ship&&!c.hov&&!c.rope,rdAll=f=>[...Object.values(F[f].cards).filter(rdFit).sort((a,b)=>(a.alt?1:0)-(b.alt?1:0)),...Object.values(RDC[f]||{})].map(c=>c.key),rdBase=f=>rdAll(f).slice(0,RDN);
 /* decks: [mine, theirs] as full keys; lv: how high each side's cards are, a number or one for each card */
@@ -2024,7 +2035,7 @@ function aheadLand(ms){
 function setMap(seed,big=0){
  big=big?1:0;if(seed===mapSeed&&big===bigLand&&SITES.length)return;let M=null;if(nextLand&&nextLand.seed===seed&&nextLand.big===big){while(!nextLand.map){const q=nextLand.g.next();if(q.done)nextLand.map=q.value}M=nextLand.map;nextLand=null}
  bigLand=big;[WX,WY]=SIZE[big];LANDS=MAKERS[big];M=M||LANDS.make(seed);BASES=M.sites.length-1;
- mapRiv=M;if(RIV||X1>TX){RIV=M;X1=WX;Y1=WY}mapSeed=seed;SITES.splice(0,99,...M.sites);WAYS.splice(0,999,...M.ways);TERR.splice(0,999,...M.terr.map(({x,y,r,kind},i)=>({x,y,r,kind,id:-10-i,s:-1,k:'g',hp:1})))}
+ mapRiv=M;if(RIV||Y1>TY){RIV=M;X1=WX;Y1=WY}mapSeed=seed;SITES.splice(0,99,...M.sites);WAYS.splice(0,999,...M.ways);TERR.splice(0,999,...M.terr.map(({x,y,r,kind},i)=>({x,y,r,kind,id:-10-i,s:-1,k:'g',hp:1})))}
 /* building place i of base b. The first ones to open are spread around the centre */
 const PLACE={8:[0,2,4,6,1,5,3,7],6:[0,3,1,4,2,5]},plotAt=(b,i)=>{const [x,y,k]=SITES[b],n=KIND[k].slots[2],a=(PLACE[n][i]+.5)/n*Math.PI*2;return[x+Math.cos(a)*KIND[k].R,y+Math.sin(a)*KIND[k].R]};
 const slotsOf=b=>{const q=S.m.cq.sites[b];return KIND[q.k].slots[q.lv-1]},siteName=b=>{const q=S.m.cq.sites[b];return q.k==='ore'?RES[q.res].at:KIND[q.k].name};
@@ -3310,8 +3321,8 @@ function paintField(){
 }
 let CVQ=1; /* overlay pixels per page pixel */
 /* Crossroads: the six lines stand as far apart as the screen has room for, and the flat picture is cut to the field */
-function rdFrame(h){const w=X1-X0+.8;if(GFX){rdRows(clamp(Math.round((w*h-(upr?13.4:4.8))/(RDY.length-1)/.5*10)/10,2.1,upr?8:3.6));PAN=PANY=0;ZM=1;return}
- rdRows(upr?4.6:1.84);ZM=w/TX;PAN=X0-.4;PANY=RDY[0]-2.6;RDH=RDY[5]+1-PANY}
+function rdFrame(h){const w=X1-X0+.8;if(GFX){rdRows(clamp(Math.round((w*h-4.9)/(RDY.length-1)/.5*10)/10,2.1,4.8));PAN=PANY=0;ZM=1;return}
+ rdRows(2.5);ZM=w/TX;PAN=X0-.4;PANY=RDY[0]-2.6;RDH=RDY[5]+1-PANY}
 function fit(){const w=cv.clientWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1),rd=S.m&&S.m.rd;if(rd)rdFrame(cv.clientHeight/w);cv.style.aspectRatio=rd&&!GFX?VW()+'/'+VH():'';
  if(GFX){const h=cv.clientHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);GFX.setView(vert);GFX.resize(w,h,d);K=GFX.K*d;CVQ=cv.width/w/K;return}
  cv.width=Math.round(w*d);cv.height=Math.round(w*VH()/VW()*d);K=cv.width/VW();paintField()}
@@ -3514,7 +3525,7 @@ let handKey='',handN=0,pickKey='',full=false;
 /* Crossroads: all six troops stand at the top. The picked one loads, the bar behind it rises, and it goes down the road that is tapped */
 let rdT=-9;const rdS=(s,c)=>c.cost/rdRate(s),sec=v=>(v<9.95?Math.round(v*10)/10:Math.round(v))+'s';
 /* long names get smaller letters until they fit their tile */
-function rdNames(){const g=document.createRange();document.querySelectorAll('.rdm #hand .cd').forEach(t=>{const b=t.querySelector('b'),q=t.getBoundingClientRect();b.style.fontSize='';if(!q.width)return;for(let z=parseFloat(getComputedStyle(b).fontSize);z>9;){g.selectNodeContents(b);const a=g.getBoundingClientRect();if(a.left>=q.left+3&&a.right<=q.right-3&&a.bottom<=q.bottom-2)break;b.style.fontSize=(z-=.5)+'px'}})}
+function rdNames(){const g=document.createRange();document.querySelectorAll('.rdm #hand .cd').forEach(t=>{const b=t.querySelector('b'),q=seenBox(t);b.style.fontSize='';if(!q.width)return;for(let z=parseFloat(getComputedStyle(b).fontSize);z>9;){g.selectNodeContents(b);const a=seenBox(g);if(a.left>=q.left+3&&a.right<=q.right-3&&a.bottom<=q.bottom-2&&b.scrollHeight<b.clientHeight+z*.6)break;b.style.fontSize=(z-=.5)+'px'}})}
 function rdHand(force){
  const m=S.m,P=m.p[0],key='rd'+P.q.join();if(force||key!==handKey){handKey=key;handN++;delete SET.power;delete SET.rdL;delete SET.rdF;
   $('hand').innerHTML=P.q.map((id,i)=>{const c=CARD(P.f,id);return `<button class="cd" data-i="${i}"><i class="ldb"></i><em></em><canvas class="art" aria-hidden="true"></canvas><b>${esc(c.name)}</b></button>`}).join('');
@@ -3526,7 +3537,7 @@ function rdHand(force){
 function rdBar(){
  const m=S.m,P=m.p[0],c=rdCard(P),k=clamp(P.sup/c.cost,0,1),go=k>=1-1e-6;put('rdF',P.ld+'|'+k.toFixed(3),()=>document.querySelectorAll('#hand .ldb').forEach((b,i)=>b.style.transform=`scaleY(${i===P.ld?k:0})`));
  const left=(c.cost-P.sup)/rdRate(0),t=go?'Ready':sec(Math.max(.1,left)),x=supX(m);put('rdL',P.ld+t+x+(P.order>=0),()=>document.querySelectorAll('#hand .cd').forEach((b,i)=>{const q=CARD(P.f,P.q[i]),w=i===P.ld?t:sec(rdS(0,q));b.querySelector('em').textContent=w;b.classList.toggle('go',i===P.ld&&go);b.classList.toggle('wait',i===P.ld&&P.order>=0);b.setAttribute('aria-label',`${q.name}, loads in ${sec(rdS(0,q))}`)}));
- const w=P.pw>=1,u=w?m.watch?'Ready':`${c.name} on all ${RDY.length} lines`:`Ready in ${Math.ceil((1-P.pw)*P.cd)}s`;put('power',P.pw.toFixed(2)+u,()=>{const b=$('power');b.style.setProperty('--c',P.pw);b.classList.toggle('rdy',w);b.querySelector('small').textContent=u;b.setAttribute('aria-label','Charge: '+u)})}
+ const w=P.pw>=1,u=w?m.watch?'Ready':full?`On all ${RDY.length} lines`:`${c.name} on all ${RDY.length} lines`:`Ready in ${Math.ceil((1-P.pw)*P.cd)}s`;put('power',P.pw.toFixed(2)+u,()=>{const b=$('power');b.style.setProperty('--c',P.pw);b.classList.toggle('rdy',w);b.querySelector('small').textContent=u;b.setAttribute('aria-label','Charge: '+u)})}
 function buildHand(force){
  if(S.m.rd)return rdHand(force);const m=S.m,P=m.p[0],key=P.q.slice(0,5).join()+(m.les&&m.les.n>=m.les.need?'!':'');if(force||key!==handKey){handKey=key;handN++;delete SET.power;
  $('hand').innerHTML=[0,1,2,3].map(i=>{const c=CARD(P.f,P.q[i]),k=kind(c),n=c.t==='troop'?count(P.f,c):1;
@@ -3538,7 +3549,7 @@ function buildHand(force){
  {const w=POW[P.f],b=$('power');b.hidden=!w;if(w){b.querySelector('b').textContent=w.name;const o=G;G=b.querySelector('canvas').getContext('2d');G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,88,88);G.setTransform(62,0,0,62,44,48);OL=.03;spellIcon(w.sp);OL=0;G=o}}}
  const pick=m.sel+'|'+full+'|'+key;if(!force&&pick===pickKey)return;pickKey=pick;
  document.querySelectorAll('#hand .cd').forEach((b,i)=>{b.classList.toggle('sel',m.sel===i);b.setAttribute('aria-pressed',m.sel===i)});
- $('info').textContent=m.sel>=0?(full?CARD(P.f,P.q[m.sel]).name+': ':'')+info(P.f,atLv(CARD(P.f,P.q[m.sel]),lvOf(0,CARD(P.f,P.q[m.sel]))))+(m.cq?(c=>strong(0,c)?` · uses ${c.cost} ${RES[strong(0,c)].n.toLowerCase()}, or costs 2 supply more without it`:'')(CARD(P.f,P.q[m.sel])):''):m.cq?'Place cards near your bases. Tap any base to build there or to send your army. Drag the map to look around.':m.rd?'Pick a card, then tap a road: one soldier marches to the other end. Keys 1–4 pick cards.':'Pick a card, then tap or drag onto your side of the map. Keys 1–4 pick cards.';
+ $('info').textContent=m.sel>=0?(full?CARD(P.f,P.q[m.sel]).name+': ':'')+info(P.f,atLv(CARD(P.f,P.q[m.sel]),lvOf(0,CARD(P.f,P.q[m.sel]))))+(m.cq?(c=>strong(0,c)?` · uses ${c.cost} ${RES[strong(0,c)].n.toLowerCase()}, or costs 2 supply more without it`:'')(CARD(P.f,P.q[m.sel])):''):m.cq?'Place cards near your bases. Tap any base to build there or to send your army. Drag the map to look around.':m.rd?'Pick a troop, then tap a line. Keys 1 to 6 pick troops.':'Pick a card, then tap or drag onto your side of the map. Keys 1–4 pick cards.';
 }
 /* the page is only touched when a value really changed: rewriting it every frame costs more than the battle */
 const SET={},put=(id,v,fn)=>{if(SET[id]===v)return;SET[id]=v;fn(v)},txtTo=(id,v)=>put(id,v,()=>$(id).textContent=v),htmlTo=(id,v)=>put(id,v,()=>$(id).innerHTML=v);
@@ -3802,10 +3813,11 @@ function showGain(){
  if(g.quick){$('gain').innerHTML=`<span class="coins">+${g.coins} coins</span><p>Spend them on XP on the Cards page of the campaign.</p>`;return}
  $('gain').innerHTML=`${g.stars!=null&&m.res==='win'?`<div class="stars${g.shown?'':' pop'}" role="img" aria-label="${g.stars} of 3 stars">${starRow(g.stars)}</div><p class="sth">${m.surv||m.camp?(g.stars===3?'Perfect!':goals(m.car)[g.stars]+' for '+(g.stars+1)+' stars.')+(g.best>g.stars?` Your best is ${g.best}.`:''):g.stars===3?`HQ taken in ${fmt(m.t)}. Perfect!`:(g.stars===2?`HQ taken in ${fmt(m.t)}. Take it in under ${fmt(STAR_T)} for 3 stars.`:'Take the enemy HQ for 2 stars.')+(g.best>g.stars?` Your best is ${g.best}.`:'')}</p>`:''}<span class="coins">+${g.coins} coins</span>${g.sx?`<p class="sxp">${xpText(g.sx)} for ${g.stars-g.best} new star${g.stars-g.best>1?'s':''}</p>`:''}${g.les||g.join?`<p class="sxp">${g.les?`${esc(KC(m.les.k).name)} learned: +${g.les} ${XT[xtOf(m.les.k)][0]} XP. `:''}${g.join?`${g.les?'It':esc(KC(g.join).name)} can now join any deck of this age.`:''}</p>`:''}${m.les&&!g.les&&!SV.learn[m.les.k]?`<p>Not learned yet: ${esc(KC(m.les.k).name)} (${Math.floor(m.les.n)}/${m.les.need}).</p>`:''}${g.perf?`<p class="unl"><span class="st"><u class="y">★</u></span><span><b>All ${STARS} stars in ${eraName(m.car.era)}!</b> ${g.px?'Bonus: '+xpText(g.px)+'.':heroesOf(m.car.era).map(k=>esc(KC(k).name)).join(', ').replace(/, ([^,]*)$/,' and $1')+' now have special abilities.'}</span></p>`:''}${g.next?`<p class="unl">${CROWN}<span><b>${eraName(m.car.era)} conquered!</b> ${ERAS[eraNo(g.next)][1]} is now open.</span></p>`:g.all?`<p class="unl">${CROWN}<span><b>You led every army in history!</b> The way to the year 3000 is open.</span></p>`:''}${pick?`<p><b>Choose a reward:</b></p>${rewards()}`:`<p>${g.got?esc(g.got)+'. ':''}${g.next||g.all?'':g.first?(g.rank?`You reached rank ${g.rank}.`:(q=>`Next: ${esc(q.name)}, enemy level ${q.lv}.`)(stageOf(m.car.era,prog(m.car.era),m.p[0].f))):m.res==='win'?'':(c=>c?'You keep your progress. Try the other order under Story, or level up a card.':'You keep your progress. Level up a card or try another deck.')(choOf(m.car))}</p>`}`;g.shown=1;paint($('gain'))}
 function applyView(){
- const rd=S.m&&S.m.rd;upr=rd?innerHeight>innerWidth:S.view==='vert'||(S.view!=='horiz'&&innerHeight>innerWidth);const v=upr&&!rd;
+ const on=S.scr!=='setup',rd=on&&S.m&&S.m.rd,touch=matchMedia('(pointer:coarse)').matches;turned=!!rd&&touch&&innerHeight>innerWidth;upr=!rd&&(S.view==='vert'||(S.view!=='horiz'&&innerHeight>innerWidth));const v=upr,W=turned?innerHeight:innerWidth,H=turned?innerWidth:innerHeight;
  if(v!==vert){vert=v;PFX=[];DEC=[];hover.on=false}
- const on=S.scr!=='setup',wide=!upr&&innerHeight<500&&innerWidth>innerHeight,cl=document.body.classList;full=on&&(upr||wide);
- cl.toggle('full',full);cl.toggle('tall',on&&upr);cl.toggle('wide',on&&wide);$('play').classList.toggle('rdm',!!(on&&S.m&&S.m.rd));
+ const wide=!upr&&W>H&&(H<500||!!rd&&touch),cl=document.body.classList;full=on&&(upr||wide);
+ cl.toggle('full',full);cl.toggle('tall',on&&upr);cl.toggle('wide',on&&wide);cl.toggle('turned',turned);cl.toggle('roomy',!!rd&&wide&&H>=500);cl.toggle('slim',!!rd&&wide&&W<640);$('play').classList.toggle('rdm',!!rd);$('play').style.cssText=turned?`--w:${W}px;--h:${H}px`:'';
+ if(turned&&!S.turnOk&&S.scr==='play'){if($('turn').hidden){$('turn').hidden=false;S.held=!S.paused;S.paused=true}}else if(!$('turn').hidden){$('turn').hidden=true;if(S.held)S.paused=false}
 }
 function setView(v){S.view=v;try{localStorage.setItem('ec-view',v)}catch{}$('view').value=v;show();if(!full&&S.scr!=='setup')$('play').scrollIntoView({block:'start'})}
 function show(){
@@ -3820,7 +3832,9 @@ function show(){
  if(S.scr==='over'){const m=S.m,T=m.car&&m.car.tale?m.car:null,w=m.res==='win',h=T&&hist(T);$('overS').innerHTML=!T||m.watch?'':talk(tkey(T),w?'win':'lose')+'';$('overH').innerHTML=(w&&h&&!m.watch?`<div class="his"><b>${h.real?'What really happened':'What is true'}</b><p>${esc(h.then)}</p></div>${(c=>c?`<div class="his">${told(c)}</div>`:'')(choOf(T))}`:'');paint($('overS'))}
  if(S.scr!=='setup')requestAnimationFrame(()=>{fit();if(S.m){buildHand(true);if(S.m.rd)rdNames();draw();hud()}});
 }
-function pos(e){const r=cv.getBoundingClientRect();
+/* where something is on the page as the person sees it, also when the page lies on its side */
+const seenBox=el=>{const r=el.getBoundingClientRect();return turned?{left:r.top,right:r.bottom,top:-r.right,bottom:-r.left,width:r.height,height:r.width}:r};
+function pos(e0){const r=seenBox(cv),e=turned?{clientX:e0.clientY,clientY:-e0.clientX}:e0;
  if(GFX){const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;return{...GFX.pick(u,v),in:u>=0&&u<=1&&v>=0&&v<=1}}
  const u=(e.clientX-r.left)/r.width*VW(),v=(e.clientY-r.top)/r.height*VH();return{x:vert?TX*ZM+PAN-(v-PT)/SQ:u+PAN,y:(vert?u:v)+PANY,in:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}}
 /* Crossroads: the arrow at the head of a road shows where the next troop goes */
@@ -3835,6 +3849,7 @@ $('sSup').addEventListener('change',e=>{SV.sb.energy=e.target.value;save()});$('
 $('diff').addEventListener('change',e=>{if(S.conq){SV.cq.diff=e.target.value;save()}else if(S.sand){SV.sb.diff=e.target.value;save()}else{S.diff=e.target.value;renderCareer()}});
 $('mode').addEventListener('change',e=>{S.watch=e.target.value==='watch';renderCareer()});
 $('go').addEventListener('click',start);
+$('turnOk').addEventListener('click',()=>{S.turnOk=true;show()});
 $('hand').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(!b||S.scr!=='play'||S.paused)return;const i=+b.dataset.i,m=S.m;if(town)openTown(null);if(m.rd){if(!S.watch)cmd(0,{a:'pick',i});drag={i};rdHand();return}drag={i,was:m.sel===i};m.sel=i;buildHand()});
 addEventListener('pointerup',e=>{const m=S.m;if(!m||S.scr!=='play')return;if(!drag&&e.target.closest&&e.target.closest('#town,#mm,#zmB'))return;const p=pos(e);
  if(p.in&&m.sel>=0&&!pinch)place(e);
@@ -3866,7 +3881,7 @@ addEventListener('keydown',e=>{if(S.scr!=='play'||!S.m)return;
 /* the 3D view: gfx3d.js and gfx3d-scene.js draw, this file only hands them the match. Without WebGL the flat drawing above takes over */
 let GFX3=null;
 function set3d(want){
- if(want&&!GFX3&&window.EraGfx)try{GFX3=EraGfx({F,CARD,PAL,CLAY,NAT,TEAM,THEME,TW,CR,CW,LY,RX0:15,RX1:17,TX,TY,RF,roadAt,gateOn,gateCol,riftLooks,ARC,SITES,KIND,TERR,WAYS,wayPts,get RIV(){return RIV},wet,deck,berth,cardReach,BW,get mapSeed(){return RIV?mapSeed+'r':mapSeed},get WX(){return WX},get WY(){return WY},get big(){return bigLand},get CLD(){return CLD},get cldG(){return cldG},get cldN(){return cldN},veiled,veil,covered:b=>covered(b),propAt,spotOf,armyOf,ARC3,RES,tooled,REACH,CAPT,WON,wonOf,plotAt,slotsOf,vsOn,get OPEN(){return X1>TX},get GRD(){return GRD},get ROADS(){return S&&S.m&&S.m.rd?RDY:null},get X0(){return X0},get X1(){return X1},MUD,get ZM(){return ZM},get PAN(){return PAN},get PANY(){return PANY},shade,on,valid,cost,count,stats,eraOf,inAir,get S(){return S},paintFlag(g,f,x,y,w,h){const o=G;G=g;natFlag(f,x,y,w,h);G=o}});GFX3.canvas.id='cv3';cv.before(GFX3.canvas)}catch(e){console.warn('3D view unavailable',e)}
+ if(want&&!GFX3&&window.EraGfx)try{GFX3=EraGfx({F,CARD,PAL,CLAY,NAT,TEAM,THEME,TW,CR,CW,LY,RX0:15,RX1:17,TX,TY,RF,roadAt,gateOn,gateCol,riftLooks,ARC,SITES,KIND,TERR,WAYS,wayPts,get RIV(){return RIV},wet,deck,berth,cardReach,BW,get mapSeed(){return RIV?mapSeed+'r':mapSeed},get WX(){return WX},get WY(){return WY},get big(){return bigLand},get CLD(){return CLD},get cldG(){return cldG},get cldN(){return cldN},veiled,veil,covered:b=>covered(b),propAt,spotOf,armyOf,ARC3,RES,tooled,REACH,CAPT,WON,wonOf,plotAt,slotsOf,vsOn,get OPEN(){return Y1>TY},get GRD(){return GRD},get ROADS(){return S&&S.m&&S.m.rd?RDY:null},get X0(){return X0},get X1(){return X1},MUD,get ZM(){return ZM},get PAN(){return PAN},get PANY(){return PANY},shade,on,valid,cost,count,stats,eraOf,inAir,get S(){return S},paintFlag(g,f,x,y,w,h){const o=G;G=g;natFlag(f,x,y,w,h);G=o}});GFX3.canvas.id='cv3';cv.before(GFX3.canvas)}catch(e){console.warn('3D view unavailable',e)}
  GFX=want?GFX3:null;document.body.classList.toggle('g3',!!GFX);if(GFX3)GFX3.canvas.hidden=!GFX;PFX=[];DEC=[];$('gfx').value=GFX?'3d':'2d';
 }
 /* ---------- the town panel, the small map and moving the view (Conquest) ---------- */
