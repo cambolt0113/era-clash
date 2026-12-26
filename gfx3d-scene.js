@@ -23,7 +23,7 @@ const cam = new T.PerspectiveCamera(18, 1, 5, 260);
 const open = () => D.OPEN; /* Conquest: a big map with winding rivers (D.RIV), and the camera travels over it */
 let vert = false, W = 1, H = 1, PR = 1, K = 1, shake = 0; const camAt = new T.Vector3(), camPos = new T.Vector3(), v3 = new T.Vector3();
 /* Crossroads: the piece of land that has to be in the picture. The lines are straight, one behind the other, from X0 to X1. back: where the land ends and the painted hills and the sky begin */
-const field = () => { const l = D.ROADS, a = l[0], b = l[l.length - 1]; return { x0: D.X0 - .3, x1: D.X1 + .3, y0: a - 1.2, y1: b + 1.4, back: a - 3.2, hill: 1.7, sky: 3.8 } };
+const field = () => { const l = D.ROADS, a = l[0], b = l[l.length - 1]; return { x0: D.X0 - .3, x1: D.X1 + .3, y0: a - 1.2, y1: b + D.RDF.lo, back: a - 3.2, hill: 1.7, sky: D.RDF.sky } };
 const FIT = [[-.4, 0, -.45], [-.4, 0, TY + .45], [TX + .2, 0, -.45], [TX + .2, 0, TY + .45]];
 function frameCam() {
   /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits. Crossroads is seen from the side and from low down, with the sky behind it */
