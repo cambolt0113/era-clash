@@ -4,7 +4,7 @@
    Models face +X. Every frame each unit pushes its parts into instanced batches (Stage.put), so a crowd costs few draw calls. */
 window.EraGfx = function (D) {
 'use strict';
-const T = THREE, { F, CARD, PAL, CLAY, NAT, TEAM, THEME, TW, CR, CW, LY, RX0, RX1, TX, TY, shade } = D;
+const T = THREE, { F, CARD, PAL, CLAY, NAT, TEAM, THEME, TW, CR, LY, RX0, RX1, TX, TY, shade } = D;
 const GOLD = '#d9b44a', RED = '#b3262b', STEEL = '#cfd4da', WOOD = '#7f5a34', DARK = '#2b2a27', LEATHER = '#5a3e26';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, rnd = Math.random, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 
