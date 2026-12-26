@@ -136,17 +136,17 @@ function paintSky(era, w, h) {
 function paintGround(eras) {
   const s = Math.max(cvs.width, cvs.height) < 1500 ? 44 : 56, c = document.createElement('canvas'); /* a small screen cannot show more */ c.width = GW * s; c.height = GH * s; const g = c.getContext('2d'); g.scale(s, s); g.translate(OX, OZ);
   for (let sd = 0; sd < 2; sd++) {
-    const t = THEME[eras[sd]], R = rng(11 + sd * 101), x0 = sd ? 16 : -OX, w = 16 + OX, hx = TW[sd][2].x, more = w / 23; g.save(); g.beginPath(); g.rect(x0, -OZ, w, GH); g.clip(); const g0 = shade(t.g[0], -.03), g1 = t.g[1];
+    const t = THEME[eras[sd]], R = rng(11 + sd * 101), x0 = sd ? 16 : -OX, w = 16 + OX, one = D.PASS, LY = one ? [9, 9] : D.LY, hx = one && sd ? TX + OX : TW[sd][2].x, vx = one && !sd ? 6 : hx, vy = one && !sd ? [4, 14] : LY, more = w / 23; g.save(); g.beginPath(); g.rect(x0, -OZ, w, GH); g.clip(); const g0 = shade(t.g[0], -.03), g1 = t.g[1];
     g.fillStyle = shade(g1, -.1); g.fillRect(x0, -OZ, w, GH);
     for (let x = sd ? 16 : 0; x < (sd ? TX : 16); x += 2) for (let y = 0; y < TY; y += 2) { g.fillStyle = (x + y) / 2 % 2 ? shade(g0, .055) : g0; g.fillRect(x, y, 2.02, 2.02) }
     for (let i = 0; i < 300 * more; i++) { const x = x0 + R() * w, y = -OZ + R() * GH, r = .5 + R() * 2; g.fillStyle = [t.g[1], t.spk[0], t.spk[1]][i % 3]; g.globalAlpha = .1 + R() * .09; g.beginPath(); g.ellipse(x, y, r, r * (.5 + R() * .4), R() * 3, 0, 7); g.fill() }
     for (let i = 0; i < 5200 * more; i++) { g.fillStyle = t.spk[i % 2]; g.globalAlpha = .16 + R() * .2; g.fillRect(x0 + R() * w, -OZ + R() * GH, .03 + R() * .06, .05 + R() * .11) } g.globalAlpha = 1;
     /* roads: soft worn edge, then the surface */
-    const ex = sd ? RX1 : RX0, road = (grow, col, wob) => { g.fillStyle = col; const bit = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }, q = rng(5 + sd); for (const ly of LY) for (let x = Math.min(hx, ex) - .1; x < Math.max(hx, ex) + .4; x += .11) bit(x, ly + (q() - .5) * wob, EDGE + grow + (q() - .5) * wob); for (let y = LY[0]; y <= LY[1]; y += .11) bit(hx + (q() - .5) * wob, y, .52 + grow + (q() - .5) * wob) };
+    const ex = sd ? RX1 : RX0, road = (grow, col, wob) => { g.fillStyle = col; const bit = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }, q = rng(5 + sd); for (const ly of LY) for (let x = Math.min(hx, ex) - .1; x < Math.max(hx, ex) + .4; x += .11) bit(x, ly + (q() - .5) * wob, EDGE + grow + (q() - .5) * wob); for (let y = vy[0]; y <= vy[1]; y += .11) bit(vx + (q() - .5) * wob, y, .52 + grow + (q() - .5) * wob) };
     if (eras[sd] === 'mod') {
-      road(.2, shade(t.g[1], -.14), .1); const seg = (x1, y1, x2, y2, w) => g.fillRect(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.abs(x2 - x1) + w, Math.abs(y2 - y1) + w); for (const [w, col] of [[1.42, '#8d8b84'], [1.26, t.path]]) { g.fillStyle = col; for (const ly of LY) seg(hx, ly, ex, ly, w); seg(hx, LY[0], hx, LY[1], w - .2) }
+      road(.2, shade(t.g[1], -.14), .1); const seg = (x1, y1, x2, y2, w) => g.fillRect(Math.min(x1, x2) - w / 2, Math.min(y1, y2) - w / 2, Math.abs(x2 - x1) + w, Math.abs(y2 - y1) + w); for (const [w, col] of [[1.42, '#8d8b84'], [1.26, t.path]]) { g.fillStyle = col; for (const ly of LY) seg(hx, ly, ex, ly, w); seg(vx, vy[0], vx, vy[1], w - .2) }
       for (let i = 0; i < 900; i++) { const l = LY[i % 2]; g.fillStyle = i % 3 ? '#6a6b6f' : '#46474b'; g.globalAlpha = .35; g.fillRect(Math.min(hx, ex) + R() * Math.abs(ex - hx), l - .6 + R() * 1.2, .06, .05) } g.globalAlpha = 1;
-      g.strokeStyle = '#e8d36a'; g.lineWidth = .07; g.setLineDash([.5, .4]); for (const ly of LY) { g.beginPath(); g.moveTo(hx, ly); g.lineTo(ex, ly); g.stroke() } g.beginPath(); g.moveTo(hx, LY[0]); g.lineTo(hx, LY[1]); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = '#e8d36a'; g.lineWidth = .07; g.setLineDash([.5, .4]); for (const ly of LY) { g.beginPath(); g.moveTo(hx, ly); g.lineTo(ex, ly); g.stroke() } g.beginPath(); g.moveTo(vx, vy[0]); g.lineTo(vx, vy[1]); g.stroke(); g.setLineDash([]);
     } else {
       road(.16, shade(t.edge, -.12), .16); road(.07, t.edge, .13); road(-.03, t.path, .1);
       for (let i = 0; i < 420; i++) { const l = LY[i % 2], x = Math.min(hx, ex) + R() * Math.abs(ex - hx); g.fillStyle = i % 2 ? shade(t.path, .14) : shade(t.path, -.13); g.globalAlpha = .28; g.beginPath(); g.ellipse(x, l + (R() - .5) * 1.0, .08 + R() * .3, .04 + R() * .08, 0, 0, 7); g.fill() }
@@ -154,7 +154,7 @@ function paintGround(eras) {
       if (eras[sd] === 'bc') for (let i = 0; i < 150; i++) { const l = LY[i % 2], x = Math.min(hx, ex) + R() * Math.abs(ex - hx); g.globalAlpha = .5; g.fillStyle = R() < .5 ? shade(t.path, .22) : shade(t.path, -.1); g.beginPath(); g.roundRect(x, l - .5 + R() * .85, .22 + R() * .22, .16 + R() * .12, .05); g.fill() } g.globalAlpha = 1;
     }
     /* a paved yard under each tower */
-    for (const o of TW[sd]) { const r = o.k === 'hq' ? 2.35 : 1.75, e = eras[sd], col = { bc: '#d9c9a3', med: '#a89c86', nap: '#cdbb93', ww: '#7b6d54', mod: '#9b9a94' }[e]; g.fillStyle = shade(col, -.22); g.beginPath(); g.arc(o.x, o.y, r + .1, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(o.x, o.y, r, 0, 7); g.fill(); g.strokeStyle = shade(col, -.16); g.lineWidth = .035; for (let q = r - .35; q > .8; q -= .35) { g.beginPath(); g.arc(o.x, o.y, q, 0, 7); g.stroke(); for (let i = 0, n = Math.round(q * 9); i < n; i++) { const a = (i + (q * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(o.x + cos(a) * q, o.y + sin(a) * q); g.lineTo(o.x + cos(a) * (q + .35), o.y + sin(a) * (q + .35)); g.stroke() } } }
+    for (const o of one && sd ? [] : TW[sd]) { const r = o.k === 'hq' ? 2.35 : 1.75, e = eras[sd], col = { bc: '#d9c9a3', med: '#a89c86', nap: '#cdbb93', ww: '#7b6d54', mod: '#9b9a94' }[e]; g.fillStyle = shade(col, -.22); g.beginPath(); g.arc(o.x, o.y, r + .1, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(o.x, o.y, r, 0, 7); g.fill(); g.strokeStyle = shade(col, -.16); g.lineWidth = .035; for (let q = r - .35; q > .8; q -= .35) { g.beginPath(); g.arc(o.x, o.y, q, 0, 7); g.stroke(); for (let i = 0, n = Math.round(q * 9); i < n; i++) { const a = (i + (q * 3 | 0) % 2 * .5) / n * PI * 2; g.beginPath(); g.moveTo(o.x + cos(a) * q, o.y + sin(a) * q); g.lineTo(o.x + cos(a) * (q + .35), o.y + sin(a) * (q + .35)); g.stroke() } } }
     if (D.GRD === 'ice' || D.GRD === 'snow') { g.fillStyle = '#eef5fa'; g.globalAlpha = .74; g.fillRect(x0, -OZ, w, GH); g.globalAlpha = .2; for (let i = 0; i < 160 * more; i++) { const r = .4 + R() * 1.6; g.fillStyle = i % 3 ? '#ffffff' : '#cfdfea'; g.beginPath(); g.ellipse(x0 + R() * w, -OZ + R() * GH, r, r * .5, R(), 0, 7); g.fill() } g.globalAlpha = 1 }
     /* the wet field: brown, uneven, with puddles */
     if ((sd || D.S.m.wx) && D.GRD === 'mud') { const [a, b] = sd ? D.MUD : [TX - D.MUD[1], TX - D.MUD[0]]; for (let i = 0; i < 260; i++) { const r = .35 + R() * .8; g.globalAlpha = .34; g.fillStyle = ['#4f3822', '#5d4329', '#6c5033'][i % 3]; g.beginPath(); g.ellipse(a + .5 + R() * (b - a - 1), -.5 + R() * (TY + 1), r, r * .7, R() * 3, 0, 7); g.fill() } for (let i = 0; i < 26; i++) { const r = .18 + R() * .4; g.globalAlpha = .75; g.fillStyle = i % 2 ? '#8d8f86' : '#7c7466'; g.beginPath(); g.ellipse(a + .5 + R() * (b - a - 1), R() * TY, r, r * .5, R(), 0, 7); g.fill() } g.globalAlpha = 1 }
@@ -175,6 +175,7 @@ const M = {
   bush: () => { const b = new Build(); blob(b, 0, .2, 0, .3, '#4f8f40', 1); blob(b, .26, .16, .08, .22, '#5c9e4b', 2); blob(b, -.22, .15, .1, .22, '#468338', 3); return b.done(.4) },
   hedge: () => { const b = new Build(); for (let i = 0; i < 5; i++) blob(b, -.8 + i * .4, .24, (i % 2) * .06, .31, i % 2 ? '#4a8238' : '#568f42', i); return b.done(.5) },
   rock: () => { const b = new Build(); blob(b, 0, .12, 0, .26, '#a39c8c', 7, .7); blob(b, .24, .07, .1, .15, '#8f897a', 8, .7); return b.done(.3) },
+  cliff: () => { const b = new Build(), R = rng(63); for (let k = 0; k < 4; k++) for (let i = 0, n = [5, 4, 3, 1][k]; i < n; i++) { const a = i / n * PI * 2 + k * .7, d = [1.05, .8, .45, 0][k]; b.box(cos(a) * d + (R() - .5) * .2, .3 + k * .62, sin(a) * d * .8 + (R() - .5) * .2, 1.3 - k * .13 + R() * .3, .74 + R() * .16, 1.15 - k * .1 + R() * .25, shade('#a89d88', (R() - .5) * .16 + k * .04), { ry: R() * 3, rz: (R() - .5) * .16, r: 0 }) } return b.done(2.4) },
   tuft: () => { const b = new Build(); for (let i = 0; i < 6; i++) { const a = i * 1.05, r = .07; b.add(new T.CylinderGeometry(.002, .022, .2 + (i % 3) * .05, 3, 1, true), '#ffffff', cos(a) * r, .1, sin(a) * r, { rz: -cos(a) * .4, rx: sin(a) * .4 }) } return b.done(.22) },
   flower: () => { const b = new Build(); for (const [x, z, h] of [[0, 0, .2], [.13, .06, .15], [-.08, .12, .17]]) { b.cyl(x, h / 2, z, .01, .012, h, '#4f8a3e', { seg: 4 }); b.sph(x, h, z, .045, '#ffffff', { seg: 6, vs: 4, sy: .7 }); b.sph(x, h + .025, z, .02, '#f2c94c', { seg: 5, vs: 4 }) } return b.done(0) },
   column: () => { const b = new Build(), c = '#e9e0cc'; b.box(0, .06, 0, .5, .12, .5, c, { r: .02 }); b.cyl(0, .5, 0, .15, .17, .8, c, { seg: 10 }); b.add(new T.CylinderGeometry(.15, .15, .7, 10), c, .55, .15, .2, { rz: PI / 2, ry: .4 }); b.box(.98, .12, .02, .3, .2, .3, c, { r: .02, ry: .5 }); return b.done(.5) },
@@ -199,6 +200,13 @@ const SCEN = {
   nap: { far: ['round', 'oak', 'hay', 'round', 'hedge'], near: ['flower', 'hay', 'bush', 'flower'], tuft: '#8fb85c' }, ww: { far: ['dead', 'pine', 'dead', 'crates', 'pine'], near: ['crater', 'wire', 'hedgehog', 'rock'], tuft: '#7b8450' }, mod: { far: ['palm', 'shrub', 'palm', 'drums', 'crates'], near: ['shrub', 'rock', 'shrub', 'drums'], tuft: '#b3a566' }
 };
 let mills = [];
+/* Thermopylae: rock walls left and right of the valley the enemy comes through, highest at the far side, and two rocks beside the mountain path */
+function cliffs(eras) {
+  const R = rng(17), cold = { bc: [1, 1, 1], med: [.86, .9, .86], nap: [.92, .9, .84], ww: [.78, .76, .7], mod: [1.12, .98, .8] }[eras[1]], put = (x, z, w, h) => { const v = .92 + R() * .16; fixed.put('sc_cliff', model('sc_cliff', M.cliff), 'p', at(null, x, -.05, z, R() * 6, 0, 0, w, h, w), cold[0] * v, cold[1] * v, cold[2] * v) }, [a, b] = D.VAL;
+  for (let x = 19.6; x < TX + 9; x += 1.55) { put(x + R() * .4, a - .95 - R() * .3, .8, .75 + R() * .3); put(x + R() * .5, a - 2.6 - R() * .3, 1.05, 1.15 + R() * .4); put(x + .6 + R() * .5, b + 1 + R() * .3, .8, .55 + R() * .2); put(x + R() * .5, b + 2.7 + R() * .3, 1.05, .62 + R() * .25) }
+  for (let x = 19.8; x < TX + 10; x += 2.2) for (const [z, w, h] of [[a - 4.8, 1.4, 1.5], [a - 7.4, 1.7, 2], [b + 4.9, 1.4, .75], [b + 7.4, 1.6, .8]]) put(x + R() * .7, z + R() * .5, w, h + R() * .4);
+  for (const [x, z, w, h] of [[7.6, -1.7, .85, .9], [11.4, -1.7, .85, 1], [6.2, -3.4, 1.2, 1.2], [12.8, -3.3, 1.2, 1.3], [9.4, -5.6, 1.5, 1.6]]) put(x, z, w, h);
+}
 function bridge(st, era, s, cy) {
   const sty = THEME[era].bridge, x0 = s ? 16 : 14.1, key = 'br' + sty + s, g = model(key, () => {
     const b = new Build(), n = 12, L = 1.9, xs = i => (s ? 0 : 0) + i / n * L, y = x => arch(x0 + x), W2 = CW + .06;
@@ -257,15 +265,18 @@ function buildMap(eras) {
   }
   { const w = new T.PlaneGeometry(3.2, GH); w.rotateX(-PI / 2); w.translate(16, D.GRD === 'ice' ? -.03 : -.26, TY / 2); if (D.GRD === 'ice') { add(w, iceMat()) } else add(w, water) }
   for (let s = 0; s < 2; s++) { const p = new T.PlaneGeometry(60, 120); p.rotateX(-PI / 2); p.translate(s ? 47.6 : -15.6, -.04, TY / 2); add(p, new T.MeshLambertMaterial({ color: D.GRD === 'ice' || D.GRD === 'snow' ? '#dfe8e6' : shade(THEME[eras[s]].g[1], -.12) }), false, 2) }
-  for (const cy of CR) for (let s = 0; s < 2; s++) bridge(fixed, eras[s], s, cy);
+  for (const cy of new Set(CR)) for (let s = 0; s < 2; s++) bridge(fixed, eras[s], s, cy);
+  if (D.PASS) cliffs(eras);
   for (let s = 0; s < 2; s++) {
     const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), E0 = 0, wide = 14.4 - E0, x0 = s ? TX - wide : E0, more = wide / 14.4, hx = TW[s][2].x, X = q => s ? TX - q : q;
-    for (let i = E0; i < 14; i++) for (const z of [-.42, TY + .42]) prop(fixed, 'e_' + e, X(.5 + i), z, 0, 1); for (let i = 0; i < 18; i++) prop(fixed, 'e_' + e, X(E0 - .42), .5 + i, PI / 2, 1);
-    const free = (x, y) => { if (Math.abs(y - LY[0]) < 1.15 || Math.abs(y - LY[1]) < 1.15) return false; if (Math.abs(x - hx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9) return false; for (const t of TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
+    const one = D.PASS, LY = one ? [9, 9] : D.LY, away = one && s, vx = one ? s ? 99 : 6 : hx;
+    if (!away) for (let i = E0; i < 14; i++) for (const z of [-.42, TY + .42]) if (!one || z > 0 || i !== 9) prop(fixed, 'e_' + e, X(.5 + i), z, 0, 1); if (!away) for (let i = 0; i < 18; i++) prop(fixed, 'e_' + e, X(E0 - .42), .5 + i, PI / 2, 1);
+    const free = (x, y) => { if (away && (y < D.VAL[0] + .3 || y > D.VAL[1] - .3)) return false; if (Math.abs(y - LY[0]) < 1.15 || Math.abs(y - LY[1]) < 1.15) return false; if (Math.abs(x - vx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9) return false; for (const t of away ? [] : TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
     for (let i = 0; i < 40 * more; i++) { const x = x0 + R() * wide, y = .7 + R() * (TY - 1.4), k = S.near[i % S.near.length]; if (free(x, y) && clear(x, y, 1.7)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
     const tc = new T.Color(S.tuft); for (let i = 0; i < 260 * more; i++) { const x = x0 + R() * wide, y = .2 + R() * (TY - .4), v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .7 + R() * .6, [tc.r * v, tc.g * v, tc.b * v]) }
     /* woods and landmarks outside the arena */
     const out = (x, z, i) => { const k = S.far[i % S.far.length]; if (clear(x, z, k === 'hedge' ? 1.6 : 1.05)) prop(fixed, k, x, z, k === 'hedge' ? 0 : R() * 6, .85 + R() * .5) };
+    if (away) continue; if (one) taken.push([9.5, -1.5], [9.5, -3], [9.5, -4.5]);
     for (let i = 0; i < 46 * more; i++) { const x = X(E0 - 5 + R() * (18.5 - E0)), z = i % 2 ? -1.4 - R() * 3.8 : TY + 1.5 + R() * 3.6; out(x, z, i) } for (let i = 0; i < 34; i++) out(X(E0 - 1.5 - R() * 4.5), -3 + R() * 24, i);
     if (e === 'nap') for (const [x, z] of [[X(8.5), -2], [X(E0 - 2.6), 3.2]]) { prop(fixed, 'mill', x, z, vert ? PI : -PI / 2, 1.05); mills.push([x, z]) }
   }
@@ -694,7 +705,7 @@ function rubble(st, r) {
   st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y));
 }
 function draw(S, sc, hover, dt) {
-  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV + D.WX : eras + '|' + vert + D.GRD + (m.wx ? 'w' : '') + (D.ROADS ? 'rd' + D.ROADS[1] + D.ROADS[0] : ''); aimCam();
+  const m = S.m, now = performance.now() / 1000; uTime.value = now; dt = Math.min(.1, dt); const eras = open() ? [D.eraOf(0)] : [D.eraOf(0), D.eraOf(1)], key = open() ? eras + '|cq' + D.mapSeed + D.GRD + !!D.RIV + D.WX : eras + '|' + vert + D.GRD + (m.wx ? 'w' : '') + (D.PASS ? 'p' : '') + (D.ROADS ? 'rd' + D.ROADS[1] + D.ROADS[0] : ''); aimCam();
   if (key === mapId) dropJob(); else if (open()) { const same = mapId.split('|')[1] === key.split('|')[1]; if (!same) { dropJob(); clearLand() } if (growLand(key, eras[0], same ? 4 : 1e9)) { mapId = key; bakeV = vert } } else { mapId = key; buildMap(eras) }
   if (open() && bakeV !== vert && key === mapId) { bakeV = vert; culled = null; for (const q of fixed.b.values()) if (q.all) { q.mesh.instanceMatrix.array.set(q.all[0]); q.mesh.instanceColor.array.set(q.all[1]); q.n = q.all[0].length / 16; q.fresh = true } fixed.end(); bakeShadows(fixed, still) } /* the sun stands elsewhere */
   if (open()) cull(); setFlagYaw(vert ? -PI / 2 : 0);
