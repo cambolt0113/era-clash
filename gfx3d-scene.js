@@ -641,6 +641,7 @@ function unit(st, e, dt, o = {}) {
 }
 /* what workers carry on their back */
 const LOAD = {
+  sup: b => { b.sph(0, .06, 0, .19, '#cdb27a', { seg: 9, vs: 7 }); b.sph(0, .2, .03, .11, '#bb9d62', { seg: 8, vs: 5 }); b.cyl(0, .25, .03, .05, .05, .05, '#7a5a35', { seg: 7 }) },
   timber: b => { for (const z of [-.07, .07]) { b.cyl(0, 0, z, .07, .07, .8, '#7a5230', { rx: PI / 2, seg: 8 }); } },
   iron: b => { for (const y of [0, .13]) b.box(0, y, y ? .02 : 0, .2, .11, .34, y ? '#aeb8c4' : '#8f9aa8', { r: .02 }) },
   horse: b => { b.box(0, .04, 0, .26, .34, .36, '#d9b45e', { r: .06 }); for (const z of [-.09, .09]) b.box(0, .04, z, .28, .36, .03, '#8a643c') },

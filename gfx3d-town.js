@@ -133,6 +133,16 @@ const DEP = {
   oil: b => { const c = '#4a4f57'; for (const x of [-1, 1]) for (const z of [-1, 1]) b.tube([x * .75, 0, z * .75], [x * .16, 2.9, z * .16], .06, c); for (const [y, w] of [[.75, .6], [1.5, .45], [2.25, .3]]) { for (const z of [-1, 1]) { b.box(0, y, z * w, w * 2, .06, .06, c); b.box(z * w, y, 0, .06, .06, w * 2, c) } } b.box(0, 2.98, 0, .5, .14, .5, '#c0503a', { r: .02 }); b.cyl(0, 1.4, 0, .05, .05, 2.8, '#22252a', { seg: 6 }); for (const [x, z] of [[1.25, .5], [1.35, -.15]]) b.cyl(x, .3, z, .24, .24, .6, '#2f6d8a', { seg: 12 }) },
   rare: b => { for (const [x, z, h, r, c] of [[0, 0, 1.3, .3, '#5ce6e0'], [-.42, .2, .8, .2, '#8ff2ee'], [.45, .12, .95, .22, '#3fc7d6'], [.1, -.45, .7, .18, '#8ff2ee'], [-.35, -.35, .6, .16, '#3fc7d6']]) b.cyl(x, h / 2, z, .02, r, h, c, { seg: 6, rz: -x * .4, rx: z * .4 }); for (const [x, z, s] of [[-.8, 0, .5], [.75, -.4, .44], [.55, .6, .36]]) b.box(x, s * .3, z, s, s * .7, s, '#5b5f68', { ry: x * 3, r: .1 }) }
 };
+/* where workers gather supply: a wheat field with sheaves and sacks, from the World Wars on a depot with crates and fuel drums */
+const YARD = {
+  old: b => { b.box(0, .03, 0, 2.5, .06, 1.9, '#8a6a3a', { r: .02 }); for (let i = 0; i < 7; i++) for (let k = 0; k < 9; k++) { if (k > 5 && i > 3) continue; const x = -1.08 + k * .27, z = -.78 + i * .26, h = .34 + ((i * 7 + k * 5) % 4) * .035; b.cyl(x, h / 2 + .04, z, .035, .05, h, (i + k) % 2 ? '#dcb44e' : '#cfa23e', { seg: 5 }); b.sph(x, h + .07, z, .065, '#ecc968', { seg: 5, vs: 4 }) }
+    for (const [x, z] of [[.75, .38], [1.05, .66]]) { b.cyl(x, .26, z, .2, .1, .4, '#e3bd5c', { seg: 9 }); b.cyl(x, .24, z, .125, .125, .07, '#8a5f2c', { seg: 9 }); b.cyl(x, .5, z, .24, .2, .12, '#efd080', { seg: 9 }) }
+    for (const [x, y, z] of [[1.55, .2, -.35], [1.6, .2, .1], [1.56, .48, -.12]]) { b.sph(x, y, z, .23, '#cdb27a', { seg: 9, vs: 6 }); b.cyl(x, y + .22, z, .05, .07, .07, '#9c7d48', { seg: 7 }) } },
+  new: b => { b.box(0, .03, 0, 2.5, .06, 1.8, '#7b735f', { r: .02 }); const C = (x, y, z, r, c) => { b.box(x, y + .24, z, .6, .46, .5, c, { ry: r, r: .03 }); for (const u of [.1, .38]) b.box(x, y + u, z, .63, .05, .53, shade(c, -.25), { ry: r, r: .01 }) }; C(-.8, .06, -.4, .06, '#8a7a4c'); C(-.1, .06, -.42, -.05, '#7d6f45'); C(-.46, .53, -.4, .12, '#94844f'); C(-.72, .06, .4, -.12, '#6f7a4c');
+    for (const [x, z, c] of [[.62, -.4, '#4d6b46'], [1.05, -.28, '#4d6b46'], [.82, .1, '#7a4a36']]) { b.cyl(x, .37, z, .2, .2, .62, c, { seg: 12 }); for (const y of [.17, .37, .57]) b.cyl(x, y, z, .215, .215, .04, shade(c, -.2), { seg: 12 }) }
+    for (const [x, y, z] of [[.05, .17, .5], [.42, .17, .58], [.24, .38, .54]]) b.box(x, y, z, .44, .2, .3, '#b7a679', { ry: x, r: .09 }) }
+};
+const yard = (st, f, p) => { const n = /^(ww|mod)$/.test(F[f].era) ? 'new' : 'old', k = 'yard' + n; st.put(k, model(k, () => { const b = new Build(); YARD[n](b); return b.done(.35) }), 's', at(null, p[0], 0, p[1])) };
 const deposit = (st, q, p) => { const k = 'dep_' + q.res; st.put(k, model(k, () => { const b = new Build(); DEP[q.res](b); return b.done(.3) }), 's', at(null, p[0], 0, p[1], 0, 0, 0, 1.25)) };
 function field(st, m, D, yaw, ring, disc, rgb) {
   const Q = m.cq, Z = D.ZM, now = uTime.value, A = Q.arms[0], live = g => g === 0 || g === A.sel || D.armyOf(0, g).length > 0;
@@ -141,7 +151,7 @@ function field(st, m, D, yaw, ring, disc, rgb) {
   if (A) A.go.forEach((t, g) => { const p = t >= 90 && live(g) && D.spotOf(t); if (p) marks(p.x, p.y, 1.7, g) }); Q.sites.forEach((q, b) => {
     if (q.x < D.PAN - 8 || q.x > D.PAN + 32 * Z + 8 || q.y < D.PANY - 8 || q.y > D.PANY + 18 * Z + 8 || D.covered(b)) return; const c = q.hold >= 0 ? TEAM[q.hold] : q.own < 0 ? '#2b2620' : TEAM[q.own], R = D.KIND[q.k].R + 1.35, mine = q.own === 0 && !m.watch;
     ring(st, q.x, .035, q.y, R, .16, c, .95); if (b === D.WON) { wonder(st, q, m, yaw, now); if (q.p > 0) ring(st, q.x, .05, q.y, .6 + (R - .6) * Math.min(1, q.p / D.CAPT), .3, TEAM[q.who], .95) } else if (q.own < 0) { ring(st, q.x, .04, q.y, 3.4, .1, '#f2ecdc', .9); if (q.p > 0) disc(st, q.x, .045, q.y, 3.3 * Math.min(1, q.p / D.CAPT), TEAM[q.who], .75) }
-    if (A) A.go.forEach((t, g) => t === b && live(g) && marks(q.x, q.y, R + .55 + g * .4, g)); if (q.res) deposit(st, q, D.propAt(b));
+    if (A) A.go.forEach((t, g) => t === b && live(g) && marks(q.x, q.y, R + .55 + g * .4, g)); if (q.res) deposit(st, q, D.propAt(b)); if (q.own >= 0 && q.own < 4 && m.ents.some(e => e.wk && e.s === q.own && D.farmOf(e) === b)) yard(st, m.p[q.own].f, D.yardAt(b));
     if (mine) for (let i = 0, n = D.slotsOf(b); i < n; i++) if (!m.ents.some(e => e.base === b && e.plot === i)) { const [x, y] = D.plotAt(b, i); ring(st, x, .04, y, 1.0, .07, '#f2c94c', .9); st.put('plus', model('plus', () => { const b = new Build(); b.box(0, .03, 0, .7, .06, .17, '#f2c94c', { r: .02 }); b.box(0, .03, 0, .17, .06, .7, '#f2c94c', { r: .02 }); return b.done(0) }), 's', at(null, x, .02, y)) }
   })
 }
