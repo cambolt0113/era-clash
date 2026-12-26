@@ -195,7 +195,7 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 
 ### Map and rules in brief
 
-- 32 x 18 tile arena, river at x 15 to 17, crossings at y 4 and y 14.
+- 32 x 18 tile arena with 2 more tiles of ground behind each HQ (`BK`, so x runs from -2 to 34), river at x 15 to 17, crossings at y 4 and y 14.
 - Walking: `goal` picks the next point (straight there, or over a bridge using its full width) and `around` steers past buildings. `findWay` only runs when the straight way is `blocked`. A troop that is walled in squeezes past its own defense or attacks the enemy one. In `separate`, troops slip past comrades who stand and fight, and siege units push past enemies they cannot fight.
 - In the first two eras archers have less health per man than the infantry of their own army, but hit harder.
 - Troops keep the lane they were placed in, take that lane's outpost, then follow the path to the HQ.
