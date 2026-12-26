@@ -407,24 +407,27 @@ function siege(st, base, f, L, e, tint, mat) {
   }
 }
 /* ================= vehicles ================= */
-/* a three-masted merchantman with a gun deck. Bow along +x */
+/* Ships fit under the bridges: e.fold (0 to 1) lowers the masts towards the stern and makes the hull lie lower.
+   A three-masted merchantman with a gun deck. Bow along +x */
 function ship(st, base, f, L, e, tint, mat) {
-  const nc = NAT[f], t = uTime.value, g = e.guns3 || [0, 0], m = at(base, 0, -.16 + sin(t * 1.5) * .02, 0, 0, sin(t * 1.1) * .025, sin(t * 1.3) * .045 + (g[0] - g[1]) * .07), put = (k, fn, q) => st.put(k, model(k, fn), mat, q || m, ...tint);
+  const nc = NAT[f], t = uTime.value, g = e.guns3 || [0, 0], q0 = e.fold || 0, m = at(base, 0, -.16 - q0 * .08 + sin(t * 1.5) * .02, 0, 0, sin(t * 1.1) * .025, sin(t * 1.3) * .045 + (g[0] - g[1]) * .07, 1, 1 - q0 * .3, 1), put = (k, fn, q) => st.put(k, model(k, fn), mat, q || m, ...tint);
   if (L.steel === 1) { speedboat(st, base, m, f, e, put, mat); return } if (L.steel === 2) { battleship(st, base, m, f, e, put, mat); return }
-  if (L.long) { longship(st, base, m, f, put, mat); return }
+  if (L.long) { longship(st, base, m, f, put, mat, q0); return }
   put('shp' + f, () => {
     const b = new Build(), H = '#6a4427', D = '#4b2f1b', hull = (w, l, x = 0) => [[l + x, 0], [l * .8 + x, -w * .55], [l * .45 + x, -w], [-l * .75 + x, -w], [-l + x, -w * .72], [-l + x, w * .72], [-l * .75 + x, w], [l * .45 + x, w], [l * .8 + x, w * .55]];
     b.slab(hull(.3, 1.0), .2, D, 0, .12, 0); b.slab(hull(.38, 1.12), .16, H, 0, .28, 0); b.slab(hull(.41, 1.17), .13, '#d9b36a', 0, .41, 0); b.slab(hull(.42, 1.2), .09, H, 0, .52, 0); b.slab(hull(.34, 1.06), .03, '#b98a55', 0, .57, 0);
     b.box(-.9, .66, 0, .5, .2, .66, H, { r: .03 }); b.box(-.9, .77, 0, .54, .04, .7, '#d9b36a', { r: .01 }); b.box(-1.02, .85, 0, .28, .14, .56, H, { r: .03 }); b.box(.82, .62, 0, .36, .12, .44, H, { r: .03 }); for (const z of [-.17, 0, .17]) b.box(-1.16, .64, z, .03, .11, .1, '#ffe7a0', { r: .01 });
     for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { b.box(-.62 + i * .27, .4, s * .405, .12, .1, .03, '#1d1a18', { r: .005 }); b.tube([-.62 + i * .27, .4, s * .38], [-.62 + i * .27, .4, s * .52], .032, '#2c2c2e') }
-    b.tube([1.05, .56, 0], [1.6, .82, 0], .035, D, .02); for (const [x, h] of [[-.62, 1.6], [.0, 2.0], [.58, 1.7]]) { b.tube([x, .5, 0], [x, h, 0], .04, '#5a3a20', .022); b.cyl(x, h * .66 + .12, 0, .075, .06, .06, D) }
+    b.tube([1.05, .56, 0], [1.6, .82, 0], .035, D, .02);
     return b.done(.4)
   });
-  put('shs' + f, () => {
-    const b = new Build(), sail = (x, y0, y1, w0, w1) => { for (let i = 0; i < 5; i++) { const q0 = i / 5, q1 = (i + 1) / 5, bow = q => sin(q * PI) * .13, y = q => lerp(y0, y1, q), wd = lerp(w0, w1, (q0 + q1) / 2), dx = bow(q1) - bow(q0), dy = y(q1) - y(q0); b.box(x + .05 + (bow(q0) + bow(q1)) / 2, (y(q0) + y(q1)) / 2, 0, .025, Math.hypot(dx, dy) + .012, wd * 2, i % 2 ? '#f6f0de' : '#efe7d0', { r: .008, rz: -Math.atan2(dx, dy) }) } b.tube([x + .03, y1 + .01, -w1 - .05], [x + .03, y1 + .01, w1 + .05], .02, '#5a3a20') };
-    sail(-.62, .92, 1.42, .38, .3); sail(0, .84, 1.36, .56, .48); sail(0, 1.42, 1.82, .44, .34); sail(.58, .86, 1.32, .46, .4); sail(.58, 1.37, 1.6, .34, .28); b.prof([[.66, .74], [1.5, .8], [.66, 1.5]], .02, '#f3ecd8'); return b.done(0)
-  });
-  flag(st, f, at(m, 0, 2.2, 0, flagYaw - yawOf(base), 0, 0, .5), mat); flag(st, f, at(m, -1.2, 1.35, 0, flagYaw - yawOf(base), 0, 0, .42), mat);
+  /* each mast turns down around its foot */
+  for (const i of [0, 1, 2]) put('shs' + i + f, () => {
+    const b = new Build(), D = '#4b2f1b', X = [-.62, 0, .58][i], h = [1.6, 2, 1.7][i], sail = (x, y0, y1, w0, w1) => { for (let i = 0; i < 5; i++) { const q0 = i / 5, q1 = (i + 1) / 5, bow = q => sin(q * PI) * .13, y = q => lerp(y0, y1, q), wd = lerp(w0, w1, (q0 + q1) / 2), dx = bow(q1) - bow(q0), dy = y(q1) - y(q0); b.box(x + .05 + (bow(q0) + bow(q1)) / 2, (y(q0) + y(q1)) / 2, 0, .025, Math.hypot(dx, dy) + .012, wd * 2, i % 2 ? '#f6f0de' : '#efe7d0', { r: .008, rz: -Math.atan2(dx, dy) }) } b.tube([x + .03, y1 + .01, -w1 - .05], [x + .03, y1 + .01, w1 + .05], .02, '#5a3a20') };
+    b.tube([0, -.05, 0], [0, h - .55, 0], .04, '#5a3a20', .022); b.cyl(0, h * .66 - .43, 0, .075, .06, .06, D);
+    for (const q of [[[.92, 1.42, .38, .3]], [[.84, 1.36, .56, .48], [1.42, 1.82, .44, .34]], [[.86, 1.32, .46, .4], [1.37, 1.6, .34, .28]]][i]) sail(0, q[0] - .55, q[1] - .55, q[2], q[3]); if (i === 2) b.prof([[.08, .19], [.92, .25], [.08, .95]], .02, '#f3ecd8'); return b.done(0)
+  }, at(m, [-.62, 0, .58][i], .55, 0, 0, q0 * 1.5));
+  if (q0 < .3) flag(st, f, at(m, 0, 2.2, 0, flagYaw - yawOf(base), 0, 0, .5), mat); if (q0 < .6) flag(st, f, at(m, -1.2, 1.35, 0, flagYaw - yawOf(base), 0, 0, .42), mat);
 }
 /* a small fast boat with a rocket launcher, bow up and a white wake behind */
 function speedboat(st, base, m0, f, e, put, mat) {
@@ -435,33 +438,33 @@ function speedboat(st, base, m0, f, e, put, mat) {
     for (const [x, z] of [[-.02, .08], [-.5, -.06]]) { b.box(x, .43, z, .14, .22, .2, '#4b5a48', { r: .05 }); b.sph(x, .6, z, .075, '#c99a72', { seg: 8 }); b.sph(x, .625, z, .08, '#2f3530', { half: true, seg: 8 }) } b.cyl(-.27, .38, 0, .05, .07, .16, '#33373b'); return b.done(.3) }, m);
   put('spr', () => { const b = new Build(); b.box(0, 0, 0, .46, .17, .3, '#3b4238', { r: .02 }); for (const z of [-.09, 0, .09]) for (const y of [-.04, .04]) { b.cyl(.235, y, z, .035, .035, .02, '#181a18', { rz: PI / 2 }); b.sph(.24, y, z, .024, '#b3322b', { seg: 6 }) } return b.done(0) }, at(m, -.27, .54, 0, aim, .16));
   for (const s of [-1, 1]) put('spw', () => { const b = new Build(); b.slab([[0, 0], [-.75, .05], [-.95, .22], [-.55, .13]], .012, '#f2fbff'); return b.done(0) }, at(base, -.55, .02 + .012 * sin(t * 9), s * .1, 0, 0, s < 0 ? PI : 0));
-  flag(st, f, at(m, -.68, .78, 0, flagYaw - yawOf(base), 0, 0, .3), mat);
+  if (!(e.fold > .4)) flag(st, f, at(m, -.68, .78, 0, flagYaw - yawOf(base), 0, 0, .3), mat);
 }
 /* the battleship Yamato: long grey hull with a wooden deck, three triple turrets that turn to the target, the tall tower and a raked funnel */
 function battleship(st, base, m0, f, e, put, mat) {
   const m = at(m0, 0, .02, 0, 0, 0, 0, 1.12), G = '#767d84', D = '#565d64', now = e.guns3 || [0, 0], rec = Math.max(now[0], now[1]), yaw = yawOf(base), aim = -(e.aim ?? 0) - yaw, side = Math.abs(sin(aim)) > .3;
   put('ymt' + f, () => { const b = new Build(), h = (w, l) => [[l, 0], [l * .66, -w * .7], [l * .2, -w], [-l * .55, -w * .94], [-l * .94, -w * .5], [-l, 0], [-l * .94, w * .5], [-l * .55, w * .94], [l * .2, w], [l * .66, w * .7]];
     b.slab(h(.3, 1.5), .12, '#6d2f2a', 0, .1, 0); b.slab(h(.38, 1.66), .22, G, 0, .26, 0); b.slab(h(.4, 1.72), .05, D, 0, .4, 0); b.slab(h(.36, 1.62), .02, '#b58f5e', 0, .435, 0); b.box(1.3, .46, 0, .3, .03, .12, D, { rz: .05 });
-    b.box(-.14, .53, 0, .95, .18, .42, G, { r: .03 }); b.box(-.1, .68, 0, .7, .14, .32, shade(G, .08), { r: .03 }); b.box(.16, .92, 0, .24, .42, .24, G, { r: .03 }); for (const [y, w] of [[.86, .34], [1.0, .3], [1.14, .32]]) b.box(.17, y, 0, w, .035, w * .95, D, { r: .01 }); b.box(.17, 1.24, 0, .2, .12, .16, shade(G, .1), { r: .02 }); b.tube([.17, 1.27, -.24], [.17, 1.27, .24], .035, D);
-    b.tube([-.14, .72, 0], [-.27, 1.16, 0], .12, G, .1); b.tube([-.26, 1.12, 0], [-.275, 1.19, 0], .108, '#24272a'); b.tube([-.45, .7, 0], [-.5, 1.5, 0], .022, D); b.tube([-.36, .7, .12], [-.48, 1.2, 0], .015, D); b.tube([-.36, .7, -.12], [-.48, 1.2, 0], .015, D); b.tube([-.5, 1.22, -.16], [-.5, 1.22, .16], .012, D);
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = -.5 + i * .2; b.cyl(x, .5, s * .27, .06, .07, .08, D, { seg: 10 }); b.tube([x, .53, s * .28], [x + .03, .62, s * .4], .014, '#33383d') } b.box(-1.42, .47, 0, .2, .03, .2, D, { r: .01 }); return b.done(.5) }, m);
+  put('ymu' + f, () => { const b = new Build(); b.box(-.14, .53, 0, .95, .18, .42, G, { r: .03 }); b.box(-.1, .68, 0, .7, .14, .32, shade(G, .08), { r: .03 }); b.box(.16, .92, 0, .24, .42, .24, G, { r: .03 }); for (const [y, w] of [[.86, .34], [1.0, .3], [1.14, .32]]) b.box(.17, y, 0, w, .035, w * .95, D, { r: .01 }); b.box(.17, 1.24, 0, .2, .12, .16, shade(G, .1), { r: .02 }); b.tube([.17, 1.27, -.24], [.17, 1.27, .24], .035, D);
+    b.tube([-.14, .72, 0], [-.27, 1.16, 0], .12, G, .1); b.tube([-.26, 1.12, 0], [-.275, 1.19, 0], .108, '#24272a'); b.tube([-.45, .7, 0], [-.5, 1.5, 0], .022, D); b.tube([-.36, .7, .12], [-.48, 1.2, 0], .015, D); b.tube([-.36, .7, -.12], [-.48, 1.2, 0], .015, D); b.tube([-.5, 1.22, -.16], [-.5, 1.22, .16], .012, D); return b.done(.5) }, at(m, 0, -.85 * (e.fold || 0), 0));
   for (const [i, x, y, r] of [[0, .98, .47, 0], [1, .6, .56, 0], [2, -.92, .47, PI]]) put('ymg', () => { const b = new Build(); b.cyl(0, -.02, 0, .17, .18, .1, '#565d64', { seg: 16 }); b.prof([[-.2, 0], [.18, 0], [.12, .16], [-.18, .18]], .34, '#828a91', 0, .02, 0, { bev: .02 }); for (const z of [-.1, 0, .1]) { b.tube([.12, .1, z], [.62, .19, z], .034, '#5d646b', .026); b.cyl(.13, .1, z, .045, .045, .05, '#3a3f44', { rz: PI / 2 }) } return b.done(.1) }, at(at(m, x, y, 0, side && e.id > 0 ? aim : r), -rec * .07, 0, 0));
-  flag(st, f, at(m, -.5, 1.55, 0, flagYaw - yaw, 0, 0, .34), mat); flag(st, f, at(m, -1.6, .85, 0, flagYaw - yaw, 0, 0, .4), mat);
+  if (!(e.fold > .3)) { flag(st, f, at(m, -.5, 1.55, 0, flagYaw - yaw, 0, 0, .34), mat); flag(st, f, at(m, -1.6, .85, 0, flagYaw - yaw, 0, 0, .4), mat) }
 }
-/* a Viking longship at anchor: low hull, dragon at the bow, shields along the rail and one striped square sail */
-function longship(st, base, m, f, put, mat) {
+/* a Viking longship: low hull, dragon at the bow, shields along the rail and one striped square sail */
+function longship(st, base, m, f, put, mat, q0) {
   const nc = NAT[f];
   put('lsh' + f, () => {
     const b = new Build(), H = '#6b4527', D = '#4a2e1a', hull = (w, l) => [[l, 0], [l * .82, -w * .5], [l * .4, -w * .95], [-l * .4, -w * .95], [-l * .82, -w * .5], [-l, 0], [-l * .82, w * .5], [-l * .4, w * .95], [l * .4, w * .95], [l * .82, w * .5]];
     b.slab(hull(.24, 1.15), .16, D, 0, .1, 0); b.slab(hull(.32, 1.28), .12, H, 0, .22, 0); b.slab(hull(.38, 1.38), .1, shade(H, .1), 0, .32, 0); b.slab(hull(.41, 1.44), .07, H, 0, .4, 0); b.slab(hull(.34, 1.28), .02, '#a87a48', 0, .435, 0);
     for (const s of [-1, 1]) { let q = [s * 1.3, .3, 0]; for (const [x, y, r] of [[1.5, .52, .075], [1.6, .84, .065], [1.56, 1.12, .055]]) { const n = [s * x, y, 0]; b.tube(q, n, r, D, r * .85); q = n } if (s > 0) { b.box(1.66, 1.2, 0, .3, .14, .13, GOLD, { r: .04, rz: -.12 }); b.box(1.82, 1.15, 0, .12, .06, .1, shade(GOLD, -.2), { r: .02 }); for (const z of [-1, 1]) { b.sph(1.68, 1.25, z * .07, .025, '#b3262b', { seg: 6 }); b.tube([1.56, 1.24, z * .05], [1.44, 1.38, z * .07], .025, GOLD, .006) } } else { b.tor(-1.47, 1.17, 0, .1, .04, PI * 1.5, D, { rz: -PI / 2, seg: 10 }) } }
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x = -.72 + i * .29, z = s * (.4 - Math.abs(i - 2.5) * .008); b.cyl(x, .44, z, .125, .125, .035, i % 2 ? '#efe6cf' : nc, { rx: PI / 2, seg: 12 }); b.sph(x, .44, z + s * .02, .04, '#8a8f96', { seg: 7 }) }
-    b.cyl(0, 1.2, 0, .032, .045, 1.6, '#5a3a20'); b.tube([.02, 1.86, -.68], [.02, 1.86, .68], .025, '#5a3a20'); for (const x of [-1.2, 1.2]) b.tube([x, .5, 0], [0, 1.95, 0], .008, '#c9b48a');
     for (const [x, z] of [[-.7, .1], [-.35, -.12], [.4, .1], [.75, -.06]]) { b.box(x, .56, z, .17, .24, .22, z > 0 ? '#5f6b4a' : '#4c6372', { r: .06 }); b.sph(x, .76, z, .085, '#edc6a0', { seg: 9 }); b.sph(x, .79, z, .092, '#a3a8ae', { half: true, seg: 9 }) } return b.done(.4)
   });
-  put('lss' + f, () => { const b = new Build(); for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) { const z = -.525 + i * .21, y0 = 1.02 + k * .21, c = v => .05 + sin((v - 1.0) / .85 * PI) * .15; b.box((c(y0) + c(y0 + .21)) / 2, y0 + .105, z, .022, .225, .212, i % 2 ? '#f3ecd8' : '#b3262b', { r: 0, rz: -Math.atan2(c(y0 + .21) - c(y0), .21) }) } return b.done(0) });
+  if (q0 < .1) put('lsr', () => { const b = new Build(); for (const x of [-1.2, 1.2]) b.tube([x, .5, 0], [0, 1.95, 0], .008, '#c9b48a'); return b.done(0) });
+  put('lss' + f, () => { const b = new Build(); b.cyl(0, .75, 0, .032, .045, 1.6, '#5a3a20'); b.tube([.02, 1.41, -.68], [.02, 1.41, .68], .025, '#5a3a20'); for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) { const z = -.525 + i * .21, y0 = 1.02 + k * .21, c = v => .05 + sin((v - 1.0) / .85 * PI) * .15; b.box((c(y0) + c(y0 + .21)) / 2, y0 - .345, z, .022, .225, .212, i % 2 ? '#f3ecd8' : '#b3262b', { r: 0, rz: -Math.atan2(c(y0 + .21) - c(y0), .21) }) } return b.done(0) }, at(m, 0, .45, 0, 0, q0 * 1.5));
   const a = sin(uTime.value * 1.4) * .14; for (const s of [-1, 1]) for (let i = 0; i < 5; i++) put('loar', () => { const b = new Build(); b.tube([0, 0, 0], [0, -.42, .62], .014, '#c79a5e'); b.box(0, -.46, .69, .08, .015, .18, '#c79a5e', { r: 0, rx: .6 }); return b.done(0) }, at(m, -.58 + i * .29, .47, s * .36, (s < 0 ? PI : 0) + a * s, 0, 0));
-  flag(st, f, at(m, 0, 2.12, 0, flagYaw - yawOf(base), 0, 0, .46), mat);
+  if (q0 < .3) flag(st, f, at(m, 0, 2.12, 0, flagYaw - yawOf(base), 0, 0, .46), mat);
 }
 /* one man's rowing boat, with a swinging pair of oars */
 function rowboat(st, base, e, tint, mat) {
