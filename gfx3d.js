@@ -90,6 +90,14 @@ function solid(o = {}) {
 }
 /* scenery: the same look from a cheaper material */
 const plain = () => { const m = new T.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rimL=pow(1.-saturate(dot(normalize(vViewPosition),normal)),2.6);outgoingLight+=rimL*(.10+.55*diffuseColor.rgb);\n#include <opaque_fragment>') }; m.customProgramCacheKey = () => 'ecp'; return m };
+/* the frames of a flame side by side: a tongue shape pulled about by noise that rises, coloured from dark red at the rim to pale yellow inside */
+const flameTex = () => {
+  const N = 8, w = 64, h = 96, c = document.createElement('canvas'); c.width = N * w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(N * w, h), D = im.data, H = (x, y) => { const s = sin(x * 127.1 + (y % 8 + 8) % 8 * 311.7) * 43758.5453; return s - Math.floor(s) }, sm = q => q * q * (3 - 2 * q);
+  const no = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), u = sm(x - X), v = sm(y - Y); return lerp(lerp(H(X, Y), H(X + 1, Y), u), lerp(H(X, Y + 1), H(X + 1, Y + 1), u), v) }, st = (a, b, x) => sm(clamp((x - a) / (b - a), 0, 1));
+  for (let f = 0; f < N; f++) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const v = 1 - (j + .5) / h, u = (i + .5) / w * 2 - 1, y = v * 3 - f, x = u + (no(1.7 + u * .9, y) - .5) * 1.15 * v + (no(9 + u * 3, y * 2) - .5) * .34 * v, r = .92 * Math.pow(Math.max(0, 1 - v), .8) * st(-.2, .16, v), q = r > .001 ? 1 - Math.abs(x) / r : -1, k = q - v * .3 + (no(20 + u * 4, y * 2) - .5) * .5 * v;
+    const a = st(-.02, .16, k) * st(0, .13, v), o = (j * N * w + f * w + i) * 4, mix = (A, B, p) => A.map((n, e) => lerp(n, B[e], p)); let C = mix([196, 38, 10], [250, 104, 16], st(.04, .28, k)); C = mix(C, [255, 178, 40], st(.26, .5, k)); C = mix(C, [255, 240, 168], st(.5, .8, k)); D[o] = C[0]; D[o + 1] = C[1]; D[o + 2] = C[2]; D[o + 3] = a * 255 }
+  g.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t };
 const FLR = Math.ceil((Object.keys(F).length + 1) / 5), FLN = FLR * 5 - 1; /* rows of the flag picture, and its last place */
 const flagTex = (() => {
   const c = document.createElement('canvas'), ly = (FLR - 1) * 128; c.width = 640; c.height = FLR * 128; const g = c.getContext('2d'), k = Object.keys(F);
@@ -98,6 +106,7 @@ const flagTex = (() => {
 const MAT = {
   s: solid(), p: plain(), g1: solid({ transparent: true }), g2: solid({ transparent: true, opacity: .5 }),
   glow: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, depthWrite: false }), bub: new T.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false }),
+  flame: new T.MeshBasicMaterial({ map: flameTex(), transparent: true, depthWrite: false, toneMapped: false, side: T.DoubleSide }),
   puff: new T.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
   ring: new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   disc: new T.MeshBasicMaterial({ transparent: true, opacity: .36, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
@@ -109,7 +118,7 @@ const MAT = {
   flag: new T.MeshStandardMaterial({ map: flagTex, roughness: .9, side: T.DoubleSide }), sign: new T.MeshStandardMaterial({ map: flagTex, roughness: .9 })
 };
 MAT.flag.onBeforeCompile = s => { s.uniforms.uT = uTime; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*1.7+instanceMatrix[3].z;transformed.z+=sin(position.x*6.-uT*6.+ph)*.09*position.x;transformed.y+=sin(position.x*4.-uT*5.+ph)*.03*position.x;') };
-const FADE = { g1: 1, g2: 1, glow: 1, puff: 1, ring: 1, disc: 1, soft: 1, bub: 1 };
+const FADE = { flame: 1, g1: 1, g2: 1, glow: 1, puff: 1, ring: 1, disc: 1, soft: 1, bub: 1 };
 for (const k in FADE) {
   const m = MAT[k], old = Object.hasOwn(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
   m.onBeforeCompile = s => {
@@ -118,7 +127,7 @@ for (const k in FADE) {
   }; m.customProgramCacheKey = () => 'ec' + k;
 }
 MAT.s.customProgramCacheKey = () => 'ecs'; MAT.flag.customProgramCacheKey = () => 'ecf';
-const NOSHADOW = { p: 1, bub: 1, glow: 1, puff: 1, ring: 1, disc: 1, soft: 1, g1: 1, g2: 1 };
+const NOSHADOW = { flame: 1, p: 1, bub: 1, glow: 1, puff: 1, ring: 1, disc: 1, soft: 1, g1: 1, g2: 1 };
 
 /* ================= instanced batches ================= */
 const send = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true }, MATI = {}; Object.keys(MAT).forEach((k, i) => MATI[k] = i);
@@ -136,7 +145,7 @@ class Stage {
     const cap = q ? q.cap * 2 : 16; let own = geo; if (FADE[mat]) { own = new T.BufferGeometry(); for (const k in geo.attributes) if (k !== 'aA') own.setAttribute(k, geo.attributes[k]); if (geo.index) own.setIndex(geo.index); own.setAttribute('aA', new T.InstancedBufferAttribute(new Float32Array(cap).fill(1), 1).setUsage(T.DynamicDrawUsage)) }
     const mesh = new T.InstancedMesh(own, MAT[mat], cap); mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.instanceColor.setUsage(T.DynamicDrawUsage); mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.castShadow = !NOSHADOW[mat]; mesh.receiveShadow = mat === 's';
-    mesh.renderOrder = mat === 'disc' || mat === 'soft' ? 1 : mat === 'ring' ? 2 : mat === 'puff' ? 4 : mat === 'bub' ? 5 : mat === 'glow' ? 4 : mat[0] === 'g' ? 3 : 0;
+    mesh.renderOrder = mat === 'disc' || mat === 'soft' ? 1 : mat === 'ring' ? 2 : mat === 'puff' || mat === 'flame' ? 4 : mat === 'bub' ? 5 : mat === 'glow' ? 4 : mat[0] === 'g' ? 3 : 0;
     if (q) { mesh.instanceMatrix.array.set(q.M); mesh.instanceColor.array.set(q.C); if (FADE[mat]) own.attributes.aA.array.set(q.a.array); this.scene.remove(q.mesh); q.mesh.dispose() } else this.b.set(id, q = { n: 0 });
     q.mesh = mesh; q.cap = cap; q.M = mesh.instanceMatrix.array; q.C = mesh.instanceColor.array; q.a = FADE[mat] ? own.attributes.aA : null; q.sent = 0; q.fresh = true; this.scene.add(mesh); return q;
   }
@@ -203,6 +212,8 @@ function helm(b, h, P, L) {
     /* Norse: no horns, those came with the opera */
     case 'norse': b.lathe(0, .98, 0, [[.2, 0], [.19, .08], [.13, .16], [.004, .24]], m); b.tor(0, .99, 0, .19, .024, PI * 2, '#6b5a3a', { rx: PI / 2 }); b.box(.2, .955, 0, .03, .14, .04, m, { r: .008 }); b.sph(.1, .85, 0, .105, P.hair, { sy: 1.1, sx: .85 }); b.box(-.09, .87, 0, .16, .18, .32, P.hair, { r: .06 }); break;
     case 'beard': b.sph(-.02, .99, 0, .186, P.hair, { half: .56 }); b.sph(.1, .85, 0, .105, P.hair, { sy: 1.1, sx: .85 }); b.box(-.11, .86, 0, .13, .16, .3, P.hair, { r: .05 }); break;
+    case 'wild': { const c = '#3b2c20'; b.sph(-.03, 1.0, 0, .208, c, { half: .6 }); b.sph(.1, .83, 0, .1, c, { sy: 1.35, sx: .8 }); b.tube([.13, .8, 0], [.15, .64, 0], .06, c, .02); for (const [x, y, z, X, Y, Z] of [[-.12, 1.0, .13, -.2, .74, .2], [-.12, 1.0, -.13, -.2, .74, -.2], [-.18, 1.0, 0, -.27, .72, .02], [-.06, .98, .18, -.04, .76, .22], [-.06, .98, -.18, -.04, .76, -.22]]) b.tube([x, y, z], [X, Y, Z], .06, c, .02); for (const [x, y, z, q] of [[-.12, 1.13, .09, .085], [.02, 1.17, -.07, .08], [-.1, 1.12, -.11, .08], [.07, 1.13, .08, .07], [-.03, 1.19, .03, .075], [-.2, 1.02, .04, .08]]) b.sph(x, y, z, q, shade(c, q > .078 ? -.12 : .1), { seg: 8, vs: 6 }); break }
+    case 'convict': b.sph(-.012, .985, 0, .176, '#6a5746', { half: .5 }); b.tor(0, .8, 0, .125, .034, PI * 2, '#3c3f44', { rx: PI / 2 }); b.box(.125, .8, 0, .05, .09, .09, '#55595f', { r: .012 }); break;
     case 'laurel': b.sph(-.02, .99, 0, .186, '#4a3826', { half: .52 }); for (let i = 0; i < 11; i++) { const a = PI + (i - 5) * .47, x = cos(a) * .186, z = sin(a) * .186; b.sph(x, 1.03 + (i % 2) * .035, z, .05, GOLD, { seg: 6, vs: 4, sy: .55, sx: .9 }) } b.sph(.165, .98, 0, .001, GOLD, { seg: 4 }); break;
     case 'lion': b.cyl(0, .97, 0, .185, .2, .34, m); b.cyl(0, 1.15, 0, .12, .185, .05, m); b.box(.17, 1.0, 0, .06, .03, .26, '#15151a', { r: .005 }); b.box(.185, .95, 0, .04, .28, .035, GOLD, { r: .005 }); b.cyl(0, 1.1, 0, .2, .2, .06, GOLD, { seg: 16 }); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; b.cyl(cos(a) * .19, 1.17, sin(a) * .19, .004, .035, .1, GOLD, { seg: 6 }) } b.sph(-.01, 1.27, 0, .1, '#a8641c', { seg: 9 }); b.sph(.055, 1.275, 0, .07, '#e0a83a', { seg: 9 }); b.sph(.12, 1.25, 0, .032, '#e8bd62', { seg: 6 }); for (const z of [-1, 1]) b.sph(.02, 1.36, z * .055, .025, '#a8641c', { seg: 6 }); break;
     case 'mian': { const h = L.clay ? P.hair : '#17130f', g = L.clay ? P.mt : GOLD, d = L.clay ? P.cl2 : '#8a1f1f', k = L.clay ? P.cl : '#1d1a22'; b.sph(-.02, .985, 0, .187, h, { half: .58 }); b.cyl(-.01, 1.16, 0, .13, .15, .13, d, { seg: 12 }); b.cyl(-.01, 1.11, 0, .156, .16, .03, g, { seg: 12 }); b.box(0, 1.245, 0, .54, .035, .3, k, { r: .008, rz: -.06 }); b.box(0, 1.225, 0, .55, .015, .31, g, { r: .004, rz: -.06 }); for (const x of [-.25, .25]) for (let i = 0; i < 5; i++) { const z = (i - 2) * .062; for (let j = 0; j < 3; j++) b.sph(x, 1.18 - j * .052 - x * .06, z, .017, j === 1 ? d : g, { seg: 5, vs: 4 }) } b.prof([[-.03, 0], [.04, 0], [.02, -.19], [-.02, -.19]], .1, h, .155, .9, 0); break }
@@ -292,6 +303,7 @@ function torso(b, f, L, P, rider) {
   if (!rider && COAT[L.h] && !L.kilt) b.cyl(-.02, .35, 0, .19, .245, .18, cl, { seg: 12, sx: .85 });
   if (L.scales) { b.box(.01, .62, 0, .33, .3, .44, GOLD, { r: .1 }); for (let i = 0; i < 3; i++) b.box(.012, .53 + i * .08, 0, .345, .018, .4, '#a87c1e', { r: .005 }); b.cyl(0, .27, 0, .215, .29, .3, cl, { seg: 14, sx: .88 }); b.cyl(0, .135, 0, .292, .296, .035, GOLD, { seg: 14, sx: .88 }); for (const z of [-1, 1]) b.sph(0, .78, z * .22, .105, GOLD, { sy: .75 }) }
   if (L.robe) { const g = L.clay ? P.mt : GOLD, d = L.clay ? P.cl2 : '#8a1f1f'; b.cyl(0, .27, 0, .2, .3, .34, cl, { seg: 14, sx: .9 }); b.cyl(0, .115, 0, .3, .305, .04, g, { seg: 14, sx: .9 }); b.box(.16, .6, 0, .03, .34, .1, g, { r: .008 }); b.box(.235, .28, 0, .03, .32, .12, d, { r: .008, rz: .2 }); for (const z of [-1, 1]) { b.sph(0, .77, z * .2, .1, cl, { sy: .75 }); b.sph(.06, .77, z * .24, .035, g, { seg: 7 }) } }
+  if (L.rags) { for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; b.box(cos(a) * .22, .27 - (i % 3) * .03, sin(a) * .25, .03, .16 + (i % 3) * .05, .12, shade(cl, i % 2 ? -.18 : 0), { ry: -a, r: .008 }) } b.box(.15, .6, .08, .02, .13, .12, '#5f5038', { r: .005, rx: .3 }); b.box(-.15, .55, -.06, .02, .16, .14, '#a8956c', { r: .005, rx: -.2 }); b.tube([.12, .74, -.2], [-.05, .44, .21], .018, '#4a3826') }
   if (L.kilt) { b.cyl(0, .35, 0, .19, .27, .2, '#2f5a3a', { seg: 14, sx: .9 }); b.cyl(0, .33, 0, .245, .25, .03, RED, { seg: 14, sx: .9 }) }
   b.box(0, .41, 0, .31, .07, .41, P.cl2, { r: .03 }); b.box(.155, .41, 0, .03, .06, .08, GOLD, { r: .01 });
   if (COAT[L.h]) for (const s of [-1, 1]) for (const x of [-.15, .15]) b.box(x, .6, 0, .02, .46, .055, P.cl2, { rx: s * .75, r: .005 });
@@ -309,7 +321,7 @@ function torso(b, f, L, P, rider) {
   if (!TWOHAND[L.w] && L.w) { const g = [.17, .56, -.23]; b.tube([0, .72, -.22], [.03, .6, -.29], .074, cl); b.tube([.03, .6, -.29], g, .062, cl); b.sph(g[0], g[1], g[2], .065, P.sk, { seg: 8, vs: 6 }) }
   if (L.wall === 2) shieldOn(b, L.sh, P, nc, .36, .6, 0, 1.45); else shieldOn(b, L.sh, P, nc, .27, L.wall ? .56 : .6, -.17, L.wall ? 1.22 : 1);
 }
-const keys = new WeakMap(), lkey = (f, L) => { let o = keys.get(L); if (!o) keys.set(L, o = {}); return o[f] || (o[f] = lookKey(f, L)) }, lookKey = (f, L) => f + (L.clay ? 'c' : '') + [L.h, L.w, L.sh, L.cl, L.plume, L.cloak, L.pack, L.vest, L.charges, L.hc, L.kilt, L.tanks, L.wall, L.surcoat, L.hero, L.sashimono, L.robe].join();
+const keys = new WeakMap(), lkey = (f, L) => { let o = keys.get(L); if (!o) keys.set(L, o = {}); return o[f] || (o[f] = lookKey(f, L)) }, lookKey = (f, L) => f + (L.clay ? 'c' : '') + [L.h, L.w, L.sh, L.cl, L.plume, L.cloak, L.pack, L.vest, L.charges, L.hc, L.kilt, L.tanks, L.wall, L.surcoat, L.hero, L.sashimono, L.robe, L.rags].join();
 const MOVE = {};
 /* the same look, turned to clay */
 const CLAYED = new WeakMap(), clayOf = L => { let c = CLAYED.get(L); if (!c) CLAYED.set(L, c = { ...L, clay: 1, cl: '', hero: 0 }); return c };
@@ -321,10 +333,10 @@ function man(st, base, f, L, e, tint, mat = 's', o = {}) {
   /* the whole body goes into the blow: twist and lean back to wind up, step in to strike */
   const bob = o.rider ? 0 : Math.abs(w) * .045 * mv, lean = (o.lean || 0) + (blow ? p > 0 ? p * .2 : p * .16 : mt === 'throw' ? p * .22 : -an.rec * .12), step = blow ? p > 0 ? p * .22 : p * .1 : -an.rec * .06, twist = mt === 'swing' ? p * (L.w === 'daxe' ? .65 : .5) : mt === 'thrust' ? p * .22 : 0, body = lean || bob || step || twist ? at(base, step, bob, 0, twist, -lean) : base;
   if (!o.rider) {
-    const skin = P.sk, bare = F[f].era === 'bc' && !L.clay || L.kilt, lg = model('l' + f + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), () => {
+    const skin = P.sk, bare = F[f].era === 'bc' && !L.clay || L.kilt || L.rags, lg = model('l' + f + (L.rags ? 'r' : '') + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), () => {
       const b = new Build(), c = bare ? skin : L.h === 'hood' ? L.cl : P.lt; b.tube([0, 0, 0], [0, -.3, 0], .085, c, .068); b.tube([0, -.16, 0], [0, -.32, 0], .078, bare ? LEATHER : shade(P.lt, -.35)); b.box(.035, -.335, 0, .2, .09, .125, bare ? LEATHER : '#2a211a', { r: .035 }); return b.done(0)
     });
-    st.put('l' + f + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), lg, mat, at(base, 0, .38, .1, 0, w * .62 * mv), ...tint); st.put('l' + f + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), lg, mat, at(base, 0, .38, -.1, 0, -w * .62 * mv), ...tint);
+    st.put('l' + f + (L.rags ? 'r' : '') + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), lg, mat, at(base, 0, .38, .1, 0, w * .62 * mv), ...tint); st.put('l' + f + (L.rags ? 'r' : '') + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), lg, mat, at(base, 0, .38, -.1, 0, -w * .62 * mv), ...tint);
   }
   st.put('u' + k + (o.rider ? 'r' : ''), up, mat, body, ...tint);
   const sw = w * .06 * mv; let rz = sw, x = 0, y = .66, ry = 0;
@@ -359,6 +371,28 @@ function horseman(st, base, f, L, e, tint, mat) {
   const hc = horseCol(f, L), cloth = PAL[f].cloth || (f === 'england' || f === 'jerusalem' ? '#f2eee4' : ''), w = (e.walk || 0) * .8, an = pose(e), bob = Math.abs(sin(w)) * .05, pit = sin(w) * .04 + (an.p < 0 ? -an.p * .16 : -an.p * .07), b = at(base, an.p > 0 ? an.p * .24 : an.p * .1, bob + (an.p < 0 ? -an.p * .06 : 0), 0, 0, pit), P = PAL[f];
   st.put('hb' + f + hc, model('hb' + f + hc, () => horseGeo(f, hc, cloth)), mat, b, ...tint); legs4(st, 'hl' + hc, model('hl' + hc, () => horseLeg(hc)), base, [.24, -.33], .12, .58, w, .6, tint, mat);
   const r = at(b, -.06, .56, 0, 0, 0, 0, .95); st.put('rl' + f, model('rl' + f, () => riderLegs(P)), mat, r, ...tint); man(st, r, f, L, { an: e.an, walk: 0, id: e.id }, tint, mat, { rider: 1 });
+}
+/* a real flame: a picture that always faces the camera, in FLN2 frames that flow into each other. m: whose back it burns on, z: how far in front of the back, seen from the camera, lean: how far the wind of running bends it */
+const FLN2 = 8, flameG = i => model('flame' + i, () => { const g = new T.PlaneGeometry(1, 1); g.translate(0, .5, 0); const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, (i + .02 + u.getX(k) * .96) / FLN2); return g });
+function flame(st, m, x, y, z, w, h, ph, lean) {
+  const E = m.elements, s = Math.sqrt(E[0] * E[0] + E[1] * E[1] + E[2] * E[2]), t = uTime.value * 14 + ph * 3, i = Math.floor(t) % FLN2, X = E[0] * x + E[4] * y + E[12], Y = E[1] * x + E[5] * y + E[13], Z = E[2] * x + E[6] * y + E[14], c = cos(flagYaw), d = sin(flagYaw);
+  const side = (E[0] * c - E[2] * d) / s, b = 1 + .1 * sin(t * .8 + ph); st.put('flame' + i, flameG(i), 'flame', at(null, X + d * z * s, Y - .05 * s, Z + c * z * s, flagYaw, lean * side, -.42, w * s * (i + (ph * 7 | 0) & 1 ? 1 : -1), h * s * b, s));
+}
+/* small animals: bomb dogs with their charge and its wooden trigger, and pigs smeared with pitch (the scene adds the fire) */
+const DOGC = ['#8a6238', '#6b4a2a', '#4f4038'], petLeg = (c, y, r) => { const b = new Build(); b.tube([0, 0, 0], [.01, -y * .55, 0], r, c, r * .72); b.tube([.01, -y * .5, 0], [0, -y, 0], r * .72, shade(c, -.2), r * .6); b.box(.02, -y, 0, r * 2.4, r * .9, r * 1.6, shade(c, -.45), { r: .012 }); return b.done(0) };
+function pet(st, base, f, L, e, tint, mat, art) {
+  const dog = L.pet === 'dog', k = Math.abs(e.id || 0) % 3, c = dog ? DOGC[k] : '#dc9f8b', w = (e.walk || 0) * .9, m = at(base, 0, Math.abs(sin(w)) * .05, 0, 0, sin(w) * .06 + (e.lock ? .08 : 0));
+  if (dog) st.put('dog' + k, model('dog' + k, () => {
+    const b = new Build(), d = shade(c, -.45); b.sph(-.04, .46, 0, .15, c, { sx: 1.95, sy: .95, sz: .86 }); b.sph(.17, .48, 0, .16, c, { sy: 1.05, sz: .92 }); b.sph(-.27, .46, 0, .14, c); b.tube([.2, .52, 0], [.4, .7, 0], .1, c, .078); b.sph(.45, .73, 0, .108, c); b.tube([.48, .71, 0], [.66, .67, 0], .062, d, .042); b.sph(.675, .68, 0, .028, '#120c08', { seg: 7 });
+    for (const z of [-1, 1]) { b.prof([[-.05, 0], [.05, 0], [-.01, .15]], .035, d, .42, .8, z * .07); b.sph(.53, .755, z * .06, .018, '#120c08', { seg: 6, vs: 5 }); b.box(-.05, .5, z * .165, .32, .2, .1, '#7a7048', { r: .03 }); b.box(-.05, .5, z * .22, .2, .1, .012, '#5f5736', { r: .004 }) } b.tube([-.36, .52, 0], [-.6, .72, 0], .04, c, .016);
+    b.box(-.05, .605, 0, .13, .035, .38, '#4a4028', { r: .01 }); b.tor(.13, .47, 0, .15, .014, PI * 2, '#4a4028', { ry: PI / 2 }); b.box(-.05, .64, 0, .2, .07, .16, '#5b5434', { r: .02 }); b.tube([-.04, .66, 0], [-.1, 1.0, 0], .02, '#a8763f'); b.sph(-.1, 1.01, 0, .032, '#c0392b', { seg: 7 }); return b.done(.3)
+  }), mat, m, ...tint);
+  else { st.put('pig', model('pig', () => {
+    const b = new Build(), d = shade(c, -.25), T0 = '#2b2019'; b.sph(-.05, .4, 0, .225, c, { sx: 1.5, sy: .98, sz: .95 }); b.sph(.3, .43, 0, .165, c); b.cyl(.46, .4, 0, .066, .076, .1, d, { rz: PI / 2, seg: 12 }); for (const z of [-1, 1]) { b.sph(.515, .405, z * .026, .013, '#5a2f28', { seg: 5, vs: 4 }); b.sph(.41, .49, z * .085, .019, '#120c08', { seg: 6, vs: 5 }); b.prof([[-.05, 0], [.06, .02], [.03, -.13]], .03, d, .27, .58, z * .11, { rx: z * .5 }); b.tube([.4, .34, z * .07], [.46, .4, z * .1], .014, '#f4efe0', .006) }
+    b.sph(-.07, .49, 0, .2, T0, { sx: 1.45, sy: .78, sz: .93 }); b.sph(.17, .53, 0, .11, T0, { sx: 1.1, sy: .7 }); b.tor(-.4, .47, 0, .04, .014, PI * 1.6, d, { ry: PI / 2 }); return b.done(.3)
+  }), mat, m, ...tint);
+    if (mat === 's') for (const [i, x, y, z, w, h] of [[0, -.1, .5, -.02, .9, .72], [1, -.28, .52, .2, .5, .46], [2, .12, .54, .2, .52, .5], [3, -.09, .5, .27, .46, .4]]) flame(st, m, x, y, z, w, h, i * 2.3 + (e.id || 0) * 1.7, e.lock || art ? .1 : .5) }
+  const y = dog ? .4 : .24, key = 'pl' + (dog ? k : 'p'); legs4(st, key, model(key, () => petLeg(c, dog ? .36 : .2, dog ? .045 : .06)), base, dog ? [.18, -.27] : [.17, -.24], dog ? .075 : .11, y, w * 1.3, .75, tint, mat);
 }
 function elephant(st, base, f, L, e, tint, mat) {
   const g = '#8f8c88', nc = NAT[f], w = (e.walk || 0) * .5, p = pose(e).p, a = Math.max(0, -p), b = at(base, p * .16, Math.abs(sin(w)) * .03 + a * .12, 0, 0, p < 0 ? -p * .24 : -p * .1, sin(w) * .02);
@@ -767,6 +801,6 @@ function tower(st, e, era, aim, tint, tm) {
 let flagYaw = 0;
 const yawOf = m => Math.atan2(-m.elements[2], m.elements[0]);
 const town = window.EraTown({ T, Build, model, fr, hip, on3, merl, colm, rnA, ptA, star5, shade, at, flag, sign, tower, uTime, NAT, TEAM, F, blob });
-const kit = { town, T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
+const kit = { pet, blaze: flame, town, T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
 return window.EraScene(kit);
 };

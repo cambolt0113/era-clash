@@ -507,7 +507,8 @@ const F={
   caesar:Tr('Julius Caesar',6,{hp:1100,dmg:120,hit:1.1,rng:.9,spd:1.15,tg:'g',r:.56,aura:'rally',bring:['legion',2],hero:1}),
   castra:Bd('Fortified camp',5,{alt:1,hp:800,life:35,spawn:'legion',every:9}),
   scorpio:Bd('Scorpio',4,{hp:750,dmg:125,hit:1.6,rng:7,tg:'g',life:40}),
-  pila:Sp('Pila volley',3,{kind:'dmg',rad:2.5,dmg:200,delay:.6})}},
+  pila:Sp('Pila volley',3,{kind:'dmg',rad:2.5,dmg:200,delay:.6}),
+  pigs:Tr('Flaming pigs',2,{alt:1,n:3,hp:155,dmg:45,hit:.8,rng:.6,spd:2,tg:'g',r:.32,crumble:10,burn:20,scare:2.8})}},
  qin:{era:'bc',name:'Qin China',col:'#c08a1e',tac:'Massed crossbows',desc:'Waves of crossbowmen, chariots, a pecking war crane, and Qin Shi Huang with his endless clay guard. Wins ranged duels, weak to splash.',pas:'Conscription: squads get one extra soldier',squadPlus:1,cards:{
   xbow:Tr('Crossbow corps',4,{n:4,hp:58,dmg:62,hit:1.2,rng:5.5,spd:1.1,tg:'x'}),
   crane:Tr('War crane',2,{hp:340,dmg:42,hit:.8,rng:.8,spd:1.6,tg:'g',r:.42,air:1}),
@@ -517,7 +518,8 @@ const F={
   huang:Tr('Qin Shi Huang',6,{hp:750,dmg:40,hit:.9,rng:.7,spd:.85,tg:'g',r:.48,brood:['clay',3,6],hero:1}),
   wallseg:Bd('Wall segment',3,{hp:1800,life:35}),
   xtower:Bd('Crossbow tower',4,{hp:850,dmg:75,hit:1,rng:6.5,tg:'x',life:40}),
-  clay:Tr('Terracotta army',3,{alt:1,n:6,hp:170,dmg:46,hit:1.1,rng:.8,spd:1.15,tg:'g',r:.32,crumble:11})}},
+  clay:Tr('Terracotta army',3,{alt:1,n:6,hp:170,dmg:46,hit:1.1,rng:.8,spd:1.15,tg:'g',r:.32,crumble:11}),
+  convict:Tr('Convict army',3,{alt:1,n:9,hp:68,dmg:20,hit:1.1,rng:.7,spd:1.2,tg:'g',r:.3})}},
  persia:{era:'bc',name:'Achaemenid Empire',col:'#6a4fa3',tac:'Arrow storm and elephants',desc:'A vast empire: massed archers behind wicker shields, elite Immortals, war elephants and scythed chariots.',pas:'Royal Road: supply refills 10% faster',supMul:1.1,cards:{
   immortal:Tr('Immortals',5,{n:4,hp:165,dmg:55,hit:1.1,rng:.8,spd:1.1,tg:'g',r:.4,armor:.1}),
   spara:Tr('Sparabara shield-bearers',3,{n:4,hp:120,dmg:38,hit:1.2,rng:.8,spd:1,tg:'g',r:.4,armor:.25}),
@@ -565,7 +567,8 @@ const F={
   xbow:Tr('Crossbowmen',4,{n:3,hp:60,dmg:78,hit:1.8,rng:6,spd:1.05,tg:'x'}),
   balian:Tr('Balian of Ibelin',4,{hp:1100,dmg:160,hit:1.1,rng:.9,spd:1.15,tg:'g',r:.52,armor:.2,hero:1}),
   castle:Bd('Crusader castle',5,{hp:1600,dmg:90,hit:1,rng:7,tg:'x',life:45,r:1}),
-  spirit:Sp('Spirit of Jesus Christ',2,{kind:'regen',rad:3.5,heal:220,dur:5})}},
+  spirit:Sp('Spirit of Jesus Christ',2,{kind:'regen',rad:3.5,heal:220,dur:5}),
+  tafur:Tr('Tafurs',3,{alt:1,n:5,hp:125,dmg:40,hit:.9,rng:.7,spd:1.3,tg:'g',r:.34,eat:.4})}},
  vikings:{era:'med',name:'Vikings',col:'#7f93a6',tac:'Raids from the sea',desc:'Berserkers, shield maidens and longships that row raiders across the river. Fierce up close and hardest to stop when wounded.',pas:'No fear of death: troops below half health deal 30% more damage',valh:1.3,cards:{
   ragnar:Tr('Ragnar Lothbrok',5,{hp:1450,dmg:195,hit:1.1,rng:.9,spd:1.25,tg:'g',r:.56,aura:'rally',steal:.25,hero:1}),
   maiden:Tr('Shield maidens',4,{n:3,hp:245,dmg:76,hit:1.1,rng:.8,spd:1.2,tg:'g',r:.4,armor:.1,star:{rng:4,dmg:40,hit:1.5,jav:1}}),
@@ -622,7 +625,8 @@ const F={
   flak:Bd('Flak gun',4,{hp:800,dmg:80,hit:.7,rng:7,tg:'x',life:40}),
   pak:Bd('Anti-tank gun',4,{hp:700,dmg:210,hit:2,rng:6,tg:'g',life:40,av:2.2}),
   rail:Bd('Railway gun',6,{hp:950,dmg:430,hit:10,rng:19,far:4,sp:2,tg:'g',life:46,r:1.05,sig:1}),
-  arty:Sp('Artillery barrage',4,{alt:1,kind:'dmg',rad:2.5,dmg:330,delay:1})}},
+  arty:Sp('Artillery barrage',4,{alt:1,kind:'dmg',rad:2.5,dmg:330,delay:1}),
+  pervitin:Sp('Pervitin',2,{alt:1,kind:'meth',rad:3,dur:7,crash:4})}},
  japan:{era:'ww',name:'Imperial Japan',col:'#b8860b',tac:'Infantry and air raids',desc:'Bayonet charges, snipers, fighters and kamikaze planes. Wins with pressure, not armour.',pas:'Relentless: infantry attack 20% faster and have 15% more health',infHaste:1.2,infHp:1.15,cards:{
   rifle:Tr('Bayonet charge',3,{n:5,hp:160,dmg:69,hit:1.1,rng:.9,spd:1.4,tg:'g',ch:1}),
   sniper:Tr('Sniper',3,{hp:200,dmg:180,hit:2,rng:7,spd:1,tg:'x',r:.4,av:2}),
@@ -652,7 +656,8 @@ const F={
   ot34:Tr('OT-34 flame tank',7,{hp:2700,dmg:46,hit:.3,rng:2.4,spd:1,tg:'g',r:.78,sp:1.1,veh:1,av:.3,flame:1}),
   il2:Tr('Il-2 ground attacker',5,{hp:850,dmg:70,hit:.5,rng:3.5,spd:1.6,tg:'g',r:.55,air:1}),
   maxim:Bd('Maxim gun nest',3,{alt:1,hp:800,dmg:26,hit:.25,rng:5,tg:'x',life:35}),
-  winter:Sp('General Winter',4,{kind:'frost',rad:3.3,dur:5})}},
+  winter:Sp('General Winter',4,{kind:'frost',rad:3.3,dur:5}),
+  dogs:Tr('Bomb dogs',2,{alt:1,n:2,hp:95,dmg:150,hit:1,rng:.4,spd:2.1,tg:'g',r:.3,sp:.9,kam:1,av:4,sniff:9,stray:.25})}},
  usmod:{era:'mod',name:'United States',col:'#3b5ba5',tac:'Stealth and air power',desc:'Expensive high-tech units backed by gunships, helicopters and a stealth bomber.',pas:'Air dominance: aircraft deal 15% more damage',airDmg:1.15,cards:{
   marines:Tr('Marine squad',3,{n:4,hp:120,dmg:45,hit:1.1,rng:5,spd:1.15,tg:'x'}),
   abrams:Tr('Main battle tank',8,{hp:4200,dmg:400,hit:2,rng:5,spd:1,tg:'g',r:.8,sp:.6,veh:1}),
@@ -804,7 +809,7 @@ function stats(f,c){
  if(c.t==='troop'){hp*=P.hpMul||1;dmg*=P.dmgMul||1;spd*=P.spdMul||1;if(c.veh)spd*=P.vehSpd||1;if(c.air){hp*=P.airHp||1;dmg*=P.airDmg||1}if(!c.veh&&!c.air&&P.infHaste)hit/=P.infHaste;if(!c.veh&&!c.air&&P.infHp)hp*=P.infHp;if(c.ch&&P.cavHp)hp*=P.cavHp;if(P.rangedMul&&!c.veh&&!c.air&&(c.rng||0)>=3)dmg*=P.rangedMul}
  else if(c.t==='bldg'){hp*=P.bldgMul||1;dmg*=P.defDmg||1}
  const rng=c.rng||0;
- return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,sweep:c.sweep||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,brace:c.brace||0,stealth:!!c.stealth,run:c.run||0,star:c.star?{...c.star,dmg:c.star.dmg*(P.dmgMul||1)}:null,ship:c.ship||0,spot:c.spot||0,dig:c.dig||0,boat:c.boat||0,hex:c.hex||0,rage:c.rage||0,conq:c.conq||0,steal:c.steal||0,bring:c.bring||null,brood:c.brood||null,duel:c.duel||0,crowd:c.crowd||0,hunt:c.hunt||0,soft:c.soft||0,raid:c.raid||0,burn:c.burn||0,last:c.last||0,crumble:c.crumble||0,trample:c.trample||0,mark:c.mark||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,hov:c.hov||null,rope:c.rope||null,far:c.far||0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
+ return{hp:Math.round(hp),dmg,hit,spd,rng,tg:c.tg||'g',sp:c.sp||0,sweep:c.sweep||0,ch:!!c.ch,kam:!!c.kam,heal:c.heal||0,aura:c.aura||'',av:c.av||1,thorn:c.thorn||0,armor:(c.armor||0)+(c.veh&&P.vehArmor?P.vehArmor:0),intercept:c.intercept||0,brace:c.brace||0,stealth:!!c.stealth,run:c.run||0,star:c.star?{...c.star,dmg:c.star.dmg*(P.dmgMul||1)}:null,ship:c.ship||0,spot:c.spot||0,dig:c.dig||0,boat:c.boat||0,hex:c.hex||0,rage:c.rage||0,conq:c.conq||0,steal:c.steal||0,bring:c.bring||null,brood:c.brood||null,duel:c.duel||0,crowd:c.crowd||0,hunt:c.hunt||0,soft:c.soft||0,raid:c.raid||0,burn:c.burn||0,last:c.last||0,crumble:c.crumble||0,sniff:c.sniff||0,stray:c.stray||0,eat:c.eat||0,scare:c.scare||0,trample:c.trample||0,mark:c.mark||0,spawn:c.spawn||'',every:c.every||0,life:c.life?c.life*(P.bldgMul||1):0,hov:c.hov||null,rope:c.rope||null,far:c.far||0,sight:c.sight||Math.max(5.5,rng+1),seek:!!c.seek,flame:!!c.flame};
 }
 const count=(f,c)=>{let n=c.n||1;if(F[f].squadPlus&&n>=3)n++;if(F[f].squadAdd&&n>=3)n+=F[f].squadAdd;return n};
 /* How quick an era's battles are. Early armies hit towers softly, so their towers are weaker and Ancient troops march faster. Only used when both sides are from that era */
@@ -951,14 +956,14 @@ const quickPay=(me,foe,diff)=>Math.round(PAY[Math.min(eraNo(F[me].era),F[foe]?er
 /* XP: a supply box holds XP of one kind (XT), and you give all of it to one card of that kind. SV.box is the queue of boxes ({f: army it was won with, t: kind, n: XP}), SV.cx the XP a card has towards its next level. boxN is what a box is worth against an enemy of a level: about one level for a card that keeps up. Coins buy the XP a card still needs, one for one */
 const XT={inf:['Infantry','#e2b36b','M12 3v11M9 14h6M12 14v5M10.500 20.500h3M12 3l-1.500 2.500h3z'],cav:['Cavalry','#d98c5f','M7 20H5l1-3C3 9 6 4 12 4s9 5 6 13l1 3h-2l-2-1c2.500-6 1.500-11-3-11s-5.500 5-3 11z'],veh:['Vehicle','#9fb4c8','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 4v6M12 14v6M4 12h6M14 12h6'],air:['Aircraft','#7cc4ee','M12 3c1 0 1.500 2 1.500 6l7 4v2l-7-2v4l2 2v1.500L12 19.500 8.500 20.500V19l2-2v-4l-7 2v-2l7-4C10.500 5 11 3 12 3z'],def:['Defense','#8fcf9a','M6 20V9M18 20V9M4 20h16M5 4v5h14V4M9.700 4v2.500M14.300 4v2.500M10 20v-4a2 2 0 0 1 4 0v4'],tac:['Tactic','#c79af0','M13 3L5 13.500h6L10 21l8-10.500h-6z'],hero:['Hero','#f2c94c','M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.900L12 16.800l-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z']};
 const boxN=l=>Math.round((50+22*l+1.2*l*l)/5)*5;
-const xtOf=k=>{const c=KC(k);return c.t==='tower'||c.t==='bldg'?'def':c.t==='spell'?'tac':c.L.hero?'hero':c.L.a==='bird'?'cav':c.spot?'veh':c.air?'air':c.veh?'veh':c.L.cav||c.L.v?'cav':'inf'};
+const xtOf=k=>{const c=KC(k);return c.t==='tower'||c.t==='bldg'?'def':c.t==='spell'?'tac':c.L.hero?'hero':c.L.a==='bird'||c.L.pet?'cav':c.spot?'veh':c.air?'air':c.veh?'veh':c.L.cav||c.L.v?'cav':'inf'};
 const nextOf=k=>{const l=lvl(k),max=l>=LVMAX,need=max?0:UPC[l-1],have=max?0:SV.cx[k]||0,miss=Math.max(0,need-have);return{l,max,need,have,miss,can:!max&&SV.coins>=miss}},
  /* the level a card would have with n more XP, and giving it */
  withXp=(k,n)=>{let l=lvl(k),x=(SV.cx[k]||0)+n;while(l<LVMAX&&x>=UPC[l-1])x-=UPC[l++-1];return[l,l<LVMAX?x:0]},train=(k,n)=>{const l=lvl(k),[a,x]=withXp(k,n);SV.lv[k]=a;SV.cx[k]=x;return a-l};
 /* ---------- the road of an army: STEPS battles you win with its own cards and levels ----------
  A new army has five basic cards. UNL: its stronger cards, won at the steps UNAT. The last step wins its hero or signature card (heroOf). Every other step pays supply boxes. SV.rank[f] is the step you are at, and goes on after the last one (endless battles). SV.own holds the cards that were won */
-const STEPS=10,UNAT=[1,3,5,7],RLV=[1,1,2,3,3,4,5,6,7,8],UNL={sparta:['wall','agoge'],rome:['eq','onager','castra'],qin:['crane','xtower','clay'],persia:['scythe','satrap'],samurai:['sam','kiba','kiai'],england:['axe','keep','maa'],mongols:['plague','mang','keshig'],jerusalem:['xbow','','','balian'],vikings:['seer','ship','raider','rune'],
- france:['battery','guard'],britain:['rha','broadside'],voc:['priv','spice'],ottoman:['tunnel','mine'],germany:['dive','flak','arty'],japan:['zero','lt','naval'],usww:['flamer','b17','strike'],soviet:['maxim','ot34','winter'],usmod:['reaper','abrams'],china:['rocket','mbt','salvo'],iran:['fateh','bm','tech'],israel:['nlos','merkava','lora']},
+const STEPS=10,UNAT=[1,3,5,7],RLV=[1,1,2,3,3,4,5,6,7,8],UNL={sparta:['wall','agoge'],rome:['eq','onager','castra','pigs'],qin:['crane','xtower','clay','convict'],persia:['scythe','satrap'],samurai:['sam','kiba','kiai'],england:['axe','keep','maa'],mongols:['plague','mang','keshig'],jerusalem:['xbow','tafur','','balian'],vikings:['seer','ship','raider','rune'],
+ france:['battery','guard'],britain:['rha','broadside'],voc:['priv','spice'],ottoman:['tunnel','mine'],germany:['dive','flak','arty','pervitin'],japan:['zero','lt','naval'],usww:['flamer','b17','strike'],soviet:['maxim','ot34','winter','dogs'],usmod:['reaper','abrams'],china:['rocket','mbt','salvo'],iran:['fateh','bm','tech'],israel:['nlos','merkava','lora']},
  heroOf=f=>f+':'+Object.keys(F[f].cards).find(id=>(F[f].cards[id].sig||F[f].cards[id].hero)&&id!=='balian'),roadCard=(f,st)=>{const id=st===STEPS?heroOf(f):(UNL[f]||[])[UNAT.indexOf(st)];return id?id.includes(':')?id:f+':'+id:''},
  stepOf=k=>{const f=k.split(':')[0];for(let i=1;i<=STEPS;i++)if(roadCard(f,i)===k)return i;return 0},
  /* what a step pays now: a card, if you do not have it yet, or boxes */
@@ -980,7 +985,7 @@ const lvC=new Map(),atLv=(c,l)=>{
  for(const q of['hp','dmg','dps','heal','trample'])if(c[q])o[q]=n(c[q]);
  const k2=oldK()?k:1+.015*(l-1);if(c.gain)o.gain=Math.round(c.gain*k2*10)/10;if(!oldK())for(const q of['burn','thorn'])if(c[q])o[q]=n(c[q]); /* supply and seconds grow slower */
  if(c.star)o.star={...c.star,dmg:n(c.star.dmg)};
- if(['shield','rush','cyber','frost'].includes(c.kind))o.dur=Math.round(c.dur*Math.min(k2,1.3)*10)/10;
+ if(['shield','rush','cyber','frost','meth'].includes(c.kind))o.dur=Math.round(c.dur*Math.min(k2,1.3)*10)/10;
  lvC.set(id,o);return o};
 const lvOf=(s,c)=>{const P=S.m.p[s];return P.lv&&P.lv[c.key]||(oldK()?Math.round(P.al||1):Math.round((P.al||1)*20)/20)},armyK=s=>lvk(S.m.p[s].al||1);
 /* the cards every new player can already borrow, one from each army */
@@ -1010,6 +1015,7 @@ function loadSave(){
   SV.stars=Object.fromEntries(ERAS.map(([e])=>[e,[0,1,2,3,4,5].map(i=>clamp(Math.floor(+((SV.stars||{})[e]||[])[i]||0),0,3))]));
   rdCheck();if(!(o.pv>=1))newLevels(o);SV.box=(Array.isArray(SV.box)?SV.box:[]).filter(b=>b&&F[b.f]&&XT[b.t]&&b.n>0);if(!SV.dy||typeof SV.dy!=='object')SV.dy={k:0,st:0};SV.th={n:clamp(+(SV.th||0).n||0,0,PS.waves),w:+(SV.th||0).w||0};for(const k in SV.cx)SV.cx[k]=Math.max(0,Math.floor(+SV.cx[k]||0))}}catch{SV=blank()}
  for(const e in STARTERS)for(const k of STARTERS[e])SV.own[k]=1;
+ for(const f of FK)for(let i=1;i<rankOf(f)&&i<=STEPS;i++){const k=roadCard(f,i);if(k)SV.own[k]=1} /* cards that came to a road after you had passed the step */
  save();
 }
 const lvl=k=>SV.lv[k]||1,rankOf=f=>SV.rank[f]||1;
@@ -1110,6 +1116,7 @@ function infoT(f,c){
   if(c.kind==='trade')return `Tactic. An investment: pays back ${c.gain} supply over ${c.dur}s. Place it anywhere.`;
   if(c.kind==='mine')return `Tactic. Buries a hidden mine for up to ${c.dur}s. The first enemy ground unit to step on it sets it off: ${c.dmg} damage in a ${c.rad}-tile radius. Towers take 35%.`;
   if(c.kind==='regen')return `Tactic. A holy light on your troops in the area. It heals each of them by up to ${c.heal} over ${c.dur}s, also when they walk on.`;
+  if(c.kind==='meth')return `Tactic. Your soldiers in the area move and attack 80% faster for ${c.dur}s. Then they crash: half as fast for ${c.crash}s. No effect on vehicles and aircraft.`;
   return `Tactic. Your troops in the area move and attack 40% faster for ${c.dur}s.`;
  }
  const s=stats(f,c),n=count(f,c),bits=[];
@@ -1129,8 +1136,8 @@ function infoT(f,c){
  if(s.dmg)bits.push(s.rng<1.5?'melee':`range ${s.rng}`);
  if(s.dmg)bits.push(s.tg==='B'?'attacks buildings only':s.tg==='x'?'hits ground and air':s.tg==='a'?'hits air only':'ground only');
  if(c.t==='troop')bits.push(SPD(s.spd)+(c.air?', flies':'')+(c.L&&c.L.a==='bird'?'. Only ranged attackers can hit it':''));
- if(s.sp)bits.push('splash');if(s.sweep)bits.push('slow, heavy axe swing that hits every ground enemy in front');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.soft)bits.push(`${Math.round(s.soft*100)}% less damage to outposts and HQs`);if(s.kam)bits.push(c.fade?'walks to the closest ground unit or building and explodes':'explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
- if(s.brood)bits.push(`raises ${s.brood[1]} terracotta warriors every ${s.brood[2]}s to fight for him`,`they crumble after ${CARD(f,s.brood[0]).crumble}s`,'only has a small knife himself');if(s.bring)bits.push(`marches in with ${s.bring[1]} ${CARD(f,s.bring[0]).name}`);if(s.hunt)bits.push(`always picks the strongest soldier in range · double damage to heroes, little to vehicles and buildings`);if(s.crowd)bits.push(`one-man army: shoots ${Math.round(s.crowd*100)}% faster for every enemy troop within 5 tiles, up to ${Math.round(s.crowd*500)}%`);if(s.duel)bits.push(`duelist: against a single enemy troop nearby he deals ${Math.round(s.duel*100)}% more damage and takes 30% less`);if(s.star&&s.star.crew)bits.push(`crew of two: the spearman strikes up close while the archer shoots ground and air within ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), even on the move`);else if(s.star)bits.push(s.star.jav?`throws spears from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then fights with sword and shield`:`throws ninja stars from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then switches to the sword up close`);if(s.stealth)bits.push('cannot be targeted until it strikes, splash still hurts it, first strike deals double damage');if(s.crumble)bits.push(`crumbles to dust within ${s.crumble}s`);if(s.trample)bits.push(`tramples ground troops around it for ${s.trample} damage a second`);if(s.last)bits.push(`last stand: each one that falls gives the others ${Math.round(s.last*100)}% more damage`);if(s.rage)bits.push(`rage: the more they are hurt, the faster they strike, up to ${Math.round(s.rage*100)}%`);if(s.hex)bits.push(`her curse makes enemy troops within 4 tiles deal ${Math.round(s.hex*100)}% less damage`);if(s.boat)bits.push('rows across the river anywhere, no bridge needed');if(s.steal)bits.push(`every hit on a tower steals ${s.steal} supply`);if(s.raid)bits.push(`rides past troops to reach cannons, defenses and towers, and sets them on fire (${s.burn} damage a second for 3s) · takes ${Math.round(s.raid*100)}% less from shots while galloping`);if(s.mark)bits.push(`unarmed: enemies within ${s.rng} tiles are marked and take ${Math.round(s.mark*100)}% more damage`);if(c.para)bits.push('parachutes in anywhere on the map');
+ if(s.sp)bits.push('splash');if(s.sweep)bits.push('slow, heavy axe swing that hits every ground enemy in front');if(s.ch)bits.push('charges');if(s.av>1)bits.push('bonus vs vehicles');if(s.soft)bits.push(`${Math.round(s.soft*100)}% less damage to outposts and HQs`);if(s.sniff)bits.push(`runs under enemy vehicles first. One in ${Math.round(1/s.stray)} picks your own, if one is close`);if(s.kam)bits.push(c.fade?'walks to the closest ground unit or building and explodes':'explodes on impact');if(s.seek)bits.push('hunts the nearest troop');if(s.flame)bits.push('flamethrower: burns groups of troops, weak against vehicles');
+ if(s.brood)bits.push(`raises ${s.brood[1]} terracotta warriors every ${s.brood[2]}s to fight for him`,`they crumble after ${CARD(f,s.brood[0]).crumble}s`,'only has a small knife himself');if(s.bring)bits.push(`marches in with ${s.bring[1]} ${CARD(f,s.bring[0]).name}`);if(s.hunt)bits.push(`always picks the strongest soldier in range · double damage to heroes, little to vehicles and buildings`);if(s.crowd)bits.push(`one-man army: shoots ${Math.round(s.crowd*100)}% faster for every enemy troop within 5 tiles, up to ${Math.round(s.crowd*500)}%`);if(s.duel)bits.push(`duelist: against a single enemy troop nearby he deals ${Math.round(s.duel*100)}% more damage and takes 30% less`);if(s.star&&s.star.crew)bits.push(`crew of two: the spearman strikes up close while the archer shoots ground and air within ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), even on the move`);else if(s.star)bits.push(s.star.jav?`throws spears from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then fights with sword and shield`:`throws ninja stars from ${s.star.rng} tiles (${Math.round(s.star.dmg)} damage every ${s.star.hit}s), then switches to the sword up close`);if(s.stealth)bits.push('cannot be targeted until it strikes, splash still hurts it, first strike deals double damage');if(s.eat)bits.push(`when a soldier falls close by, two of them eat and get back ${Math.round(s.eat*100)}% health`);if(s.scare)bits.push(`horses, chariots and elephants close to them panic and run, and elephants trample their own side · sets fire to what it hits (${s.burn} damage a second for 3s)`);if(s.crumble)bits.push(s.scare?`burns out within ${s.crumble}s`:`crumbles to dust within ${s.crumble}s`);if(s.trample)bits.push(`tramples ground troops around it for ${s.trample} damage a second`);if(s.last)bits.push(`last stand: each one that falls gives the others ${Math.round(s.last*100)}% more damage`);if(s.rage)bits.push(`rage: the more they are hurt, the faster they strike, up to ${Math.round(s.rage*100)}%`);if(s.hex)bits.push(`her curse makes enemy troops within 4 tiles deal ${Math.round(s.hex*100)}% less damage`);if(s.boat)bits.push('rows across the river anywhere, no bridge needed');if(s.steal)bits.push(`every hit on a tower steals ${s.steal} supply`);if(s.raid)bits.push(`rides past troops to reach cannons, defenses and towers, and sets them on fire (${s.burn} damage a second for 3s) · takes ${Math.round(s.raid*100)}% less from shots while galloping`);if(s.mark)bits.push(`unarmed: enemies within ${s.rng} tiles are marked and take ${Math.round(s.mark*100)}% more damage`);if(c.para)bits.push('parachutes in anywhere on the map');
  if(s.brace)bits.push(`raises shields under ranged fire: takes ${Math.round(s.brace*100)}% less from it but walks at half speed, then fights normally up close`);if(s.heal)bits.push(`heals nearby troops ${s.heal}/s`);if(s.aura==='rally')bits.push('nearby troops +20% damage');if(s.conq)bits.push(`conqueror: every troop he defeats heals him ${Math.round(s.conq*100)}% and adds ${Math.round(s.conq*100)}% damage, up to 5 times`);if(s.aura==='haste')bits.push('nearby troops attack 30% faster');
  if(s.spawn)bits.push(`adds one unit from ${CARD(c.f||f,s.spawn).name} every ${s.every}s${c.lim?`, ${c.lim} in all, then packs up`:''}`);
  if(s.thorn)bits.push(`hurts melee attackers`);if(s.intercept)bits.push(`intercepts enemy missile and artillery strikes within ${s.intercept} tiles (one every 5s)`);if(s.armor)bits.push(`takes ${Math.round(s.armor*100)}% less damage`);if(c.hero)bits.push('hero');
@@ -1138,7 +1145,7 @@ function infoT(f,c){
  return bits.join(' · ');
 }
 const kind=c=>c.t==='spell'?'s':c.t==='bldg'?'b':c.air?'a':c.veh?'v':'';
-const typeLbl=c=>c.hov?'Hovercraft':c.t==='spell'?'Tactic':c.t==='bldg'?'Defense':c.L&&c.L.a==='bird'?'Bird':c.spot?'Balloon':c.ship?'Ship':c.air?'Aircraft':c.veh?'Vehicle':'Troop';
+const typeLbl=c=>c.hov?'Hovercraft':c.t==='spell'?'Tactic':c.t==='bldg'?'Defense':c.L&&c.L.a==='bird'?'Bird':c.L&&c.L.pet?'Animals':c.spot?'Balloon':c.ship?'Ship':c.air?'Aircraft':c.veh?'Vehicle':'Troop';
 
 /* ---------- state ---------- */
 let GFX=null,gdt=0;
@@ -1221,7 +1228,7 @@ function stepStory(dt){
 const skyTxt=m=>m.wx&&m.wx.on>0&&S.scr==='play'?`${m.wx.k==='storm'?'Lightning':'Blizzard'}: ${Math.ceil(m.wx.on)}s`:'';
 const MUD=[17.4,22.2]; /* from x to x: the wet field of the mud twist */
 /* Everybody and everything on the field is built the same way, with every field there from the start: the browser reads things that look alike many times faster. A field that says undefined counts as not there */
-class Body{constructor(o){this.id=0;this.s=0;this.x=0;this.y=0;this.r=0;this.hp=0;this.mhp=0;this.lane=0;this.dep=0;this.dep0=0;this.cdl=0;this.tgt=0;this.lock=0;this.scan=0;this.stun=0;this.rush=0;this.shield=0;this.flash=0;this.run=0;this.spT=0;this.aim=0;this.hd=0;this.face=0;this.walk=0;this.lv=0;this.vx=0;this.vy=0;this.atkT=0;this.slow=0;this.br=0;this.seen=0;this.had=0;this.marked=0;this.works=0;this.kb=0;this.kx=0;this.ky=0;this.thr=0;this.burn=0;this.spot=0;this.guard=0;this.bless=0;this.blessR=0;this.spent=0;this.hexed=0;this.rally=0;this.haste=0;this.sick=0;this.sickD=0;this.sickL=0;this.gen=0;this.idle=0;this.mire=0;this.calm=0;this.mt=0;this.cn=0;this.ret=0;this.vol=0;this.dbl=0;this.kick=0;this.exit=0;this.fury=0;this.brT=0;this.under=0;this.vet=0;this.vp=0;this.arm=undefined;this.f=undefined;this.c=undefined;this.k=undefined;this.g=undefined;this.tower=undefined;this.st=undefined;this.hab=undefined;this.by=undefined;this.way=undefined;this.air=undefined;this.veh=undefined;this.active=undefined;this.base=undefined;this.go=undefined;this.grp=undefined;this.pop=undefined;this.post=undefined;this.plot=undefined;this.bl=undefined;this.paid=undefined;this.wv=undefined;this.mil=undefined;this.sum=undefined;this.chg=undefined;this.wk=undefined;this.wb=undefined;this.wto=undefined;this.rd=0;this.oy=0;this.sent=undefined;this.wi=undefined;this.wt=undefined;this.wd=undefined;this.ws=undefined;this.wx=undefined;this.wy=undefined;this.at=undefined;this.fear=undefined;this.load=undefined;this.wg=undefined;this.set=undefined;this.lt=undefined;this.pk=undefined;this.banz=undefined;this.du=undefined;this.gate=undefined;this.cq=undefined;this.out=undefined;this.tack=undefined;this.guns=undefined;this.fired=undefined;this.gun=undefined;this.ox=undefined;this.sg=undefined;this.nd=undefined;this.nt=undefined;this.eng=undefined;this.nv=undefined;this.came=undefined;this.markBy=undefined;this.hexBy=undefined;this.bcd=undefined;this.bt=undefined;this.ba=undefined;this.roped=undefined;this.run0=undefined;this.done=undefined;this.dead=undefined;this.left=undefined;this.hov=undefined;this.px=undefined;this.py=undefined;this.bx=undefined;this.by0=undefined;this.x0=undefined;this.y0=undefined;this.gone=undefined;this.thru=undefined;this.icd=undefined;for(const k in o)this[k]=o[k]}}
+class Body{constructor(o){this.id=0;this.s=0;this.x=0;this.y=0;this.r=0;this.hp=0;this.mhp=0;this.lane=0;this.dep=0;this.dep0=0;this.cdl=0;this.tgt=0;this.lock=0;this.scan=0;this.stun=0;this.rush=0;this.shield=0;this.flash=0;this.run=0;this.spT=0;this.aim=0;this.hd=0;this.face=0;this.walk=0;this.lv=0;this.vx=0;this.vy=0;this.atkT=0;this.slow=0;this.br=0;this.seen=0;this.had=0;this.marked=0;this.works=0;this.kb=0;this.kx=0;this.ky=0;this.thr=0;this.burn=0;this.spot=0;this.guard=0;this.bless=0;this.blessR=0;this.spent=0;this.meth=0;this.tire=0;this.crash=0;this.flee=0;this.brave=0;this.own=undefined;this.hexed=0;this.rally=0;this.haste=0;this.sick=0;this.sickD=0;this.sickL=0;this.gen=0;this.idle=0;this.mire=0;this.calm=0;this.mt=0;this.cn=0;this.ret=0;this.vol=0;this.dbl=0;this.kick=0;this.exit=0;this.fury=0;this.brT=0;this.under=0;this.vet=0;this.vp=0;this.arm=undefined;this.f=undefined;this.c=undefined;this.k=undefined;this.g=undefined;this.tower=undefined;this.st=undefined;this.hab=undefined;this.by=undefined;this.way=undefined;this.air=undefined;this.veh=undefined;this.active=undefined;this.base=undefined;this.go=undefined;this.grp=undefined;this.pop=undefined;this.post=undefined;this.plot=undefined;this.bl=undefined;this.paid=undefined;this.wv=undefined;this.mil=undefined;this.sum=undefined;this.chg=undefined;this.wk=undefined;this.wb=undefined;this.wto=undefined;this.rd=0;this.oy=0;this.sent=undefined;this.wi=undefined;this.wt=undefined;this.wd=undefined;this.ws=undefined;this.wx=undefined;this.wy=undefined;this.at=undefined;this.fear=undefined;this.load=undefined;this.wg=undefined;this.set=undefined;this.lt=undefined;this.pk=undefined;this.banz=undefined;this.du=undefined;this.gate=undefined;this.cq=undefined;this.out=undefined;this.tack=undefined;this.guns=undefined;this.fired=undefined;this.gun=undefined;this.ox=undefined;this.sg=undefined;this.nd=undefined;this.nt=undefined;this.eng=undefined;this.nv=undefined;this.came=undefined;this.markBy=undefined;this.hexBy=undefined;this.bcd=undefined;this.bt=undefined;this.ba=undefined;this.roped=undefined;this.run0=undefined;this.done=undefined;this.dead=undefined;this.left=undefined;this.hov=undefined;this.px=undefined;this.py=undefined;this.bx=undefined;this.by0=undefined;this.x0=undefined;this.y0=undefined;this.gone=undefined;this.thru=undefined;this.icd=undefined;for(const k in o)this[k]=o[k]}}
 function mk(s,f,id,x,y,dep,lane,lv){ /* a borrowed card keeps its own army's look but gets the bonus of the army that plays it */
  const c=CARD(f,id),m=S.m;f=c.f||f;id=c.id;lv=lv||lvOf(s,c);const st=stats(m.p[s].f,atLv(c,lv));if(m.pace&&m.pace.spd)st.spd*=m.pace.spd;if(m.pass&&!s){if(st.tg==='B')st.tg='g';if(st.life)st.life*=PS.life}if(s&&m.boss&&m.car&&SV.learn[c.from||c.key])st.hp=Math.round(st.hp*KNOW);if(s&&m.foeHp&&c.t==='troop')st.hp=Math.round(st.hp*m.foeHp);if(!s&&m.ord&&c.t==='troop'){const q=m.ord,k=1+(q.dmg||0)/100;st.dmg*=k;if(st.star)st.star.dmg*=k;st.hp=Math.round(st.hp*(1+(q.hp||0)/100));st.spd*=1+(q.spd||0)/100}
  const e=new Body({id:m.nid++,s,f,c:id,lv,hab:!s&&!m.watch?habOf(f+':'+id):'',k:c.t==='bldg'?'b':'t',x,y,r:c.r||(c.t==='bldg'?.9:.35),hp:st.hp,mhp:st.hp,air:!!c.air,veh:!!c.veh,st,dep,cdl:.3,tgt:0,lock:0,scan:0,dep0:dep,stun:0,rush:0,shield:0,flash:0,run:0,spT:st.every,lane:lane??(y<9?0:1),face:s?-1:1,hd:s?Math.PI:0,aim:s?Math.PI:0,by:null,walk:Math.random()*6,g:glyph(c.name)});
@@ -1330,6 +1337,7 @@ function cast(s,f,c,x,y){
  else if(c.kind==='mine')m.zones.push({s,x,y,rad:c.rad,dmg:c.dmg*mul,arm:1.2,t:c.dur,m:c.dur,mine:1});
  else if(c.kind==='frost')m.zones.push({s,x,y,rad:c.rad,t:c.dur,m:c.dur,frost:1});
  else if(c.kind==='regen'){m.zones.push({s,x,y,rad:c.rad,t:1.6,m:1.6,heal:1});for(const e of m.ents)if(e.s===s&&e.k==='t'&&hyp(e.x-x,e.y-y)<=c.rad+e.r){e.bless=c.dur;e.blessR=c.heal/c.dur}}
+ else if(c.kind==='meth'){for(const e of m.ents)if(e.s===s&&e.k==='t'&&!e.veh&&!e.air&&!e.under&&hyp(e.x-x,e.y-y)<=c.rad+e.r){e.meth=c.dur;e.crash=c.crash;e.tire=0;e.slow=0}fx({k:'ring',x,y,r:c.rad,t:.6,m:.6,c:'#ff6ad5'})}
  else{for(const e of m.ents)if(e.s===s&&e.k==='t'&&hyp(e.x-x,e.y-y)<=c.rad+e.r){if(c.kind==='shield')e.shield=c.dur;else if(c.kind==='heal')e.hp=Math.min(e.mhp,e.hp+c.heal);else e.rush=c.dur}
   if(c.L&&c.L.sp==='smoke')for(let i=0;i<26;i++){const a=Math.random()*7,d=Math.random()*c.rad,[X,Y]=V(x,y);pushP({k:'smoke',x:X+Math.cos(a)*d,y:Y+Math.sin(a)*d*.75,vx:(Math.random()-.5)*.3,vy:-.05,r:.35+Math.random()*.3,g:.25,t:4+Math.random()*2,m:6,c:'#d6d6d0'})}
   fx({k:'ring',x,y,r:c.rad,t:.6,m:.6,c:c.kind==='shield'?'#ffffff':c.kind==='heal'?'#ffe08a':'#ffb347'})}
@@ -1363,6 +1371,7 @@ function acquire(u){
  if(S.m.pass&&!u.s)return passAcquire(u);
  if(S.m.rd)return rdAcquire(u);
  if(u.st.hunt){const e=prey(u);if(e)return e}
+ if(u.st.sniff){let t=null,bd=u.st.sniff;for(const e of S.m.ents)if(e.veh&&e.k==='t'&&!e.air&&!e.st.ship&&canHit(u,e)){const d=gap(u,e);if(d<bd){bd=d;t=e}}if(t)return t}
  if(S.m.cq&&!u.st.raid&&!u.st.seek)return cqAcquire(u,u.st.sight+reachOf(u)-u.st.rng);
  let best=null,bd=1e9;const see=u.st.sight+reachOf(u)-u.st.rng;
  if(u.st.tg==='B'&&u.air&&!u.st.run){for(const e of S.m.ents)if(e.st.ship===3&&canHit(u,e)){const d=gap(u,e);if(d<=9&&d<bd){bd=d;best=e}}if(best)return best}
@@ -1578,6 +1587,20 @@ function bombRun(u,dt){
  if(t&&dd<=v+.35){done.push(t.id);u.bx=t.x;u.seen=99;const w=.45;m.pend.push({s:u.s,x:t.x,y:t.y,rad:1.3,dmg:u.st.dmg*(u.rally?1.2:1),t:w,m:w,v:'missile'});if(u.hab)m.pend.push({s:u.s,x:t.x+(u.s?-.4:.4),y:t.y,rad:1.3,dmg:u.st.dmg*.5*(u.rally?1.2:1),t:w+.35,m:w+.35,v:'missile'})}
  if(u.s?u.x<=X0+u.r+.05:u.x>=X1-u.r-.05)u.dead=1;
 }
+/* how much faster somebody moves and strikes: a rush, or Pervitin, which is stronger and has to be paid for afterwards */
+const pep=u=>u.meth>0?1.8:u.rush>0?1.4:1;
+/* horses, camels, chariots and elephants. A hero keeps the horse under control */
+const beast=e=>{const c=CARD(e.f,e.c),L=c.L||{};return!c.hero&&!e.boss&&(!!L.cav||L.v==='elephant'||L.v==='chariot')};
+/* a bomb dog that was trained under its own side's vehicles: it runs under the nearest one of those */
+function stray(u,dt){
+ let t=byId(u.own);if(!t||t.hp<=0){t=null;let bd=8;for(const e of S.m.ents)if(e.s===u.s&&e.rd===u.rd&&e.k==='t'&&e.veh&&!e.air&&!e.st.ship&&e.hp>0&&e.dep<=0){const d=gap(u,e);if(d<bd){bd=d;t=e}}u.own=t?t.id:-1}
+ if(!t)return false;const d=gap(u,t);u.lock=0;
+ if(d>u.st.rng){march(u,t,...goal(u,t.x,t.y),dt,d);return true}
+ hurt(t,u.st.dmg*u.st.av*.6,null,null);blast(u.s,t.x,t.y,u.st.sp,u.st.dmg,{s:u.s,tg:'g',av:1});u.hp=0;u.spent=1;say(u.s&&!S.watch?'An enemy bomb dog ran under its own vehicle':'A bomb dog ran under the wrong vehicle');return true}
+/* somebody fell: the two closest Tafurs who are hurt eat */
+function feast(e){
+ let l=null;for(const q of S.m.ents)if(q.st.eat&&q.hp>0&&q.hp<q.mhp&&q!==e&&q.dep<=0&&q.rd===e.rd&&hyp(q.x-e.x,q.y-e.y)<3.2)(l=l||[]).push(q);if(!l)return;
+ l.sort((a,b)=>hyp(a.x-e.x,a.y-e.y)-hyp(b.x-e.x,b.y-e.y));for(const q of l.slice(0,2)){q.hp=Math.min(q.mhp,q.hp+q.mhp*q.st.eat);fx({k:'ring',x:q.x,y:q.y,r:.7,t:.45,m:.45,c:'#d0392b'})}}
 function stepTroop(u,dt){
  if(u.trap)return;
  if(u.dep>0){u.dep-=dt;return}
@@ -1586,16 +1609,17 @@ function stepTroop(u,dt){
  if(u.st.bring&&!u.came){u.came=1;const [id,n]=u.st.bring;for(let i=0;i<n;i++){const e=mk(u.s,u.f,id,u.x-(S.m.cq?0:u.s?-.7:.7),clamp(u.y+(i-(n-1)/2)*1.6,.5,Y1-.5),.35,u.lane,u.lv);e.sum=1;if(S.m.cq){e.go=u.go;e.grp=u.grp;e.arm=u.arm;e.pop=0}S.m.ents.push(e)}fx({k:'drop',x:u.x,y:u.y,r:1.4})}
  if(u.st.dig){stepDig(u,dt);return}
  if(u.st.crumble&&(u.hp-=u.mhp/u.st.crumble*dt)<=0)return;
- if(u.st.trample)for(const e of S.m.ents)if(e.s!==u.s&&e.rd===u.rd&&e.k==='t'&&!e.air&&!e.veh&&!e.under&&e.hp>0&&gap(u,e)<.3){e.hp-=u.st.trample*dt*(1-e.st.armor)*soft(e);e.flash=.06}
+ if(u.st.trample)for(const e of S.m.ents)if((u.flee>0?e!==u:e.s!==u.s)&&e.rd===u.rd&&e.k==='t'&&!e.air&&!e.veh&&!e.under&&e.hp>0&&gap(u,e)<.3){e.hp-=u.st.trample*dt*(1-e.st.armor)*soft(e);e.flash=.06}
  if(u.stun>0){u.lock=0;return}if(u.wk){stepWork(u,dt);return}
  if(u.st.run){bombRun(u,dt);return}if(u.st.rope){stepRope(u,dt);return}if(u.st.hov){stepHover(u,dt);return}
  if(u.st.ship){stepShip(u,dt);return}if(u.st.spot){stepSpot(u,dt);return}
  u.banz=!u.veh&&!u.air&&on(u.s,'japan');if(u.banz)u.hp-=u.mhp*.02*dt;
  if(u.veh&&on(u.s,'germany'))for(const e of S.m.ents)if(e.s!==u.s&&e.k==='t'&&!e.air&&!e.veh&&!e.under&&e.hp>0&&gap(u,e)<.25){e.hp-=90*armyK(u.s)*dt*(1-e.st.armor)*soft(e);e.flash=.06}
- if(u.ret>0){ /* feigned retreat: ride for home, then wheel round and charge */
-  u.ret-=dt;let hx=u.s?Math.min(X1-3,u.x+4):Math.max(X0+3,u.x-4),hy=S.m.rd?RDY[u.rd]:LY[u.lane];if(S.m.cq){let bd=1e9;hx=u.x;hy=u.y;for(const q of S.m.cq.sites)if(q.own===u.s){const d=hyp(q.x-u.x,q.y-u.y);if(d<bd){bd=d;hx=q.x;hy=q.y}}}const [gx,gy]=around(u,null,...goal(u,hx,hy),dt),dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1,v=u.st.spd*1.9*dt;
+ if(u.ret>0||u.flee>0){ /* feigned retreat: ride for home, then wheel round and charge. Or a panic: just away */
+  const ret=u.ret>0;if(ret)u.ret-=dt;else u.flee-=dt;u.lock=0;let hx=u.s?Math.min(X1-3,u.x+4):Math.max(X0+3,u.x-4),hy=S.m.rd?RDY[u.rd]:LY[u.lane];if(S.m.cq){let bd=1e9;hx=u.x;hy=u.y;for(const q of S.m.cq.sites)if(q.own===u.s){const d=hyp(q.x-u.x,q.y-u.y);if(d<bd){bd=d;hx=q.x;hy=q.y}}}const [gx,gy]=around(u,null,...goal(u,hx,hy),dt),dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1,v=u.st.spd*(ret?1.9:1.5)*dt;
   if(dd>.05){u.x+=dx/dd*Math.min(v,dd);u.y+=dy/dd*Math.min(v,dd);u.walk=(u.walk||0)+v*9;u.hd=Math.atan2(dy,dx);u.face=Math.sign(dx)||u.face}
-  if(u.ret<=0){u.rush=4;u.dbl=1;u.tgt=0;u.vx=u.vy=0}return}
+  if(ret?u.ret<=0:u.flee<=0){if(ret){u.rush=4;u.dbl=1}u.tgt=0;u.vx=u.vy=0}return}
+ if(u.st.stray){if(u.own===undefined)u.own=Math.random()<u.st.stray?0:-1;if(u.own>=0&&stray(u,dt))return}
  u.cdl-=dt;if(u.st.star&&u.st.star.crew)crewBow(u,dt);
  let t=byId(u.tgt);
  /* on the open map somebody without a target looks around a few times a second, not on every step */
@@ -1610,10 +1634,10 @@ function stepTroop(u,dt){
   const clear=u.st.rng>=1.5&&d>1&&!u.air&&onRiver(u,.5)&&S.m.ents.some(e=>e!==u&&e.s===u.s&&e.k==='t'&&!e.air&&!e.lock&&hyp(e.x-u.x,e.y-u.y)<2.2&&(e.x-u.x)*(u.s?1:-1)>0); /* shooters keep walking off the bridge when others wait behind */
   if(!clear){u.vx=(u.vx||0)*.6;u.vy=(u.vy||0)*.6}if(Math.abs(t.x-u.x)>.05)u.face=Math.sign(t.x-u.x);
   if(!u.lock){u.lock=1;u.cdl=Math.max(u.cdl,u.st.hit*.35)}
-  if(u.cdl<=0){u.cdl=u.st.hit/((u.rush>0?1.4:1)*(u.haste?1.3:1)*(1+u.st.rage*(1-Math.max(0,u.hp)/u.mhp))*(1+u.st.crowd*Math.min(5,u.cn||0)))*(u.slow>0?2:1);if(u.vol>0){u.vol--;u.cdl=.25}attack(u,t)}
+  if(u.cdl<=0){u.cdl=u.st.hit/(pep(u)*(u.haste?1.3:1)*(1+u.st.rage*(1-Math.max(0,u.hp)/u.mhp))*(1+u.st.crowd*Math.min(5,u.cn||0)))*(u.slow>0?2:1);if(u.vol>0){u.vol--;u.cdl=.25}attack(u,t)}
   if(!clear)return;
  }
- if(u.st.star&&!u.st.star.crew&&d<=u.st.star.rng&&u.cdl<=0){u.cdl=u.st.star.hit/((u.rush>0?1.4:1)*(u.haste?1.3:1))*(u.slow>0?2:1);throwStar(u,t)}
+ if(u.st.star&&!u.st.star.crew&&d<=u.st.star.rng&&u.cdl<=0){u.cdl=u.st.star.hit/(pep(u)*(u.haste?1.3:1))*(u.slow>0?2:1);throwStar(u,t)}
  if(u.lock&&d>far+.6)u.lock=0;
  let [gx,gy]=t.st.ship&&!RIV?goal(u,u.x<RM?RX0-u.r-.1:RX1+u.r+.1,t.y):goal(u,t.x,t.y);
  if(!S.m.cq&&t.tower==='hq'&&!u.air&&(u.x<16)===(t.x<16)&&Math.abs(u.x-t.x)>.8&&Math.abs(u.y-t.y)>1.3){gx=t.x;gy=LY[u.lane]}
@@ -1626,7 +1650,7 @@ function march(u,t,gx,gy,dt,far){
   if(u.back>0&&!u.lock){u.back-=dt;gx=u.x+(u.x<RM?-2:2);gy=u.y}}
  [gx,gy]=around(u,t,gx,gy,dt);
  const dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1;
- let v=(S.m.cq&&!u.lock&&far>6?1.3:S.m.rd?RDV:1)*u.st.spd*(u.rush>0?1.4:1)*(u.slow>0?.5:1)*(u.br>0?.5:1)*(u.banz?1.7:1)*(1-(u.mire||0))*wade(u)*(!u.air&&vsOn(u.s,'england',u.x,u.y)?.42:1);if(u.st.ch&&u.run>2)v*=1.7;
+ let v=(S.m.cq&&!u.lock&&far>6?1.3:S.m.rd?RDV:1)*u.st.spd*pep(u)*(u.slow>0?.5:1)*(u.br>0?.5:1)*(u.banz?1.7:1)*(1-(u.mire||0))*wade(u)*(!u.air&&vsOn(u.s,'england',u.x,u.y)?.42:1);if(u.st.ch&&u.run>2)v*=1.7;
  {const ac=Math.min(1,dt*7);u.vx=(u.vx||0)+(dx/dd*v-(u.vx||0))*ac;u.vy=(u.vy||0)+(dy/dd*v-(u.vy||0))*ac}
  let mx=u.vx*dt,my=u.vy*dt;const ml=hyp(mx,my);if(ml>dd){mx*=dd/ml;my*=dd/ml}
  u.x+=mx;u.y+=my;const st=hyp(mx,my);u.run+=st;u.walk=(u.walk||0)+st*9;if(Math.abs(u.vx)>.25)u.face=Math.sign(u.vx);
@@ -1658,7 +1682,7 @@ function stepRail(b,dt){
 const pass=(a,b)=>!!S.m.cq&&!a.lock&&!b.lock&&(a.vx||0)*(b.vx||0)+(a.vy||0)*(b.vy||0)<-.02;
 let sepX=new Float64Array(256),sepY=new Float64Array(256);
 function separate(){
- const m=S.m,tr=m.ents.filter(e=>e.k==='t'&&e.hp>0&&!e.under&&!e.st.ship),past=e=>(e.st.tg==='B'||e.st.raid)&&!e.lock;
+ const m=S.m,tr=m.ents.filter(e=>e.k==='t'&&e.hp>0&&!e.under&&!e.st.ship),past=e=>(e.st.tg==='B'||e.st.raid||e.st.sniff)&&!e.lock;
  const N=tr.length;if(sepX.length<N){sepX=new Float64Array(N*2);sepY=new Float64Array(N*2)}for(let i=0;i<N;i++){sepX[i]=tr[i].x;sepY[i]=tr[i].y}
  const tight=m.rd?.6:1; /* Crossroads: comrades crowd together where a fight breaks out */
  for(let i=0;i<N;i++){const a=tr[i],ax=sepX[i],ay=sepY[i];for(let j=i+1;j<N;j++){const qx=sepX[j]-ax,qy=sepY[j]-ay;if(qx>5||qx<-5||qy>5||qy<-5)continue;const b=tr[j];if(a.rd!==b.rd)continue;let dx=b.x-a.x;if(dx>3||dx<-3)continue;let dy=b.y-a.y;if(dy>3||dy<-3||a.air!==b.air)continue;
@@ -1711,13 +1735,14 @@ function solidsOf(m){let n=0,k=0;for(const e of m.ents)if(e.k==='b'){n++;k=(k*31
 function step(dt){
  const m=S.m;index(m);if(m.cq)solidsOf(m);
  m.t+=dt;
- /* which kinds of helpers are on the field, so the loops for the others can be left out */let aid=0,mark=0,hex=0,spot=0,sick=0,hab=0;
+ /* which kinds of helpers are on the field, so the loops for the others can be left out */let aid=0,mark=0,hex=0,spot=0,sick=0,hab=0,pigs=0;
  for(const e of m.ents){e.rally=0;e.haste=0;if(e.stun>0)e.stun-=dt;if(e.rush>0)e.rush-=dt;if(e.shield>0)e.shield-=dt;if(e.flash>0)e.flash-=dt;if(e.atkT>0)e.atkT-=dt;if(e.slow>0)e.slow-=dt;if(e.br>0)e.br-=dt;if(e.seen>0)e.seen-=dt;if(e.had>0)e.had-=dt;if(e.marked>0)e.marked-=dt;if(e.works>0)e.works-=dt;if(e.kb>0)e.kb-=dt;if(e.thr>0)e.thr-=dt;if(e.burn>0)e.burn-=dt;if(e.spot>0)e.spot-=dt;if(e.guard>0)e.guard-=dt;if(e.hexed>0)e.hexed-=dt;
-  const st=e.st;if(st.aura||st.heal)aid=1;if(st.mark)mark=1;if(st.hex)hex=1;if(st.spot)spot=1;if(e.sick>0)sick=1;if(e.hab)hab=1;if(e.kb>0)shove(e,dt);if(e.burn>0&&e.hp>0){e.hp-=e.burnD*dt*(e.tower?TSP:1)*soft(e);if(e.tower==='hq')e.active=true}if(e.works>0)e.hp=Math.min(e.mhp,e.hp+e.mhp*.15/POW.rome.dur*dt);if(e.bless>0&&e.hp>0){e.hp=Math.min(e.mhp,e.hp+e.blessR*Math.min(dt,e.bless));e.bless-=dt}}
+  const st=e.st;if(st.aura||st.heal)aid=1;if(st.mark)mark=1;if(st.hex)hex=1;if(st.spot)spot=1;if(st.scare)pigs=1;if(e.brave>0)e.brave-=dt;if(e.meth>0&&(e.meth-=dt)<=0)e.tire=e.crash;if(e.tire>0){e.tire-=dt;e.slow=Math.max(e.slow,.1)}if(e.sick>0)sick=1;if(e.hab)hab=1;if(e.kb>0)shove(e,dt);if(e.burn>0&&e.hp>0){e.hp-=e.burnD*dt*(e.tower?TSP:1)*soft(e);if(e.tower==='hq')e.active=true}if(e.works>0)e.hp=Math.min(e.mhp,e.hp+e.mhp*.15/POW.rome.dur*dt);if(e.bless>0&&e.hp>0){e.hp=Math.min(e.mhp,e.hp+e.blessR*Math.min(dt,e.bless));e.bless-=dt}}
  if(m.ban&&(m.ban.t-=dt)<=0)m.ban=null;
  if(aid)for(const a of m.ents)if(a.dep<=0&&(a.st.aura||a.st.heal))for(const b of m.ents)if(b!==a&&b.s===a.s&&b.rd===a.rd&&b.k==='t'&&hyp(b.x-a.x,b.y-a.y)<(a.k==='b'?4:3)){if(a.st.aura==='rally')b.rally=1;if(a.st.aura==='haste')b.haste=1;if(a.st.heal&&b.hp<b.mhp)b.hp=Math.min(b.mhp,b.hp+a.st.heal*dt)}
  if(mark)for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.mark)for(const b of m.ents)if(b.s!==a.s&&b.rd===a.rd&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<a.st.rng+b.r){b.marked=.2;b.markBy=a.st.mark}
  if(hex)for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.hex)for(const b of m.ents)if(b.s!==a.s&&b.rd===a.rd&&b.k==='t'&&b.hp>0&&hyp(b.x-a.x,b.y-a.y)<4+b.r){b.hexed=.2;b.hexBy=a.st.hex}
+ if(pigs)for(const a of m.ents)if(a.st.scare&&a.dep<=0&&a.hp>0)for(const b of m.ents)if(b.s!==a.s&&b.rd===a.rd&&b.k==='t'&&b.hp>0&&!(b.brave>0)&&!(b.dep>0)&&hyp(b.x-a.x,b.y-a.y)<a.st.scare+b.r&&beast(b)){b.flee=2.6;b.brave=8;b.run=0;if(!m.panic){m.panic=1;say(`The burning pigs scare the ${CARD(b.f,b.c).L.v==='elephant'?'elephants':'horses'}`)}}
  if(spot)for(const a of m.ents)if(a.k==='t'&&a.dep<=0&&a.st.spot)for(const b of m.ents)if(b!==a&&b.s===a.s&&!b.tower&&hyp(b.x-a.x,b.y-a.y)<a.st.spot)b.spot=.2;
  if(sick)for(const a of m.ents)if(a.sick>0){a.sick-=dt;a.hp-=a.sickD*dt*soft(a);if(a.gen<3)for(const b of m.ents)if(b!==a&&b.s===a.s&&hyp(b.x-a.x,b.y-a.y)<a.r+b.r+.55)infect(b,{dps:a.sickD,dur:a.sickL},a.gen+1)}
  m.p.forEach((P,s)=>{if(m.cq&&(P.out||s===NEU))return;let r=(F[P.f].supMul||1)/2.8;r*=supX(m);if(s&&m.car&&m.car.tw==='many')r*=1.45;if(m.cq)r*=cqSup(s)*(s&&s<4&&!m.watch?{easy:.9,hard:1.3}[m.diff]||1.12:1)*clamp(1.35-m.cq.pop[s]/42,.4,1.35); /* the bigger the army, the slower it is supplied */
@@ -1751,7 +1776,7 @@ function step(dt){
   if(e.tower){fx({k:'boom',x:e.x,y:e.y,r:2.2});(m.rubble=m.rubble||[]).push({x:e.x,y:e.y,r:e.r,era:eraOf(e.s)});
    if(m.cq);else if(m.rd)say(e.s?'Enemy tower down: that line is open':'You lost a tower');else if(e.tower==='hq'){m.taken[1-e.s]=3;end()}
    else{m.taken[1-e.s]++;const hq=m.ents.find(x=>x.tower==='hq'&&x.s===e.s);if(hq)hq.active=true;say(e.s?'Enemy outpost destroyed':'Your outpost fell');if(!voice(e.s?'tower':'hurt'))taunt(e.s?'rage':'gloat')}}
-  else{fx({k:'puff',x:e.x,y:e.y,r:e.r+.2,t:.35,m:.35,c:'#e6e1d6'});
+  else{fx({k:'puff',x:e.x,y:e.y,r:e.r+.2,t:.35,m:.35,c:'#e6e1d6'});if(e.k==='t'&&!e.air&&!e.veh&&!e.spent&&!e.st.scare)feast(e);
    if(e.k==='t'&&!e.air&&on(e.s,'vikings')){blast(e.s,e.x,e.y,1.6,90*armyK(e.s),{s:e.s,tg:'g',av:1},false,'glory')}
    if(e.hab==='vikings:ragnar'){for(let i=0;i<3;i++){const a=Math.PI*2*i/3;m.ents.push(mk(e.s,'vikings','bers',e.x+Math.cos(a)*.7,beside(e,Math.sin(a)*.7),.6,e.lane,e.lv))}say('The sons of Ragnar have come');fx({k:'drop',x:e.x,y:e.y,r:1.4})}
    if(e.k==='t'&&on(e.s,'persia')&&!e.reb&&CARD(e.f,e.c).n>=3){const q=mk(e.s,e.f,e.c,e.x,e.y,.5,e.lane,e.lv);q.hp=q.mhp/2;q.reb=1;m.ents.push(q);fx({k:'ring',x:e.x,y:e.y,r:.8,c:'#c58bff'})}}}
@@ -1774,9 +1799,9 @@ function stepBoss(dt){
 /* ---------- Thermopylae: one bridge and wave after wave ----------
  A map of Quick battle (SV.map). m.pass exists only there: n is the wave that is on, t the seconds until the next one, q who is still to come ([seconds, card, champion]), k how many fell, sup how fast supply comes in. The enemy has no base and plays no cards: stepPass sends his troops in from the right, through a valley with cliffs on both sides (VAL: from y to y). Your troops do not march off, they hold the end of the bridge. PS: waves, half the width of the bridge, seconds before the first one, seconds from one to the next, supply points a wave is worth (first wave, more per wave, by difficulty), how much longer your defenses last, the waves with a champion, the waves that use the mountain path, how many enemies may be on the field at once, and a factor per enemy army that makes them equally hard (from computer matches) */
 const VAL=[5.2,12.8],inVal=y=>y>VAL[0]&&y<VAL[1],
- PS={waves:10,cw:2.3,first:9,gap:24,base:5.5,more:3.3,diff:{easy:.85,normal:1,hard:1.12},life:2,big:[8,10],path:[5,9],sup:[[3,1.5],[6,2]],most:55,foe:{france:1.02,britain:1.02,voc:1.64,ottoman:.82,germany:1.24,japan:.85,usww:1.5,soviet:.75,sparta:1.42,rome:1.26,qin:1.06,persia:1.41,england:.72,jerusalem:1.31,mongols:1.23,samurai:1.48,vikings:1.42,usmod:.65,china:.76,iran:.92,israel:.58}};
+ PS={waves:10,cw:2.3,first:9,gap:24,base:5.5,more:3.3,diff:{easy:.85,normal:1,hard:1.12},life:2,not:['convict','tafur','dogs'],big:[8,10],path:[5,9],sup:[[3,1.5],[6,2]],most:55,foe:{france:1.02,britain:1.02,voc:1.64,ottoman:.82,germany:1.24,japan:.85,usww:1.5,soviet:.75,sparta:1.42,rome:1.26,qin:1.06,persia:1.41,england:.72,jerusalem:1.31,mongols:1.23,samurai:1.48,vikings:1.42,usmod:.65,china:.76,iran:.92,israel:.58}};
 /* who can march through the pass. Ships, balloons, transports and heroes stay out: the hero comes as the champion */
-const passPool=f=>Object.keys(F[f].cards).filter(k=>{const c=F[f].cards[k];return c.t==='troop'&&c.cost&&!c.ship&&!c.hov&&!c.rope&&!c.spot&&!c.hero&&!c.sig&&!c.crumble&&!c.run}),
+const passPool=f=>Object.keys(F[f].cards).filter(k=>{const c=F[f].cards[k];return c.t==='troop'&&c.cost&&!c.ship&&!c.hov&&!c.rope&&!c.spot&&!c.hero&&!c.sig&&!c.crumble&&!c.run&&!PS.not.includes(k)}),
  passChamp=f=>{const k=heroOf(f).split(':')[1],h=F[f].cards[k];return h.hero&&!h.ship?k:passPool(f).sort((a,b)=>F[f].cards[b].cost-F[f].cards[a].cost)[0]};
 function nextWave(){
  const m=S.m,Q=m.pass,f=m.p[1].f,C=F[f].cards,w=++Q.n,big=PS.big.includes(w),pool=passPool(f).filter(k=>w>2||!C[k].air);
@@ -1801,6 +1826,7 @@ function stepPass(dt){
 /* your side: at whoever comes over the bridge or stands close behind it, but nobody runs up the valley */
 function passAcquire(u){
  if(u.st.hunt){const e=prey(u);if(e)return e}
+ if(u.st.sniff){let t=null,bd=u.st.sniff;for(const e of S.m.ents)if(e.veh&&e.k==='t'&&!e.air&&!e.st.ship&&canHit(u,e)){const d=gap(u,e);if(d<bd){bd=d;t=e}}if(t)return t}
  const R=reachOf(u),see=u.st.sight+R-u.st.rng;let t=null,bd=1e9;for(const e of S.m.ents)if(canHit(u,e)){const d=gap(u,e);if((e.x<RX1+3.4||d<=R)&&(d<=see||e.x<RX0)&&d<bd){bd=d;t=e}}return t}
 /* where a troop waits: in a half circle around the end of the bridge, fighters in front, shooters and big guns behind */
 function passWalk(u,dt){
@@ -1815,7 +1841,7 @@ function score(c,lead,threats){
  if(lead.air&&!aa)return 0;
  if(c.intercept&&!lead.air)return .6+Math.random()*.4;
  if(c.t==='troop'&&c.tg==='B')return .1;
- let s=1+Math.random()*.6;
+ let s=1+Math.random()*.6;if(c.sniff)s+=lead.veh&&!lead.air?3:-.5;if(c.scare)s+=beast(lead)?3:-.3;
  const swarm=threats.filter(e=>hyp(e.x-lead.x,e.y-lead.y)<2.5).length>=3;
  const dps=((c.dmg||0)/(c.hit||1))*(c.n||1);
  if(swarm&&(c.sp||c.sweep))s+=2;
@@ -1892,13 +1918,13 @@ function stepSky(dt){
 const RF={first:15,every:46,warn:4,open:26,R:2.7,hold:1.5,up:1.25,back:.7},AGES=['bc','med','nap','ww','mod'],
  SHAPE=[['rome:legion','persia:archer','rome:eq','rome:onager'],['england:maa','england:longbow','england:knight','mongols:mang'],['britain:highland','france:line','france:cuir','france:art'],['soviet:ppsh','usww:gi','soviet:t34','soviet:katyusha'],['china:sof','usmod:marines','israel:merkava','china:rocket']];
 /* 0 to 3: a column of SHAPE. -1: keeps its shape (heroes, aircraft, healers, one-shot units) and only gets stronger or weaker */
-function shapeOf(c,st){const L=c.L||{};if(c.air||L.hero||c.heal||c.aura||c.spot||c.dig||c.kam||!(st.dmg>0))return -1;if(L.v==='onager'||L.v==='fieldgun'||L.v==='bombard'||L.v==='rocket'||L.v==='nlos')return 3;if(c.veh||L.cav||L.v)return 2;return (c.rng||0)>=3?1:0}
+function shapeOf(c,st){const L=c.L||{};if(c.air||L.hero||c.heal||c.aura||c.spot||c.dig||c.kam||c.scare||!(st.dmg>0))return -1;if(L.v==='onager'||L.v==='fieldgun'||L.v==='bombard'||L.v==='rocket'||L.v==='nlos')return 3;if(c.veh||L.cav||L.v)return 2;return (c.rng||0)>=3?1:0}
 /* [army, card] a unit turns into, or null */
 function warpTo(e,d){const c=CARD(e.f,e.c),q=shapeOf(c,e.st);if(q<0)return null;if(e.c==='trooper'||e.c==='ftank')return d>0?null:SHAPE[4][e.c==='ftank'?2:1].split(':');if(e.c==='cave')return d<0?null:SHAPE[0][0].split(':');
  const a=AGES.indexOf(F[e.f].era)+d;if(a>4)return['scouts',q>1?'ftank':'trooper'];if(a<0)return[e.f,'cave'];if(a===0&&q===2&&e.mhp>=1100)return['persia','elephant'];return SHAPE[a][q].split(':')}
 function warp(e,d,gate){
  const m=S.m,R=m.rift,k=d>0?RF.up:RF.back,to=warpTo(e,d),was=CARD(e.f,e.c).name,share=Math.min(1,e.hp/e.mhp);let n=e;
- if(to){n=mk(e.s,to[0],to[1],e.x,e.y,0,e.lane,1);const per=st=>st.dmg*(st.sp?1.6:1)/st.hit;n.st.dmg*=per(e.st)*(CARD(e.f,e.c).star?1.2:1)/per(n.st); /* the second weapon is lost, so the first one hits harder */n.mhp=e.mhp;n.hab='';for(const q of['shield','slow','sick','sickD','sickL','gen','haste','rally','fury','hd','aim','walk','reb','face','stun','rush','decoy'])if(e[q]!=null)n[q]=e[q];n.y=clamp(n.y,gate.y-Math.max(0,CW-n.r*.6),gate.y+Math.max(0,CW-n.r*.6))}
+ if(to){n=mk(e.s,to[0],to[1],e.x,e.y,0,e.lane,1);const per=st=>st.dmg*(st.sp?1.6:1)/st.hit;n.st.dmg*=per(e.st)*(CARD(e.f,e.c).star?1.2:1)/per(n.st); /* the second weapon is lost, so the first one hits harder */n.mhp=e.mhp;n.hab='';for(const q of['shield','slow','sick','sickD','sickL','gen','haste','rally','fury','hd','aim','walk','reb','face','stun','rush','decoy','meth','tire','crash'])if(e[q]!=null)n[q]=e[q];n.y=clamp(n.y,gate.y-Math.max(0,CW-n.r*.6),gate.y+Math.max(0,CW-n.r*.6))}
  else n.st={...n.st};
  n.st.dmg*=k;n.mhp=Math.round(n.mhp*k);n.hp=Math.max(1,n.mhp*(d>0?Math.max(.8,share):share));n.rif=gate.id;n.wp=(e.wp||0)+d;n.flash=.25;
  if(n!==e){const i=m.ents.indexOf(e);m.ents[i]=n;idxL=null;for(const x of m.ents){if(x.tgt===e.id)x.tgt=n.id;if(x.lock===e.id)x.lock=n.id}for(const p of m.shots)if(p.tid===e.id)p.tid=n.id}
@@ -1933,8 +1959,8 @@ function aiSide(s,dt){
  if(threats.length){
   const lead=threats.reduce((a,b)=>X(b.x)>X(a.x)?b:a),lx=X(lead.x);
   let cl=null,cv=0;for(const e of threats){let n=0,v=0,sx=0,sy=0;for(const q of threats)if(hyp(q.x-e.x,q.y-e.y)<2.4){n++;v+=Math.min(q.hp,500);sx+=X(q.x);sy+=q.y}if(v>cv){cv=v;cl={x:sx/n,y:sy/n,n}}}
-  const bf=aff.find(h=>h.c.t==='spell'&&(h.c.kind==='rush'||h.c.kind==='shield'||h.c.kind==='heal'||h.c.kind==='regen'));
-  if(bf){const near=m.ents.filter(e=>e.s===s&&e.k==='t'&&e.dep<=0&&threats.some(t=>hyp(t.x-e.x,t.y-e.y)<3));if(near.length>=3){const cx=near.reduce((v,e)=>v+X(e.x),0)/near.length,cy=near.reduce((v,e)=>v+e.y,0)/near.length;if(tryAt(bf,cx,cy))return}}
+  const bf=aff.find(h=>h.c.t==='spell'&&(h.c.kind==='rush'||h.c.kind==='shield'||h.c.kind==='heal'||h.c.kind==='regen'||h.c.kind==='meth'));
+  if(bf){const near=m.ents.filter(e=>e.s===s&&e.k==='t'&&e.dep<=0&&!(bf.c.kind==='meth'&&(e.veh||e.air))&&threats.some(t=>hyp(t.x-e.x,t.y-e.y)<3));if(near.length>=3){const cx=near.reduce((v,e)=>v+X(e.x),0)/near.length,cy=near.reduce((v,e)=>v+e.y,0)/near.length;if(tryAt(bf,cx,cy))return}}
   const sp=aff.find(h=>h.c.t==='spell'&&(h.c.kind==='dmg'||h.c.kind==='dot'||h.c.kind==='frost'||h.c.kind==='plague'));
   if(sp&&cl&&(cl.n>=3||cv>=sp.c.cost*220)&&tryAt(sp,cl.x+.7,cl.y))return;
   const mn=aff.find(h=>h.c.kind==='mine');if(mn&&!lead.air&&cv>=350){const ahead=lead.st.spd*1.5+lead.r;if(tryAt(mn,Math.min(lx+ahead,X1-2),lead.y))return}
@@ -1958,8 +1984,8 @@ function aiSide(s,dt){
  }
  {const cy=aff.find(h=>h.c.t==='spell'&&h.c.kind==='cyber');
   if(cy){const tgt=mine.map(e=>byId(e.tgt)).find(t=>t&&t.k==='b'&&t.s===o&&!(t.stun>0));if(tgt&&tryAt(cy,X(tgt.x),tgt.y))return}}
- {const bf=aff.find(h=>h.c.t==='spell'&&(h.c.kind==='rush'||h.c.kind==='shield'||h.c.kind==='heal'||h.c.kind==='regen'));
-  if(bf){const atk=mine.filter(e=>e.dep<=0&&X(e.x)<16&&e.lock);if(atk.length>=3){const cx=atk.reduce((v,e)=>v+X(e.x),0)/atk.length,cy=atk.reduce((v,e)=>v+e.y,0)/atk.length;if(tryAt(bf,cx,cy))return}}}
+ {const bf=aff.find(h=>h.c.t==='spell'&&(h.c.kind==='rush'||h.c.kind==='shield'||h.c.kind==='heal'||h.c.kind==='regen'||h.c.kind==='meth'));
+  if(bf){const atk=mine.filter(e=>e.dep<=0&&X(e.x)<16&&e.lock&&!(bf.c.kind==='meth'&&(e.veh||e.air)));if(atk.length>=3){const cx=atk.reduce((v,e)=>v+X(e.x),0)/atk.length,cy=atk.reduce((v,e)=>v+e.y,0)/atk.length;if(tryAt(bf,cx,cy))return}}}
  {const br=aff.find(h=>h.c.run);if(br&&P.sup>=br.c.cost+.5){const v=[0,1].map(l=>m.ents.reduce((q,e)=>q+(e.s===o&&(e.k==='b'||e.veh&&!e.air)&&e.tower!=='hq'&&(e.y<9?0:1)===l?(e.tower?1+(1-e.hp/e.mhp)*2:1.5):0),0)),l=v[0]>v[1]||(v[0]===v[1]&&Math.random()<.5)?0:1;
   if(m.ents.some(e=>e.s===o&&(e.k==='b'&&!e.tower||e.veh&&!e.air))||mine.some(e=>e.lock&&X(e.x)<14)||P.sup>=9)if(tryAt(br,22,LY[l]))return}}
  {const sh=aff.find(h=>h.c.ship&&h.c.spawn);if(sh&&P.sup>=sh.c.cost+1.5&&Math.random()<.5){const n=[0,0];for(const e of foes)if(X(e.x)<19)n[e.y<9?0:1]+=e.hp;const l=n[0]===n[1]?Math.random()*2|0:n[0]<n[1]?0:1,q=6.4+Math.random()*2.6;if(tryAt(sh,18.4,l?18-q:q))return}}
@@ -2014,6 +2040,7 @@ function rdTowers(m,lv){for(const s of[0,1])RDY.forEach((y,r)=>{const k=lvk(lv[s
 /* whom a troop goes for: the first enemy ahead on its road that it can see */
 function rdAcquire(u){
  if(u.st.hunt){const e=prey(u);if(e)return e}
+ if(u.st.sniff){let t=null,bd=u.st.sniff;for(const e of S.m.ents)if(e.veh&&e.k==='t'&&!e.air&&!e.st.ship&&canHit(u,e)){const d=gap(u,e);if(d<bd){bd=d;t=e}}if(t)return t}
  const far=reachOf(u),see=Math.max(far,Math.min(u.st.sight+far-u.st.rng,8));let best=null,bv=1e9;
  for(const e of S.m.ents){if(e.rd!==u.rd||e.s===u.s||!canHit(u,e)||u.st.raid&&!(e.k==='b'||cannon(e)))continue;const g=gap(u,e);if(g>see)continue;const v=g+(e.k==='b'?.6:0);if(v<bv){bv=v;best=e}}
  return best}
@@ -2258,7 +2285,7 @@ for(const f in WK){const k='w_'+f;EX[k]=Tr(WK[f][0],WSUP,{hp:260,dmg:0,hit:1.15,
 const TOOL={timber:'axe',horse:'fork'},TOOLED=new WeakMap(),tooled=(L,k)=>{const w=TOOL[k];if(!w)return L;let o=TOOLED.get(L);if(!o)TOOLED.set(L,o={});return o[w]||(o[w]={...L,w})};
 const isLm=id=>!!LAND[id.slice(2)],workOf=id=>WORKS[id]||{name:LAND[id.slice(2)][0],cost:LMCOST,max:1,per:1,d:()=>LAND[id.slice(2)][1]};
 /* the free soldiers of an army: its cheapest foot squad, and its cheapest rider or vehicle */
-const pickOf=(f,ok)=>Object.entries(F[f].cards).filter(([,c])=>c.t==='troop'&&!c.crumble&&!c.boat&&!c.para&&!c.stealth&&!c.hero&&!c.sig&&!c.kam&&!c.ship&&!c.dig&&!c.run&&!c.spot&&ok(c)).sort((a,b)=>a[1].cost-b[1].cost||(b[1].n||1)-(a[1].n||1))[0]?.[0];
+const pickOf=(f,ok)=>Object.entries(F[f].cards).filter(([,c])=>c.t==='troop'&&!c.crumble&&!c.boat&&!c.para&&!c.stealth&&!c.hero&&!c.sig&&!c.kam&&!c.ship&&!c.dig&&!c.run&&!c.spot&&!c.alt&&ok(c)).sort((a,b)=>a[1].cost-b[1].cost||(b[1].n||1)-(a[1].n||1))[0]?.[0];
 const SQUAD=Object.fromEntries(FK.map(f=>[f,pickOf(f,c=>(c.n||1)>=2&&!c.air&&!c.veh&&c.tg!=='B'&&!c.ch&&(c.rng||0)<7)]));SQUAD.japan='rifle';SQUAD.ottoman='janissary';SQUAD.mongols='keshig';SQUAD.vikings='maiden';
 const RIDER=Object.fromEntries(FK.map(f=>[f,pickOf(f,c=>(c.veh||c.ch)&&!c.air&&c.tg!=='B')||pickOf(f,c=>c.veh&&!c.air)||SQUAD[f]]));RIDER.vikings='bers';
 const siteOf=(s,b)=>{const q=S.m.cq.sites[b];return !!q&&q.own===s},basesOf=s=>{const l=[],q=S.m.cq.sites;for(let i=0;i<q.length;i++)if(q[i].own===s)l.push(i);return l},keepOf=b=>{const q=S.m.cq.sites[b];return q&&q.keep?S.m.ents.find(e=>e.id===q.keep&&e.hp>0):null};
@@ -2629,7 +2656,7 @@ function cqMind(s,dt){
  const edge=(b,tx,ty,r=6.6)=>{const q=Q.sites[b],a=Math.atan2(ty-q.y,tx-q.x)+(Math.random()-.5)*.5,R=KIND[q.k].R+r-4.6;return[clamp(q.x+Math.cos(a)*R,1,WX-1),clamp(q.y+Math.sin(a)*R,1,WY-1)]};
  const spell=(k,...v)=>aff.find(h=>h.c.t==='spell'&&v.concat(k).includes(h.c.kind)),lk=men.filter(e=>e.lock);
  {const sp=spell('dmg','dot','frost','plague');if(sp){let c=null,cv=0;for(const e of m.ents){if(e.s===s||e.hp<=0||e.k!=='t'||hidden(e)||!men.some(o=>hyp(o.x-e.x,o.y-e.y)<8)&&!near(s,e.x,e.y,9))continue;let n=0,v=0;for(const o of m.ents)if(o.s!==s&&o.k==='t'&&hyp(o.x-e.x,o.y-e.y)<(sp.c.rad||2)){n++;v+=Math.min(o.hp,500)}if(v>cv&&(n>=3||v>=sp.c.cost*220)){cv=v;c=e}}if(c&&put(sp,c.x,c.y))return}}
- {const bf=spell('rush','shield','heal','regen');if(bf&&lk.length>=4){const e=lk[Math.random()*lk.length|0];if(lk.filter(o=>hyp(o.x-e.x,o.y-e.y)<(bf.c.rad||3)).length>=3&&put(bf,e.x,e.y))return}}
+ {const bf=spell('rush','shield','heal','regen','meth');if(bf&&lk.length>=4){const e=lk[Math.random()*lk.length|0];if(lk.filter(o=>hyp(o.x-e.x,o.y-e.y)<(bf.c.rad||3)).length>=3&&put(bf,e.x,e.y))return}}
  {const cy=spell('cyber');if(cy){const t=men.map(e=>byId(e.tgt)).find(t=>t&&t.k==='b'&&t.st.dmg&&!(t.stun>0));if(t&&put(cy,t.x,t.y))return}}
  {const td=spell('trade');if(td&&!th&&P.sup<8.5){const q=Q.sites[my[0]];if(put(td,q.x,q.y))return}}
  if(th){const lead=th.l.reduce((a,b)=>mightOf(b)>mightOf(a)?b:a),q=Q.sites[th.b],mn=spell('mine');if(mn&&!lead.air&&put(mn,(lead.x+q.x)/2,(lead.y+q.y)/2))return;
@@ -2707,21 +2734,21 @@ const PAL={
 const LOOK={
  persia:{immortal:{h:'mask',w:'gspear',sh:'violin',cl:'#2b2136',scales:1},spara:{h:'tiara',w:'spear',sh:'wicker'},archer:{h:'tiara',w:'bow'},elephant:{v:'elephant'},scythe:{v:'chariot',scythe:1,hc:'#e8dcc0'},xerxes:{h:'kidaris',w:'sword',big:1,cloak:1,hero:1,cl:'#6a3fa0'},satrap:{b:'camp'},rain:{sp:'arrows'}},
  sparta:{hop:{h:'crestW',w:'sword',sh:'round',big:1,cl:'#ece5d3',cloak:1},champ:{h:'crestG',w:'spear',sh:'round',big:1,cloak:1,hero:1},skir:{h:'cap',w:'jav'},agoge:{b:'camp',train:1},helot:{h:'none',w:'club'},wall:{h:'crest',w:'spear',sh:'round',cloak:1,wall:1},watch:{b:'wtower'},ranks:{sp:'shield'}},
- rome:{legion:{h:'galea',w:'sword',sh:'scutum'},cent:{h:'murmillo',w:'sword',sh:'scutum',big:1},sag:{h:'cap',w:'bow'},caesar:{h:'laurel',w:'sword',big:1,cloak:1,hero:1,cl:'#f1ebdc'},eq:{cav:1,h:'galea',w:'spear'},onager:{v:'onager'},castra:{b:'camp'},scorpio:{b:'scorpio'},pila:{sp:'jav'}},
- qin:{xbow:{h:'topknot',w:'xbow'},crane:{a:'bird'},chariot:{v:'chariot'},ji:{h:'topknot',w:'ji'},drum:{h:'topknot',w:'drum',big:1},huang:{h:'mian',w:'knife',big:1,hero:1,robe:1,cl:'#1d1a22'},wallseg:{b:'stonewall'},xtower:{b:'wtower'},clay:{h:'topknot',w:'spear',clay:1}},
+ rome:{legion:{h:'galea',w:'sword',sh:'scutum'},cent:{h:'murmillo',w:'sword',sh:'scutum',big:1},sag:{h:'cap',w:'bow'},caesar:{h:'laurel',w:'sword',big:1,cloak:1,hero:1,cl:'#f1ebdc'},eq:{cav:1,h:'galea',w:'spear'},onager:{v:'onager'},castra:{b:'camp'},scorpio:{b:'scorpio'},pila:{sp:'jav'},pigs:{pet:'pig'}},
+ qin:{xbow:{h:'topknot',w:'xbow'},crane:{a:'bird'},chariot:{v:'chariot'},ji:{h:'topknot',w:'ji'},drum:{h:'topknot',w:'drum',big:1},huang:{h:'mian',w:'knife',big:1,hero:1,robe:1,cl:'#1d1a22'},wallseg:{b:'stonewall'},xtower:{b:'wtower'},clay:{h:'topknot',w:'spear',clay:1},convict:{h:'convict',w:'pick',cl:'#8f3f2e'}},
  samurai:{sam:{h:'kabuto',w:'katana',big:1,sashimono:1},ashi:{h:'jingasa',w:'spear',sashimono:1},ninja:{h:'hood',w:'katana',cl:'#1d1d26'},teppo:{h:'jingasa',w:'musket'},kiba:{cav:1,h:'kabuto',w:'katana'},musashi:{h:'musashi',w:'twin',big:1,hero:1,cl:'#2c3553'},yagura:{b:'wtower'},fire:{sp:'fire'},kiai:{sp:'rush'}},
  england:{lion:{cav:1,h:'lion',w:'sword',sh:'kite',hero:1,cl:'#c0212b',cloak:1,horse:'#4a3222'},longbow:{h:'cap',w:'bow'},maa:{h:'kettle',w:'sword',sh:'kite'},knight:{cav:1,h:'greathelm',w:'lance',sh:'kite'},axe:{h:'nasal',w:'daxe',big:1,cl:'#6d737c',cloak:1},keep:{b:'keep'},stakes:{b:'stakes'},levy:{h:'none',w:'fork'},storm:{sp:'arrows'}},
  mongols:{khan:{cav:1,h:'khan',w:'sword',hero:1,cl:'#8c1f24',cloak:1,horse:'#efe9dc'},ha:{cav:1,h:'fur',w:'bow'},lancer:{cav:1,h:'spike',w:'lance'},keshig:{h:'spike',w:'sword',big:1,sh:'round'},mang:{v:'onager'},scout:{cav:1,h:'fur',w:'sword'},ger:{b:'ger'},plague:{sp:'plague'},drums:{sp:'rush'}},
- jerusalem:{baldwin:{cav:1,h:'crown',w:'sword',sh:'kiteX',hero:1},templar:{cav:1,h:'greathelm',w:'lance',sh:'kiteX',surcoat:1},hosp:{h:'kettle',w:'sword',sh:'kiteH',cl:'#1e1e1e'},serg:{h:'kettle',w:'spear',sh:'kite'},xbow:{h:'kettle',w:'xbow'},balian:{h:'greathelm',w:'sword',sh:'kiteX',big:1,hero:1},castle:{b:'keep'},spirit:{sp:'spirit'}},
+ jerusalem:{baldwin:{cav:1,h:'crown',w:'sword',sh:'kiteX',hero:1},templar:{cav:1,h:'greathelm',w:'lance',sh:'kiteX',surcoat:1},hosp:{h:'kettle',w:'sword',sh:'kiteH',cl:'#1e1e1e'},serg:{h:'kettle',w:'spear',sh:'kite'},xbow:{h:'kettle',w:'xbow'},balian:{h:'greathelm',w:'sword',sh:'kiteX',big:1,hero:1},castle:{b:'keep'},spirit:{sp:'spirit'},tafur:{h:'wild',w:'club',cl:'#8d7b5a',rags:1}},
  vikings:{ragnar:{h:'ragnar',w:'axe',sh:'norse',big:1,cloak:1,hero:1,cl:'#2f3a42'},maiden:{h:'braids',w:'sword',sh:'norse',cl:'#6d7f5a'},bers:{h:'bear',w:'axes',cl:'#7a5236',big:1},bow:{h:'norse',w:'bow',cl:'#5f6b4a'},ship:{v:'ship',long:1},seer:{h:'seer',w:'staff',cl:'#3a3350',cloak:1},ring:{b:'wtower'},thor:{sp:'thunder'},raider:{h:'beard',w:'axe',sh:'norse',boat:1,cl:'#6a5a44'},rune:{b:'rune'}},
  france:{line:{h:'shako',w:'musketb'},guard:{h:'bearskin',w:'musketb',big:1},balloon:{a:'balloon'},cuir:{cav:1,h:'cuir',w:'sword',horse:'#3a2616'},art:{v:'fieldgun'},napoleon:{cav:1,h:'bicorne',w:'sword',hero:1,horse:'#cfc8ba',cl:'#4a4f5a'},redoubt:{b:'redoubt'},battery:{sp:'shells'}},
  britain:{redcoat:{h:'shako',w:'musketb'},highland:{h:'bonnet',w:'musketb',kilt:1},rifles:{h:'shako',w:'rifle',cl:'#2f4a32'},dragoon:{cav:1,h:'cuir',w:'sword',horse:'#5a3a22'},wellington:{cav:1,h:'bicorne',w:'sword',hero:1,horse:'#7a4a2a',cl:'#2a2a3a'},martello:{b:'martello'},rha:{v:'fieldgun'},broadside:{sp:'shells'}},
  voc:{soldier:{h:'tricorne',w:'musket'},pike:{h:'kettle',w:'spear'},gren:{h:'mitre',w:'gren'},priv:{h:'tricorne',w:'sword',cl:'#33323c',boat:1},ship:{v:'ship',sig:1},fort:{b:'tradefort'},coastal:{b:'redoubt'},spice:{sp:'spice'}},
  ottoman:{janissary:{h:'bork',w:'musket'},sipahi:{cav:1,h:'spike',w:'lance',horse:'#a5794c'},akinci:{cav:1,h:'turban',w:'torch',horse:'#8a6440'},bombard:{v:'bombard'},mehter:{h:'bork',w:'drum',big:1},suleiman:{h:'turbanS',w:'sword',big:1,cloak:1,hero:1,cl:'#7a2a3a'},tunnel:{h:'turban',w:'pick',dig:1},mine:{sp:'mine'}},
- germany:{panzer:{v:'tank',big:1},rifle:{h:'stahl',w:'rifle',pack:1},mg:{h:'stahl',w:'mg'},ht:{v:'halftrack'},dive:{a:'dive'},flak:{b:'flak'},pak:{b:'atgun'},rail:{b:'railgun',sig:1},arty:{sp:'shells'}},
+ germany:{panzer:{v:'tank',big:1},rifle:{h:'stahl',w:'rifle',pack:1},mg:{h:'stahl',w:'mg'},ht:{v:'halftrack'},dive:{a:'dive'},flak:{b:'flak'},pak:{b:'atgun'},rail:{b:'railgun',sig:1},arty:{sp:'shells'},pervitin:{sp:'pills'}},
  japan:{rifle:{h:'jp',w:'bayonet',pack:1,lean:1},sniper:{h:'jp',w:'sniper'},mortar:{h:'jp',w:'mortar'},lt:{v:'tank'},zero:{a:'fighter'},pill:{b:'pill'},yamato:{v:'ship',steel:2,big:1,sig:1},naval:{sp:'shells'},kami:{a:'kami'}},
  usww:{gi:{h:'m1',w:'rifle',pack:1},murphy:{h:'m1h',w:'mg',big:1,hero:1,cl:'#7c7248'},sherman:{v:'tank'},baz:{h:'m1',w:'rpg'},para:{h:'m1',w:'smg',pack:1},b17:{a:'bomber'},how:{b:'howitzer'},strike:{sp:'shells'},flamer:{h:'m1',w:'flamer',tanks:1}},
- soviet:{conscript:{h:'ushanka',w:'rifle',pack:1},ppsh:{h:'ssh',w:'smg'},t34:{v:'tank'},katyusha:{v:'rocket'},lady:{h:'pilotka',w:'sniper',hero:1,cloak:1,cl:'#66703f'},ot34:{v:'tank',flame:1},il2:{a:'fighter'},maxim:{b:'mgnest'},winter:{sp:'winter'}},
+ soviet:{conscript:{h:'ushanka',w:'rifle',pack:1},ppsh:{h:'ssh',w:'smg'},t34:{v:'tank'},katyusha:{v:'rocket'},lady:{h:'pilotka',w:'sniper',hero:1,cloak:1,cl:'#66703f'},ot34:{v:'tank',flame:1},il2:{a:'fighter'},maxim:{b:'mgnest'},winter:{sp:'winter'},dogs:{pet:'dog'}},
  usmod:{marines:{h:'mod',w:'rifle',vest:1},abrams:{v:'tank',big:1},apache:{a:'heli'},reaper:{a:'uav'},jav:{h:'mod',w:'rpg',vest:1},patriot:{b:'sam'},b2:{a:'b2',sig:1},ac130:{a:'ac130'}},
  china:{pla:{h:'mod',w:'rifle',vest:1},mbt:{v:'tank',big:1},rocket:{v:'rocket'},swarm:{a:'quad'},ad:{b:'sam'},cyber:{sp:'cyber'},hover:{v:'hover',sig:1},salvo:{sp:'missile'},sof:{h:'mod',w:'smg',vest:1}},
  iran:{militia:{h:'cap',w:'rifle'},sof:{h:'mod',w:'rpg',vest:1},kam:{a:'delta'},bomber:{h:'cap',w:'det',charges:1},bm:{sp:'missile'},fast:{v:'ship',steel:1,sig:1},tech:{v:'pickup'},sam:{b:'sam'},fateh:{sp:'missile'}},
@@ -2848,6 +2875,8 @@ let L_plume='',L_hc='';function helm(h,P){
   case 'nasal':dome(m);Pg([-.07,-.44,.07,-.44,0,-.54],m);Rc(.07,-.36,.03,.12,m);E(.05,-.2,.085,.075,'#c9923e');break;
   case 'kettle':dome(m);E(0,-.345,.21,.045,m);break;
   case 'norse':dome(m);Pg([-.07,-.44,.07,-.44,0,-.52],m);Rc(-.11,-.35,.22,.03,'#6b5a3a');Pg([-.06,-.27,.1,-.27,.05,-.15],P.hair);break;
+  case 'wild':dome('#3b2c20',.125);for(const [x,y] of[[-.13,-.36],[-.15,-.28],[-.12,-.2],[-.06,-.46],[.03,-.47]])C(x,y,.04,'#3b2c20');Pg([-.05,-.28,.11,-.28,.08,-.18,.03,-.12,-.02,-.17],'#3b2c20');break;
+  case 'convict':dome('#6a5746',.102);Rr(-.1,-.225,.2,.045,.015,'#3c3f44');Rc(.05,-.235,.05,.07,'#55595f');break;
   case 'beard':dome(P.hair,.115);Pg([-.06,-.27,.1,-.27,.05,-.15],P.hair);break;
   case 'laurel':dome('#4a3826',.12);for(const q of[-1,1])for(let i=0;i<3;i++)E(q*(.12-i*.035),-.36-i*.035,.035,.02,GOLD);break;
   case 'lion':Rr(-.12,-.45,.24,.23,.03,m);Rc(-.06,-.36,.18,.03,'#1a1a1a');Pg([-.13,-.42,-.13,-.52,-.07,-.46,0,-.54,.07,-.46,.13,-.52,.13,-.42],GOLD);C(.0,-.57,.055,'#d9952b');break;
@@ -2963,6 +2992,19 @@ function horseRider(e,L,P,tc,noRing){
  G.save();G.translate(-.02,-.2);G.scale(.88,.88);
  Rr(-.13,-.2,.26,.25,.07,L.cl||P.cl);C(0,-.31,.1,P.sk);{const o=OL;OL=0;if(!(e.tilt<-.9))C(.055,-.315,.018,'#1a120c');OL=o}if(e.load){const c=RES[e.load].c;if(e.load==='timber')Ln(-.3,-.3,.24,-.36,'#7a5230',.12);else Rr(-.29,-.24,.2,.24,.05,c)}L_plume=L.plume||'';L_hc=L.hc||'';helm(L.h,P);held(e,L,P,a);shield(L.sh,P,nc);
  G.restore();G.restore();
+}
+/* a flame in the flat picture: three layers, each a drop with a bent tip */
+function flame2(x,y,w,h,b){const o=OL;OL=0;for(const [k,c] of[[1,'#d63c12'],[.74,'#ff8a1c'],[.45,'#ffe27a']]){const W=w*k,H=h*k*(k<1?.92:1);G.fillStyle=c;G.beginPath();G.moveTo(x,y+.03);G.bezierCurveTo(x-W*1.25,y+.03,x-W*.95,y-H*.45,x-W*.25+b*.4,y-H*.62);G.quadraticCurveTo(x+b*.6,y-H*.8,x+b,y-H);G.quadraticCurveTo(x+W*.35+b,y-H*.72,x+W*.45,y-H*.5);G.bezierCurveTo(x+W*1.15,y-H*.28,x+W,y+.03,x,y+.03);G.fill()}OL=o}
+/* bomb dogs with their charge and its wooden trigger, and pigs on fire */
+function pet(e,L,P,tc,noRing){
+ const dog=L.pet==='dog',w=Math.sin((e.walk||0)*1.3),t=tnow+(e.id||0),c=dog?['#8a6238','#6b4a2a','#5a3d22'][(e.id||0)%3]:'#d79a86',dk=dog?'#3a281a':'#a8705f';
+ G.save();G.translate(e.x,e.y);E(0,.2,.3,.08,'rgba(0,0,0,.3)');if(!noRing)Ring(0,.2,.33,.11,tc,.07);G.scale(e.face||1,1);if(e.tilt)G.rotate(e.tilt*.3);
+ for(const [x,p] of[[-.17,1],[-.1,-1],[.1,1],[.17,-1]])Ln(x,dog?.0:.05,x+w*.08*p,.19,dk,dog?.05:.07);
+ if(dog){E(0,-.05,.23,.1,c);Ln(-.2,-.08,-.34,-.2+w*.02,c,.045);Ln(.16,-.08,.25,-.18,c,.11);E(.3,-.21,.09,.075,c);Ln(.33,-.19,.44,-.17,dk,.055);C(.44,-.175,.018,'#111');Pg([.22,-.25,.3,-.27,.24,-.38],dk);C(.32,-.23,.014,'#111');
+  Rr(-.13,-.15,.22,.15,.03,'#7a7048');Rc(-.05,-.16,.05,.19,'#4a4028');Ln(-.02,-.15,-.02,-.38,'#a8763f',.03);if(noRing||Math.sin(t*14)>0)C(-.02,-.39,.028,'#ff3b30')}
+ else{E(0,-.03,.25,.145,c);E(.24,-.07,.12,.11,c);Rr(.31,-.1,.08,.08,.02,dk);C(.27,-.11,.014,'#111');Pg([.16,-.15,.25,-.17,.2,-.06],dk);E(-.02,-.1,.21,.075,'#2b2019');
+  for(const [x,h] of[[-.17,.26],[.14,.24],[-.02,.4]])flame2(x,-.08,.13,h*(.9+.15*Math.sin(t*17+x*30)),Math.sin(t*11+x*9)*.05-(noRing?0:.05))}
+ G.restore();
 }
 function elephant(e,L,P,tc,noRing){
  const w=Math.sin((e.walk||0)*.6),a=e.atkT>0?e.atkT/.22:0,g='#8d8a86',dk='#6f6c69',nc=NAT[e.f]||tc;
@@ -3220,6 +3262,7 @@ function drawEnt(e){
  else if(L.v==='ship')shipTop(e,L,P,tc);
  else if(L.dig){if(e.under){if(!(e.st&&onRiver(CARD(e.f,e.c)&&S.m.ents.find(q=>q.id===e.id)||e,-.1)))mound(e,tc)}else digger(e,L,P,tc)}
  else if(L.boat&&e.id>0&&afloat(S.m.ents.find(q=>q.id===e.id)||e)){human({...e,x:e.x,y:e.y-.08,walk:0,hd:e.hd,face:e.face},L,P,tc,true);rowboat(e,tc)}
+ else if(L.pet)pet(e,L,P,tc);
  else if(L.cav)horseRider(e,L,P,tc);
  else if(L.v==='chariot')chariot(e,L,P,tc);
  else if(L.v==='elephant')elephant(e,L,P,tc);
@@ -3228,7 +3271,7 @@ function drawEnt(e){
  else human(e,L,P,tc);
  OL=0;OLC='rgba(22,16,12,.62)';G.restore();
 }
-function topOf(e){if(e.tower)return e.topY??e.y-2;const L=CARD(e.f,e.c).L;if(e.k==='b')return e.y-1.2;const z=1.42;if(e.air)return e.y-(e.r+.45)*z;if(L.cav)return e.y-e.r*1.45*z;if(L.v==='elephant'||L.v==='ship')return e.y-1.1*z;if(L.v)return e.y-(e.r+.25)*z;return e.y-(L.big?.85:.68)*z}
+function topOf(e){if(e.tower)return e.topY??e.y-2;const L=CARD(e.f,e.c).L;if(e.k==='b')return e.y-1.2;const z=1.42;if(e.air)return e.y-(e.r+.45)*z;if(L.cav)return e.y-e.r*1.45*z;if(L.pet)return e.y-.4*z;if(L.v==='elephant'||L.v==='ship')return e.y-1.1*z;if(L.v)return e.y-(e.r+.25)*z;return e.y-(L.big?.85:.68)*z}
 function overlay(e){
  if(veiled(e))return;
  if(e.burn>0&&!S.paused&&Math.random()<.35)pushP({k:'flame',x:e.x+(Math.random()-.5)*e.r*1.4,y:e.y-Math.random()*e.r*.7,vx:0,vy:-.7,r:.1+Math.random()*.08,g:.1,t:.4,m:.4,c:'#ff8a2a'});
@@ -3254,8 +3297,9 @@ function overlay(e){
  if(e.k==='t'&&S.m&&e.id>0&&!e.reb&&on(e.s,'persia')&&CARD(e.f,e.c).n>=3)Ring(e.x,e.y+.12,e.r+.16,(e.r+.16)*.5,'#c58bff',.06);
  if(e.bless>0){Ring(e.x,e.y+.12,e.r+.16,(e.r+.16)*.5,'rgba(255,240,190,.9)',.05);for(let i=0;i<2;i++){const q=(tnow*1.2+i*.5+e.id*.13)%1,x=e.x+(i?.22:-.22),y=e.y-.1-q*.8;G.globalAlpha=1-q;Ln(x-.09,y,x+.09,y,'#fff2c2',.05);Ln(x,y-.09,x,y+.09,'#fff2c2',.05);G.globalAlpha=1}}
  if(e.shield>0)Ring(e.x,e.y-.1,e.r+.22,e.r+.3,'rgba(255,224,130,.85)',.05);
- if(e.rush>0){for(let i=0;i<3;i++){const yy=e.y-.25+i*.18,xx=e.x-(e.face||1)*(e.r+.15+((tnow*3+i*.3)%1)*.25);Ln(xx,yy,xx-(e.face||1)*.22,yy,'rgba(255,179,71,.9)',.035)}}
- if(e.slow>0){G.strokeStyle='#bfe3ff';G.lineWidth=.04;for(let i=0;i<3;i++){const an=i*Math.PI/3;Ln(e.x+e.r*.9-Math.cos(an)*.12,t+.05-Math.sin(an)*.12,e.x+e.r*.9+Math.cos(an)*.12,t+.05+Math.sin(an)*.12,'#bfe3ff',.035)}Ring(e.x,e.y,e.r+.15,(e.r+.15)*.8,'rgba(191,227,255,.8)',.05)}
+ if(e.meth>0||e.rush>0){for(let i=0;i<3;i++){const yy=e.y-.25+i*.18,xx=e.x-(e.face||1)*(e.r+.15+((tnow*3+i*.3)%1)*.25);Ln(xx,yy,xx-(e.face||1)*.22,yy,e.meth>0?'rgba(255,106,213,.95)':'rgba(255,179,71,.9)',.035)}}
+ if(e.flee>0)txt('!',e.x,t-.3,.5,'#fff2c2',true);
+ if(e.tire>0){for(let i=0;i<2;i++){const q=(tnow*.6+i*.5)%1;G.globalAlpha=1-q;txt('z',e.x+e.r*.5+q*.3,t-q*.5,.28,'#d9dde2',true);G.globalAlpha=1}}else if(e.slow>0){G.strokeStyle='#bfe3ff';G.lineWidth=.04;for(let i=0;i<3;i++){const an=i*Math.PI/3;Ln(e.x+e.r*.9-Math.cos(an)*.12,t+.05-Math.sin(an)*.12,e.x+e.r*.9+Math.cos(an)*.12,t+.05+Math.sin(an)*.12,'#bfe3ff',.035)}Ring(e.x,e.y,e.r+.15,(e.r+.15)*.8,'rgba(191,227,255,.8)',.05)}
  if(e.stun>0){G.strokeStyle='#ffd166';G.lineWidth=.05;G.beginPath();G.moveTo(e.x-.2,t-.25);G.lineTo(e.x-.06,t-.38);G.lineTo(e.x+.06,t-.24);G.lineTo(e.x+.2,t-.37);G.stroke()}
  if(e.sick>0){C(e.x-e.r*.8,t+.02,.09,'#7ed04b');if(!S.paused&&Math.random()<.12)pushP({k:'smoke',x:e.x+(Math.random()-.5)*e.r,y:e.y-.4,vx:0,vy:-.35,r:.1,g:.25,t:.9,m:.9,c:'#7ed04b'})}
  if(e.hexed>0)Ring(e.x,e.y+.2,e.r+.16,(e.r+.16)*.5,'rgba(170,120,255,.85)',.05);
@@ -3590,6 +3634,7 @@ function spellIcon(v){
  else if(v==='spirit'){const g=G.createRadialGradient(0,-.1,0,0,-.1,.6);g.addColorStop(0,'rgba(255,246,208,1)');g.addColorStop(1,'rgba(255,224,138,0)');G.fillStyle=g;G.beginPath();G.arc(0,-.1,.6,0,7);G.fill();for(let i=0;i<10;i++){const a=i/10*Math.PI*2;Ln(Math.cos(a)*.32,-.1+Math.sin(a)*.32,Math.cos(a)*.55,-.1+Math.sin(a)*.55,'rgba(255,236,170,.8)',.04)}
   E(0,-.08,.17,.08,'#ffffff');C(.16,-.13,.06,'#ffffff');Pg([.21,-.13,.27,-.11,.21,-.1],'#e8b04a');Pg([-.04,-.12,-.3,-.34,-.1,-.1],'#f4f1ea');Pg([.02,-.12,.22,-.36,.08,-.1],'#ffffff');Pg([-.16,-.06,-.3,-.02,-.16,0],'#f4f1ea')}
  else if(v==='cross'){C(0,0,.5,'rgba(255,224,138,.35)');Rr(-.07,-.5,.14,.95,.03,GOLD);Rr(-.3,-.28,.6,.13,.03,GOLD);C(0,-.215,.06,'#b3262b')}
+ else if(v==='pills'){Rr(-.46,-.5,.46,.98,.07,'#c3c9d0');Rr(-.46,-.36,.46,.72,.02,'#f3ecd9');Rc(-.46,-.3,.46,.24,'#d9462b');Rc(-.46,-.02,.46,.03,'#1f3f7a');Rc(-.46,.2,.46,.08,'#d9462b');E(-.23,-.5,.23,.06,'#8d949c');{const o=OL;OL=0;Rr(-.42,-.46,.07,.9,.03,'rgba(255,255,255,.4)');OL=o}for(const [x,y] of[[.22,.36],[.47,.24],[.36,.05],[.02,.48]]){E(x,y+.035,.14,.1,'#b9bec6');E(x,y,.14,.1,'#ffffff');Ln(x-.09,y,x+.09,y,'#c9ccd2',.025)}}
  else if(v==='smoke'){for(const [x,y,r] of[[-.25,.1,.25],[.1,.0,.3],[.3,.15,.22],[-.05,-.2,.22],[.25,-.18,.18]])C(x,y,r,'#c9c9c4');C(-.1,.05,.18,'#e4e4e0')}
  else if(v==='wind'){for(const [y,w] of[[-.3,.4],[0,.55],[.3,.35]]){G.strokeStyle='#dff1ff';G.lineWidth=.09;G.beginPath();G.moveTo(-.55,y);G.lineTo(w-.2,y);G.arc(w-.2,y-.12,.12,Math.PI/2,-Math.PI,true);G.stroke()}}
  else if(v==='mud'){E(0,.25,.6,.25,'#6b4a2a');E(-.15,.2,.25,.09,'#8a6440');Rr(-.12,-.5,.24,.62,.06,'#8a6a48');Rr(-.12,.02,.42,.2,.07,'#7a5a3a')}
@@ -3651,6 +3696,7 @@ function drawEntArt(e,L,f,tc){
  else if(CARD(f,e.c).air)aircraft(e,L,P,tc,true);
  else if(L.v==='ship')shipTop({...e,hd:-.45},L,P,tc,true);
  else if(L.dig)digger(e,L,P,tc,true);
+ else if(L.pet)pet(e,L,P,tc,true);
  else if(L.cav)horseRider(e,L,P,tc,true);
  else if(L.v==='chariot')chariot(e,L,P,tc,true);
  else if(L.v==='elephant')elephant(e,L,P,tc,true);
