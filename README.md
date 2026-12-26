@@ -78,6 +78,10 @@ The game itself is in `index.html`. The script is one block, in this order:
 | `/* ---------- computer opponent` | The AI (`aiSide`). Works for either side. |
 | `/* ---------- art` | `PAL` (uniform colours), `LOOK` (how each card is drawn), `THEME` (map per era), `NAT` + `natFlag` (national flags), sprite functions, effects, map painting. |
 | `/* ---------- UI` | Hand, supply bar, menu pages, card sheet, input. |
+| `/* ---------- less text` | `inf(label, html)`: the small round i. Its text waits in a `<template>` and opens in a bubble (`#tip`) with a tap, or by pointing at the i or at a box marked `data-hov` with a mouse. |
+
+### Less is more
+Pages show only what a player needs to choose or to press. Everything that explains goes behind an i (`inf`), stays under about 60 words and never sits inside another button. Sheets (`openSheet`) get their X by themselves; they also close with a tap beside them, Esc or, on a phone, by pulling them down. The story before a battle is folded up on phones (`SV.tl` remembers the player's choice), and what really happened waits behind the History button of the result (`histOf`).
 
 ### Card fields (in `F`)
 
