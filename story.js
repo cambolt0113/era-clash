@@ -22,9 +22,11 @@
  WHAT IT SHOULD SOUND LIKE
  People doing a hard job, not heroes giving speeches. They talk about what is in front of them: mud, boots, a chain across the
  river. One true detail beats a joke or a slogan. No shouting, few exclamation marks. After a defeat somebody says what to try next.
- The Curator is calm and polite and thinks he is doing these people a favor. Juno only says what nobody else could know.
+ The Curator is calm and polite and thinks he is doing these people a favor.
+ The Time Scout is not human, and nobody remarks on it. He says little: plain facts that nobody else could know. No jokes, no
+ sayings, no opinions about himself, and he never shortens his words ("it is", not "it's").
 
- These people have a picture: Juno, The Curator, Leonidas, Xerxes, Mardonius, Genghis Khan, King Baldwin, Balian, Ragnar, Napoleon,
+ These people have a picture: The Time Scout, The Curator, Leonidas, Xerxes, Mardonius, Genghis Khan, King Baldwin, Balian, Ragnar, Napoleon,
  Wellington, Suleiman. Anyone else gets a picture of the unit you name in brackets, the first time or every time:
 
    Lagertha (vikings:maiden): Row faster!
@@ -32,7 +34,8 @@
  REAL BATTLES AND WHAT IFS
  22 battles really happened, and before those the player gets the decision the commander had (further down). The other 8 are the Curator's
  experiments. He stages the fights that history never gave him, because he wants an answer. He says why in BEFORE, starting from something
- that is true, and after a win he has his answer. He is never cruel about it. Juno thinks he should leave people alone.
+ that is true, and after a win he has his answer. He is never cruel about it. The Time Scout wants
+ him to leave people alone.
  The enemies that stand in for somebody in a single battle (the French at Agincourt, Syria and so on) are GUEST in index.html.
 
  A line without a name is told by nobody, like a caption. Please do not use the ` sign: it ends the text.
@@ -62,7 +65,7 @@ STORY.cast = {
 /* Stand at Thermopylae */
 STORY.script.bc1 = `
 BEFORE
-Juno: I'm Juno. A man we call the Curator takes soldiers out of history and sets them against each other, to see who is worth keeping. We pick a side. Anyone you've fought beside is harder for him to use against you.
+The Time Scout: The Curator takes soldiers out of history and sets them against each other, to see who is worth keeping. Fight beside them first. Anyone you have led is harder for him to use against you.
 Leonidas: You're the new officer? The pass is narrow. They can only send a few at a time. That has been the whole plan for two days.
 
 START
@@ -87,7 +90,7 @@ STORY.script.bc2 = `
 BEFORE
 Elephant driver (persia:elephant): She's carried me for eleven years. She doesn't like shouting. Once she's running I can turn her a little, but I can't stop her.
 The Curator: Alexander asked all of Greece to march with him, and Sparta said no. I have always wanted to know what their shields would have been worth that day. So I am trying it out.
-Juno: This one never happened. He does that when his books have no answer. You have the elephants.
+The Time Scout: This battle never happened. He arranges one when his books have no answer. You have the elephants.
 
 START
 Spartan (sparta:wall): The ground is shaking. Is that them?
@@ -111,7 +114,7 @@ STORY.script.bc3 = `
 BEFORE
 Charioteer (qin:chariot): My father drove one of these, and his father before him. Now they put a boy on a horse and tell me I'm too slow.
 The Curator: Persia puts blades on the wheels. China has fought from chariots for a thousand years. I wanted to see them meet once, before everybody climbs onto a horse.
-Juno: They never did meet. It's a race he made up.
+The Time Scout: They never met. He made this up.
 
 START
 Persian captain (persia:spara): Let them get moving first. After that they can't turn.
@@ -134,7 +137,7 @@ Charioteer: We started too close. Give me more road.
 STORY.script.bc4 = `
 BEFORE
 Centurion (rome:legion): The ditch is half dug, there's no gate, and they're already coming out of the city.
-Juno: You won't beat them tonight. Just still be here when the sun comes up.
+The Time Scout: You cannot beat them tonight. Hold until sunrise.
 
 START
 Centurion: Torches. That's a lot of torches.
@@ -157,7 +160,7 @@ STORY.script.bc5 = `
 BEFORE
 The Curator: A man called Gan Ying was sent from China to find Rome. He got as far as the sea. Some sailors told him to turn back, and he did. I have been sorry about it ever since.
 Kite maker (qin:crane): My master spent three years on the first one. It flew for a day and broke. I have made some changes.
-Juno: So he arranged the meeting himself. He picked the army of Qin for it, three hundred years older and a good deal harder. And he left the Roman archers at home.
+The Time Scout: So he arranged the meeting himself. He chose the army of Qin, three hundred years older and much harder. He left the Roman archers out.
 
 START
 Centurion (rome:legion): What is that? Does anybody here have a bow?
@@ -180,7 +183,7 @@ Kite maker: Keep it away from their towers. Against men with swords it's safe.
 STORY.script.bc6 = `
 BEFORE
 Leonidas: I remember the pass, and the arrows. Then nothing, until this morning.
-Juno: The Curator took you out of your last hour. It's a year later, at Plataea. Xerxes has gone home and left Mardonius in charge. Your nephew Pausanias has the command, and most of Greece came.
+The Time Scout: The Curator took you out of your last hour. It is a year later, at Plataea. Xerxes has gone home and left Mardonius in charge. Your nephew Pausanias commands, and most of Greece came.
 Leonidas: Then they managed without me. Good. Where does he want me?
 
 START
@@ -229,7 +232,7 @@ Ragnar: We rowed straight at them. Land where the bank is empty.
 STORY.script.med2 = `
 BEFORE
 Housecarl (england:axe): Four days on the road from London. And they've left their armor back at the ships.
-Juno: There's one bridge, and one very large man standing on it.
+The Time Scout: There is one bridge, and one man with an axe holding it.
 
 START
 Viking on the bridge (norway:bers): One at a time, then.
@@ -251,7 +254,7 @@ Housecarl: The axe is slow. Let them bunch up before I swing.
 STORY.script.med3 = `
 BEFORE
 Hospitaller (jerusalem:hosp): At the hospital we took in anyone who came to the door. Out here it's whoever I can reach.
-Juno: The lord of Sidon started this with a raid. That camp is the answer, and it won't run out of riders. You have two minutes to burn it.
+The Time Scout: The lord of Sidon started this with a raid. That camp is the answer, and it will not run out of riders. You have two minutes to burn it.
 
 START
 Mongol captain (mongols:lancer): They came onto our land first. Remember that.
@@ -273,7 +276,7 @@ Hospitaller: I can't help men who are spread over a whole field. Keep them toget
 STORY.script.med4 = `
 BEFORE
 Boat captain (samurai:sam): Small boats, a dozen men in each. We climb aboard, we do what we came for, and we're gone before they've lit the lamps.
-Juno: There are thousands of ships in that bay. You only have to last until morning.
+The Time Scout: There are thousands of ships in that bay. Last until morning.
 
 START
 Mongol lookout (mongols:scout): Did you hear oars?
@@ -295,7 +298,7 @@ Boat captain: We went in too early. Wait for somebody who matters, then go.
 STORY.script.med5 = `
 BEFORE
 Archer (england:longbow): Half of us are sick and nobody's eaten properly in a week. There are more knights over there than I can count. But look at that field.
-Juno: It rained all night. In full armor you sink to your knees, and then you stay there.
+The Time Scout: It rained all night. Men in full armor will sink to their knees in that field, and stay there.
 
 START
 Knight (french:knight): The ground is soft. Whatever happens, don't stop.
@@ -343,7 +346,7 @@ Genghis Khan: You sent me at their best men first. Start with the weak ones.
 STORY.script.nap1 = `
 BEFORE
 Boatswain (voc:priv): The English sent most of their crews home to save money. The ships are still there.
-Juno: Their best ships are at anchor with hardly anyone aboard. There's a chain across the river. It won't hold.
+The Time Scout: Their best ships are at anchor with almost nobody aboard. There is a chain across the river. It will not hold.
 
 START
 English watchman (stuart:redcoat): Those aren't ours. Are they ours?
@@ -365,7 +368,7 @@ Boatswain: They're watching the bridges. So don't use the bridges.
 STORY.script.nap2 = `
 BEFORE
 Cuirassier (france:cuir): I've charged infantry and I've charged cannon. This is the first time anyone's told me to charge a ship.
-Juno: The whole fleet is frozen in. They can't sail, and most of their guns point the wrong way.
+The Time Scout: The whole fleet is frozen in. It cannot sail, and most of its guns point the wrong way.
 
 START
 Dutch sailor (dutch:soldier): Captain? There are horses on the ice.
@@ -388,7 +391,7 @@ Cuirassier: We never got up to speed. Start farther back.
 STORY.script.nap3 = `
 BEFORE
 Old grenadier (france:guard): Make a square and stay in it. A horse won't run onto a bayonet, whatever its rider wants.
-Juno: The men across from you have been riding and fighting since they were children. Nobody has stood up to them on open ground for a very long time.
+The Time Scout: The men across from you have been riding and fighting since they were children. For a very long time, nobody has stood up to them on open ground.
 
 START
 Mamluk rider (mamluk:sipahi): They're standing still. Why are they standing still?
@@ -410,7 +413,7 @@ Old grenadier: Somebody ran, and that was that. Stay close together.
 STORY.script.nap4 = `
 BEFORE
 Sapper (ottoman:tunnel): They're digging toward us, so we're digging toward them. You dig on your knees, in the dark, and you keep listening. If you can hear them digging too, you stop.
-Juno: Napoleon's army is dug in on both roads. Going over that costs a lot of people. So go under.
+The Time Scout: Napoleon's army is dug in on both roads. Crossing that would cost too many lives. Go under it.
 
 START
 French soldier (france:line): Look at the water in my cup. It's shaking.
@@ -433,7 +436,7 @@ STORY.script.nap5 = `
 BEFORE
 Gunner (britain:martello): One gun on the roof and twenty-four of us underneath it. Two years we've been staring at that water.
 The Curator: Napoleon had a medal made for this victory. It says it was struck in London. It was struck in Paris, and he never got off the beach. I thought somebody should see how it goes.
-Juno: Then let's not let him keep the medal. Hold out until sunrise.
+The Time Scout: Hold until sunrise. They have to leave with the tide.
 
 START
 Gunner: There. Boats. Don't bother counting them.
@@ -482,7 +485,7 @@ Wellington: I was too far forward, with nobody near me. Send me in with a squad.
 STORY.script.ww1 = `
 BEFORE
 Rifleman (soviet:conscript): My mother sent me felt boots, two sizes too big. You stuff the rest with newspaper. The Germans have leather ones, with nails in them.
-Juno: Moscow is right behind you. You don't have to go anywhere. Just keep this road.
+The Time Scout: Moscow is right behind you. You do not have to advance. Keep this road.
 
 START
 German soldier (germany:rifle): It won't start. None of them will start.
@@ -504,7 +507,7 @@ Rifleman: The cold only slows them down. Somebody still has to shoot.
 STORY.script.ww2 = `
 BEFORE
 Bombardier (usww:b17): Hours over water, a few minutes over the target, and hours back. That's if we find it.
-Juno: They land new men every night. You have two minutes to hit that camp, or you'll be fighting them tomorrow as well.
+The Time Scout: They land new men every night. You have two minutes to hit that camp. Tomorrow there will be more.
 
 START
 Japanese officer (japan:rifle): Engines. Get the men off the beach.
@@ -526,7 +529,7 @@ Bombardier: We couldn't get near it. Somebody has to knock those guns out first.
 STORY.script.ww3 = `
 BEFORE
 Tank driver (germany:panzer): We waited for months so we could have this tank. The Russians spent those months digging.
-Juno: This is the side that loses. Pay attention to the tank. You'll be on the other end of it soon.
+The Time Scout: This is the side that loses. Learn what the tank can do. Later you will be facing it.
 
 START
 Soviet gunner (soviet:maxim): Let the heavy one come closer. Closer than you'd like.
@@ -548,7 +551,7 @@ Tank driver: It was the planes. Nothing on the ground stopped us. Bring somethin
 STORY.script.ww4 = `
 BEFORE
 Paratrooper (usww:para): I'm in an orchard. There's no orchard on the map. I've found six men so far, and two of them are from my company.
-Juno: They've come down all over Normandy. The Germans can't work out where the landing is, because it looks like it's everywhere.
+The Time Scout: They came down all over Normandy. The Germans cannot tell where the landing is, because it looks like it is everywhere.
 
 START
 German sentry (germany:rifle): Planes again. These ones are low.
@@ -570,7 +573,7 @@ Paratrooper: We landed right in front of their guns. Come down behind them.
 STORY.script.ww5 = `
 BEFORE
 Soldier (japan:rifle): There's been no water since yesterday. We go before sunrise, everyone who can stand. Some who can't, too.
-Juno: I don't like this one. But you should see it from their side once.
+The Time Scout: This one ends badly for the men you lead. See it once from their side.
 
 START
 American gunner (usww:gi): Something's moving out there. A lot of something.
@@ -583,7 +586,7 @@ Soldier: Get off the road. Their guns are on the road.
 
 WIN
 Soldier: I got through. I can't see anybody else.
-Juno: About four thousand men ran that morning. Almost none of them came back.
+The Time Scout: About four thousand men ran that morning. Almost none of them came back.
 
 LOSE
 Soldier: We were too slow getting to them. You need a run at it, or you never get there.
@@ -593,7 +596,7 @@ Soldier: We were too slow getting to them. You need a run at it, or you never ge
 STORY.script.ww6 = `
 BEFORE
 Tank driver (soviet:t34): In the winter of '41 we had Moscow at our backs. I've been driving the other way ever since.
-Juno: Berlin. He's under the city, giving orders to divisions that don't exist anymore. The Curator had nothing to do with this one.
+The Time Scout: Berlin. He is under the city, giving orders to divisions that no longer exist. The Curator had nothing to do with this one.
 
 START
 
@@ -615,7 +618,7 @@ Tank driver: One tank in a narrow street is a target. Send two.
 STORY.script.mod1 = `
 BEFORE
 Reservist (israel:golani): They came and got us out of the synagogue this morning. I still have my good shoes on.
-Juno: October 1973. There are more than a thousand tanks on the other side and fewer than two hundred here. Everyone else is still on the way.
+The Time Scout: October 1973. More than a thousand tanks on the other side, fewer than two hundred here. Everyone else is still on the way.
 
 START
 Syrian tank driver (syria:t34): Find the way across the ditch. Don't all stop in one place.
@@ -637,7 +640,7 @@ Reservist: We went out to meet them, and there were too many. Stay close to the 
 STORY.script.mod2 = `
 BEFORE
 Helicopter pilot (usmod:apache): No lights, no radio, and low enough to count the bushes.
-Juno: January 1991. Two radar stations watch this border. Once they go quiet, everybody else can come through.
+The Time Scout: January 1991. Two radar stations watch this border. Once they go quiet, everybody else can come through.
 
 START
 Radar operator (iraq:sam): Turn that off for a second. Do you hear something?
@@ -659,7 +662,7 @@ Helicopter pilot: Their missiles had us the whole way in. Somebody has to deal w
 STORY.script.mod3 = `
 BEFORE
 Drone operator (iran:kam): One of these costs about as much as a car. What they shoot it down with costs more than a house.
-Juno: Same war, other side. Get used to that.
+The Time Scout: The same war, from the other side.
 
 START
 Air-defense officer (israel:idome): Eleven on the screen. No. Thirty.
@@ -682,7 +685,7 @@ STORY.script.mod4 = `
 BEFORE
 Missile gunner (israel:spike): Two of us, one launcher, and whatever comes over that hill. After the first shot they know where we are.
 The Curator: In 1985 these two did business with each other. Israel sent Iran about 500 missiles, in secret. So each of them knows exactly what the other one is holding. I find that very interesting.
-Juno: He finds it interesting. They're the ones lying on that hill.
+The Time Scout: He finds it interesting. They are the ones lying on that hill.
 
 START
 Iranian driver (iran:tech): Watch that ridge. I don't like that ridge.
@@ -706,7 +709,7 @@ STORY.script.mod5 = `
 BEFORE
 The Curator: Three tank soldiers went missing in 1982. One was brought home in 2019, and one in 2025. I wanted to know what it would have been like if somebody had gone back that same night.
 Tank commander (israel:merkava): That's them, by the yellow ring. We go in, we stop next to them, and nobody gets left.
-Juno: For once I don't mind his question.
+The Time Scout: This is a fair question.
 
 START
 Infantryman (israel:golani): We're right behind you. Try not to stop suddenly.
@@ -729,7 +732,7 @@ STORY.script.mod6 = `
 BEFORE
 The Curator: I own a book about every battle there ever was. There is none about this one. In 2023 some careful people in Washington played it through 24 times, on a table. I have read their notes, and I still can't sleep.
 Pilot (usmod:b2): Thirty hours in this seat, there and back. About a minute of it matters.
-Juno: This is the last one. After it there's only the door to his own time.
+The Time Scout: This is the last one. After it there is only the door to his own time.
 
 START
 Chinese radar operator (china:ad): Nothing on the screen. Nothing all night.
@@ -753,7 +756,7 @@ STORY.script.mod6b = `
 BEFORE
 The Curator: I own a book about every battle there ever was. There is none about this one. In 2023 some careful people in Washington played it through 24 times, on a table. I have read their notes, and I still can't sleep.
 Drone controller (china:swarm): I don't fly them. I give them a street, and they work out the rest between themselves.
-Juno: This is the last one. After it there's only the door to his own time.
+The Time Scout: This is the last one. After it there is only the door to his own time.
 
 START
 American sergeant (usmod:marines): What's that noise?
@@ -778,7 +781,7 @@ Drone controller: Whatever they had down there was too fast. Use the swarm on th
 STORY.script.fin = `
 BEFORE
 The Curator: They're never cold here. They're never hungry, and none of them gets any older. I've never understood what you think you're saving them from.
-Juno: You got to know {learned} of the 30. Eight of them are coming in with us. The others will do what he tells them.
+The Time Scout: You know {learned} of the 30. Eight of them come in with us. The others do what he tells them.
 
 START
 The Curator: You could still turn around. No one would write it down.
@@ -791,7 +794,7 @@ The Curator: You see how well they fight for me.
 
 WIN
 The Curator: Most of them will be dead by evening if you send them back. You know that.
-Juno: So do they. We asked them. They want to go home.
+The Time Scout: They know it too. They were asked. They want to go home.
 The Curator: Then open the doors.
 The doors stood open all night. By morning the museum was empty.
 

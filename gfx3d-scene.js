@@ -24,10 +24,10 @@ const open = () => D.OPEN; /* Conquest: a big map with winding rivers (D.RIV), a
 let vert = false, W = 1, H = 1, PR = 1, K = 1, shake = 0; const camAt = new T.Vector3(), camPos = new T.Vector3(), v3 = new T.Vector3();
 /* Crossroads: the piece of land that has to be in the picture. The lines are straight, one behind the other, from X0 to X1. back: where the land ends and the painted hills and the sky begin */
 const field = () => { const l = D.ROADS, a = l[0], b = l[l.length - 1]; return { x0: D.X0 - .3, x1: D.X1 + .3, y0: a - 1.2, y1: b + D.RDF.lo, back: a - 3.2, hill: 1.7, sky: D.RDF.sky } };
-const FIT = [[-.4, 0, -.45], [-.4, 0, TY + .45], [TX + .2, 0, -.45], [TX + .2, 0, TY + .45]];
+const corners = (a, b) => [[a - .4, 0, -.45], [a - .4, 0, TY + .45], [b + .2, 0, -.45], [b + .2, 0, TY + .45]];
 function frameCam() {
   /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits. Crossroads is seen from the side and from low down, with the sky behind it */
-  const Z = D.ZM, RD = D.ROADS && field(), CX = TX * Z / 2, CY = TY * Z / 2, pitch = RD ? .52 : vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? FIT.map(([x, h, y]) => [x * Z, h, y * Z]) : RD ? [[RD.x0, 0, RD.y1], [RD.x1, 0, RD.y1], [RD.x0, 0, RD.y0], [TX / 2, RD.sky, RD.back]] : FIT.concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
+  const Z = D.ZM, RD = D.ROADS && field(), CX = TX * Z / 2, CY = TY * Z / 2, pitch = RD ? .52 : vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? corners(0, TX).map(([x, h, y]) => [x * Z, h, y * Z]) : RD ? [[RD.x0, 0, RD.y1], [RD.x1, 0, RD.y1], [RD.x0, 0, RD.y0], [TX / 2, RD.sky, RD.back]] : corners(D.X0, D.X1).concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
   cam.fov = RD ? 11 : vert ? 17 : 18; cam.aspect = W / H; cam.updateProjectionMatrix(); let d = 80 * Z; camAt.set(CX, 0, CY);
   for (let i = 0; i < 24; i++) {
     camPos.set(camAt.x - fwd[0] * d, -fwd[1] * d, camAt.z - fwd[2] * d); cam.position.copy(camPos); cam.lookAt(camAt); cam.updateMatrixWorld(true);
@@ -138,7 +138,7 @@ function paintGround(eras) {
   for (let sd = 0; sd < 2; sd++) {
     const t = THEME[eras[sd]], R = rng(11 + sd * 101), x0 = sd ? 16 : -OX, w = 16 + OX, one = D.PASS, LY = one ? [9, 9] : D.LY, hx = one && sd ? TX + OX : TW[sd][2].x, vx = one && !sd ? 6 : hx, vy = one && !sd ? [4, 14] : LY, more = w / 23, rw = one ? .9 : 0, rk = 1 + rw * 2; g.save(); g.beginPath(); g.rect(x0, -OZ, w, GH); g.clip(); const g0 = shade(t.g[0], -.03), g1 = t.g[1];
     g.fillStyle = shade(g1, -.1); g.fillRect(x0, -OZ, w, GH);
-    for (let x = sd ? 16 : 0; x < (sd ? TX : 16); x += 2) for (let y = 0; y < TY; y += 2) { g.fillStyle = (x + y) / 2 % 2 ? shade(g0, .055) : g0; g.fillRect(x, y, 2.02, 2.02) }
+    for (let x = sd ? 16 : D.X0; x < (sd ? D.X1 : 16); x += 2) for (let y = 0; y < TY; y += 2) { g.fillStyle = (x + y) / 2 % 2 ? shade(g0, .055) : g0; g.fillRect(x, y, 2.02, 2.02) }
     for (let i = 0; i < 300 * more; i++) { const x = x0 + R() * w, y = -OZ + R() * GH, r = .5 + R() * 2; g.fillStyle = [t.g[1], t.spk[0], t.spk[1]][i % 3]; g.globalAlpha = .1 + R() * .09; g.beginPath(); g.ellipse(x, y, r, r * (.5 + R() * .4), R() * 3, 0, 7); g.fill() }
     for (let i = 0; i < 5200 * more; i++) { g.fillStyle = t.spk[i % 2]; g.globalAlpha = .16 + R() * .2; g.fillRect(x0 + R() * w, -OZ + R() * GH, .03 + R() * .06, .05 + R() * .11) } g.globalAlpha = 1;
     /* roads: soft worn edge, then the surface */
@@ -251,7 +251,7 @@ function growLand(key, era, ms) {
 }
 function dropJob() { if (!job) return; for (const o of job.land) { o.geometry.dispose(); if (o.material !== lakeMat && o.material !== rivMat) { o.material.map?.dispose(); o.material.dispose() } } job.fixed.clear(); job = null }
 function buildMap(eras) {
-  dropJob(); clearLand(); OX = 7; OZ = 6; GW = TX + 14; GH = TY + 12; if (D.ROADS) { OX = 11; GW = TX + 22; return buildField(eras[0]) }
+  dropJob(); clearLand(); OX = 8; OZ = vert || D.ROADS ? 6 : 8; GW = TX + OX * 2; GH = TY + OZ * 2; if (D.ROADS) { OX = 11; GW = TX + 22; return buildField(eras[0]) }
   /* drawn after everything that stands on it, so hidden ground costs nothing */
   const add = (geo, mat, rec = true, order = 1) => { const m = new T.Mesh(geo, mat); m.receiveShadow = rec; m.renderOrder = order; scene.add(m); land.push(m); return m }, tex = paintGround(eras);
   /* two banks of ground with a river cut between them; the bank edge wanders */
@@ -268,10 +268,10 @@ function buildMap(eras) {
   for (const cy of new Set(CR)) for (let s = 0; s < 2; s++) bridge(fixed, eras[s], s, cy);
   if (D.PASS) cliffs(eras);
   for (let s = 0; s < 2; s++) {
-    const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), E0 = 0, wide = 14.4 - E0, x0 = s ? TX - wide : E0, more = wide / 14.4, hx = TW[s][2].x, X = q => s ? TX - q : q;
+    const e = eras[s], S = SCEN[e], R = rng(77 + s * 31), E0 = D.X0, wide = 14.4 - E0, x0 = s ? TX - wide : E0, more = wide / 14.4, hx = TW[s][2].x, X = q => s ? TX - q : q;
     const one = D.PASS, LY = one ? [9, 9] : D.LY, away = one && s, vx = one ? s ? 99 : 6 : hx;
     if (!away) for (let i = E0; i < 14; i++) for (const z of [-.42, TY + .42]) if (!one || z > 0 || i !== 9) prop(fixed, 'e_' + e, X(.5 + i), z, 0, 1); if (!away) for (let i = 0; i < 18; i++) prop(fixed, 'e_' + e, X(E0 - .42), .5 + i, PI / 2, 1);
-    const free = (x, y) => { if (away && (y < D.VAL[0] + .3 || y > D.VAL[1] - .3)) return false; if (Math.abs(y - LY[0]) < 1.15 + (one ? .9 : 0) || Math.abs(y - LY[1]) < 1.15 + (one ? .9 : 0)) return false; if (Math.abs(x - vx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9) return false; for (const t of away ? [] : TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
+    const free = (x, y) => { if (away && (y < D.VAL[0] + .3 || y > D.VAL[1] - .3)) return false; if (Math.abs(y - LY[0]) < 1.15 + (one ? .9 : 0) || Math.abs(y - LY[1]) < 1.15 + (one ? .9 : 0)) return false; if (Math.abs(x - vx) < 1.1 && y > 3 && y < 15) return false; if (Math.abs(x - 16) < 1.9 || Math.abs(x - 16) > 15.5 && Math.abs(y - 9) < 3.5) return false; /* the ground behind an HQ stays clear */ for (const t of away ? [] : TW[s]) if (hyp(t.x - x, t.y - y) < (t.k === 'hq' ? 3.1 : 2.5)) return false; return true }, taken = [], clear = (x, y, r) => taken.every(p => hyp(p[0] - x, p[1] - y) > r) && taken.push([x, y]);
     for (let i = 0; i < 40 * more; i++) { const x = x0 + R() * wide, y = .7 + R() * (TY - 1.4), k = S.near[i % S.near.length]; if (free(x, y) && clear(x, y, 1.7)) prop(fixed, k, x, y, R() * 6, .75 + R() * .35, k === 'flower' ? [[1, .75, .3], [1, .55, .65], [1, 1, 1]][i % 3] : [1, 1, 1]) }
     const tc = new T.Color(S.tuft); for (let i = 0; i < 260 * more; i++) { const x = x0 + R() * wide, y = .2 + R() * (TY - .4), v = .8 + R() * .5; if (free(x, y)) prop(fixed, 'tuft', x, y, R() * 6, .7 + R() * .6, [tc.r * v, tc.g * v, tc.b * v]) }
     /* woods and landmarks outside the arena */
@@ -724,7 +724,7 @@ function draw(S, sc, hover, dt) {
   last = byId;
   dyn.begin(); for (const [x, z, q = 1] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0) * q, 1.75 * q, z + (vert ? 0 : .62) * q, vert ? PI : -PI / 2, 0, now * .5, q));
   if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if (m.cq && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { const far = D.cardReach(sc); if (far) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, far, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell' && !m.rd) { /* where the picked card may not go: worked out four times a second, not every frame */
-    if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = 0; x < TX; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
+    if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = D.X0; x < D.X1; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
     for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
   }
   if (m.cq) town.field(dyn, m, D, vert ? -PI / 2 : 0, ring, (st, x, h, y, r, c, a) => st.put('fxc', disc(), 'disc', at(null, x, h, y, 0, 0, 0, r), ...rgb(c), a), rgb);
