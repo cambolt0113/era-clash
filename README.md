@@ -200,6 +200,7 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - In the first two eras archers have less health per man than the infantry of their own army, but hit harder.
 - Troops keep the lane they were placed in, take that lane's outpost, then follow the path to the HQ.
 - Outposts only shoot their own half plus a middle band, and at everything within 5 tiles of their HQ, so both help when it is attacked; the HQ wakes when hit or when an outpost falls.
+- `m.fell` keeps who fell in the last `FELL` seconds. The Spirit of Jesus Christ (`rise`) raises the strongest of them in its light with half health (`fallen`, `raise`), each soldier once, no heroes or machines. `lightSpot` picks the place for the computer.
 - Sappers (`dig`, `keg`) can be placed anywhere on land. They dig there from the nearest tower (`digTo`, `stepDig`), cannot be hit below ground, light a powder keg as they come up and fight on with knives. `digSpot` picks the place for the computer.
 - Supply: 1 per 2.8 s up to 10, twice as fast from 3:00 (`X2`) and three times as fast from 4:00 (`X3`). Taking the HQ wins at once. At 5:00 (`MATCH`) the side with the larger share of its towers' health left (`bldK`) wins.
 - **Blitz** (`SV.bz`, a choice in Quick battle; `m.bz` in the match): the same battle with the times in `BLITZ` (1:30, 2:30, 3:30) instead of `CLK`. Always ask `clk(m)` for the times.
