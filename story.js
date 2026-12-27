@@ -10,6 +10,8 @@
    START               the first seconds of the battle
    ENEMY TOWER FALLS   you destroyed their first tower
    YOUR TOWER FALLS    you lost your first tower
+                       (On the real battlefields without enemy towers, ENEMY TOWER FALLS comes at the turning point instead: Thermopylae when the
+                       Immortals are beaten, Stamford Bridge when the axeman falls, Hakata Bay when a big ship sinks, Agincourt with the first line.)
    WIN                 the page after a win
    LOSE                the page after a defeat
 

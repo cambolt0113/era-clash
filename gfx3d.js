@@ -768,7 +768,43 @@ const HOMES = {
 };
 const homeOf = (f, hq) => { if (F[f].guest) f = F[f].home; return HOMES[f] && HOMES[f][hq ? 'q' : 'o'] };
 const pole = (st, base, x, y, z, f, ry, z1) => { st.put('tp', model('tp', () => { const b = new Build(); b.cyl(0, .75, 0, .025, .032, 1.5, '#4a3826'); b.sph(0, 1.52, 0, .055, GOLD, { seg: 8 }); return b.done(0) }), 's', at(base, x, y, z)); flag(st, f, at(base, x, y + 1.46, z, ry, 0, 0, z1)) };
+/* what stands on a real battlefield instead of a tower: the king's tent and the raven banner at Stamford Bridge, the big ships at Hakata Bay. wreck: 0 afloat, 1 lying on its side and half under water */
+function landmark(st, e, tint, tm) {
+  const base = at(null, e.x, 0, e.y), put = (k, fn, q = base) => st.put(k, model(k, fn), 's', q, ...tint), nc = NAT[e.f], tc = TEAM[e.s];
+  if (e.look === 'tent') {
+    const t = at(base, 0, 0, 0, flagYaw);
+    put('lmT' + e.f + e.s, () => { const b = new Build(), c = '#f1e8d2'; b.cyl(0, .04, 0, 1.75, 1.8, .08, '#9d8a63', { seg: 26 }); b.cyl(0, .62, 0, 1.28, 1.36, 1.1, c, { seg: 24 }); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; b.box(cos(a) * 1.325, .62, sin(a) * 1.325, .03, 1.08, .32, nc, { ry: -a, r: .008 }) } b.lathe(0, 1.14, 0, [[1.52, 0], [1.44, .1], [.7, .62], [.2, 1.16], [.004, 1.3]], nc, { seg: 24 }); for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * PI * 2; b.box(cos(a) * 1.47, 1.12, sin(a) * 1.47, .04, .2, .3, i % 2 ? '#f6efdc' : GOLD, { ry: -a, r: .01 }) } b.tor(0, 1.2, 0, 1.45, .035, PI * 2, GOLD, { rx: PI / 2, seg: 28 }); b.plate([[-.3, 0], [.3, 0], [0, .92]], .06, '#3a2a1c', 1.33, .07, 0); b.box(-.05, .5, 1.36, .5, .8, .05, tc, { r: .01 }); b.cyl(0, 2.7, 0, .025, .03, .7, '#4a3826'); for (const [x, z] of [[1.5, 1.05], [1.65, .75], [-1.35, 1.3]]) b.box(x, .24, z, .34, .32, .3, '#a87b45', { r: .02, ry: x }); return b.done(.8) }, t);
+    flag(st, e.f, at(t, 0, 3.02, 0, 0, 0, 0, .85)); if (e.active) { put('lmTp', () => { const b = new Build(); for (const [x, z] of [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]]) b.cyl(x, .35, z, .05, .06, .7, '#6b4a2a'); b.box(0, .72, 0, 1, .08, 1, '#8a6238', { r: .02 }); return b.done(.5) }, at(base, 1.5, 0, -1.3)); crewGun(st, at(base, 1.5, 0, -1.3), 'med', e.f, e, aim2(e), tint, .5) } return
+  }
+  if (e.look === 'raven') {
+    const t = at(base, 0, 0, 0, flagYaw), w = sin(tm * 1.6) * .05;
+    put('lmR', () => { const b = new Build(); blob(b, 0, .02, 0, 1.0, '#7d8a55', 3, .34); for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2 + .2; b.tube([cos(a) * .85, .1, sin(a) * .85], [cos(a) * .72, 1.0 + (i % 3) * .12, sin(a) * .72], .025, '#6b4a2a'); if (i % 3 !== 1) { const c = ['#a5322c', '#3f5f7a', '#d8b24a', '#4a6a3f'][i % 4]; b.cyl(cos(a) * .92, .42, sin(a) * .92, .28, .28, .05, c, { seg: 16, dir: new T.Vector3(cos(a), .25, sin(a)).normalize() }); b.sph(cos(a) * .95, .43, sin(a) * .95, .075, '#c9ccd0', { seg: 8 }) } } b.tube([0, .2, 0], [0, 3.55, 0], .055, '#5a3f28', .04); b.add(new T.CylinderGeometry(.004, .07, .26, 6), '#d8dade', 0, 3.68, 0); return b.done(.7) });
+    put('lmRb', () => { const b = new Build(), P = [[0, 0], [1.75, 0]]; for (let i = 1; i < 9; i++) { const a = i / 9 * PI / 2; P.push([1.75 * cos(a), -1.3 * sin(a)]) } P.push([0, -1.3]); b.prof(P, .03, '#b0271f', 0, 0, 0, { bev: 0 }); b.box(.86, .02, 0, 1.78, .06, .07, '#5a3f28', { r: .01 }); for (let i = 1; i < 8; i++) { const a = i / 8 * PI / 2; b.tube([1.76 * cos(a), -1.31 * sin(a), 0], [1.9 * cos(a) + .02, -1.31 * sin(a) - .16, 0], .018, GOLD) }
+      /* the raven, wings half open */
+      for (const s of [-1, 1]) { const z = s * .022, k = '#17171b'; b.prof([[.36, -.62], [.62, -.42], [.95, -.4], [1.08, -.3], [1.24, -.36], [1.1, -.46], [1.02, -.62], [.78, -.78], [.4, -.8], [.16, -.95]], .02, k, 0, 0, z, { bev: 0 }); b.prof([[.55, -.46], [.42, -.12], [.3, -.16], [.24, -.3], [.14, -.34], [.2, -.5], [.4, -.66]], .02, '#26262c', 0, 0, z * 1.3, { bev: 0 }); b.box(1.05, -.375, z * 1.9, .045, .045, .01, '#f2c94c', { r: 0 }); b.tube([.66, -.76, z], [.7, -.94, z], .016, '#d8a93a'); b.tube([.78, -.74, z], [.84, -.92, z], .016, '#d8a93a') } return b.done(0) }, at(t, .05, 3.42, 0, w, w * .4)); return
+  }
+  const q = e.wreck || 0, k = Math.min(1, q), m = at(base, 0, -.2 - Math.max(0, q - .25) * 1.1 + sin(tm * 1.1 + e.y) * .04, 0, PI + flagYaw + .32 * (e.y < 9 ? 1 : -1), sin(tm * .9 + e.y) * .02 + k * .2, sin(tm * 1.2 + e.y) * .03 + k * .75);
+  put('lmJ', () => {
+    const b = new Build(), H = '#7a4a2a', D = '#4a2c1a', hull = (w, l, x = 0) => [[l + x, -w * .62], [l + x, w * .62], [l * .4 + x, w], [-l * .8 + x, w], [-l + x, w * .7], [-l + x, -w * .7], [-l * .8 + x, -w], [l * .4 + x, -w]];
+    b.slab(hull(.6, 1.7), .3, D, 0, .1, 0); b.slab(hull(.72, 1.88), .3, H, 0, .38, 0); b.slab(hull(.78, 2.0), .1, '#c9a25c', 0, .56, 0); b.slab(hull(.8, 2.05), .16, H, 0, .68, 0); b.slab(hull(.7, 1.9), .03, '#b98a55', 0, .77, 0);
+    /* a high stern in two steps, and a lower bow */
+    b.box(-1.5, .95, 0, .95, .4, 1.36, H, { r: .03 }); b.box(-1.5, 1.17, 0, 1.02, .05, 1.44, '#c9a25c', { r: .01 }); b.box(-1.72, 1.36, 0, .55, .34, 1.2, H, { r: .03 }); b.box(-1.72, 1.56, 0, .64, .06, 1.3, '#8f2f24', { r: .01 }); b.box(1.66, .86, 0, .5, .2, .98, H, { r: .03 }); for (const z of [-.4, -.13, .13, .4]) b.box(-2.01, 1.36, z, .03, .16, .14, '#ffe7a0', { r: .01 });
+    for (const s of [-1, 1]) { b.sph(1.72, .62, s * .62, .15, '#f6f0de', { seg: 10, sx: 1, sz: .4 }); b.sph(1.76, .62, s * .675, .075, '#1b1b1e', { seg: 8, sz: .4 }); for (let i = 0; i < 7; i++) { b.box(-.85 + i * .36, .92, s * .78, .3, .26, .05, i % 2 ? '#a5322c' : '#c9a25c', { r: .015 }) } }
+    b.tube([.95, .75, .28], [1.12, 1.35, .28], .07, '#8a6238'); b.box(1.1, 1.36, .28, .3, .12, .3, '#2c2c2e', { r: .03 });
+    return b.done(.5)
+  }, m);
+  /* battened sails: strips of matting between poles */
+  put('lmJs', () => { const b = new Build(); for (const [x, h, w, z] of [[-1.05, 2.7, .72, .1], [.12, 3.3, .98, 0], [1.25, 2.5, .62, -.1]]) { b.tube([x, .7, z], [x, h + .3, z], .055, '#4a2c1a', .035); const n = 6; for (let i = 0; i < n; i++) { const y = 1.15 + (h - 1.15) * i / n, hh = (h - 1.15) / n, k = 1 - i / n * .32 - (i === n - 1 ? .16 : 0); b.box(x + .1, y + hh / 2, z + .06, w * 2 * k, hh * .94, .025, i % 2 ? '#b5573a' : '#a84a31', { r: .008, ry: .16 }); b.tube([x + .1 - w * k, y, z + .06 + w * k * .16], [x + .1 + w * k, y, z + .06 - w * k * .16], .02, '#5a3a20') } } return b.done(0) }, m);
+  flag(st, e.f, at(m, .12, 3.92, 0, -PI, 0, 0, .6)); if (q < .3 && e.active && !e.wreck) man(st, at(m, 1.45, .95, 0, aim2(e) - PI - flagYaw, 0, 0, .9), e.f, { h: 'fur', w: 'bow' }, e, tint, 's', { rider: 1 })
+}
+const aim2 = e => -(e.aim ?? (e.s ? PI : 0));
+/* a broad landing boat with oars. t: moves the oars, 0 when it lies on the beach */
+function lander(st, base, t) {
+  st.put('lndr', model('lndr', () => { const b = new Build(), o = (w, l) => [[l, -w * .5], [l, w * .5], [l * .5, w], [-l * .75, w], [-l, w * .6], [-l, -w * .6], [-l * .75, -w], [l * .5, -w]]; b.slab(o(.42, 1.0), .16, '#4a2f1a', 0, .02, 0); b.slab(o(.56, 1.2), .16, '#7a4f2a', 0, .16, 0); b.slab(o(.5, 1.12), .03, '#33210f', 0, .235, 0); for (const s of [-1, 1]) { b.box(-.12, .3, s * .56, 1.5, .14, .06, '#94632f', { r: .015 }); b.tube([.62, .3, s * .56], [1.2, .42, s * .28], .05, '#94632f') } b.box(-1.16, .32, 0, .08, .2, .7, '#94632f', { r: .015 }); for (const x of [-.7, -.1, .5]) b.box(x, .27, 0, .12, .04, 1.02, '#a87442', { r: .01 }); return b.done(.2) }), 's', base);
+  const a = t ? sin(t) : -1.1; for (const s of [-1, 1]) for (const x of [-.45, .15]) st.put('lndo', model('lndo', () => { const b = new Build(); b.tube([0, .02, -.1], [0, -.2, .82], .02, '#c79a5e'); b.box(0, -.23, .92, .13, .02, .26, '#c79a5e', { r: .008, rx: .24 }); return b.done(0) }), 's', at(base, x, .4, s * .58, (s < 0 ? PI : 0) + a * .42 * s, 0, 0));
+}
 function tower(st, e, era, aim, tint, tm) {
+  if (e.look) return landmark(st, e, tint, tm);
   const fl = e.s === 4 ? 'free' : e.f;
   const home = homeOf(e.f, e.tower === 'hq');
   if (home) {
@@ -801,6 +837,6 @@ function tower(st, e, era, aim, tint, tm) {
 let flagYaw = 0;
 const yawOf = m => Math.atan2(-m.elements[2], m.elements[0]);
 const town = window.EraTown({ T, Build, model, fr, hip, on3, merl, colm, rnA, ptA, star5, shade, at, flag, sign, tower, uTime, NAT, TEAM, F, blob });
-const kit = { pet, blaze: flame, town, T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
+const kit = { landmark, lander, pet, blaze: flame, town, T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
 return window.EraScene(kit);
 };
