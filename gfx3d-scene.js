@@ -677,6 +677,7 @@ function status(st, e, S, dt) {
   if (e.hexed > 0) { R(r + .06, .06, '#a97bff', .95); if (dt && rnd() < .08) smoke(e.x + j(.4), top * .6, e.y + j(.4), .07, '#8a5fe0', { a: .5, vh: .5 }) } if (on(e.s, 'vikings')) { R(r + .1, .07, '#ffb347', 1); if (dt && rnd() < .15) push({ k: 'spark', x: e.x + j(.5), h: .3 + rnd() * .8, y: e.y + j(.5), vx: 0, vh: 1.5, vy: 0, r: .045, t: .4, c: [1, .75, .3] }) }
   if (e.banz) R(r + .1, .07, '#ff5a4d', 1); if (e.veh && on(e.s, 'germany')) { R(r + .14, .08, '#ffb347', 1); if (dt && rnd() < .25) smoke(e.x, .2, e.y, .12, '#b9a888') }
   if (!e.air && D.vsOn(e.s, 'england', e.x, e.y)) st.put('fxs', softG(), 'soft', at(null, e.x, h + .02, e.y, e.id, 0, 0, r + .5), ...rgb('#5a3c22'), .95);
+  if (e.ftA > 0) R(r + .12, .07, '#f2c94c', 1); if (e.ftD > 0) R(r + .24, .07, '#9cc4ff', 1); if (e.ftV > 0) R(r + .12, .07, '#ff7a5c', 1);
   if (e.ret > 0 || e.dbl) R(r + .1, .07, '#7be0d0', 1); if (!e.reb && on(e.s, 'persia') && c.n >= 3) R(r + .1, .07, '#c58bff', 1); if (e.slow > 0) R(r + .1, .07, e.tire > 0 ? '#8d8a80' : '#bfe3ff', 1); if (e.flee > 0) { R(r + .1, .07, '#fff2c2', 1); if (dt && rnd() < .3) smoke(e.x + j(.4), .12, e.y + j(.4), .1, '#cbbd9c', { a: .5 }) }
   if (e.shield > 0) { R(r + .1, .08, '#ffd84a', 1); st.put('fxb', ball(), 'bub', at(null, e.x, floor(e.x, e.y) + topH(e) * .45, e.y, 0, 0, 0, e.r + .42, topH(e) * .62, e.r + .42), 1, .85, .45, .9) }
   if (e.vol > 0) R(r + .1, .07, '#ffe27a', 1);
