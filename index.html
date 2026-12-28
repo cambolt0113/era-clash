@@ -669,7 +669,7 @@ const F={
   para:Tr('Paratroopers',4,{n:4,hp:115,dmg:44,hit:1,rng:4,spd:1.2,tg:'x',para:1}),
   b17:Tr('Heavy bomber',6,{hp:1200,dmg:380,hit:3,rng:.8,spd:.9,tg:'B',r:.75,air:1,sp:1.3}),
   how:Bd('Howitzer',5,{hp:800,dmg:160,hit:3,rng:8.5,tg:'g',life:40,sp:1}),
-  strike:Sp('Airstrike',4,{alt:1,kind:'dmg',sky:1,rad:2.5,dmg:330,delay:1}),
+  strike:Sp('Airstrike',4,{alt:1,kind:'dmg',rad:2.5,dmg:330,delay:1}),
   flamer:Tr('Flamethrower team',4,{n:2,hp:300,dmg:44,hit:.3,rng:2.7,spd:1.15,tg:'g',sp:1,av:.3,flame:1,r:.4,armor:.15})}},
  soviet:{era:'ww',name:'Soviet Union',col:'#a3242a',tac:'Mass and winter',desc:'Huge, cheap squads that take heavy losses but overwhelm by numbers, backed by T-34s, Katyusha rockets, the sniper Lady Death and the Russian winter.',pas:'Mass mobilisation: squads get two extra soldiers. Winter-hardened: never slowed by cold',squadAdd:2,coldProof:1,cards:{
   conscript:Tr('Conscript riflemen',2,{n:5,hp:45,dmg:30,hit:1.3,rng:4.5,spd:1.1,tg:'x',r:.33}),
@@ -718,7 +718,7 @@ const F={
   nlos:Tr('Spike NLOS launcher',4,{hp:620,dmg:280,hit:4,rng:10,spd:.95,tg:'x',r:.68,veh:1,av:2}),
   spotter:Tr('Spotter drone',2,{hp:380,rng:4.5,spd:1.15,tg:'x',r:.45,air:1,mark:.3}),
   idome:Bd('Iron Dome battery',4,{hp:900,dmg:170,hit:1,rng:8,tg:'a',life:45,intercept:7}),
-  strike:Sp('Precision airstrike',4,{kind:'dmg',sky:1,rad:1.4,dmg:620,delay:.8}),
+  strike:Sp('Precision airstrike',4,{kind:'dmg',rad:1.4,dmg:620,delay:.8}),
   raid:Tr('Commando raid',5,{hp:750,dmg:0,hit:1,rng:0,spd:3.2,tg:'g',r:.7,air:1,rope:['sayeret',4],sig:1}),
   lora:Sp('LORA missile strike',5,{alt:1,kind:'dmg',rad:3,dmg:640,delay:1.8})}}
 };
@@ -1407,10 +1407,10 @@ function power(s){
 const buyable=s=>S.m.ents.filter(e=>e.s!==s&&e.k==='t'&&!e.wk&&e.dep<=0&&e.hp>0&&!e.veh&&!e.air&&!e.st.ch&&e.r<.5&&!CARD(e.f,e.c).hero&&!hidden(e)&&(!S.m.cq||near(s,e.x,e.y,13)||S.m.ents.some(o=>o.s===s&&o.k==='t'&&hyp(o.x-e.x,o.y-e.y)<7))).sort((a,b)=>S.m.cq?b.hp-a.hp:s?b.x-a.x:a.x-b.x);
 /* a shoved unit slides, but never into the river */
 function shove(e,dt){const nx=e.x+e.kx*dt,ny=e.y+e.ky*dt;if(!onIce(e)&&nx>RX0-e.r&&nx<RX1+e.r&&Math.abs(ny-nearC(ny))>CW-e.r*.6)return;e.x=nx;e.y=ny}
-/* tactics that are fired or thrown leave the side's nearest standing tower and arc to the target. Airstrikes (sky:1) still drop from above */
+/* everything that is fired or thrown leaves the side's nearest standing tower and arcs to the target. Only lightning (sky:1) comes from above. Without a tower it comes in from the edge of the map on that side */
 function launch(s,x,y){
  if(S.m.rd)return{x:rdX(s,.3),y:RDY[roadAt(y)],id:0}; /* Crossroads: from the end of the road */
- const t=S.m.ents.filter(e=>e.tower&&e.s===s&&e.hp>0).sort((a,b)=>hyp(a.x-x,a.y-y)-hyp(b.x-x,b.y-y))[0];if(!t)return null;
+ const t=S.m.ents.filter(e=>e.tower&&e.s===s&&e.hp>0).sort((a,b)=>hyp(a.x-x,a.y-y)-hyp(b.x-x,b.y-y))[0];if(!t)return S.m.cq?null:{x:s?X1-.4:X0+.4,y,id:0};
  const a=Math.atan2(y-t.y,x-t.x);t.aim=a;t.atkT=.22;fx({k:'flash',aid:t.id,x:t.x+Math.cos(a)*.6,y:t.y+Math.sin(a)*.6,up:-1.3,a,pk:'mshell',r:.32});return{x:t.x,y:t.y,id:t.id}}
 /* where a projectile of p is after a share u (0 to 1) of its flight, and how high; ox, oy: where in the target area it lands */
 const flight=(p,u,ox=0,oy=0)=>{const a=p.src,H=clamp(hyp(p.x-a.x,p.y-a.y)*(p.v==='missile'?.3:.22),1.2,6.5);return{x:a.x+(p.x+ox-a.x)*u,y:a.y+(p.y+oy-a.y)*u,h:1.8*(1-u)+4*H*u*(1-u)}};
@@ -1763,9 +1763,6 @@ function stepTroop(u,dt){
 }
 /* one step on the way to a point, around whatever stands in between. On the big map troops hurry (far: how far there still is to go) */
 function march(u,t,gx,gy,dt,far){
- if(!S.m.cq&&!S.m.rd&&!u.air&&Math.abs(u.x-RM)<3.4){ /* two big ones that block each other in front of a bridge: both step back, for a different time, so one of them goes first */
-  if(hyp(u.x-(u.jx??99),u.y-(u.jy??99))>.25){u.jx=u.x;u.jy=u.y;u.jt=0}else if((u.jt+=dt)>1.4&&u.r>.4){u.jt=0;u.back=.5+u.id%5*.3}
-  if(u.back>0&&!u.lock){u.back-=dt;gx=u.x+(u.x<RM?-2:2);gy=u.y}}
  [gx,gy]=around(u,t,gx,gy,dt);
  const dx=gx-u.x,dy=gy-u.y,dd=hyp(dx,dy)||1;
  let v=(S.m.cq&&!u.lock&&far>6?1.3:S.m.rd?RDV:1)*u.st.spd*pep(u)*(u.slow>0?.5:1)*(u.br>0?.5:1)*(u.banz?1.7:1)*(1-(u.mire||0))*wade(u)*(!u.air&&vsOn(u.s,'england',u.x,u.y)?.42:1);if(u.st.ch&&u.run>2)v*=1.7;
@@ -1798,6 +1795,12 @@ function stepRail(b,dt){
  const a=b.aim;fx({k:'flash',aid:b.id,pk:'mshell',x:b.x+Math.cos(a)*1.7,y:b.y+Math.sin(a)*1.7,up:-1.1,a,r:.6});
  m.pend.push({s:b.s,x,y,rad:b.st.sp,dmg:b.st.dmg*(b.rally?1.2:1),t:T,m:T,v:'shells',n:1,bb:b.hab?2:1,src:{x:b.x+Math.cos(a)*1.5,y:b.y+Math.sin(a)*1.5,id:b.id}})}
 /* Conquest: friends marching in opposite directions let each other through */
+/* a bridge is a funnel: of two comrades on their way over it, the one with the shorter way to its far end goes first. Nobody behind can push him back or hold him up, they slide aside and follow. Without this rule three tanks block each other for good. The bridges of Conquest are wide enough without it.
+ leftOf: how far that is, for somebody marching to the right (d=1) or left (-1). first: 1 when b goes first, -1 for a, 0 when no bridge is near */
+function leftOf(u,d){
+ const l=(u.x-RM)*d,c=Math.abs(u.y-nearC(u.y)),h=(RX1-RX0)/2,e=-h-u.r,o=c-CW+u.r*.6;
+ return l<-4.6||l>2.6||c>CW+2.8?null:o<=0||l>e?h-l:h-e+hyp(e-l,o)}
+const first=(a,b)=>{if(RIV||a.lock||b.lock||a.dep>0||b.dep>0)return 0;const d=(a.vx||0)+(b.vx||0)<0?-1:1,p=leftOf(a,d),q=p==null?p:leftOf(b,d);return q==null?0:Math.abs(p-q)<.04?a.id<b.id?-1:1:q<p?1:-1};
 const pass=(a,b)=>!!S.m.cq&&!a.lock&&!b.lock&&(a.vx||0)*(b.vx||0)+(a.vy||0)*(b.vy||0)<-.02;
 let sepX=new Float64Array(256),sepY=new Float64Array(256);
 function separate(){
@@ -1810,7 +1813,7 @@ function separate(){
   if(a.s===b.s?!a.lock!==!b.lock||pass(a,b):past(a)||past(b)){for(const [p,q,g] of[[a,b,1],[b,a,-1]])if(!p.lock){const vx=p.vx||0,vy=p.vy||0,vl=hyp(vx,vy);if(vl>.2&&(vx*dx+vy*dy)*g>0){const cr=(vx*dy-vy*dx)*g,sd=(Math.abs(cr)<.02?(p.id%2?1:-1):Math.sign(cr))*.014/vl;p.x+=vy*sd;p.y-=vx*sd}}
    if(a.s===b.s&&pass(a,b))continue;mn*=.5;if(d>=mn)continue}
   if(d<1e-3){dx=(a.id%2?1:-1)*.01;dy=.01;d=.014}
-  const ma=a.r*a.r*(a.trap||a.rock?1e5:a.lock?4:1)*(a.dep>0?4:1),mb=b.r*b.r*(b.trap||b.rock?1e5:b.lock?4:1)*(b.dep>0?4:1),o=(mn-d)/d*.3;
+  let ma=a.r*a.r*(a.trap||a.rock?1e5:a.lock?4:1)*(a.dep>0?4:1),mb=b.r*b.r*(b.trap||b.rock?1e5:b.lock?4:1)*(b.dep>0?4:1),o=(mn-d)/d*.3,ld=a.s===b.s&&!m.rd?first(a,b):0;if(ld>0)mb*=40;else if(ld)ma*=40;
   a.x-=dx*o*mb/(ma+mb);a.y-=dy*o*mb/(ma+mb);b.x+=dx*o*ma/(ma+mb);b.y+=dy*o*ma/(ma+mb)}}
  for(const a of tr){
   if(!a.air){for(const b of m.cq?solids(a):m.ents)if((b.k==='b'||b.k==='g')&&b.hp>0&&b.rd===a.rd&&!(b.s===a.s&&(b.gate||a.thru>0&&!b.tower))){const dx=a.x-b.x,dy=a.y-b.y;if(dx>5||dx<-5||dy>5||dy<-5)continue;const d=hyp(dx,dy),mn=a.r+b.r*.95;if(d<mn&&d>1e-3){a.x=b.x+dx/d*mn;a.y=b.y+dy/d*mn}}
@@ -3021,7 +3024,7 @@ function cqEnd(win){const m=S.m;if(m.res)return;m.held=win?1:0;m.late=win?0:1;en
 function landmark(e,f){
  const m=S.m,s=e.s,k=lvk(e.lv),q=m.cq.sites[e.base],a=Math.atan2(e.y-q.y,e.x-q.x),out=(id,n,dep)=>{if(m.cq.pop[s]>=m.cq.army[s])return false;for(let i=0;i<n;i++){const b=a+(i-(n-1)/2)*.45,u=mk(s,f,id,e.x+Math.cos(b)*1.5,e.y+Math.sin(b)*1.5,dep,0,e.lv);u.st.crumble=0;u.pop=.6;m.ents.push(u)}fx({k:'drop',x:e.x+Math.cos(a)*1.4,y:e.y+Math.sin(a)*1.4,r:1});return true};
  if(f==='qin')return out('clay',3,.6);if(f==='mongols')return out('ha',1,.4);if(f==='japan')return out('zero',1,.4);if(f==='china')return out('swarm',3,.4);
- const hit=(t,rad,dmg)=>{m.pend.push({s,x:t.x,y:t.y,rad,dmg:dmg*k,t:1.1,m:1.1,v:'missile',src:f==='iran'?{x:e.x,y:e.y,id:e.id}:null});return true};
+ const hit=(t,rad,dmg)=>{m.pend.push({s,x:t.x,y:t.y,rad,dmg:dmg*k,t:1.1,m:1.1,v:'missile',src:{x:e.x,y:e.y,id:e.id}});return true};
  if(f==='usmod'){let b=null,bv=250;for(const a of m.ents)if(a.s!==s&&a.k==='t'&&!a.under&&near(s,a.x,a.y,12)&&!pal(e,a)){const v=m.ents.reduce((q,o)=>q+(o.s===a.s&&o.k==='t'&&hyp(o.x-a.x,o.y-a.y)<2?Math.min(o.hp,500):0),0);if(v>bv){bv=v;b=a}}return b?hit(b,2,210):false}
  if(f==='iran'){let b=null,bd=30;for(const o of m.ents)if(o.s!==s&&o.k==='b'&&o.hp>0&&(o.tower||o.st.dmg||o.s!==NEU)&&!pal(e,o)){const d=hyp(o.x-e.x,o.y-e.y);if(d<bd){bd=d;b=o}}return b?hit(b,1.4,330):false}
  return false;
@@ -3768,7 +3771,9 @@ function explode(x,y,r,v){
  DEC.push({k:'scorch',x,y,r:Math.max(.35,r*.75),t:9,m:9,c:'rgba(25,20,15,'});trimDec();
 }
 function trimDec(){if(DEC.length>160)DEC.splice(0,DEC.length-160)}
-function intercept(d,p){const mine=d.s===0;if(GFX){GFX.intercept(d,p);if(S.m&&mine)say('Iron Dome intercepted a strike');return}d=at(d);p=at(p);const sx=d.x,sy=d.y-.6,tx=p.x,ty=p.y-(p.h||2.2);for(let k=0;k<=12;k++){const q=k/12;pushP({k:'smoke',x:sx+(tx-sx)*q,y:sy+(ty-sy)*q-Math.sin(q*Math.PI)*1.2,vx:0,vy:-.05,r:.08,g:.3,t:.4+q*.6,m:1,c:'#e4e4e4'})}pushP({k:'flash',x:tx,y:ty,r:.9,t:.15,m:.15});for(let i=0;i<8;i++)pushP({k:'fire',x:tx+(Math.random()-.5)*.6,y:ty+(Math.random()-.5)*.4,vx:(Math.random()-.5),vy:-.3,r:.15,t:.35,m:.5});for(let i=0;i<5;i++)pushP({k:'smoke',x:tx,y:ty,vx:(Math.random()-.5)*.6,vy:-.2,r:.25,g:.5,t:1.2,m:1.2,c:'#8a8680'});if(S.m&&mine)say('Iron Dome intercepted a strike')}
+/* a strike is shot down by a battery or, with Iron Shield, by a tower. Whoever fired it hears why it did not land, and when to try again */
+function domeSay(d,p){if(!S.m||S.watch)return;if(d.s===0)say('Iron Dome intercepted a strike');else if(p.s===0){say(d.tower?`Iron Shield shot down your strike. It is up for ${Math.max(1,Math.ceil(S.m.p[d.s].pt))} more seconds`:'Iron Dome shot down your strike. It reloads for 5 seconds: fire again now');msgT=4.5}}
+function intercept(d,p){domeSay(d,p);if(GFX){GFX.intercept(d,p);return}d=at(d);p=at(p);const sx=d.x,sy=d.y-.6,tx=p.x,ty=p.y-(p.h||2.2);for(let k=0;k<=12;k++){const q=k/12;pushP({k:'smoke',x:sx+(tx-sx)*q,y:sy+(ty-sy)*q-Math.sin(q*Math.PI)*1.2,vx:0,vy:-.05,r:.08,g:.3,t:.4+q*.6,m:1,c:'#e4e4e4'})}pushP({k:'flash',x:tx,y:ty,r:.9,t:.15,m:.15});for(let i=0;i<8;i++)pushP({k:'fire',x:tx+(Math.random()-.5)*.6,y:ty+(Math.random()-.5)*.4,vx:(Math.random()-.5),vy:-.3,r:.15,t:.35,m:.5});for(let i=0;i<5;i++)pushP({k:'smoke',x:tx,y:ty,vx:(Math.random()-.5)*.6,vy:-.2,r:.25,g:.5,t:1.2,m:1.2,c:'#8a8680'})}
 function fx(o){if(!o)return;if(o.k==='drop'&&!S.watch&&isDark()&&!litBy(0,o.x,o.y,1))return;if(GFX){GFX.fx(o);return}o=at(o);if(o.a!=null)o.a=VA(o.a);if(o.up)o.y+=o.up;switch(o.k){
  case 'boom':explode(o.x,o.y,o.r,o.v);break;
  case 'hit':for(let i=0;i<3;i++)pushP({k:'spark',x:o.x,y:o.y-.2,vx:(Math.random()-.5)*3,vy:(Math.random()-.9)*2.5,t:.18,m:.18,r:.045,c:'#fff3c4'});break;

@@ -14,7 +14,7 @@ A two-lane, real-time card battler. Pick an army from one of five eras of histor
 - **Crossroads**: conquer a map of 20 real places, one short battle at a time. You start in the ancient world with one of its two basic armies and three weak recruits. Veterans join after three wins, champions (heroes and heavy tanks) only when a capital falls. Take the capital of an army and you may lead it in the next conquest; the strongest army of each era holds the door to the next era. You only meet the other nations of that era, and every place has its own mix of troops. Each nation has six or seven kinds of troops, a place is held by three of them (four in a capital), and you lead up to four. They stand at the top of the field, yours on the left and the enemy's on the right. Pick one of yours, wait until it is loaded and send it down one of six lines across a long, open field. This mode is always played sideways: on a phone you turn the phone. A small tower guards both ends of every line, and once it is down whoever gets through pushes the bar. The only power is the charge: the picked troop on all six lines at once. Every place you take pays gold and lets you choose a new character, a crown marks a capital, and the other nations fight over the map too.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
-It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `story.js`, `gfx3d.js`, `gfx3d-scene.js`, `gfx3d-town.js`, `waterways.js`, `clouds.js`, `world.js` and `vendor/` beside it.
+It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `story.js`, `gfx3d.js`, `gfx3d-scene.js`, `gfx3d-town.js`, `waterways.js`, `clouds.js`, `world.js`, `sound.js` and `vendor/` beside it.
 
 ## Run it
 
@@ -41,6 +41,7 @@ The match is drawn in 3D by default. The Settings page has a Graphics option to 
 | `gfx3d.js` | The models, built in code from simple shapes: soldiers (`helm`, `arms`, `shieldOn`, `torso`), horses, vehicles, aircraft, defenses, towers and HQs. They read `PAL` and `LOOK` from `index.html`, so a new card using existing parts gets its 3D look for free. Models face +X. |
 | `gfx3d-scene.js` | Camera, ground, river, bridges, scenery per era (`SCEN`), shots, effects, unit states, the frame loop (`draw`), card pictures and army portraits. |
 | `world.js` | The maps of Crossroads, one per era: the 20 places with their troops (`men`) and history, the roads between them, and the picture of the map (`paint`). |
+| `sound.js` | All sound effects and the theme, made by the browser, and the volumes. |
 | `clouds.js` | What the player can see in Conquest: when each spot of the map was last seen, and how thick the clouds are there now. |
 | `waterways.js` | Makes a Conquest map: rivers, bridges, bases, roads and scenery, and the shortest ways over land and water. |
 | `gfx3d-town.js` | The Conquest buildings: market, houses, barracks, stables, storehouse, workshop and healers in the style of each age (`WORK`), one landmark per army (`LM`), and the markers on the ground of a base (`field`). |
@@ -185,7 +186,7 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - Match flags: `m.free` (no clock), `m.gold` (unlimited supply and power for you, with a limit on troops on the field), `m.still` (the enemy does nothing).
 
 ### Tactics in flight
-- `launch(side, x, y)` finds the side's nearest standing tower; arrows, shells, stones and missiles leave from it and `flight`/`inAir` give their arc to both views. Tactics with `sky:1` (airstrikes) drop from above. Flight time is the card's `delay`, so damage and timing do not depend on distance.
+- `launch(side, x, y)` finds the side's nearest standing tower; arrows, shells, stones and missiles leave from it and `flight`/`inAir` give their arc to both views. Only lightning (`sky:1`, Thor's hammer) comes from above. A strike shot down by Iron Dome or Iron Shield tells the player who fired it (`domeSay`). Flight time is the card's `delay`, so damage and timing do not depend on distance.
 
 ### Decks, levels and rewards
 
@@ -206,6 +207,7 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 ### Map and rules in brief
 
 - 32 x 18 tile arena with 2 more tiles of ground behind each HQ (`BK`, so x runs from -2 to 34), river at x 15 to 17, crossings at y 4 and y 14.
+- Bridges are funnels (`first`, `leftOf`, used in `separate`): of two comrades on their way over, the one who is ahead cannot be pushed back or held up. Without it three tanks block each other for good. Conquest's bridges are wide enough without the rule.
 - Walking: `goal` picks the next point (straight there, or over a bridge using its full width) and `around` steers past buildings. `findWay` only runs when the straight way is `blocked`. A troop that is walled in squeezes past its own defense or attacks the enemy one. In `separate`, troops slip past comrades who stand and fight, and siege units push past enemies they cannot fight.
 - In the first two eras archers have less health per man than the infantry of their own army, but hit harder.
 - Troops keep the lane they were placed in, take that lane's outpost, then follow the path to the HQ.
@@ -226,6 +228,7 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - **Famous tactics** (`SV.ft`, a switch in Quick battle only; `m.ft` exists only when it is on): `FT` has twelve tactics of history. Four times a second `stepTac` looks at both armies, and `see` says if one of them stands the way a famous commander once did; `go` gives the bonus (`ftA` more damage, `ftD` less damage taken, `ftV` more damage taken, all in seconds on the troop). The same tactic again after 32 s, two different ones 6 s apart (`FTC`). `SV.tc` counts what you managed and fills the tactics book (`openTac`); the first time pays 40 coins. In computer matches a side gets about three per battle by accident.
 - **Inventions** (`SV.inv`, a switch in Quick battle only; `m.iv` exists only when it is on): at 18, 85 and 155 seconds (`IVT`, sooner in a Blitz) each side chooses one of two things. `IV` has 31 of them with their age, origin, effect and `fit`, which keeps out what no card in the deck could use (`ivOffer`). `on` changes the stats of a troop, defense or tower once, for those on the field and for every new one (`ivOn` in `mk`); everything else asks `ivHas(side, key)` where it matters (`attack`, `hurt`, `cost`, `play`, `power`, `stepInv`). The player chooses with `cmd(0, {a: 'iv', i})`, the computer at random. `ivUI` draws the panel, the small icons of what both sides know, and with Colossus the enemy's cards. The strength of each one was set with about 10,000 computer matches: whoever takes it wins between about 45% and 55%.
 - **Sound** (`sound.js`): all effects and the theme are worked out by the browser after the first tap, there are no sound files. `FX` has one line per effect. `hitSnd` and `cardSnd` in `index.html` choose the sound of an attack and of a card from its look (`LOOK`), so a new card has sounds at once; `sfx(name, x, y, volume)` plays one from where it happens, only if the player can see the place. In Conquest you hear only your own horn. Volumes are kept in the browser (`ec-snd`). `SND.live` is false until sound is really on, so tests and computer matches cost nothing.
+- **The theme** is an original march in G minor (`TUNE`, `CHORD`, `part` in `sound.js`): 32 bars at 138 beats a minute. It is not based on the notes of any other song; keep it that way.
 - **A recorded theme**: put the file in `music/` and fill in `SONG` at the top of `sound.js` (file, title, maker, link). It then plays instead of the built-in march, and the maker is named in Settings. Only add music with the maker's permission or a licence that covers a public game.
 - **Leaving the game** pauses the battle (`away`): another app, tab or window, a call, a locked phone. A match with `m.online` set goes on, for the online mode to come.
 

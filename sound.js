@@ -43,6 +43,11 @@ const thud = (o, t, g, f = 130) => { tone(o, t, .16, f, f * .4, g, .04); tone(o,
 const crack = (o, t, g, k = 1) => { hiss(o, t, .11 * k, g, 9500, 1400, 300, .001, .02 * k); tone(o, t, .07, 420, 90, g * .6, .018, .001) };
 const tri = p => Math.asin(Math.sin(p)) * .64;
 
+/* a horn section: three players a hair apart, soft at the edges */
+const brass = (o, t, d, f, g, cut = 5) => { for (const k of [.996, 1, 1.0045]) reed(o, t, d, f * k, g / 2.4, cut, .045, 5.2, .004) };
+/* louder in the middle, quiet at both ends */
+const swell = (o, up, down) => { const n = o.length; for (let i = 0; i < n; i++) { const s = i / SR; o[i] *= Math.min(1, s / up) * Math.min(1, (n / SR - s) / down) } };
+
 /* the effects: length in seconds and how each is put together */
 const FX = {
   /* blades, points and blunt weapons */
@@ -58,7 +63,7 @@ const FX = {
   xbow: [.3, o => { crack(o, 0, .3, .5); pluck(o, .004, .2, 105, .9, .93); hiss(o, .02, .14, .3, 5200, 1700, 1100, .02, .04) }],
   throw: [.28, o => hiss(o, 0, .26, .9, 1100, 3600, 500, .1, .05)],
   sling: [.34, o => { hiss(o, 0, .22, .6, 700, 2400, 250, .1, .05); thud(o, .02, .4, 210) }],
-  catapult: [.6, o => { reed(o, 0, .16, q => 95 + 60 * q, .16, 9, .02, 31, .12, .4); thud(o, .15, 1, 105); pluck(o, .15, .3, 62, .7, .97); hiss(o, .16, .35, .4, 500, 1900, 150, .14, .07) }],
+  catapult: [.6, o => { for (const t of [0, .06, .11]) tone(o, t, .05, 700, 480, .3, .01, .001); thud(o, .15, 1, 125); pluck(o, .15, .22, 96, .5, .93); hiss(o, .16, .4, .7, 600, 2300, 200, .14, .09) }],
   raven: [.5, o => { hiss(o, 0, .3, .5, 900, 2600, 400, .12, .06); for (const t of [.05, .26]) reed(o, t, .15, q => 760 - 190 * q, .28, 7, .015, 48, .1, .6) }],
   /* powder and shot */
   musket: [.6, o => { hiss(o, 0, .3, 1, 6200, 500, 90, .001, .05); tone(o, 0, .16, 170, 48, .9, .04, .001); echo(o, .09, .5) }],
@@ -67,7 +72,7 @@ const FX = {
   mg: [.34, o => { for (const t of [0, .078, .156]) crack(o, t, .9, .7); echo(o, .05, .3, 2) }],
   cannon: [.95, o => { tone(o, 0, .5, 125, 34, 1, .12, .001); hiss(o, 0, .4, 1, 3400, 220, 0, .001, .08); echo(o, .12, .6) }],
   bigcannon: [1.4, o => { tone(o, 0, .8, 95, 24, 1.1, .2, .001); hiss(o, 0, .6, 1, 2600, 150, 0, .002, .13); echo(o, .17, .8) }],
-  tankgun: [.85, o => { crack(o, 0, .8, 1.5); tone(o, 0, .4, 155, 38, 1, .09, .001); hiss(o, 0, .35, .9, 5200, 260, 0, .001, .07); echo(o, .1, .5) }],
+  tankgun: [.9, o => { crack(o, 0, 1, 1.7); tone(o, 0, .12, 340, 62, 1, .03, .001); tone(o, .01, .22, 62, 46, .6, .06, .01); hiss(o, 0, .5, 1, 4200, 260, 0, .001, .08); hiss(o, .03, .8, .3, 1400, 300, 120, .02, .2) }],
   mortar: [.45, o => { tone(o, 0, .22, 260, 74, 1, .06, .004); hiss(o, 0, .14, .5, 1500, 300, 0, .004, .04) }],
   rocket: [.75, o => { crack(o, 0, .35); hiss(o, 0, .7, 1, 900, 4600, 200, .05, .22) }],
   salvo: [1.1, o => { for (const t of [0, .16, .32]) { hiss(o, t, .6, .75, 800, 4200, 200, .04, .17); thud(o, t, .4, 120) } }],
@@ -85,12 +90,12 @@ const FX = {
   gallop: [.78, o => { for (const s of [0, .36]) for (const [t, g] of [[0, .7], [.09, .8], [.19, 1]]) { tone(o, s + t, .08, 330, 130, g * .8, .018, .001); hiss(o, s + t, .04, g * .35, 1800, 600) } }],
   trumpet: [.95, o => { reed(o, 0, .9, q => 330 + 270 * Math.sin(Math.min(1, q * 1.35) * 2.2), .34, 9, .05, 27, .05, .35) }],
   stomp: [.4, o => { tone(o, 0, .32, 82, 30, 1.1, .08, .002); tone(o, 0, .1, 430, 170, .5, .025, .001); hiss(o, 0, .25, .9, 1500, 300) }],
-  engine: [.95, o => { reed(o, 0, .92, q => 42 + 34 * Math.sin(q * 3), .42, 10, .06, 13, .05, .35); hiss(o, 0, .9, .25, 600, 300, 60, .1, .4) }],
-  prop: [1.1, o => { reed(o, 0, 1.08, q => 118 - 24 * q, .4, 9, .3, 29, .03, .2) }],
+  engine: [1.15, o => { hiss(o, 0, 1.15, 1, 330, 420, 70, .01, 9); hiss(o, 0, 1.15, .3, 1500, 1100, 500, .01, 9); for (let i = 0; i < 13; i++) { const t = .03 + i * .083 + rnd() * .008; clang(o, t, .16 + .05 * rnd(), i % 2 ? 1650 : 2050, .016, [1, 1.43, 2.1]); hiss(o, t, .035, .55, 3200, 1300, 600) } swell(o, .22, .45) }],
+  prop: [1.3, o => { for (const [f, g] of [[146, .3], [148.6, .3], [219, .22], [222.4, .2], [293, .16], [439, .08]]) tone(o, 0, 1.3, f * 1.03, f * .95, g, 9, .01); hiss(o, 0, 1.3, .55, 900, 600, 200, .01, 9); swell(o, .45, .6) }],
   jet: [1.3, o => { hiss(o, 0, .62, .9, 700, 5200, 300, .5, .5); hiss(o, .55, .72, .9, 4600, 350, 120, .05, .25); tone(o, .2, 1, 190, 80, .25, .5, .3) }],
   heli: [1, o => { for (let i = 0; i < 12; i++) { const g = Math.sin((i + 1) / 13 * Math.PI); hiss(o, i * .08, .07, g, 1100, 260, 40, .008, .02); tone(o, i * .08, .06, 92, 60, g * .8, .02) } }],
-  drone: [.75, o => { reed(o, 0, .72, q => 214 + 30 * q, .22, 8, .12, 9, .02); reed(o, 0, .72, q => 227 + 26 * q, .22, 8, .12, 11, .02) }],
-  wheels: [.75, o => { for (const [t, f] of [[0, 210], [.34, 180]]) reed(o, t, .24, q => f + 90 * q, .12, 9, .05, 23, .1, .5); hiss(o, 0, .72, .7, 380, 260, 40, .1, .35) }],
+  drone: [.8, o => { for (const [f, g] of [[418, .3], [431, .26], [842, .14], [1260, .07]]) tone(o, 0, .8, f, f * 1.08, g, 9, .01, tri); hiss(o, 0, .8, .35, 2600, 2200, 1200, .01, 9); swell(o, .2, .35) }],
+  wheels: [.8, o => { hiss(o, 0, .78, .8, 420, 330, 60, .01, 9); for (const [t, f] of [[.05, 240], [.24, 200], [.4, 255], [.58, 215]]) { tone(o, t, .07, f * 1.6, f, .6, .016, .001); hiss(o, t, .05, .5, 1900, 700, 200) } swell(o, .08, .25) }],
   splash: [.75, o => { hiss(o, 0, .3, .8, 700, 3800, 200, .1, .1); hiss(o, .18, .55, .7, 3600, 700, 300, .02, .14) }],
   build: [.52, o => { for (const t of [0, .17, .34]) { tone(o, t, .09, 520, 330, .7, .02, .001); thud(o, t, .55, 170) } }],
   squeal: [.5, o => { reed(o, 0, .22, q => 820 + 620 * Math.sin(q * 3.1), .3, 5, .02, 34, .05, .3); reed(o, .25, .22, q => 940 + 480 * Math.sin(q * 3.1), .28, 5, .02, 34, .05, .3) }],
@@ -101,7 +106,7 @@ const FX = {
   volley: [1.1, o => { for (let i = 0; i < 9; i++) { const t = i * .07; pluck(o, t, .12, 150 + 9 * (i % 4), .3, .93); hiss(o, t, .32, .34, 1500, 4300, 700, .13, .06) } }],
   incoming: [1.1, o => { tone(o, 0, 1.05, 1750, 520, .4, .9, .1, tri); hiss(o, 0, 1.05, .3, 3200, 1200, 700, .4, .5) }],
   fire: [1, o => { hiss(o, 0, .98, .9, 2100, 800, 120, .15, .35); for (let i = 0; i < 12; i++) hiss(o, .08 + i * .07 + rnd() * .02, .02, .5, 7000, 3000, 1200) }],
-  plague: [1.2, o => { reed(o, 0, 1.15, q => 74 - 12 * q, .3, 7, .3, 5, .03); for (let i = 0; i < 5; i++) reed(o, .1 + i * .2, .17, 236 + 22 * rnd(), .09, 7, .05, 40, .07) }],
+  plague: [1.3, o => { hiss(o, 0, 1.3, .8, 500, 900, 180, .01, 9); for (const [f, g] of [[311, .22], [329.6, .2], [466, .1]]) tone(o, 0, 1.3, f, f * .92, g, 9, .01); swell(o, .5, .6) }],
   drums: [1, o => { for (const [t, g] of [[0, 1], [.2, .6], [.3, .7], [.5, 1], [.7, .8], [.8, 1]]) { tone(o, t, .22, 128, 62, g, .06, .002); tone(o, t, .08, 620, 280, g * .4, .02, .001); hiss(o, t, .06, g * .6, 2200, 600) } }],
   thunder: [1.9, o => { hiss(o, 0, .2, 1, 9000, 900, 200, .001, .04); hiss(o, .04, 1.8, 1, 900, 110, 0, .02, .5); for (const t of [.2, .5, .85]) tone(o, t, .5, 60, 31, .5, .14, .04) }],
   choir: [1.6, o => { for (const [f, g] of [[220, .3], [277.2, .24], [329.6, .24], [440, .2], [659.3, .08]]) reed(o, 0, 1.55, f, g, 2, .35, 5, .006) }],
@@ -111,22 +116,26 @@ const FX = {
   wind: [1.7, o => { hiss(o, 0, 1.65, 1, 500, 1500, 250, .7, .5); hiss(o, .3, 1.2, .5, 2500, 1300, 900, .5, .3) }],
   cyber: [.62, o => { for (let i = 0; i < 8; i++) tone(o, i * .07, .06, [880, 1320, 660, 1760, 990, 1480, 740, 370][i], [900, 1300, 640, 1700, 1010, 1500, 700, 180][i], .3, .05, .002, p => Math.sign(Math.sin(p)) * .6) }],
   /* calls to arms, one for every age, and the end of a battle */
-  horn: [1.25, o => { reed(o, 0, .42, 146.8, .3, 7, .05, 5, .004); reed(o, .38, .82, 220, .3, 7, .05, 5, .006); echo(o, .11, .3, 2) }],
+  horn: [1.3, o => { brass(o, 0, .44, 293.7, .3); brass(o, .38, .84, 440, .32); brass(o, .38, .84, 293.7, .16, 3); echo(o, .11, .3, 2) }],
   bugle: [.95, o => { for (const [t, d, f] of [[0, .13, 392], [.14, .13, 392], [.28, .16, 523.3], [.45, .46, 659.3]]) reed(o, t, d, f, .26, 8, .015, 6, .004); echo(o, .09, .25, 2) }],
   siren: [1.5, o => { reed(o, 0, 1.45, q => 300 + 330 * Math.sin(q * Math.PI), .3, 6, .15) }],
   alarm: [.8, o => { for (let i = 0; i < 3; i++) { reed(o, i * .25, .12, 740, .22, 5, .01); reed(o, i * .25 + .12, .12, 560, .22, 5, .01) } }],
-  win: [2.1, o => { for (const [t, d, f] of [[0, .2, 293.7], [.2, .2, 370], [.4, .2, 440], [.6, 1.4, 587.3]]) reed(o, t, d + .05, f, .24, 7, .02, 5, .005); for (const f of [293.7, 370, 440]) reed(o, .6, 1.4, f, .13, 5, .03, 5, .004); for (const t of [0, .2, .4, .6]) tone(o, t, .3, 120, 58, .6, .07, .002); echo(o, .13, .3, 2) }],
-  lose: [2, o => { for (const [t, d, f] of [[0, .45, 220], [.45, .45, 174.6], [.9, 1, 146.8]]) { reed(o, t, d + .06, f, .26, 5, .05, 4, .005); reed(o, t, d + .06, f / 2, .2, 5, .05) } tone(o, .9, .8, 76, 38, .7, .2, .005) }]
+  win: [2.1, o => { for (const [t, d, f] of [[0, .2, 293.7], [.2, .2, 370], [.4, .2, 440], [.6, 1.4, 587.3]]) brass(o, t, d + .05, f, .28, 6); for (const f of [370, 440]) brass(o, .6, 1.4, f, .14, 4); for (const t of [0, .2, .4, .6]) tone(o, t, .3, 120, 58, .6, .07, .002); echo(o, .13, .3, 2) }],
+  lose: [2.1, o => { for (const [t, d, f] of [[0, .45, 440], [.45, .45, 349.2], [.9, 1.1, 293.7]]) { brass(o, t, d + .06, f, .28, 4); tone(o, t, d + .06, f / 2, f / 2, .22, 2, .05) } tone(o, .9, .8, 76, 42, .6, .16, .005) }]
 };
 
-/* The theme, a march in D minor written for this game: 16 bars, then round again. [note, beats]; 0 is a rest */
-const BPM = 104, BEAT = 60 / BPM, BARS = 16;
-const TUNE = [[57, 1], [62, 1.5], [64, .5], [65, 1], [64, 1], [62, .5], [60, .5], [62, 2], [65, 1], [67, .5], [69, .5], [70, 1.5], [69, .5], [67, 3], [64, 1],
-  [65, 1], [69, 1.5], [67, .5], [65, 1], [67, 1], [70, 1], [69, 1], [67, 1], [69, 1.5], [67, .5], [64, 1], [61, 1], [62, 4],
-  [74, 2], [72, 1], [70, 1], [69, 3], [72, 1], [67, 1.5], [69, .5], [70, 1], [67, 1], [69, 2], [65, 1], [62, 1],
-  [74, 1.5], [76, .5], [77, 2], [74, 1], [70, 1], [67, 1], [70, 1], [69, 1], [73, 1], [76, 2], [69, 2], [57, 1], [0, 1]];
-const CHORD = [[38, 53, 57, 62], [38, 53, 57, 62], [34, 53, 58, 62], [36, 52, 55, 60], [41, 53, 57, 60], [43, 55, 58, 62], [45, 52, 57, 61], [38, 53, 57, 62],
-  [34, 53, 58, 62], [41, 53, 57, 60], [36, 52, 55, 60], [38, 53, 57, 62], [34, 53, 58, 62], [43, 55, 58, 62], [45, 52, 57, 61], [45, 52, 57, 61]];
+/* The theme, a fast symphonic march in G minor written for this game: 32 bars, then round again. Four parts of eight bars: a quiet start with a horn,
+   the main tune on trumpets over a galloping bass, a wide middle part in major, and the main tune again with everybody.
+   One line per part, one bar after the other: [note, beats]. CHORD: the lowest note and three above it for every bar */
+const BPM = 138, BEAT = 60 / BPM, BARS = 32;
+const MAIN = [[74, 1.5], [70, .5], [67, 1], [74, 1], [72, 1.5], [69, .5], [77, 2], [79, 1.5], [77, .5], [75, 1], [70, 1], [74, 3], [77, 1], [75, 1], [74, .5], [72, .5], [79, 2], [82, 1.5], [81, .5], [79, 1], [74, 1]];
+const TUNE = [
+  [62, 1.5], [58, .5], [55, 2], [58, 1], [60, 1], [62, 2], [63, 1.5], [62, .5], [58, 2], [60, 2], [57, 1], [60, 1], [62, 1.5], [58, .5], [67, 2], [63, 1], [67, 1], [72, 2], [70, 2], [67, 1], [63, 1], [66, 2], [69, 1], [72, 1],
+  ...MAIN, [72, 1], [75, 1], [80, 2], [78, 2], [74, 1], [69, .5], [72, .5],
+  [77, 3], [74, 1], [81, 2], [77, 2], [79, 1.5], [77, .5], [75, 2], [72, 1], [77, 1], [81, 2], [82, 3], [81, 1], [77, 2], [74, 2], [75, 1], [79, 1], [84, 2], [81, 2], [78, 1], [74, .5], [72, .5],
+  ...MAIN, [80, 1], [84, 3], [81, 1], [78, .5], [74, .5], [69, 2]];
+const Gm = [43, 55, 58, 62], F = [41, 53, 57, 60], Eb = [39, 55, 58, 63], Bb = [46, 53, 58, 62], Cm = [36, 55, 60, 63], Ab = [44, 56, 60, 63], D7 = [38, 54, 57, 60], Dm = [38, 53, 57, 62];
+const CHORD = [Gm, Gm, Eb, F, Gm, Cm, Eb, D7, Gm, F, Eb, Bb, Cm, Gm, Ab, D7, Bb, Dm, Eb, F, Gm, Bb, Cm, D7, Gm, F, Eb, Bb, Cm, Gm, Ab, D7];
 const hz = n => 440 * Math.pow(2, (n - 69) / 12);
 /* worked out by the browser away from the picture, two bars at a time. What still rings at the end of a part is laid over the next one, and at the very end over the beginning */
 async function theme() {
@@ -134,28 +143,49 @@ async function theme() {
   for (let b = 0; b < BARS; b += 2) { const r = await part(b, R), i0 = Math.round(b * 4 * BEAT * R); for (const c of [0, 1]) { const d = r.getChannelData(c), a = o[c]; for (let i = 0; i < d.length; i++) { const j = (i0 + i) % n, v = a[j] += d[i]; if (v > top) top = v; else if (-v > top) top = -v } } }
   return { o, n, R, g: .85 / top } }
 function part(from, R) {
-  const len = 8 * BEAT, tail = 2, T0 = from * 4 * BEAT, all = BARS * 4 * BEAT, C = new (root.OfflineAudioContext || root.webkitOfflineAudioContext)(2, Math.ceil((len + tail) * R), R);
-  const out = C.createGain(), wet = C.createConvolver(), send = C.createGain(), ir = C.createBuffer(2, R * 1.7 | 0, R); seed = 7; out.gain.value = .5; send.gain.value = .32;
-  for (const c of [0, 1]) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = rnd() * Math.pow(1 - i / d.length, 3) } wet.buffer = ir; send.connect(wet); wet.connect(C.destination); out.connect(C.destination);
-  const noise = C.createBuffer(1, R, R); { const d = noise.getChannelData(0); for (let i = 0; i < R; i++) d[i] = rnd() }
-  const note = (t, d, f, g, { w = 'sawtooth', cut = 1200, at = .03, rel = .12, pan = 0, det = 0, rev = 1, q = .5 } = {}) => {
-    const a = C.createOscillator(), G = C.createGain(), L = C.createBiquadFilter(), P = C.createStereoPanner ? C.createStereoPanner() : C.createGain(); a.type = w; a.frequency.value = f; a.detune.value = det; L.type = 'lowpass'; L.Q.value = q;
-    L.frequency.setValueAtTime(cut * .55, t); L.frequency.linearRampToValueAtTime(cut, t + at * 2); if (P.pan) P.pan.value = pan;
-    G.gain.setValueAtTime(0, t); G.gain.linearRampToValueAtTime(g, t + at); G.gain.setValueAtTime(g, Math.max(t + at, t + d - rel)); G.gain.linearRampToValueAtTime(0, t + d + rel); a.connect(L); L.connect(G); G.connect(P); P.connect(out); if (rev) P.connect(send); a.start(t); a.stop(t + d + rel + .02) };
-  const drum = (t, g, f = 105) => { const a = C.createOscillator(), G = C.createGain(); a.frequency.setValueAtTime(f, t); a.frequency.exponentialRampToValueAtTime(f * .45, t + .22); G.gain.setValueAtTime(g, t); G.gain.exponentialRampToValueAtTime(.001, t + .38); a.connect(G); G.connect(out); G.connect(send); a.start(t); a.stop(t + .4); snare(t, g * .16, 900, .05) };
-  const snare = (t, g, f = 2400, d = .09) => { const a = C.createBufferSource(), G = C.createGain(), B = C.createBiquadFilter(); a.buffer = noise; B.type = 'bandpass'; B.frequency.value = f; B.Q.value = .7; G.gain.setValueAtTime(g, t); G.gain.exponentialRampToValueAtTime(.001, t + d); a.connect(B); B.connect(G); G.connect(out); G.connect(send); a.start(t, (t * 7) % .8, d + .02) };
-  let t = -T0; for (const [n, b] of TUNE) { const d = b * BEAT; if (n && t > -.01 && t < len - .01) { t = Math.max(0, t); const hi = t + T0 >= all / 2 - .01; for (const det of [-6, 6]) note(t, d - .04, hz(n), hi ? .15 : .17, { cut: hi ? 2300 : 1500, at: .045, det, pan: det / 30 }); if (hi) note(t, d - .04, hz(n - 12), .12, { cut: 1100, at: .05 }) } t += d }
-  for (const bar of [from, from + 1]) { const c = CHORD[bar], b0 = (bar - from) * 4 * BEAT, full = bar >= 8;
-    for (let i = 1; i < 4; i++) for (const det of [-9, 8]) note(b0, 4 * BEAT - .05, hz(c[i]), .042, { cut: full ? 1000 : 750, at: .25, rel: .25, pan: (i - 2) * .5, det });
-    for (let i = 0; i < 8; i++) note(b0 + i * BEAT / 2, BEAT * .36, hz(c[0] + (i === 3 || i === 6 ? 12 : 0)), i % 4 ? .17 : .24, { cut: 520, at: .01, rel: .06, rev: 0 });
-    for (let i = 0; i < 8; i++) note(b0 + i * BEAT / 2, .16, hz(c[1 + [0, 1, 2, 1, 2, 1, 0, 1][i]] + 12), .05, { w: 'triangle', cut: 3200, at: .005, rel: .1, pan: i % 2 ? .45 : -.45 });
-    for (const [q, g] of full ? [[0, .9], [1, .5], [1.5, .6], [2, .85], [3, .55], [3.5, .6]] : [[0, .8], [1.5, .45], [2, .65], [3.5, .4]]) drum(b0 + q * BEAT, g * .75);
-    if (full || bar > 3) for (const q of full ? [1, 1.75, 2, 3, 3.25, 3.5, 3.75] : [1, 3]) snare(b0 + q * BEAT, q % 1 ? .09 : .17); if (bar === 7 || bar === 15) for (let i = 0; i < 8; i++) snare(b0 + (2 + i / 4) * BEAT, .06 + i * .02) }
+  const len = 8 * BEAT, tail = 2, C = new (root.OfflineAudioContext || root.webkitOfflineAudioContext)(2, Math.ceil((len + tail) * R), R);
+  const out = C.createGain(), wet = C.createConvolver(), send = C.createGain(), ir = C.createBuffer(2, R * 1.7 | 0, R); seed = 7; out.gain.value = .5; send.gain.value = .3;
+  for (const c of [0, 1]) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = rnd() * Math.pow(1 - i / d.length, 3) } wet.buffer = ir; send.connect(wet);
+  /* less rumble, more shine */
+  const lo = C.createBiquadFilter(), hi = C.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 130; lo.gain.value = -6; hi.type = 'highshelf'; hi.frequency.value = 1500; hi.gain.value = 6; wet.connect(lo); out.connect(lo); lo.connect(hi); hi.connect(C.destination);
+  const noise = C.createBuffer(1, R * 2, R); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() }
+  const lfo = C.createOscillator(), vib = C.createGain(); lfo.frequency.value = 5.4; vib.gain.value = 9; lfo.connect(vib); lfo.start();
+  const spot = pan => { const P = C.createStereoPanner ? C.createStereoPanner() : C.createGain(); if (P.pan) P.pan.value = pan; P.connect(out); return P };
+  /* one note: w shape, cut how bright, at and rel how it starts and ends, bite a brighter start like a trumpet's */
+  const note = (t, d, n, g, { w = 'sawtooth', cut = 1200, at = .03, rel = .1, pan = 0, det = 0, rev = 1, bite = 0, sing = 0 } = {}) => {
+    const a = C.createOscillator(), G = C.createGain(), L = C.createBiquadFilter(), P = spot(pan); a.type = w; a.frequency.value = hz(n); a.detune.value = det; if (sing) vib.connect(a.detune); L.type = 'lowpass'; L.Q.value = .6;
+    L.frequency.setValueAtTime(cut * .5, t); L.frequency.linearRampToValueAtTime(cut * (1 + bite), t + at * 1.5); L.frequency.linearRampToValueAtTime(cut, t + at * 1.5 + .12);
+    G.gain.setValueAtTime(0, t); G.gain.linearRampToValueAtTime(g * (1 + bite * .3), t + at); G.gain.linearRampToValueAtTime(g, t + at + .08); G.gain.setValueAtTime(g, Math.max(t + at + .081, t + d - rel * .5)); G.gain.linearRampToValueAtTime(0, Math.max(t + at + .09, t + d - rel * .5) + rel); a.connect(L); L.connect(G); G.connect(P); if (rev) P.connect(send); a.start(t); a.stop(t + Math.max(d, at + .1) + rel + .02) };
+  const drum = (t, g, f = 100, d = .34) => { const a = C.createOscillator(), G = C.createGain(); a.frequency.setValueAtTime(f, t); a.frequency.exponentialRampToValueAtTime(f * .45, t + d * .6); G.gain.setValueAtTime(g, t); G.gain.exponentialRampToValueAtTime(.001, t + d); a.connect(G); G.connect(out); G.connect(send); a.start(t); a.stop(t + d + .02); hit(t, g * .2, 1100, .05) };
+  const hit = (t, g, f = 2300, d = .1, kind = 'bandpass') => { const a = C.createBufferSource(), G = C.createGain(), B = C.createBiquadFilter(); a.buffer = noise; B.type = kind; B.frequency.value = f; B.Q.value = .6; G.gain.setValueAtTime(g, t); G.gain.exponentialRampToValueAtTime(.001, t + d); a.connect(B); B.connect(G); G.connect(out); G.connect(send); a.start(t, (t * 7) % .5, d + .02) };
+  /* the tune */
+  let at = -from * 4; for (const [n, b] of TUNE) { const q = at, t = q * BEAT, d = b * BEAT, p = (from * 4 + q) / 32 | 0; at += b; if (q < 0 || q >= 8) continue; const long = b >= 1.5 ? 1 : 0;
+    if (p === 0) { for (const det of [-5, 5]) note(t, d - .03, n, .15, { cut: 1150, at: .05, rel: .14, det, pan: -.15, sing: long }); continue }
+    for (const det of [-7, 6]) note(t, d - .035, n, p === 2 ? .125 : .15, { cut: p === 2 ? 2300 : 3000, at: p === 2 ? .05 : .02, bite: p === 2 ? .1 : .6, rel: .09, det, pan: det / 40, sing: long });
+    note(t, d - .03, n - 12, p === 2 ? .12 : .09, { cut: 1500, at: .04, pan: .2, det: 3 });
+    if (p > 1) { const c = CHORD[(from * 4 + q) / 4 | 0], l = [0, 12, 24].flatMap(k => c.slice(1).map(v => v + k)).filter(v => v <= n - 3); note(t, d - .035, Math.max(...l), .085, { cut: 2100, at: .025, bite: .3, pan: -.35, det: -4 }) } }
+  for (const bar of [from, from + 1]) { const c = CHORD[bar], b0 = (bar - from) * 4 * BEAT, p = bar / 8 | 0, i8 = bar % 8, big = p === 1 || p === 3, T = q => b0 + q * BEAT;
+    /* held strings */
+    for (let i = 1; i < 4; i++) for (const det of [-9, 8]) note(b0, 4 * BEAT, c[i] + (p === 2 ? 12 : 0), p === 2 ? .04 : .034, { cut: [650, 950, 1500, 1100][p], at: p ? .1 : .3, rel: .22, pan: (i - 2) * .55, det });
+    /* running strings: plucked and light at first, then in sixteenths */
+    if (!p) for (let i = 0; i < 8; i++) note(T(i / 2), .15, c[1 + [0, 1, 2, 1, 2, 1, 2, 1][i]] + 12, .075, { w: 'triangle', cut: 3000, at: .005, rel: .12, pan: i % 2 ? .5 : -.5 });
+    else if (big) for (let i = 0; i < 16; i++) note(T(i / 4), .075, c[1 + [0, 1, 2, 1][i % 4]] + (i % 8 > 3 ? 12 : 0), i % 4 ? .04 : .06, { cut: 2100, at: .006, rel: .04, pan: i % 2 ? .6 : -.6 });
+    else for (let i = 0; i < 8; i++) note(T(i / 2), .2, c[1 + [0, 1, 2, 0, 1, 2, 1, 0][i]] + (i > 2 && i < 6 ? 12 : 0), .07, { w: 'triangle', cut: 2600, at: .006, rel: .15, pan: i % 2 ? .5 : -.5 });
+    /* the bass: long notes, then a gallop */
+    if (!p) { note(b0, 2 * BEAT, c[0], .2, { cut: 420, at: .04 }); note(T(2), 2 * BEAT, c[0], .16, { cut: 420, at: .04 }) }
+    else if (big) for (let q = 0; q < 4; q++) for (const [u, d, g] of [[0, .4, .24], [.5, .2, .15], [.75, .2, .17]]) note(T(q + u), d * BEAT, c[0] + (q === 3 && u ? 12 : 0), g, { cut: 640, at: .008, rel: .04, rev: 0 });
+    else for (const [q, d, g] of [[0, 1.5, .24], [1.5, .5, .16], [2, 1.5, .22], [3.5, .5, .16]]) note(T(q), d * BEAT, c[0], g, { cut: 520, at: .015, rel: .07, rev: 0 });
+    /* drums */
+    if (!p) { drum(b0, .5 + i8 * .03, 92); if (i8 > 1) drum(T(2), .34 + i8 * .03, 92); if (i8 > 3) for (const q of [1, 1.5, 3, 3.5, 3.75]) hit(T(q), .05 + i8 * .008) }
+    else if (big) { for (const [q, g] of [[0, .78], [1.5, .42], [2, .7], [3.5, .46]]) drum(T(q), g); for (const [q, g] of [[1, .2], [1.75, .08], [2.5, .08], [2.75, .1], [3, .22], [3.25, .08], [3.75, .1]]) hit(T(q), g * (p === 3 ? 1.15 : 1)) }
+    else { drum(b0, .72, 84, .5); drum(T(2.5), .4, 100); hit(T(2), .24, 1800, .2); if (i8 % 2) drum(T(3.5), .45, 112) }
+    if (i8 === 7) for (let i = 0; i < 8; i++) { hit(T(2 + i / 4), .05 + i * .022); if (p !== 3) drum(T(2 + i / 4), .12 + i * .05, 88, .2) }
+    if (!i8 && p) hit(b0, .2, 5200, 1.5, 'highpass') }
   return C.startRendering();
 }
 
 /* what is mostly deep: driven harder, or a phone's small speaker would swallow it */
-const DEEP = new Set('club axe stomp mortar cannon bigcannon tankgun musket boom1 boom2 bombs collapse fall march boots drums thunder engine heli build lose'.split(' '));
+const DEEP = new Set('club axe stomp mortar cannon bigcannon tankgun musket boom1 boom2 bombs collapse fall march boots drums thunder heli build'.split(' '));
 const LOUD = SR * .06 | 0;
 /* the part of a sound a small speaker can play, and how loud a sound is where it is loudest */
 const high = (o, n) => { const K = 1 - Math.exp(-PI2 * 480 / SR), h = new Float32Array(n); let a = 0, b = 0; for (let i = 0; i < n; i++) { a += (o[i] - a) * K; const v = o[i] - a; b += (v - b) * K; h[i] = v - b } return h };
