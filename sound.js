@@ -13,7 +13,7 @@
    SONG is the theme. from and to (seconds): the part that goes round, for a loop without a gap; leave both out to play the whole file again and again. To use another song, put its file into music/
    and change SONG. Only use music you are allowed to use, and name its maker (by, title, link): the credit is shown in Settings. */
 (root => {
-const SONG = { src: 'music/theme.mp3', from: .5, to: .5 + 128 * 60 / 122, title: '', by: '', link: '' };
+const SONG = { src: 'music/theme.mp3', from: .5, to: 122.2139, title: '', by: '', link: '' };
 const GAP = { mg: .19, launch: .14, rifle: .1, bow: .09, blade: .09, fall: .12 }; /* seconds before the same effect may be heard again */
 const SR = 32000, MAXV = 16, PI2 = Math.PI * 2;
 let seed = 7; const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed / 2147483648 };
@@ -145,7 +145,7 @@ function EraSound() {
   const turn = () => { if (!C) return; const t = C.currentTime; FXG.gain.setTargetAtTime(me.mute ? 0 : me.fx * me.fx * 1.3, t, .03); MUG.gain.setTargetAtTime(level(), t, .25); if (tag) { tag.volume = Math.min(1, level()); if (level() > 0 && !far) tag.play().catch(() => {}); else tag.pause() } else if (level() > 0) band() };
   /* the theme starts when somebody first wants to hear it */
   const band = async () => { if (started || !C) return; started = true;
-    try { const f = await (await fetch(SONG.src)).arrayBuffer(), A = root.OfflineAudioContext || root.webkitOfflineAudioContext, b = await new A(2, 1, 32000).decodeAudioData(f);
+    try { const f = await (await fetch(SONG.src)).arrayBuffer(), A = root.OfflineAudioContext || root.webkitOfflineAudioContext, b = await new A(2, 1, 24000).decodeAudioData(f);
       tune = C.createBufferSource(); tune.buffer = b; tune.loop = true; if (SONG.to) { tune.loopStart = SONG.from; tune.loopEnd = SONG.to } tune.connect(MUG); tune.start(0, SONG.from || 0); me.ready = true }
     catch { tag = new Audio(SONG.src); tag.loop = true; tag.volume = Math.min(1, level()); tag.play().then(() => me.ready = true).catch(() => {}); if (far || level() <= 0) tag.pause() } }; /* opened as a file from the disk */
   /* the effects are worked out one at a time, with a pause for the picture in between */

@@ -1,4 +1,4 @@
-theme.mp3: the theme of Era Clash, an original piece for solo violin and orchestra, 32 bars in G minor.
+theme.mp3: the theme of Era Clash, an original piece for solo violin and orchestra, 44 bars in G minor, about two minutes.
 
 Made with the instrument recordings of the MuseScore_General SoundFont (S. Christian Collins), based on Fluid (R3) GM
 (Frank Wen; mono version Michael Cowgill), MIT licence, with strings of the Versilian Studios Chamber Orchestra 2 Community
