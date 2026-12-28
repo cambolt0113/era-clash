@@ -1,4 +1,4 @@
-/* All sounds of the game. Nothing is downloaded: every effect is worked out here once, in small steps after the first tap, and then only played back.
+/* All sounds of the game. The effects are not downloaded: each is worked out here once, in small steps after the first tap, and then only played back. The theme is music/theme.mp3.
 
    EraSound() returns
      wake()                  call on a tap or key: browsers allow sound only from then on
@@ -10,9 +10,10 @@
      names                   every effect there is
      credit                  who made the theme, if it is a song by somebody else
 
-   To use a recorded theme, put the file next to this one and fill in SONG. Only use music you are allowed to use, and name its maker: the credit is shown in Settings. */
+   SONG is the theme. from and to (seconds): the part that goes round, for a loop without a gap; leave both out to play the whole file again and again. To use another song, put its file into music/
+   and change SONG. Only use music you are allowed to use, and name its maker (by, title, link): the credit is shown in Settings. */
 (root => {
-const SONG = { src: '', title: '', by: '', link: '' };
+const SONG = { src: 'music/theme.mp3', from: .5, to: .5 + 128 * 60 / 122, title: '', by: '', link: '' };
 const GAP = { mg: .19, launch: .14, rifle: .1, bow: .09, blade: .09, fall: .12 }; /* seconds before the same effect may be heard again */
 const SR = 32000, MAXV = 16, PI2 = Math.PI * 2;
 let seed = 7; const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed / 2147483648 };
@@ -124,66 +125,6 @@ const FX = {
   lose: [2.1, o => { for (const [t, d, f] of [[0, .45, 440], [.45, .45, 349.2], [.9, 1.1, 293.7]]) { brass(o, t, d + .06, f, .28, 4); tone(o, t, d + .06, f / 2, f / 2, .22, 2, .05) } tone(o, .9, .8, 76, 42, .6, .16, .005) }]
 };
 
-/* The theme, a fast symphonic march in G minor written for this game: 32 bars, then round again. Four parts of eight bars: a quiet start with a horn,
-   the main tune on trumpets over a galloping bass, a wide middle part in major, and the main tune again with everybody.
-   One line per part, one bar after the other: [note, beats]. CHORD: the lowest note and three above it for every bar */
-const BPM = 138, BEAT = 60 / BPM, BARS = 32;
-const MAIN = [[74, 1.5], [70, .5], [67, 1], [74, 1], [72, 1.5], [69, .5], [77, 2], [79, 1.5], [77, .5], [75, 1], [70, 1], [74, 3], [77, 1], [75, 1], [74, .5], [72, .5], [79, 2], [82, 1.5], [81, .5], [79, 1], [74, 1]];
-const TUNE = [
-  [62, 1.5], [58, .5], [55, 2], [58, 1], [60, 1], [62, 2], [63, 1.5], [62, .5], [58, 2], [60, 2], [57, 1], [60, 1], [62, 1.5], [58, .5], [67, 2], [63, 1], [67, 1], [72, 2], [70, 2], [67, 1], [63, 1], [66, 2], [69, 1], [72, 1],
-  ...MAIN, [72, 1], [75, 1], [80, 2], [78, 2], [74, 1], [69, .5], [72, .5],
-  [77, 3], [74, 1], [81, 2], [77, 2], [79, 1.5], [77, .5], [75, 2], [72, 1], [77, 1], [81, 2], [82, 3], [81, 1], [77, 2], [74, 2], [75, 1], [79, 1], [84, 2], [81, 2], [78, 1], [74, .5], [72, .5],
-  ...MAIN, [80, 1], [84, 3], [81, 1], [78, .5], [74, .5], [69, 2]];
-const Gm = [43, 55, 58, 62], F = [41, 53, 57, 60], Eb = [39, 55, 58, 63], Bb = [46, 53, 58, 62], Cm = [36, 55, 60, 63], Ab = [44, 56, 60, 63], D7 = [38, 54, 57, 60], Dm = [38, 53, 57, 62];
-const CHORD = [Gm, Gm, Eb, F, Gm, Cm, Eb, D7, Gm, F, Eb, Bb, Cm, Gm, Ab, D7, Bb, Dm, Eb, F, Gm, Bb, Cm, D7, Gm, F, Eb, Bb, Cm, Gm, Ab, D7];
-const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-/* worked out by the browser away from the picture, two bars at a time. What still rings at the end of a part is laid over the next one, and at the very end over the beginning */
-async function theme() {
-  const R = 22050, n = Math.round(BARS * 4 * BEAT * R), o = [new Float32Array(n), new Float32Array(n)]; let top = .01;
-  for (let b = 0; b < BARS; b += 2) { const r = await part(b, R), i0 = Math.round(b * 4 * BEAT * R); for (const c of [0, 1]) { const d = r.getChannelData(c), a = o[c]; for (let i = 0; i < d.length; i++) { const j = (i0 + i) % n, v = a[j] += d[i]; if (v > top) top = v; else if (-v > top) top = -v } } }
-  return { o, n, R, g: .85 / top } }
-function part(from, R) {
-  const len = 8 * BEAT, tail = 2, C = new (root.OfflineAudioContext || root.webkitOfflineAudioContext)(2, Math.ceil((len + tail) * R), R);
-  const out = C.createGain(), wet = C.createConvolver(), send = C.createGain(), ir = C.createBuffer(2, R * 1.7 | 0, R); seed = 7; out.gain.value = .5; send.gain.value = .3;
-  for (const c of [0, 1]) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = rnd() * Math.pow(1 - i / d.length, 3) } wet.buffer = ir; send.connect(wet);
-  /* less rumble, more shine */
-  const lo = C.createBiquadFilter(), hi = C.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 130; lo.gain.value = -6; hi.type = 'highshelf'; hi.frequency.value = 1500; hi.gain.value = 6; wet.connect(lo); out.connect(lo); lo.connect(hi); hi.connect(C.destination);
-  const noise = C.createBuffer(1, R * 2, R); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() }
-  const lfo = C.createOscillator(), vib = C.createGain(); lfo.frequency.value = 5.4; vib.gain.value = 9; lfo.connect(vib); lfo.start();
-  const spot = pan => { const P = C.createStereoPanner ? C.createStereoPanner() : C.createGain(); if (P.pan) P.pan.value = pan; P.connect(out); return P };
-  /* one note: w shape, cut how bright, at and rel how it starts and ends, bite a brighter start like a trumpet's */
-  const note = (t, d, n, g, { w = 'sawtooth', cut = 1200, at = .03, rel = .1, pan = 0, det = 0, rev = 1, bite = 0, sing = 0 } = {}) => {
-    const a = C.createOscillator(), G = C.createGain(), L = C.createBiquadFilter(), P = spot(pan); a.type = w; a.frequency.value = hz(n); a.detune.value = det; if (sing) vib.connect(a.detune); L.type = 'lowpass'; L.Q.value = .6;
-    L.frequency.setValueAtTime(cut * .5, t); L.frequency.linearRampToValueAtTime(cut * (1 + bite), t + at * 1.5); L.frequency.linearRampToValueAtTime(cut, t + at * 1.5 + .12);
-    G.gain.setValueAtTime(0, t); G.gain.linearRampToValueAtTime(g * (1 + bite * .3), t + at); G.gain.linearRampToValueAtTime(g, t + at + .08); G.gain.setValueAtTime(g, Math.max(t + at + .081, t + d - rel * .5)); G.gain.linearRampToValueAtTime(0, Math.max(t + at + .09, t + d - rel * .5) + rel); a.connect(L); L.connect(G); G.connect(P); if (rev) P.connect(send); a.start(t); a.stop(t + Math.max(d, at + .1) + rel + .02) };
-  const drum = (t, g, f = 100, d = .34) => { const a = C.createOscillator(), G = C.createGain(); a.frequency.setValueAtTime(f, t); a.frequency.exponentialRampToValueAtTime(f * .45, t + d * .6); G.gain.setValueAtTime(g, t); G.gain.exponentialRampToValueAtTime(.001, t + d); a.connect(G); G.connect(out); G.connect(send); a.start(t); a.stop(t + d + .02); hit(t, g * .2, 1100, .05) };
-  const hit = (t, g, f = 2300, d = .1, kind = 'bandpass') => { const a = C.createBufferSource(), G = C.createGain(), B = C.createBiquadFilter(); a.buffer = noise; B.type = kind; B.frequency.value = f; B.Q.value = .6; G.gain.setValueAtTime(g, t); G.gain.exponentialRampToValueAtTime(.001, t + d); a.connect(B); B.connect(G); G.connect(out); G.connect(send); a.start(t, (t * 7) % .5, d + .02) };
-  /* the tune */
-  let at = -from * 4; for (const [n, b] of TUNE) { const q = at, t = q * BEAT, d = b * BEAT, p = (from * 4 + q) / 32 | 0; at += b; if (q < 0 || q >= 8) continue; const long = b >= 1.5 ? 1 : 0;
-    if (p === 0) { for (const det of [-5, 5]) note(t, d - .03, n, .15, { cut: 1150, at: .05, rel: .14, det, pan: -.15, sing: long }); continue }
-    for (const det of [-7, 6]) note(t, d - .035, n, p === 2 ? .125 : .15, { cut: p === 2 ? 2300 : 3000, at: p === 2 ? .05 : .02, bite: p === 2 ? .1 : .6, rel: .09, det, pan: det / 40, sing: long });
-    note(t, d - .03, n - 12, p === 2 ? .12 : .09, { cut: 1500, at: .04, pan: .2, det: 3 });
-    if (p > 1) { const c = CHORD[(from * 4 + q) / 4 | 0], l = [0, 12, 24].flatMap(k => c.slice(1).map(v => v + k)).filter(v => v <= n - 3); note(t, d - .035, Math.max(...l), .085, { cut: 2100, at: .025, bite: .3, pan: -.35, det: -4 }) } }
-  for (const bar of [from, from + 1]) { const c = CHORD[bar], b0 = (bar - from) * 4 * BEAT, p = bar / 8 | 0, i8 = bar % 8, big = p === 1 || p === 3, T = q => b0 + q * BEAT;
-    /* held strings */
-    for (let i = 1; i < 4; i++) for (const det of [-9, 8]) note(b0, 4 * BEAT, c[i] + (p === 2 ? 12 : 0), p === 2 ? .04 : .034, { cut: [650, 950, 1500, 1100][p], at: p ? .1 : .3, rel: .22, pan: (i - 2) * .55, det });
-    /* running strings: plucked and light at first, then in sixteenths */
-    if (!p) for (let i = 0; i < 8; i++) note(T(i / 2), .15, c[1 + [0, 1, 2, 1, 2, 1, 2, 1][i]] + 12, .075, { w: 'triangle', cut: 3000, at: .005, rel: .12, pan: i % 2 ? .5 : -.5 });
-    else if (big) for (let i = 0; i < 16; i++) note(T(i / 4), .075, c[1 + [0, 1, 2, 1][i % 4]] + (i % 8 > 3 ? 12 : 0), i % 4 ? .04 : .06, { cut: 2100, at: .006, rel: .04, pan: i % 2 ? .6 : -.6 });
-    else for (let i = 0; i < 8; i++) note(T(i / 2), .2, c[1 + [0, 1, 2, 0, 1, 2, 1, 0][i]] + (i > 2 && i < 6 ? 12 : 0), .07, { w: 'triangle', cut: 2600, at: .006, rel: .15, pan: i % 2 ? .5 : -.5 });
-    /* the bass: long notes, then a gallop */
-    if (!p) { note(b0, 2 * BEAT, c[0], .2, { cut: 420, at: .04 }); note(T(2), 2 * BEAT, c[0], .16, { cut: 420, at: .04 }) }
-    else if (big) for (let q = 0; q < 4; q++) for (const [u, d, g] of [[0, .4, .24], [.5, .2, .15], [.75, .2, .17]]) note(T(q + u), d * BEAT, c[0] + (q === 3 && u ? 12 : 0), g, { cut: 640, at: .008, rel: .04, rev: 0 });
-    else for (const [q, d, g] of [[0, 1.5, .24], [1.5, .5, .16], [2, 1.5, .22], [3.5, .5, .16]]) note(T(q), d * BEAT, c[0], g, { cut: 520, at: .015, rel: .07, rev: 0 });
-    /* drums */
-    if (!p) { drum(b0, .5 + i8 * .03, 92); if (i8 > 1) drum(T(2), .34 + i8 * .03, 92); if (i8 > 3) for (const q of [1, 1.5, 3, 3.5, 3.75]) hit(T(q), .05 + i8 * .008) }
-    else if (big) { for (const [q, g] of [[0, .78], [1.5, .42], [2, .7], [3.5, .46]]) drum(T(q), g); for (const [q, g] of [[1, .2], [1.75, .08], [2.5, .08], [2.75, .1], [3, .22], [3.25, .08], [3.75, .1]]) hit(T(q), g * (p === 3 ? 1.15 : 1)) }
-    else { drum(b0, .72, 84, .5); drum(T(2.5), .4, 100); hit(T(2), .24, 1800, .2); if (i8 % 2) drum(T(3.5), .45, 112) }
-    if (i8 === 7) for (let i = 0; i < 8; i++) { hit(T(2 + i / 4), .05 + i * .022); if (p !== 3) drum(T(2 + i / 4), .12 + i * .05, 88, .2) }
-    if (!i8 && p) hit(b0, .2, 5200, 1.5, 'highpass') }
-  return C.startRendering();
-}
-
 /* what is mostly deep: driven harder, or a phone's small speaker would swallow it */
 const DEEP = new Set('club axe stomp mortar cannon bigcannon tankgun musket boom1 boom2 bombs collapse fall march boots drums thunder heli build'.split(' '));
 const LOUD = SR * .06 | 0;
@@ -204,12 +145,13 @@ function EraSound() {
   const turn = () => { if (!C) return; const t = C.currentTime; FXG.gain.setTargetAtTime(me.mute ? 0 : me.fx * me.fx * 1.3, t, .03); MUG.gain.setTargetAtTime(level(), t, .25); if (tag) { tag.volume = Math.min(1, level()); if (level() > 0 && !far) tag.play().catch(() => {}); else tag.pause() } else if (level() > 0) band() };
   /* the theme starts when somebody first wants to hear it */
   const band = async () => { if (started || !C) return; started = true;
-    if (SONG.src) { tag = new Audio(SONG.src); tag.loop = true; tag.volume = Math.min(1, level()); tag.play().catch(() => {}); return }
-    try { const { o, n, R, g } = await theme(), b = C.createBuffer(2, n, R), G = C.createGain(); G.gain.value = g; G.connect(MUG); o.forEach((a, i) => b.copyToChannel(a, i)); tune = C.createBufferSource(); tune.buffer = b; tune.loop = true; tune.connect(G); tune.start(); me.ready = true } catch {} };
+    try { const f = await (await fetch(SONG.src)).arrayBuffer(), A = root.OfflineAudioContext || root.webkitOfflineAudioContext, b = await new A(2, 1, 32000).decodeAudioData(f);
+      tune = C.createBufferSource(); tune.buffer = b; tune.loop = true; if (SONG.to) { tune.loopStart = SONG.from; tune.loopEnd = SONG.to } tune.connect(MUG); tune.start(0, SONG.from || 0); me.ready = true }
+    catch { tag = new Audio(SONG.src); tag.loop = true; tag.volume = Math.min(1, level()); tag.play().then(() => me.ready = true).catch(() => {}); if (far || level() <= 0) tag.pause() } }; /* opened as a file from the disk */
   /* the effects are worked out one at a time, with a pause for the picture in between */
   const warm = l => { const k = l.shift(); if (!k) { me.warm = true; return } const t = Date.now(); if (!B[k]) { const a = render(k); B[k] = C.createBuffer(1, a.length, SR); B[k].copyToChannel(a, 0) } setTimeout(warm, Math.max(20, (Date.now() - t) * 2), l) };
   const me = {
-    music: num(was.music, .5), fx: num(was.fx, .7), mute: !!was.mute, names: Object.keys(FX), render, theme, ready: false, warm: false, credit: SONG.src ? SONG : null,
+    music: num(was.music, .5), fx: num(was.fx, .7), mute: !!was.mute, names: Object.keys(FX), render, ready: false, warm: false, credit: SONG.by ? SONG : null,
     get live() { return !!C && C.state === 'running' && !me.mute && me.fx > 0 && !far }, get voices() { return live.size },
     wake() {
       if (!C) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; try { C = new A({ latencyHint: 'interactive' }) } catch { return }
