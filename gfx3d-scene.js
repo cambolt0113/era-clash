@@ -25,6 +25,9 @@ let vert = false, W = 1, H = 1, PR = 1, K = 1, shake = 0; const camAt = new T.Ve
 /* Crossroads: the piece of land that has to be in the picture. The lines are straight, one behind the other, from X0 to X1. back: where the land ends and the painted hills and the sky begin */
 const field = () => { const l = D.ROADS, a = l[0], b = l[l.length - 1]; return { x0: D.X0 - .3, x1: D.X1 + .3, y0: a - 1.2, y1: b + D.RDF.lo, back: a - 3.2, hill: 1.7, sky: D.RDF.sky } };
 const corners = (a, b) => [[a - .4, 0, -.45], [a - .4, 0, TY + .45], [b + .2, 0, -.45], [b + .2, 0, TY + .45]];
+/* a screen that is not as wide as the frame shows more ground above and below it. PAD: how many tiles to the left, right, top and bottom (Conquest, sideways). look: the spot of the ground at a place of the picture (0 to 1), counted from PAN and PANY */
+let PAD = [0, 0, 0, 0];
+function look(u, v) { ray.set(u * 2 - 1, 1 - v * 2, .5).unproject(cam).sub(cam.position); const k = -camPos.y / ray.y; return { x: camPos.x + ray.x * k, y: camPos.z + ray.z * k } }
 function frameCam() {
   /* sit behind your own base (upright) or beside the river (sideways), tilted, and back off until the whole map fits. Crossroads is seen from the side and from low down, with the sky behind it */
   const Z = D.ZM, RD = D.ROADS && field(), CX = TX * Z / 2, CY = TY * Z / 2, pitch = RD ? .52 : vert ? .94 : .85, fwd = vert ? [cos(pitch), -sin(pitch), 0] : [0, -sin(pitch), -cos(pitch)], pts = open() ? corners(0, TX).map(([x, h, y]) => [x * Z, h, y * Z]) : RD ? [[RD.x0, 0, RD.y1], [RD.x1, 0, RD.y1], [RD.x0, 0, RD.y0], [TX / 2, RD.sky, RD.back]] : corners(D.X0, D.X1).concat(vert ? [[30.2, 4.5, 9]] : [[2.6, 4.4, 7.2], [29.4, 4.4, 7.2]]);
@@ -36,12 +39,13 @@ function frameCam() {
   }
   cam.near = Math.max(1, d - 34 * Z); cam.far = d + 60 * Z; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); camPos.copy(cam.position);
   const a = proj(CX, 0, CY), b = vert ? proj(CX, 0, CY + 1) : proj(CX + 1, 0, CY); K = hyp(b[0] - a[0], b[1] - a[1]);
+  if (open() && !vert) { const a = look(0, 0), b = look(1, 0), c = look(.5, 1); PAD = [-a.x, b.x - TX * Z, -a.y, c.y - TY * Z].map(v => Math.max(0, v)) } else PAD = [0, 0, 0, 0];
   const L = vert ? [-16, 27, -13] : [-15, 27, 13]; panX = panY = 0; sun.target.position.set(CX, 0, CY); sun.position.set(CX + L[0], L[1], CY + L[2]); fitShadows(Z);
 }
 /* The shadow picture covers what can be seen and not more, and is about as sharp as the screen: a phone needs half the points a big screen does */
 function fitShadows(Z) {
   const c = sun.shadow.camera, far = open() ? 3 : 1.2, m = new T.Matrix4().lookAt(sun.position, sun.target.position, sun.up).invert(), o = [1e9, -1e9, 1e9, -1e9];
-  const q = D.ROADS && field(); for (const x of q ? [q.x0 - 5, q.x1 + 5] : [-far, TX * Z + far]) for (const z of q ? [q.back, q.y1 + 2] : [-far, TY * Z + far]) for (const h of [0, 4.5]) { v3.set(x, h, z).sub(sun.position).applyMatrix4(m); o[0] = Math.min(o[0], v3.x); o[1] = Math.max(o[1], v3.x); o[2] = Math.min(o[2], v3.y); o[3] = Math.max(o[3], v3.y) }
+  const q = D.ROADS && field(); for (const x of q ? [q.x0 - 5, q.x1 + 5] : [-far - PAD[0], TX * Z + far + PAD[1]]) for (const z of q ? [q.back, q.y1 + 2] : [-far - PAD[2], TY * Z + far + PAD[3]]) for (const h of [0, 4.5]) { v3.set(x, h, z).sub(sun.position).applyMatrix4(m); o[0] = Math.min(o[0], v3.x); o[1] = Math.max(o[1], v3.x); o[2] = Math.min(o[2], v3.y); o[3] = Math.max(o[3], v3.y) }
   [c.left, c.right, c.bottom, c.top] = o; c.near = open() ? -30 : 4; c.far = 80; c.updateProjectionMatrix(); const S = sun.shadow, px = Math.min(K * PR * 1.15, 2048 / Math.max(o[1] - o[0], o[3] - o[2])), w = Math.ceil((o[1] - o[0]) * px / 128) * 128, h = Math.ceil((o[3] - o[2]) * px / 128) * 128;
   if (S.mapSize.x !== w || S.mapSize.y !== h) { S.mapSize.set(w, h); S.map?.dispose(); S.map = null; gl.shadowMap.needsUpdate = true }
 }
@@ -368,7 +372,7 @@ function* riverGeo() {
 /* only the scenery on screen is sent to the graphics chip: sorted out again whenever the view has moved a little */
 let culled = null;
 function cull() {
-  const k = [D.PAN, D.PANY, D.ZM]; if (culled && culled[2] === k[2] && Math.abs(culled[0] - k[0]) < 1.5 && Math.abs(culled[1] - k[1]) < 1.5) return; culled = k; const x0 = k[0] - 7, x1 = k[0] + TX * k[2] + 8, y0 = k[1] - 7, y1 = k[1] + TY * k[2] + 7;
+  const k = [D.PAN, D.PANY, D.ZM, PAD.join()]; if (culled && culled[2] === k[2] && culled[3] === k[3] && Math.abs(culled[0] - k[0]) < 1.5 && Math.abs(culled[1] - k[1]) < 1.5) return; culled = k; const x0 = k[0] - 7 - PAD[0], x1 = k[0] + TX * k[2] + 8 + PAD[1], y0 = k[1] - 7 - PAD[2], y1 = k[1] + TY * k[2] + 7 + PAD[3];
   for (const q of fixed.b.values()) { if (!q.all) continue; const [M, C] = q.all, m = q.mesh.instanceMatrix.array, c = q.mesh.instanceColor.array; let n = 0; for (let i = 0; i < M.length / 16; i++) { const x = M[i * 16 + 12], z = M[i * 16 + 14]; if (x < x0 || x > x1 || z < y0 || z > y1) continue; m.set(M.subarray(i * 16, i * 16 + 16), n * 16); c.set(C.subarray(i * 3, i * 3 + 3), n * 3); n++ } q.n = n; q.fresh = true } fixed.end();
 }
 /* the clouds of Conquest: one sheet over the whole map, drawn last. A small picture (D.cldG) says how thick they are, and drifting noise gives them their shape */
@@ -755,7 +759,7 @@ function draw(S, sc, hover, dt) {
   if (m.cq) town.field(dyn, m, D, vert ? -PI / 2 : 0, ring, (st, x, h, y, r, c, a) => st.put('fxc', disc(), 'disc', at(null, x, h, y, 0, 0, 0, r), ...rgb(c), a), rgb);
   for (const r of m.rubble || []) rubble(dyn, r); if (m.boats) drawBoats(dyn, m, now, dt); for (const z of m.zones) drawZone(dyn, z, dt, S); for (const p of m.pend) drawPend(dyn, p); if (m.rift) for (const g of m.rift.gates) drawGate(dyn, g, dt);
   /* on the big map only what is on screen is drawn */
-  const Z = D.ZM, seen = open() ? o => o.x > D.PAN - 5 && o.x < D.PAN + TX * Z + 5 && o.y > D.PANY - 5 && o.y < D.PANY + TY * Z + 5 && !D.veiled(o) : m.wx ? o => !D.veiled(o) : () => true; cloudUp(open());
+  const Z = D.ZM, seen = open() ? o => o.x > D.PAN - 5 - PAD[0] && o.x < D.PAN + TX * Z + 5 + PAD[1] && o.y > D.PANY - 5 - PAD[2] && o.y < D.PANY + TY * Z + 5 + PAD[3] && !D.veiled(o) : m.wx ? o => !D.veiled(o) : () => true; cloudUp(open());
   for (const e of m.ents) { if (!seen(e)) continue; if (e.tower) { const V = mem(e), w = e.aim ?? (e.s ? PI : 0); V.aim = V.aim == null ? w : turn(V.aim, w, dt * 9); if (dt) attackPose(e, V, dt, null); const k = e.flash > 0 ? 1.45 : e.works > 0 ? 1.08 : 1; if (D.ROADS) { if (V.ay !== e.y) { V.ay = e.y; V.at = at(null, e.x, 0, e.y, 0, 0, 0, RDZ).clone() } e.at = V.at } tower(dyn, e, open() || D.ROADS ? F[e.f].era : eras[e.s], -V.aim, e.stun > 0 ? [.55, .8, .7, 1] : [k, k, k, 1], now) } else unit(dyn, e, dt); status(dyn, e, S, dt) }
   for (const d of DEAD) unit(dyn, d.e, 0, { fall: 1 - d.t / d.m }); for (const p of m.shots) if (!(p.wait > 0) && seen(p)) drawShot(dyn, p, dt);
   if (open()) for (let s = 0; s < 4; s++) { const f = !m.p[s].out && m.p[s].pt > 0 ? m.p[s].f : ''; if (f === 'israel' || f === 'samurai') m.cq.sites.forEach((q, b) => { if (q.own !== s || !seen(q)) return; if (f === 'israel') dyn.put('fxb', ball(), 'bub', at(null, q.x, 0, q.y, 0, 0, 0, 7.4, 4.6, 7.4), .45, .78, 1, .75 + .15 * sin(now * 5)); else for (let i = 0; i < 26; i++) { const z = (now * 1.2 + i * .37) % 1, a = i * 2.4; dyn.put('fxb', ball(), 'glow', at(null, q.x + cos(a) * (3 + z * 8), .5 + (i % 5) * .5, q.y + sin(a) * (3 + z * 8), -a, 0, 0, .9, .018, .018), .92, .97, 1, sin(z * PI) * .7) } }) }
@@ -867,7 +871,7 @@ const api = {
   has: (c, f, s) => !c ? cache.has('por' + f) : cache.has(c.t === 'tower' ? 'tw' + f + c.era + s : c.t === 'spell' ? 'sp' + c.L.sp + F[f].era + s : f + c.id + s + (c.solo ? '1' : '')),
   hasMap: (era, p, T0) => cache.has(mapCk(era, T0, p)), mapParts,
   shot: (c, f) => c.t === 'tower' ? towerShot(f, c.era, 0) : c.t === 'spell' ? spellShot(c.L.sp, F[f].era, 0) : cardShot(f, c, 0), ahead,
-  canvas: cvs, resize, frameCam, project: proj, pick, draw, tick, fx, flame, intercept, cardShot, towerShot, mapShot, spellShot, portrait, topH: e => topH(e) + footH(e) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
+  canvas: cvs, resize, frameCam, project: proj, pick, look, get pad() { return PAD }, draw, tick, fx, flame, intercept, cardShot, towerShot, mapShot, spellShot, portrait, topH: e => topH(e) + footH(e) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
 };
 return api;
 };
