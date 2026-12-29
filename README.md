@@ -164,7 +164,8 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - **The bar**: `cqDeck` makes seven cards, six picked ones (`barOf` picks the usual six) and the worker (`w_<army>`) at place 6. Nothing cycles: a card stays where it is and only supply limits it. `RESTS` are the short rests after tactics, defenses and signature cards (`P.cd`), and `busy` says why a card cannot be played now; a hero is on the field only once. The picks are kept in `SV.cdeck`, and with a new age the order `{a: 'age', f, bar}` brings the next six.
 - **Workers from the bar**: placed near a base they take a free place at its resource, else they work in the field or depot beside it (`farmOf`, `yardAt`) and bring in `SUPW` = 8% more supply each, up to `WMAX` = 5.
 - Short is the same game as Long on the small land, with 2.5 times the gold from everything (`gold` in `CQLEN`, `goldK()`); prices and health are equal. Measure again after changing prices, income or centre health.
-- The match in progress is kept in `localStorage` (`ec-cq`).
+- The match in progress is kept in `localStorage` (`ec-cq`), only so that a reload or a closed tab does not lose it. Quitting (`quit`) deletes it. **Save game** in the pause menu (`cqSave`) keeps up to `CQMAX` matches: `ec-cqs` is the list, `ec-cqs-<id>` each match. The start screen loads and deletes them.
+- A new age takes `CQLEN[..].res` seconds (60) to arrive.
 
 ### Crossroads
 
