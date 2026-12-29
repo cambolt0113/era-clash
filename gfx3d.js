@@ -202,6 +202,7 @@ function helm(b, h, P, L) {
     case 'ssh': b.sph(0, .99, 0, .215, '#4e5c3a', { half: .55 }); rim('#455233', .235, .97); break;
     /* a miner's or builder's hard hat */
     case 'hard': { const c = L.hc || '#f2c230'; b.sph(0, 1.0, 0, .2, c, { half: true, sy: .95 }); b.cyl(.02, 1.0, 0, .235, .24, .025, c, { seg: 18 }); b.box(0, 1.17, 0, .3, .035, .06, shade(c, .12), { r: .015 }); break }
+    case 'nxt': case 'cole': next.helm(b, h, P, L); break;
     case 'cap': b.sph(0, 1.0, 0, .19, '#7a6a4a', { half: true, sy: .8 }); b.box(.17, 1.0, 0, .13, .025, .24, '#6a5a3a', { r: .01 }); break;
     case 'hood': b.sph(0, .96, 0, .2, '#20202b'); b.box(.13, .98, 0, .12, .07, .22, P.sk, { r: .02 }); b.box(0, 1.045, 0, .41, .05, .41, RED, { r: .06 }); b.box(-.27, 1.0, .05, .22, .05, .02, RED, { rz: .35, r: .01 }); b.box(-.26, .97, -.03, .2, .05, .02, RED, { rz: .6, r: .01 }); break;
     case 'topknot': b.sph(-.01, 1.0, 0, .185, P.hair || '#221d1a', { half: .55 }); b.sph(-.05, 1.22, 0, .065, P.hair || '#221d1a'); b.cyl(0, 1.03, 0, .188, .188, .04, P.cl2); break;
@@ -211,7 +212,7 @@ function helm(b, h, P, L) {
     case 'kettle': dome(m, .2); rim(m, .3, .99); break;
     /* Norse: no horns, those came with the opera */
     case 'norse': b.lathe(0, .98, 0, [[.2, 0], [.19, .08], [.13, .16], [.004, .24]], m); b.tor(0, .99, 0, .19, .024, PI * 2, '#6b5a3a', { rx: PI / 2 }); b.box(.2, .955, 0, .03, .14, .04, m, { r: .008 }); b.sph(.1, .85, 0, .105, P.hair, { sy: 1.1, sx: .85 }); b.box(-.09, .87, 0, .16, .18, .32, P.hair, { r: .06 }); break;
-    case 'beard': b.sph(-.02, .99, 0, .186, P.hair, { half: .56 }); b.sph(.1, .85, 0, .105, P.hair, { sy: 1.1, sx: .85 }); b.box(-.11, .86, 0, .13, .16, .3, P.hair, { r: .05 }); break;
+    case 'beard': b.sph(-.02, .99, 0, .186, (P.hair || '#4a3222'), { half: .56 }); b.sph(.1, .85, 0, .105, (P.hair || '#4a3222'), { sy: 1.1, sx: .85 }); b.box(-.11, .86, 0, .13, .16, .3, (P.hair || '#4a3222'), { r: .05 }); break;
     case 'wild': { const c = '#3b2c20'; b.sph(-.03, 1.0, 0, .208, c, { half: .6 }); b.sph(.1, .83, 0, .1, c, { sy: 1.35, sx: .8 }); b.tube([.13, .8, 0], [.15, .64, 0], .06, c, .02); for (const [x, y, z, X, Y, Z] of [[-.12, 1.0, .13, -.2, .74, .2], [-.12, 1.0, -.13, -.2, .74, -.2], [-.18, 1.0, 0, -.27, .72, .02], [-.06, .98, .18, -.04, .76, .22], [-.06, .98, -.18, -.04, .76, -.22]]) b.tube([x, y, z], [X, Y, Z], .06, c, .02); for (const [x, y, z, q] of [[-.12, 1.13, .09, .085], [.02, 1.17, -.07, .08], [-.1, 1.12, -.11, .08], [.07, 1.13, .08, .07], [-.03, 1.19, .03, .075], [-.2, 1.02, .04, .08]]) b.sph(x, y, z, q, shade(c, q > .078 ? -.12 : .1), { seg: 8, vs: 6 }); break }
     case 'convict': b.sph(-.012, .985, 0, .176, '#6a5746', { half: .5 }); b.tor(0, .8, 0, .125, .034, PI * 2, '#3c3f44', { rx: PI / 2 }); b.box(.125, .8, 0, .05, .09, .09, '#55595f', { r: .012 }); break;
     case 'laurel': b.sph(-.02, .99, 0, .186, '#4a3826', { half: .52 }); for (let i = 0; i < 11; i++) { const a = PI + (i - 5) * .47, x = cos(a) * .186, z = sin(a) * .186; b.sph(x, 1.03 + (i % 2) * .035, z, .05, GOLD, { seg: 6, vs: 4, sy: .55, sx: .9 }) } b.sph(.165, .98, 0, .001, GOLD, { seg: 4 }); break;
@@ -251,6 +252,7 @@ function arms(b, w, P, cl, empty) {
       arm(R, [.12, -.08, .3], on(.6)); arm(Lf, [.1, -.16, -.32], on(.22)); b.tube(A, B, .028, '#6b4423'); b.prof([[-.08, .02], [-.24, .3], [-.07, .4], [.12, .39], [.27, .28], [.08, .02]], .045, STEEL, H[0], H[1], H[2], { ...r, bev: .012 }); b.cyl(H[0], H[1], H[2], .047, .047, .13, GOLD, { ...r, rz: r.rz - PI / 2 }); return 'swing' }
     case 'fork': two([.05, .0, .2], [.35, .03, .1]); pole(-.4, .7, .02, .16); for (const z of [-.07, 0, .07]) b.tube([.68, .05, .16 + z], [.9, .06, .16 + z * 1.2], .014, '#9a9a9a'); return 'thrust';
     case 'knife': arm(R, [.08, -.04, .28], [.24, .0, .25]); b.box(.27, .01, .25, .035, .04, .1, GOLD, { r: .01 }); b.prof([[0, -.035], [.16, -.03], [.26, .01], [.16, .035], [0, .035]], .024, STEEL, .28, .01, .25); return 'thrust';
+    case 'vblade': case 'vtwin': case 'pulse': case 'railg': case 'emit': return next.arms(b, w, P, { arm, two, R, Lf });
     case 'sword': arm(R, [.08, -.04, .28], [.26, .02, .27]); b.box(.3, .03, .27, .05, .05, .17, GOLD, { r: .015 }); b.prof([[0, -.05], [.5, -.045], [.64, .005], [.5, .055], [0, .05]], .03, STEEL, .32, .04, .27, { rz: .04 }); return 'swing';
     case 'katana': two([.18, .0, .14], [.24, .0, .02]); b.cyl(.27, .02, .09, .05, .05, .03, GOLD, { rz: PI / 2 }); b.prof([[0, -.01], [.4, .01], [.7, .09], [.78, .15], [.68, .15], [.38, .08], [0, .06]], .026, '#e8ecf0', .29, 0, .09); return 'swing';
     case 'twin': for (const q of [1, -1]) { const k = q > 0 ? 1 : .74; arm(q > 0 ? R : Lf, [.08, -.04, .28 * q], [.26, .02, .27 * q]); b.tube([.15, -.01, .27 * q], [.32, .03, .27 * q], .024, '#2a1c2e'); b.cyl(.33, .03, .27 * q, .05, .05, .03, GOLD, { rz: PI / 2 }); b.prof([[0, -.01], [.4 * k, .01], [.7 * k, .09], [.78 * k, .15], [.68 * k, .15], [.38 * k, .08], [0, .06]], .026, '#e8ecf0', .35, .01, .27 * q, { rz: q < 0 ? .7 : 0 }) } return 'swing';
@@ -282,7 +284,7 @@ function arms(b, w, P, cl, empty) {
   }
 }
 const EMPTIES = { bow: 1, xbow: 1, jav: 1, rock: 1, star: 1, gren: 1, rpg: 1 };
-const TWOHAND = { spade: 1, axes: 1, twin: 1, staff: 1, ji: 1, daxe: 1, fork: 1, katana: 1, bow: 1, xbow: 1, rock: 1, star: 1, gren: 1, det: 1, rifle: 1, sniper: 1, musket: 1, musketb: 1, bayonet: 1, smg: 1, mg: 1, rpg: 1, mortar: 1, drum: 1, flamer: 1 };
+const TWOHAND = { pulse: 1, railg: 1, emit: 1, spade: 1, axes: 1, twin: 1, staff: 1, ji: 1, daxe: 1, fork: 1, katana: 1, bow: 1, xbow: 1, rock: 1, star: 1, gren: 1, det: 1, rifle: 1, sniper: 1, musket: 1, musketb: 1, bayonet: 1, smg: 1, mg: 1, rpg: 1, mortar: 1, drum: 1, flamer: 1 };
 function shieldOn(b, sh, P, nc, x = .27, y = .6, z = -.17, k = 1) {
   if (sh === 'round') { b.sph(x - .1, y, z, .3 * k, P.mt, { half: .36, rz: -PI / 2, sy: .62, seg: 20 }); b.tor(x + .015, y, z, .24 * k, .022, PI * 2, shade(P.mt, -.25), { ry: PI / 2 }); b.sph(x + .02, y, z, .16 * k, nc, { half: .4, rz: -PI / 2, sy: .55 }); b.sph(x + .09, y, z, .035, GOLD, { seg: 8 }) }
   else if (sh === 'norse') { const q = (a0, c) => { const p = [[0, 0]]; for (let i = 0; i <= 5; i++) { const a = a0 + i / 5 * PI / 2; p.push([cos(a) * .27 * k, sin(a) * .27 * k]) } b.plate(p, .045, c, x + .02, y, z, { bev: .006 }) }; for (let i = 0; i < 4; i++) q(i * PI / 2, i % 2 ? '#efe6cf' : nc); b.tor(x + .025, y, z, .27 * k, .024, PI * 2, '#4a3422', { ry: PI / 2, seg: 18 }); b.sph(x + .045, y, z, .075 * k, P.mt, { sx: .8 }) }
@@ -317,17 +319,18 @@ function torso(b, f, L, P, rider) {
   if (L.w === 'bow' || L.w === 'xbow') { b.cyl(-.19, .64, .06, .06, .05, .32, LEATHER, { rx: .35 }); for (const d of [-.02, .02, .05]) b.tube([-.19, .78, d], [-.19, .88, d - .03], .012, '#efe6cf') }
   b.cyl(0, .8, 0, .075, .085, .1, P.sk); b.sph(.005, .96, 0, .17, P.sk);
   if (L.h !== 'greathelm') { for (const z of [-.062, .062]) b.sph(.158, .975, z, .023, '#1a120c', { seg: 6, vs: 5 }); b.sph(.17, .935, 0, .026, shade(P.sk, -.08), { seg: 6, vs: 5 }) }
+  if (L.nx) next.body(b, f, L, P);
   helm(b, L.h, P, L);
   if (!TWOHAND[L.w] && L.w) { const g = [.17, .56, -.23]; b.tube([0, .72, -.22], [.03, .6, -.29], .074, cl); b.tube([.03, .6, -.29], g, .062, cl); b.sph(g[0], g[1], g[2], .065, P.sk, { seg: 8, vs: 6 }) }
   if (L.wall === 2) shieldOn(b, L.sh, P, nc, .36, .6, 0, 1.45); else shieldOn(b, L.sh, P, nc, .27, L.wall ? .56 : .6, -.17, L.wall ? 1.22 : 1);
 }
-const keys = new WeakMap(), lkey = (f, L) => { let o = keys.get(L); if (!o) keys.set(L, o = {}); return o[f] || (o[f] = lookKey(f, L)) }, lookKey = (f, L) => f + (L.clay ? 'c' : '') + [L.h, L.w, L.sh, L.cl, L.plume, L.cloak, L.pack, L.vest, L.charges, L.hc, L.kilt, L.tanks, L.wall, L.surcoat, L.hero, L.sashimono, L.robe, L.rags].join();
-const MOVE = {};
+const keys = new WeakMap(), lkey = (f, L) => { let o = keys.get(L); if (!o) keys.set(L, o = {}); return o[f] || (o[f] = lookKey(f, L)) }, lookKey = (f, L) => f + (L.clay ? 'c' : '') + [L.h, L.w, L.sh, L.cl, L.plume, L.cloak, L.pack, L.vest, L.charges, L.hc, L.kilt, L.tanks, L.wall, L.surcoat, L.hero, L.sashimono, L.robe, L.rags, L.nx, L.jet, L.gen, L.skin].join();
+const MOVE = {}, SKIN = {};
 /* the same look, turned to clay */
 const CLAYED = new WeakMap(), clayOf = L => { let c = CLAYED.get(L); if (!c) CLAYED.set(L, c = { ...L, clay: 1, cl: '', hero: 0 }); return c };
 function man(st, base, f, L, e, tint, mat = 's', o = {}) {
   if (e.clayT > 0) L = clayOf(L);
-  const P = L.clay ? CLAY : PAL[f], k = lkey(f, L), an = pose(e), p = an.p, w = sin(e.walk || 0), mv = o.still ? 0 : 1, empty = EMPTIES[L.w] && !an.loaded;
+  const P = L.clay ? CLAY : L.skin ? SKIN[f + L.skin] || (SKIN[f + L.skin] = { ...PAL[f], sk: L.skin }) : PAL[f], k = lkey(f, L), an = pose(e), p = an.p, w = sin(e.walk || 0), mv = o.still ? 0 : 1, empty = EMPTIES[L.w] && !an.loaded;
   const up = model('u' + k + (o.rider ? 'r' : ''), () => { const b = new Build(); torso(b, f, L, P, o.rider); return b.done(o.rider ? 0 : .5) });
   const wk = L.w + k + (empty ? 'E' : ''), wp = model('w' + wk, () => { const b = new Build(); MOVE[L.w] = arms(b, L.w, P, L.cl || P.cl, empty); return b.done(0) }), mt = an.melee && MOVE[L.w] === 'shoot' ? 'thrust' : MOVE[L.w], blow = mt === 'swing' || mt === 'thrust';
   /* the whole body goes into the blow: twist and lean back to wind up, step in to strike */
@@ -341,7 +344,7 @@ function man(st, base, f, L, e, tint, mat = 's', o = {}) {
   st.put('u' + k + (o.rider ? 'r' : ''), up, mat, body, ...tint);
   const sw = w * .06 * mv; let rz = sw, x = 0, y = .66, ry = 0;
   if (mt === 'swing') { ry = (p < 0 ? p * 1.35 : p * .85) * (L.w === 'daxe' ? 1.1 : 1); rz = L.w === 'daxe' ? sw * .5 + (p < 0 ? -p * .4 : -p * 1.15) : sw + (p < 0 ? .3 - p * .45 : lerp(.3, -.22, p)); if (L.w === 'daxe' && p > 0) { x = p * .16; y += p * .06 } } else if (mt === 'thrust') { x = p < 0 ? p * .42 : p * .26; rz = sw * (1 - Math.abs(p)); y = .66 + (p < 0 ? -p * .05 : 0) } else if (mt === 'shoot') { x = -an.rec * .17; rz = lerp(-.42, 0, an.aimed) + an.rec * .24 + sw * (1 - an.aimed) } else if (mt === 'throw') rz = p < 0 ? .12 - p * .75 : lerp(.12, -1.05, p); else if (mt === 'drum') rz = sin((e.id || 0) + uTime.value * 11) * .06;
-  st.put('w' + wk, wp, mat, at(body, x, y, 0, ry, rz), ...tint);
+  const wm = at(body, x, y, 0, ry, rz); st.put('w' + wk, wp, mat, wm, ...tint); if (L.nx) next.shine(st, body, wm, L, e, mat);
   if (L.sashimono) flag(st, f, at(body, -.17, 1.5, 0, PI, 0, 0, .34), mat);
 }
 function flagGeo(f, plain) {
@@ -568,6 +571,7 @@ function vehicle(st, base, f, L, e, tint, mat, aim) {
 /* ================= aircraft ================= */
 const spin = (st, m, r, mat, tint, y) => { st.put('pr' + r, model('pr' + r, () => { const b = new Build(); for (let i = 0; i < 3; i++) b.box(0, 0, 0, .02, r * 2, .06, '#2a2a2a', { rx: i * PI / 3, r: .008 }); b.sph(0, 0, 0, .06, '#444'); return b.done(0) }), mat, m, ...tint) };
 function aircraft(st, base, f, L, e, tint, mat) {
+  if (L.a === 'hive' || L.a === 'wasp') return next.air(st, base, f, L, e, tint, mat);
   const P = PAL[f], hull = L.a === 'b2' ? '#3f444d' : P.hull || P.cl, dk = shade(hull, -.3), lt = shade(hull, .16), nc = NAT[f], t = uTime.value, key = 'ac' + L.a + f, put = (fn, k = key, m = base) => st.put(k, model(k, fn), mat, m, ...tint), body = (b, pts, c, seg = 14) => b.lathe(0, 0, 0, pts, c, { rz: -PI / 2, seg });
   switch (L.a) {
     case 'balloon': {
@@ -602,7 +606,7 @@ const palisade = (b, r, n, h, gap) => { for (let i = 0; i < n; i++) { const a = 
 const cren = (b, r, y, n, c, s = .2) => { for (let i = 0; i < n; i++) { const a = i / n * PI * 2; b.box(cos(a) * r, y, sin(a) * r, .14, .2, s, c, { ry: -a, r: .02 }) } };
 const stones = (b, r, h, n, c, seed = 1) => { let s = seed * 77; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < n; i++) { const a = R() * PI * 2, y = .12 + R() * (h - .25), rr = typeof r === 'function' ? r(y) : r; b.box(cos(a) * rr, y, sin(a) * rr, .05, .1 + R() * .05, .2 + R() * .12, shade(c, R() < .5 ? -.1 : .12), { ry: -a, r: .015 }) } };
 function defense(st, base, f, L, e, tint, mat, aim, bare) {
-  if (L.b === 'town') { town.draw(st, base, f, L, e, tint, mat, aim, flagYaw); return }
+  if (L.b === 'town') { town.draw(st, base, f, L, e, tint, mat, aim, flagYaw); return } if (L.b === 'beam' || L.b === 'arc' || L.b === 'fab') return next.def(st, base, f, L, e, tint, mat, aim);
   const P = PAL[f], nc = NAT[f], put = (k, fn, m) => st.put(k, model(k, fn), mat, m || base, ...tint), a = pose(e).rec, t = uTime.value;
   const pole = (x, z, h = 1.5, s = .62) => { st.put('pole' + h, model('pole' + h, () => { const b = new Build(); b.cyl(0, h / 2, 0, .022, .03, h, '#4a3826'); b.sph(0, h, 0, .05, GOLD, { seg: 8 }); return b.done(.3) }), mat, at(base, x, 0, z), ...tint); flag(st, f, at(base, x, h - .03, z, flagYaw, 0, 0, s), mat) };
   const gun = (y, fn, k, rec = .12) => put(k, fn, at(at(base, 0, y, 0, aim), -a * rec, 0, 0));
@@ -650,6 +654,7 @@ function defense(st, base, f, L, e, tint, mat, aim, bare) {
 }
 /* ================= outposts and HQs ================= */
 const crewGun = (st, base, era, f, e, aim, tint, y) => {
+  if (era === 'nxt') return next.gun(st, base, f, e, aim, tint, y);
   const a = pose(e).rec, m = at(base, 0, y, 0, aim), put = (k, fn, mm) => st.put(k, model(k, fn), 's', mm || m, ...tint);
   if (era === 'bc' || era === 'med') { man(st, at(base, 0, y, 0, aim, 0, 0, 1.15), f, era === 'bc' ? { h: 'cap', w: 'rock' } : { h: 'kettle', w: 'bow' }, { an: e.an, walk: 0 }, tint); if (era === 'bc') put('pile', () => { const b = new Build(); for (const [x, z, r, h] of [[-.5, .4, .15, .1], [-.3, .52, .14, .1], [-.55, .15, .13, .1], [-.42, .36, .13, .3]]) b.add(new T.IcosahedronGeometry(r, 1), '#8d877c', x, h, z); return b.done(0) }) }
   else if (era === 'nap') { put('tgn0', () => { const b = new Build(); b.box(-.1, .1, 0, .8, .2, .42, '#7a5630'); return b.done(0) }); put('tgn', () => { const b = new Build(); b.lathe(0, 0, 0, [[.004, -.62], [.09, -.6], [.17, -.5], [.17, -.1], [.13, .6], [.165, .66], [.165, .76], [.09, .76], [.08, .5]], '#383a40', { rz: -PI / 2 }); return b.done(0) }, at(m, .15 - a * .2, .32, 0, 0, -.06)) }
@@ -837,6 +842,7 @@ function tower(st, e, era, aim, tint, tm) {
 let flagYaw = 0;
 const yawOf = m => Math.atan2(-m.elements[2], m.elements[0]);
 const town = window.EraTown({ T, Build, model, fr, hip, on3, merl, colm, rnA, ptA, star5, shade, at, flag, sign, tower, uTime, NAT, TEAM, F, blob });
-const kit = { landmark, lander, pet, blaze: flame, town, T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
+const next = window.EraNext({ T, Build, model, at, shade, fr, legs4, pose, uTime, F, PAL, NAT, TEAM, yaw: () => flagYaw, ball: () => model('nxb', () => { const b = new Build(); b.sph(0, 0, 0, 1, '#ffffff', { seg: 12, vs: 8 }); return b.done(0) }) }); HOMES.man = next.homes.man; HOMES.machines = next.homes.machines;
+const kit = { next, landmark, lander, pet, blaze: flame, town, T, D, setLite, Build, Stage, model, MAT, uTime, at, ship, rowboat, sappers, man, horseman, elephant, chariot, siege, vehicle, aircraft, defense, tower, homeOf, flag, sign, setFlagYaw: y => { flagYaw = y }, clamp, lerp, blob };
 return window.EraScene(kit);
 };

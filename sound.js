@@ -14,7 +14,7 @@
    and change SONG. Only use music you are allowed to use, and name its maker (by, title, link): the credit is shown in Settings. */
 (root => {
 const SONG = { src: 'music/theme.mp3', from: .5, to: 122.2139, title: '', by: '', link: '' };
-const GAP = { mg: .19, launch: .14, rifle: .1, bow: .09, blade: .09, fall: .12 }; /* seconds before the same effect may be heard again */
+const GAP = { laser: .1, beam: .3, zap: .14, shield1: .16, mg: .19, launch: .14, rifle: .1, bow: .09, blade: .09, fall: .12 }; /* seconds before the same effect may be heard again */
 const SR = 32000, MAXV = 16, PI2 = Math.PI * 2;
 let seed = 7; const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed / 2147483648 };
 const mix = (a, b, q) => a * Math.pow(b / a, q);
@@ -116,17 +116,35 @@ const FX = {
   pills: [.5, o => { for (const [t, f] of [[0, 440], [.09, 587], [.18, 880]]) tone(o, t, .22, f, f * 1.01, .35, .07, .005, tri) }],
   wind: [1.7, o => { hiss(o, 0, 1.65, 1, 500, 1500, 250, .7, .5); hiss(o, .3, 1.2, .5, 2500, 1300, 900, .5, .3) }],
   cyber: [.62, o => { for (let i = 0; i < 8; i++) tone(o, i * .07, .06, [880, 1320, 660, 1760, 990, 1480, 740, 370][i], [900, 1300, 640, 1700, 1010, 1500, 700, 180][i], .3, .05, .002, p => Math.sign(Math.sin(p)) * .6) }],
+  /* the age to come. Everything falls or rings, nothing hums low */
+  laser: [.24, o => { tone(o, 0, .2, 2300, 520, .8, .05, .002, tri); hiss(o, 0, .06, .4, 8000, 2600, 1600, .001, .015) }],
+  plasma: [.55, o => { tone(o, 0, .34, 980, 190, .8, .09, .003, tri); hiss(o, 0, .3, .8, 4200, 700, 300, .002, .07); tone(o, 0, .18, 210, 80, .6, .05, .002); echo(o, .08, .3, 1) }],
+  rail: [.95, o => { tone(o, 0, .12, 900, 3600, .3, .2, .03, tri); crack(o, .11, 1, 1.3); tone(o, .11, .5, 3100, 700, .35, .12, .001, tri); hiss(o, .11, .7, .4, 6000, 900, 500, .004, .16); echo(o, .16, .4, 2) }],
+  saber: [.38, o => { hiss(o, 0, .16, .6, 2400, 6200, 900, .06, .05); tone(o, 0, .3, 620, 980, .3, .08, .04, tri); clang(o, .09, .2, 1900, .04) }],
+  claw: [.3, o => { clang(o, .02, .3, 760, .035, [1, 1.37, 2.13, 3.4]); thud(o, .02, .7, 190); hiss(o, .02, .06, .4, 5200, 1700, 700) }],
+  zap: [.42, o => { for (let i = 0; i < 9; i++) hiss(o, i * .035 + rnd() * .008, .03, .9 - i * .07, 9000, 3000, 1100, .001, .008); tone(o, 0, .2, 1700, 420, .3, .05, .001, tri) }],
+  beam: [.5, o => { tone(o, 0, .5, 1180, 1420, .3, 9, .04, tri); tone(o, 0, .5, 1773, 2130, .16, 9, .04); hiss(o, 0, .5, .3, 7000, 5200, 2600, .04, 9); swell(o, .08, .25) }],
+  emp: [1, o => { tone(o, 0, .7, 2600, 130, .6, .2, .004, tri); hiss(o, 0, .5, .9, 7000, 500, 200, .002, .12); for (let i = 0; i < 6; i++) hiss(o, .25 + i * .09 + rnd() * .03, .03, .5, 8000, 3500, 1500, .001, .008); tone(o, 0, .3, 160, 50, .8, .07, .002) }],
+  well: [1.5, o => { tone(o, 0, 1.1, 240, 1300, .35, 9, .5); tone(o, 0, 1.1, 361, 1950, .18, 9, .5); hiss(o, 0, 1.15, .7, 500, 4200, 250, .8, 9); tone(o, 1.12, .36, 190, 48, 1, .09, .002); hiss(o, 1.12, .36, 1, 4200, 400, 100, .001, .08) }],
+  nano: [1.1, o => { for (let i = 0; i < 46; i++) hiss(o, i * .022 + rnd() * .01, .018, .5 + rnd() * .3, 9000, 5000, 2600, .001, .006); for (const f of [1480, 1571, 1661]) tone(o, 0, 1.1, f, f * 1.12, .12, 9, .1, tri); swell(o, .25, .5) }],
+  shield0: [.7, o => { for (const [t, f] of [[0, 2350], [.03, 3100], [.07, 1800], [.12, 2700]]) clang(o, t, .24, f, .07, [1, 1.43, 1.93]); tone(o, 0, .4, 1500, 260, .5, .1, .002, tri); hiss(o, 0, .3, .6, 9000, 2500, 1200, .001, .06) }],
+  shield1: [.22, o => { tone(o, 0, .2, 1320, 1180, .5, .05, .001); tone(o, 0, .2, 1985, 1760, .3, .035, .001); hiss(o, 0, .04, .4, 6000, 3000, 1500, .001, .01) }],
+  jet0: [.7, o => { hiss(o, 0, .66, 1, 1400, 5200, 350, .05, .2); tone(o, 0, .4, 260, 520, .2, .15, .05, tri) }],
+  land0: [.4, o => { thud(o, 0, 1, 130); hiss(o, 0, .28, .7, 2400, 500, 150, .002, .07); clang(o, .01, .14, 640, .04) }],
+  robot: [.55, o => { for (const [t, f, g] of [[0, 620, 930], [.13, 930, 760], [.26, 760, 1240]]) tone(o, t, .1, f, g, .34, .06, .006, tri); for (const t of [.02, .19, .36]) { clang(o, t, .16, 1150, .02, [1, 1.6, 2.7]); thud(o, t, .35, 170) } }],
+  mechst: [.95, o => { for (const t of [0, .42]) { tone(o, t, .34, 105, 42, 1, .08, .002); clang(o, t + .01, .24, 430, .06, [1, 1.41, 2.2, 3.1]); hiss(o, t, .2, .7, 1800, 400) ; tone(o, t + .16, .2, 540, 760, .2, .1, .05, tri) } }],
   /* calls to arms, one for every age, and the end of a battle */
   horn: [1.3, o => { brass(o, 0, .44, 293.7, .3); brass(o, .38, .84, 440, .32); brass(o, .38, .84, 293.7, .16, 3); echo(o, .11, .3, 2) }],
   bugle: [.95, o => { for (const [t, d, f] of [[0, .13, 392], [.14, .13, 392], [.28, .16, 523.3], [.45, .46, 659.3]]) reed(o, t, d, f, .26, 8, .015, 6, .004); echo(o, .09, .25, 2) }],
   siren: [1.5, o => { reed(o, 0, 1.45, q => 300 + 330 * Math.sin(q * Math.PI), .3, 6, .15) }],
   alarm: [.8, o => { for (let i = 0; i < 3; i++) { reed(o, i * .25, .12, 740, .22, 5, .01); reed(o, i * .25 + .12, .12, 560, .22, 5, .01) } }],
+  pulse: [1.3, o => { for (const [t, f] of [[0, 293.7], [.14, 440], [.28, 587.3], [.42, 880]]) { tone(o, t, .75, f, f, .3, .28, .02, tri); tone(o, t, .75, f * 2.003, f * 2, .12, .2, .02) } brass(o, .42, .85, 440, .2, 4); hiss(o, .3, .9, .2, 1200, 6500, 800, .3, .3); echo(o, .12, .35, 2) }],
   win: [2.1, o => { for (const [t, d, f] of [[0, .2, 293.7], [.2, .2, 370], [.4, .2, 440], [.6, 1.4, 587.3]]) brass(o, t, d + .05, f, .28, 6); for (const f of [370, 440]) brass(o, .6, 1.4, f, .14, 4); for (const t of [0, .2, .4, .6]) tone(o, t, .3, 120, 58, .6, .07, .002); echo(o, .13, .3, 2) }],
   lose: [2.1, o => { for (const [t, d, f] of [[0, .45, 440], [.45, .45, 349.2], [.9, 1.1, 293.7]]) { brass(o, t, d + .06, f, .28, 4); tone(o, t, d + .06, f / 2, f / 2, .22, 2, .05) } tone(o, .9, .8, 76, 42, .6, .16, .005) }]
 };
 
 /* what is mostly deep: driven harder, or a phone's small speaker would swallow it */
-const DEEP = new Set('club axe stomp mortar cannon bigcannon tankgun musket boom1 boom2 bombs collapse fall march boots drums thunder heli build'.split(' '));
+const DEEP = new Set('club axe stomp mortar cannon bigcannon tankgun musket boom1 boom2 bombs collapse fall march boots drums thunder heli build mechst land0'.split(' '));
 const LOUD = SR * .06 | 0;
 /* the part of a sound a small speaker can play, and how loud a sound is where it is loudest */
 const high = (o, n) => { const K = 1 - Math.exp(-PI2 * 480 / SR), h = new Float32Array(n); let a = 0, b = 0; for (let i = 0; i < n; i++) { a += (o[i] - a) * K; const v = o[i] - a; b += (v - b) * K; h[i] = v - b } return h };

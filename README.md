@@ -1,20 +1,21 @@
 # Era Clash
 
-A two-lane, real-time card battler. Pick an army from one of five eras of history and push down two lanes to take the enemy's outposts and HQ.
+A two-lane, real-time card battler. Pick an army from one of six eras, five of history and one still to come, and push down two lanes to take the enemy's outposts and HQ.
 
-- **5 eras, 21 armies, 171 cards**
+- **6 eras, 23 armies, 191 cards**
   - Ancient (BC): Sparta, Rome, Qin China, Achaemenid Empire
   - Medieval: Samurai Japan, England, Mongol Empire, Kingdom of Jerusalem, Vikings
   - Modern Era: Napoleonic France, British Empire, Dutch East India Company, Ottoman Empire
   - WWII: Germany, Imperial Japan, United States, Soviet Union
   - Present day: United States, China, Iran, Israel
+  - Next (science fiction, only in Quick battle and Sandbox): Man, Machines
 - Every army has its own passive, signature power, 8 starting cards (the Mongols have one more to swap in, the Vikings two), era-themed map, towers and national flag.
 - **Campaign**: a story. The Curator, a collector from the year 3000, steals the best warriors of every age; the player follows with the Time Scout, who is not human. Every battle picks the army you lead (`TALE`), so you play them all (China only if you choose its side in the last battle), and teaches one warrior. 22 battles really happened: before the fight you get the decision its commander had to make, your order changes how the battle plays, and afterwards you read what they chose and how it ended. The other 8 are the Curator's what-ifs, each starting from something true. A History book collects the pages. Each era has five battles and a boss, shown on a map; after Present day comes the finale in the year 3000. The story lends you each army complete, with its hero. Every army you have led then has its own **army road** of ten battles, fought with your own cards: it starts with five basic cards and wins the stronger ones, and the hero last. **Supply boxes** from every kind of battle hold XP for one card of your choice, up to level 20. A **daily challenge** pays extra once a day. Every battle has 3 stars: win (1), take the HQ (2), take it in under 2 minutes (3, `STAR_T`). Each new star makes the boxes of that win bigger, and all 18 stars of an era unlock a special ability for each of its heroes (`HAB`, run by `stepHab`), for the player only and in every mode. Every army has either a hero or a signature card (`sig`). **Quick battle** offers the eras you have opened, uses your own cards and levels, and sends an enemy of about your strength. Its second map, **Thermopylae**, is a stand: one bridge, no enemy base, and ten waves to survive. **Sandbox** lets you try any deck: every army and card of every era, no clock, unlimited supply if you want it.
 - **Conquest**: one longer match without a time limit on a big open map with one to three rivals: Short has 16 bases and much more gold, Long 24 bases on a much bigger map. Clouds cover everything you have not seen or no longer watch. You build up your bases, lead three armies, fight over the two or three resources each age needs (or trade for them), pick six troops for a fixed bar where only supply is the limit, make workers from the same bar (they dig up a resource or bring in more supply), spend leader points on war, wealth or defense, keep veterans alive, and pick a new army every age. Against the computer for now; all sides already follow the same rules, so online players can take the other seats later.
 - **Crossroads**: conquer a map of 20 real places, one short battle at a time. You start in the ancient world with one of its two basic armies and three weak recruits. Veterans join after three wins, champions (heroes and heavy tanks) only when a capital falls. Take the capital of an army and you may lead it in the next conquest; the strongest army of each era holds the door to the next era. You only meet the other nations of that era, and every place has its own mix of troops. Each nation has six or seven kinds of troops, a place is held by three of them (four in a capital), and you lead up to four. They stand at the top of the field, yours on the left and the enemy's on the right. Pick one of yours, wait until it is loaded and send it down one of six lines across a long, open field. This mode is always played sideways: on a phone you turn the phone. A small tower guards both ends of every line, and once it is down whoever gets through pushes the bar. The only power is the charge: the picked troop on all six lines at once. Every place you take pays gold and lets you choose a new character, a crown marks a capital, and the other nations fight over the map too.
 - A computer opponent with three difficulties, plus a watch mode (computer vs computer).
 
-It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `story.js`, `gfx3d.js`, `gfx3d-scene.js`, `gfx3d-town.js`, `waterways.js`, `clouds.js`, `world.js`, `sound.js`, `music/` and `vendor/` beside it.
+It is a plain web page with real-time 3D graphics: no build step and nothing to install. The 3D library (three.js, MIT licence) is included in `vendor/`; the only outside files are two Google Fonts. Keep the files together: `index.html` needs `story.js`, `gfx3d.js`, `gfx3d-scene.js`, `gfx3d-next.js`, `gfx3d-town.js`, `waterways.js`, `clouds.js`, `world.js`, `sound.js`, `music/` and `vendor/` beside it.
 
 ## Run it
 
@@ -40,6 +41,7 @@ The match is drawn in 3D by default. The Settings page has a Graphics option to 
 |---|---|
 | `gfx3d.js` | The models, built in code from simple shapes: soldiers (`helm`, `arms`, `shieldOn`, `torso`), horses, vehicles, aircraft, defenses, towers and HQs. They read `PAL` and `LOOK` from `index.html`, so a new card using existing parts gets its 3D look for free. Models face +X. |
 | `gfx3d-scene.js` | Camera, ground, river, bridges, scenery per era (`SCEN`), shots, effects, unit states, the frame loop (`draw`), card pictures and army portraits. |
+| `gfx3d-next.js` | Everything of the era Next: armour, energy blades and rifles (`helm`, `body`, `arms`, `shine`), the robots (`draw`, by `L.m`), their aircraft, defenses, tower guns and homes. `seg` and `zig` draw beams and lightning. |
 | `world.js` | The maps of Crossroads, one per era: the 20 places with their troops (`men`) and history, the roads between them, and the picture of the map (`paint`). |
 | `sound.js` | All sound effects, made by the browser, the player for the theme, and the volumes. |
 | `music/` | The theme (`theme.mp3`), its score (`score.py`), how it is made (`render.py`) and where the instruments come from (`README.txt`). |
@@ -99,6 +101,14 @@ Pages show only what a player needs to choose or to press. Everything that expla
 - Tactic kinds: `dmg`, `dot`, `shield`, `rush`, `meth`, `heal`, `regen`, `frost`, `cyber`, `plague`, `trade` (pays supply back), `mine`. `shield`, `rush` and `regen` stay on the troops that were in the area, wherever they go next. `soft(e)` is how much a protected troop still takes: use it for every new kind of damage that does not go through `hurt`
 
 To add a card: add it to the army in `F`, then add a matching entry in `LOOK` so it has art. A new kind of helmet, weapon, vehicle or building needs drawing twice: in `gfx3d.js` for 3D and in the art section of `index.html` for the flat view.
+
+### The era Next
+
+`ERAS` holds the five eras of history; `ERAX` is the same list plus `NXT`. `eraL()` gives the list for the mode that is open: Next only in Quick battle and Sandbox, where both armies and all their cards are open from the start. Campaign, Conquest, Crossroads and the daily challenge use `ERAS` and never pick Man or Machines.
+
+- **Man**: every soldier has a shield (`ps`, a share of health; the passive `psAll` gives everybody a little). `shielded` stops shots, explosions and beams, but not blades (`src.melee`); it comes back after 4.5 s without a hit. `dome` is the big shield of a Shield carrier. Also `leap` (jump troops), `pierce` (rail gun), `pilot` (climbs out of the Walker), `ramp` (Beam tower), `nova` (General Cole's shield bursts).
+- **Machines**: `link` (faster shots for each robot close by), `fix` (Repair spider), `copy` (Mimic), `hive` (Drone carrier), `chain` (Arc tower), `mind` (Zero moves into another machine), `quick` (the Robot factory speeds up). `bot` marks what an EMP knocks out.
+- Names and looks are our own: nothing from films, books or other games.
 
 ### Signature powers (`POW`)
 
@@ -258,6 +268,8 @@ runEra(['germany', 'japan', 'usww', 'soviet'], 6);
 ```
 
 Aim for every army between about 40% and 60% within its era. Small samples are noisy: use at least 40 games per army before trusting a number.
+
+**The era Next** (computer matches at the same level): Man against Machines about 51%. Against the four present-day armies without help Man wins about 45%, Machines about 65%. With "Even out eras" both land between 35 and 65% against nearly every army; the corrections stand right after `MATCHUP`.
 
 ## Content notes
 
