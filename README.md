@@ -269,7 +269,7 @@ runEra(['germany', 'japan', 'usww', 'soviet'], 6);
 
 Aim for every army between about 40% and 60% within its era. Small samples are noisy: use at least 40 games per army before trusting a number.
 
-**The era Next** (computer matches at the same level): Man against Machines about 51%. Against the four present-day armies without help Man wins about 45%, Machines about 65%. With "Even out eras" both land between 35 and 65% against nearly every army; the corrections stand right after `MATCHUP`.
+**The era Next** (computer matches at the same level): Man against Machines about 51%. Against the four present-day armies without help Man wins about 45%, Machines about 70%. With "Even out eras" both land between 35 and 65% against nearly every army; the corrections stand right after `MATCHUP`.
 
 ## Content notes
 
