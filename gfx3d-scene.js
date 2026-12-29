@@ -238,7 +238,7 @@ function bridge(st, era, s, cy) {
   const sty = THEME[era].bridge, x0 = s ? 16 : 14.1, key = 'br' + sty + s + (D.PASS ? 'p' + D.CW : ''), g = model(key, () => {
     const b = new Build(), n = 12, L = 1.9, xs = i => (s ? 0 : 0) + i / n * L, y = x => arch(x0 + x), W2 = D.CW + .06;
     if (sty === 'wood') { for (let i = 0; i < n; i++) { const x = xs(i + .5); b.box(x, y(x) - .05, 0, L / n * .9, .08, W2 * 2, i % 2 ? '#a57e50' : '#956f43', { r: .015 }) } for (const z of [-1, 1]) { for (let i = 0; i < 4; i++) { const x = .12 + i * .553; b.cyl(x, y(x) + .14, z * W2, .05, .055, .52, '#6f5030', { seg: 7 }) } for (let i = 0; i < n; i++) b.tube([xs(i), y(xs(i)) + .33, z * W2], [xs(i + 1), y(xs(i + 1)) + .33, z * W2], .035, '#7f5c38'); b.cyl(s ? 1.1 : .8, -.05, z * (W2 - .31), .08, .09, .9, '#5a4129', { seg: 7 }) } }
-    else { const gl2 = sty === 'glass', st2 = sty === 'stone', c = st2 ? '#b3aca0' : gl2 ? '#66727d' : '#b9b8b1', c2 = st2 ? '#9b9488' : gl2 ? '#8fe9ff' : '#d4d3cc'; for (let i = 0; i < n; i++) { const x = xs(i + .5); b.box(x, y(x) - .09, 0, L / n * 1.08, .17, W2 * 2, st2 && i % 2 ? shade(c, -.06) : c, { r: st2 ? .02 : .003 }); for (const z of [-1, 1]) b.box(x, y(x) + .1, z * W2, L / n * 1.08, st2 ? .26 : .16, st2 ? .2 : .12, st2 && i % 2 ? shade(c2, .07) : c2, { r: st2 ? .03 : .003 }) } for (const z of [-1, 1]) { b.box(s ? 1.82 : .08, .2, z * W2, .28, .62, .3, c2, { r: .03 }); if (st2) b.box(s ? 1.82 : .08, .54, z * W2, .36, .08, .38, c, { r: .02 }) } b.box(s ? 1.2 : .7, -.14, 0, .3, .84, W2 * 1.8, shade(c, -.15), { r: .03 }); if (!st2) for (let i = 1; i < n; i += 3) { const x = xs(i); b.box(x, y(x) + .0, 0, .2, .012, .06, gl2 ? '#8fe9ff' : '#e8d36a', { r: .003 }) } }
+    else { const gl2 = sty === 'glass', st2 = sty === 'stone', c = st2 ? '#b3aca0' : gl2 ? '#98a2ab' : '#b9b8b1', c2 = st2 ? '#9b9488' : gl2 ? '#8fe9ff' : '#d4d3cc'; for (let i = 0; i < n; i++) { const x = xs(i + .5); b.box(x, y(x) - .09, 0, L / n * 1.08, .17, W2 * 2, st2 && i % 2 ? shade(c, -.06) : c, { r: st2 ? .02 : .003 }); for (const z of [-1, 1]) b.box(x, y(x) + .1, z * W2, L / n * 1.08, st2 ? .26 : .16, st2 ? .2 : .12, st2 && i % 2 ? shade(c2, .07) : c2, { r: st2 ? .03 : .003 }) } for (const z of [-1, 1]) { b.box(s ? 1.82 : .08, .2, z * W2, .28, .62, .3, c2, { r: .03 }); if (st2) b.box(s ? 1.82 : .08, .54, z * W2, .36, .08, .38, c, { r: .02 }) } b.box(s ? 1.2 : .7, -.14, 0, .3, .84, W2 * 1.8, shade(c, -.15), { r: .03 }); if (!st2) for (let i = 1; i < n; i += 3) { const x = xs(i); b.box(x, y(x) + .0, 0, .2, .012, .06, gl2 ? '#8fe9ff' : '#e8d36a', { r: .003 }) } }
     return b.done(0)
   }); st.put(key, g, 's', at(null, x0, 0, cy));
 }
@@ -658,7 +658,7 @@ function unit(st, e, dt, o = {}) {
   if (c.stealth && live) { V.lit += ((e.seen > 0 ? 1 : 0) - V.lit) * Math.min(1, dt * 9); const a = lerp(e.s && !D.S.watch ? c.run ? .26 : .18 : .5, 1, V.lit); if (a < .97) { mat = 'g1'; tint = [1, 1, 1, a] } }
   if (o.ghost) { mat = 'g1'; tint = o.ok ? [1.1, 1.1, 1.15, .62] : [1.5, .6, .6, .4] }
   if (live) {
-    const mul = (r, g, b) => { tint[0] *= r; tint[1] *= g; tint[2] *= b }; if (e.sick > 0) mul(.72, 1.12, .62); if (e.tire > 0) mul(.8, .84, .78); else if (e.slow > 0) mul(.78, .98, 1.3); if (e.stun > 0 && e.k === 't') mul(.62, .64, .74); if (e.banz) mul(1.35, .82, .76); if (e.works > 0) mul(1.12, 1.06, .8); if (e.mim) mul(1.3, 1.42, 1.55); if (e.flash > 0) mul(1.8, 1.7, 1.7);
+    const mul = (r, g, b) => { tint[0] *= r; tint[1] *= g; tint[2] *= b }; if (e.sick > 0) mul(.72, 1.12, .62); if (e.tire > 0) mul(.8, .84, .78); else if (e.slow > 0) mul(.78, .98, 1.3); if (e.stun > 0 && e.k === 't') mul(.62, .64, .74); if (e.banz) mul(1.35, .82, .76); if (e.works > 0) mul(1.12, 1.06, .8); if (e.mim) mul(.42, .44, .47); if (e.flash > 0) mul(1.8, 1.7, 1.7);
     /* a knock back when struck */
     if (e.flash > (V.fl || 0) + .02 && !(V.kick > .3)) V.kick = 1; V.fl = e.flash > 0 ? e.flash : 0; V.kick = Math.max(0, (V.kick || 0) - dt * 7);
   }
@@ -761,7 +761,7 @@ function pace(real) {
   if (!trial) trial = { from: tier, avg }; if (n < TIERS.length) setTier(n); else { locked = true; if (avg > trial.avg * .88) setTier(trial.from) }
 }
 function rubble(st, r) {
-  const cols = { bc: ['#dccfae', '#b5a98a'], med: ['#bdb6a8', '#928b7e'], nap: ['#d2c39a', '#a99a74'], ww: ['#a2a398', '#77786f'], mod: ['#d4d1c6', '#a6a49b'], nxt: ['#9aa6ae', '#5b666e'] }[r.era], k = 'rub' + r.era + (r.r > 1.6 ? 1 : 0);
+  const cols = { bc: ['#dccfae', '#b5a98a'], med: ['#bdb6a8', '#928b7e'], nap: ['#d2c39a', '#a99a74'], ww: ['#a2a398', '#77786f'], mod: ['#d4d1c6', '#a6a49b'], nxt: ['#a9b1b8', '#5f666c'] }[r.era], k = 'rub' + r.era + (r.r > 1.6 ? 1 : 0);
   st.put('fxs', softG(), 'soft', at(null, r.x, .02, r.y, 0, 0, 0, r.r * 1.6), ...rgb('#2a221a'), .7); st.put(k, model(k, () => { const b = new Build(), R = rng(31), q = r.r; for (let i = 0; i < 26; i++) { const a = R() * 7, d = Math.sqrt(R()) * q * .95, s = .16 + R() * .3; b.box(cos(a) * d, s * .3 + (1 - d / q) * .28 * R(), sin(a) * d, s * 1.5, s, s * 1.2, cols[i % 2], { ry: R() * 6, rz: (R() - .5) * .9, r: .03 }) } b.tube([-.5, .1, .2], [.6, .55, -.3], .06, '#5a4029'); b.tube([.4, .1, .5], [-.3, .4, .6], .05, '#5a4029'); return b.done(.4) }), 's', at(null, r.x, 0, r.y));
 }
 /* Hakata Bay: the landing boats, and what is left of a big ship */

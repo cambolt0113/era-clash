@@ -337,7 +337,7 @@ function man(st, base, f, L, e, tint, mat = 's', o = {}) {
   const bob = o.rider ? 0 : Math.abs(w) * .045 * mv, lean = (o.lean || 0) + (blow ? p > 0 ? p * .2 : p * .16 : mt === 'throw' ? p * .22 : -an.rec * .12), step = blow ? p > 0 ? p * .22 : p * .1 : -an.rec * .06, twist = mt === 'swing' ? p * (L.w === 'daxe' ? .65 : .5) : mt === 'thrust' ? p * .22 : 0, body = lean || bob || step || twist ? at(base, step, bob, 0, twist, -lean) : base;
   if (!o.rider) {
     const skin = P.sk, bare = F[f].era === 'bc' && !L.clay || L.kilt || L.rags, lg = model('l' + f + (L.rags ? 'r' : '') + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), () => {
-      const b = new Build(), c = bare ? skin : L.h === 'hood' ? L.cl : P.lt; b.tube([0, 0, 0], [0, -.3, 0], .085, c, .068); b.tube([0, -.16, 0], [0, -.32, 0], .078, bare ? LEATHER : shade(P.lt, -.35)); b.box(.035, -.335, 0, .2, .09, .125, bare ? LEATHER : '#2a211a', { r: .035 }); return b.done(0)
+      const b = new Build(), c = bare ? skin : L.h === 'hood' ? L.cl : P.lt; b.tube([0, 0, 0], [0, -.3, 0], .085, c, .068); b.tube([0, -.16, 0], [0, -.32, 0], .078, bare ? LEATHER : shade(P.lt, -.35)); b.box(.035, -.335, 0, .2, .09, .125, bare ? LEATHER : P.boot || '#2a211a', { r: .035 }); return b.done(0)
     });
     st.put('l' + f + (L.rags ? 'r' : '') + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), lg, mat, at(base, 0, .38, .1, 0, w * .62 * mv), ...tint); st.put('l' + f + (L.rags ? 'r' : '') + (L.kilt ? 'k' : '') + (L.clay ? 'c' : '') + (L.cl || ''), lg, mat, at(base, 0, .38, -.1, 0, -w * .62 * mv), ...tint);
   }
