@@ -790,7 +790,7 @@ const aScene = new T.Scene(), aSt = new Stage(aScene), aSun = sunL(), aCam = new
 let grown = false, drawnAt = -1e9;
 function shoot(w, h, bg, eye, look, fov, span) {
   aCam.fov = fov; aCam.aspect = w / h; aCam.position.set(...eye); aCam.lookAt(...look); aCam.updateProjectionMatrix(); aSun.target.position.set(...look); aSun.position.set(look[0] - 4, 9, look[2] + 6); const c = aSun.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 1; c.far = 30; c.updateProjectionMatrix();
-  aSt.end(); const menu = performance.now() - drawnAt > 900; if (cvs.width < w || cvs.height < h || menu && cvs.width * cvs.height > w * h * 2) { grown = true; gl.setSize(menu ? w / PR : Math.max(w / PR, W), menu ? h / PR : Math.max(h / PR, H), false) } gl.setViewport(0, 0, w / PR, h / PR); gl.setScissor(0, 0, w / PR, h / PR); gl.setScissorTest(true); gl.setClearColor(bg || '#000000', bg ? 1 : 0); gl.shadowMap.needsUpdate = true; gl.render(aScene, aCam); gl.setScissorTest(false);
+  aSt.end(); const menu = performance.now() - drawnAt > 900; if (cvs.width < w || cvs.height < h || menu && performance.now() - titleAt > 600 && cvs.width * cvs.height > w * h * 2) { grown = true; gl.setSize(menu ? w / PR : Math.max(w / PR, W), menu ? h / PR : Math.max(h / PR, H), false) } gl.setViewport(0, 0, w / PR, h / PR); gl.setScissor(0, 0, w / PR, h / PR); gl.setScissorTest(true); gl.setClearColor(bg || '#000000', bg ? 1 : 0); gl.shadowMap.needsUpdate = true; gl.render(aScene, aCam); gl.setScissorTest(false);
   const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cvs, 0, cvs.height - h, w, h, 0, 0, w, h); return o;
 }
 const ground = (key, fn) => aSt.put(key, model(key, fn), 's', at(null, 0, 0, 0));
@@ -859,6 +859,30 @@ function spellShot(v, era, s) {
   else icon = true; o = shoot(300, 236, null, [1.9, 3.1, 6.9], [0, .52, 0], 20, 2.2); o.icon = icon; cache.set(k, o); return o;
 }
 
+/* ================= the Conquest start screen: a commander in front of the army, drawn anew every frame ================= */
+const hScene = new T.Scene(), hSt = new Stage(hScene), hCam = new T.PerspectiveCamera(27, 1, .5, 80), hKey = new T.DirectionalLight('#ffdcb4', 1.9), hRim = new T.DirectionalLight('#ffffff', 6), hHemi = new T.HemisphereLight('#8c9fdc', '#3d2a26', .8); let titleAt = -1e9, hCast = null;
+hKey.castShadow = true; hKey.shadow.mapSize.set(2048, 2048); hKey.shadow.normalBias = .02; { const c = hKey.shadow.camera; c.left = c.bottom = -9; c.right = c.top = 9; c.near = 1; c.far = 40 } hKey.position.set(-5, 8, 9); hKey.target.position.set(0, 0, -1.5); hRim.position.set(4, 5, -8); hScene.add(hHemi, hKey, hKey.target, hRim, hRim.target);
+/* the ground fades out all around, so the painted sky behind it needs no edge */
+const hFloor = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 20, 128, 128, 128); r.addColorStop(0, 'rgba(150,130,88,1)'); r.addColorStop(.55, 'rgba(120,102,72,.95)'); r.addColorStop(1, 'rgba(70,58,48,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.CircleGeometry(17, 48).rotateX(-PI / 2), new T.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false })); m.position.z = -4; m.receiveShadow = true; m.renderOrder = -1; hScene.add(m) };
+function castOf(f) {
+  const cs = Object.values(F[f].cards).filter(c => c.t === 'troop' && !c.stealth && !c.fade && !c.ship && !c.dig && !c.air && !c.alt), foot = cs.filter(c => !c.L.v && !c.L.cav && !c.L.hero && !c.L.pet), big = cs.filter(c => c.L.cav || c.L.v), R = rng(7), l = []; let id = 1;
+  const add = (c, x, z, hd, o) => { const e = { x, y: z, r: c.r || .35, walk: R() * 6, atkT: 0, hd, aim: hd, s: 0, f, c: c.id, id: id++, hp: 1, mhp: 1, dep: 0, k: 't', ...o }; l.push(e); return e };
+  const hero = cs.find(c => c.L.hero); if (hero) add(hero, 0, 0, 2.15, { walk: .5 });
+  if (big[0]) add(big[0], 3, -1.9, 2.05); if (big[1] || big[0]) add(big[1] || big[0], -3.1, -2.3, 1.2);
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const x = -6 + i * 1.5 + (r % 2) * .5; if (!foot.length || r < 1 && Math.abs(x) > 1.6 && Math.abs(x) < 4.4) continue; add(foot[r % Math.min(2, foot.length)], x + (R() - .5) * .16, -2.6 - r * 1.05, 1.6 + (R() - .5) * .12) }
+  const m = foot[2] || foot[0]; if (m) for (let i = 0; i < 14; i++) add(m, -11 + i * 1.6, -8.3 - (i % 2) * .7, 0, { march: 1 });
+  return { f, l, big: cs };
+}
+/* f: army, w, h: size in real pixels, o: { t: seconds, mx, my: where the mouse is (-1 to 1), sx, sy: how far to move the picture (parts of its size), zoom, c: colour of the light from behind }. The picture lies in the lower left corner of the canvas it returns */
+function title(f, w, h, o) {
+  if (!hCast) hFloor(); if (!hCast || hCast.f !== f) hCast = castOf(f); const t = o.t, dt = clamp(t - (hCast.t || t), 0, .1), era = F[f].era; hCast.t = t; titleAt = performance.now(); uTime.value = t; setFlagYaw(.1); hRim.color.set(o.c); hSt.begin();
+  for (const e of hCast.l) { if (e.march) { e.x += dt * .75; e.walk += dt * 5.5; if (e.x > 11.4) e.x -= 22.4 } unit(hSt, e, 1, { art: 1 }) }
+  const T1 = (x, z, k) => tower(hSt, { x, y: z, s: 0, f, tower: k, hp: 1, mhp: 1, active: true }, era, .55, [1, 1, 1, 1], 0); T1(-2.9, -10.4, 'hq'); T1(4.4, -11, 'out'); T1(-9.6, -11, 'out');
+  const S = SCEN[era], R = rng(5); for (let i = 0; i < 22; i++) prop(hSt, S.far[i % S.far.length], -13 + i * 1.25, -13 - R() * 2.5, R() * 6, 1.1 + R() * .5); hSt.end();
+  hCam.aspect = w / h; hCam.fov = 27; const z = 9.8 * (o.zoom || 1); hCam.position.set(sin(t * .16) * .4 + o.mx * .7, 1.05 - o.my * .2 + sin(t * .23) * .05, z); hCam.lookAt(0, 1.3, 0); hCam.setViewOffset(w, h, -w * o.sx, -h * o.sy, w, h); hCam.updateProjectionMatrix();
+  if (cvs.width < w || cvs.height < h) { grown = true; gl.setSize(Math.ceil(w / PR), Math.ceil(h / PR), false) } gl.setViewport(0, 0, w / PR, h / PR); gl.setScissor(0, 0, w / PR, h / PR); gl.setScissorTest(true); gl.setClearColor('#000000', 0); gl.shadowMap.needsUpdate = true; gl.render(hScene, hCam); gl.setScissorTest(false); return cvs;
+}
+
 /* While you are in the menu the graphics chip gets its programs for the battle, so the first frame does not have to wait for them */
 let readied = false;
 function ahead() {
@@ -871,7 +895,7 @@ const api = {
   has: (c, f, s) => !c ? cache.has('por' + f) : cache.has(c.t === 'tower' ? 'tw' + f + c.era + s : c.t === 'spell' ? 'sp' + c.L.sp + F[f].era + s : f + c.id + s + (c.solo ? '1' : '')),
   hasMap: (era, p, T0) => cache.has(mapCk(era, T0, p)), mapParts,
   shot: (c, f) => c.t === 'tower' ? towerShot(f, c.era, 0) : c.t === 'spell' ? spellShot(c.L.sp, F[f].era, 0) : cardShot(f, c, 0), ahead,
-  canvas: cvs, resize, frameCam, project: proj, pick, look, get pad() { return PAD }, draw, tick, fx, flame, intercept, cardShot, towerShot, mapShot, spellShot, portrait, topH: e => topH(e) + footH(e) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
+  canvas: cvs, resize, frameCam, project: proj, pick, look, get pad() { return PAD }, draw, tick, fx, flame, intercept, cardShot, towerShot, mapShot, spellShot, portrait, title, topH: e => topH(e) + footH(e) + (e.dep > 0 && !e.tower && CARD(e.f, e.c).para ? e.dep * 3 : 0), adapt: true, get K() { return K }, get PR() { return PR }, setView(v) { if (v !== vert) { vert = v; P = []; DEC = [] } }, detail: () => [dyn, fixed, aSt].map(q => [...q.b].map(([k, v]) => [k, v.n, (v.mesh.geometry.index ? v.mesh.geometry.index.count : v.mesh.geometry.attributes.position.count) / 3 | 0]).sort((a, b) => b[1] * b[2] - a[1] * a[2]).slice(0, 14).join(' ')), stats: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pr: PR, shadows: sun.castShadow, tier, locked }), pace, setTier
 };
 return api;
 };
