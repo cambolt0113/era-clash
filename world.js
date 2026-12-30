@@ -8,9 +8,12 @@
        keys               all ids
        ways               [[id, id], ...]: the roads and sea routes. Two places joined by one are neighbours
        near(id)           the neighbours of a place
-     paint(canvas, o)   draws the map of o.era. o.own: { place: who holds it }, o.col(nation): its colour, o.me: the player,
-                        o.flag(g, nation, x, y, w, h), o.sel: the place to light up, o.dark: grey it out, o.plain: no roads to march yet
-   The shapes come from fixed seeds, so a map is always the same. Working out the ground happens once for each era (about 60 ms) */
+     paint(canvas, o)   draws the flat map of o.era. o.own: { place: who holds it }, o.col(nation): its colour, o.me: the player,
+                        o.flag(g, nation, x, y, w, h), o.dark: grey it out, o.plain: no roads to march yet
+     skin(canvas, o)    only the ground, the borders and the roads: the picture gfx3d-world.js lays over its hills
+     high(era)          how high the ground is there: a function of x and y
+     seat(x, y, h)      where a place stands on the 3D picture, in percent of it. CAM holds the camera
+   The shapes come from fixed seeds, so a map is always the same. Working out the ground happens once for each era (about 90 ms) */
 (root => {
 const { hypot, sin, cos, min, max, abs, floor, PI } = Math, clamp = (v, a, b) => max(a, min(b, v));
 /* nation: [[id, x, y, ground, name, men, note], ...], and the first one is the capital. Ground: g grass, p plains, d desert, s snow */
@@ -161,58 +164,93 @@ const N = 400, SEA = 255;
 const tab = (() => { let a = 4711; const t = new Float32Array(4096); for (let i = 0; i < 4096; i++) { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; t[i] = ((q ^ q >>> 14) >>> 0) / 4294967296 } return t })();
 const noise = (x, y) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), h = (a, b) => tab[(a * 73 + b * 1031 & 4095)], a = h(i, j), b = h(i + 1, j), c = h(i, j + 1), d = h(i + 1, j + 1); return a + (b - a) * s + (c - a) * t + (a - b - c + d) * s * t };
 const fbm = (x, y) => noise(x, y) * .55 + noise(x * 2.1 + 9, y * 2.1 + 4) * .3 + noise(x * 4.3 + 31, y * 4.3 + 17) * .15;
-/* which land every spot belongs to (SEA: none), how far it is from the shore, and how high the ground is */
-function ground(M) {
-  if (M.G) return M.G; const u = NS.indexOf(M.era) * 13.7, KEYS = M.keys, id = new Uint8Array(N * N), sh = new Float32Array(N * N), hi = new Float32Array(N * N), P = KEYS.map(k => [M.lands[k].x, M.lands[k].y]);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = (i + .5) / N * 100, y = (j + .5) / N * 100, a = x + (fbm(x * .11 + u, y * .11) - .5) * 15, b = y + (fbm(x * .11 + 50 + u, y * .11 + 20) - .5) * 15, o = j * N + i; let d1 = 1e9, w = 0;
-    for (let k = 0; k < P.length; k++) { const d = hypot(a - P[k][0], (b - P[k][1]) * 1.04); if (d < d1) { d1 = d; w = k } }
-    const c = 11.4 + (fbm(x * .2 + 7 + u, y * .2 + 3) - .5) * 5 - d1 - max(0, 3.2 - x, 3.2 - y, x - 96.8, y - 96.8) * 2.2; id[o] = c > 0 ? w : SEA; sh[o] = c; hi[o] = fbm(x * .24, y * .24) * 1.1 + noise(x * .9, y * .9) * .16
-  }
-  return M.G = { id, sh, hi }
+const step = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }, C = 100;
+/* natural colours: grass, plains, desert, snow. Then bare rock, and the beach */
+const GR = { g: [92, 122, 56], p: [150, 143, 78], d: [204, 168, 104], s: [205, 216, 222] }, ROCK = { g: [122, 113, 98], p: [132, 118, 96], d: [158, 122, 80], s: [128, 136, 146] };
+/* the bend of a road */
+const bend = (p, q) => [(p.x + q.x) / 2 + (q.y - p.y) * .09, (p.y + q.y) / 2 - (q.x - p.x) * .09];
+/* which land every spot belongs to (SEA: none), how far it is from the shore, how high the hills are, how high the mountains, and the natural colour of the ground */
+function ground(M) { const g = prep(M); while (!g.next().done); return M.G }
+/* the same in small steps, so nothing stutters */
+function* prep(M) {
+  if (M.G) return; const u = NS.indexOf(M.era) * 13.7, KEYS = M.keys, id = new Uint8Array(N * N), sh = new Float32Array(N * N), hi = new Float32Array(N * N), mt = new Float32Array(N * N), rgb = new Uint8Array(N * N * 3), P = KEYS.map(k => M.lands[k]), kind = P.map(p => GR[p.ground]), rock = P.map(p => ROCK[p.ground]);
+  /* room for mountains: away from the places and the roads, on a coarse grid */
+  const pts = M.ways.flatMap(([a, b]) => { const p = M.lands[a], q = M.lands[b], [mx, my] = bend(p, q); return [.15, .3, .45, .6, .75, .9].map(t => { const v = 1 - t; return [v * v * p.x + 2 * v * t * mx + t * t * q.x, v * v * p.y + 2 * v * t * my + t * t * q.y] }) }), room = new Float32Array((C + 1) * (C + 1));
+  for (let j = 0; j <= C; j++) for (let i = 0; i <= C; i++) { let d = 99; for (const p of P) d = min(d, hypot(i - p.x, (j - p.y) * (j < p.y ? 1 : .8)) - 4.6); for (const p of pts) d = min(d, hypot(i - p[0], j - p[1]) - .9); room[j * (C + 1) + i] = d }
+  const free = (x, y) => { const i = min(C - 1, x | 0), j = min(C - 1, y | 0), a = x - i, b = y - j, o = j * (C + 1) + i; return (room[o] * (1 - a) + room[o + 1] * a) * (1 - b) + (room[o + C + 1] * (1 - a) + room[o + C + 2] * a) * b };
+  for (let j = 0; j < N; j++) { if (j % 14 === 0) yield; for (let i = 0; i < N; i++) {
+    const x = (i + .5) / N * 100, y = (j + .5) / N * 100, a = x + (fbm(x * .11 + u, y * .11) - .5) * 15, b = y + (fbm(x * .11 + 50 + u, y * .11 + 20) - .5) * 15, o = j * N + i; let d1 = 1e9, w = 0, r = 0, g = 0, e = 0, r2 = 0, g2 = 0, e2 = 0, sum = 0;
+    for (let k = 0; k < P.length; k++) { const dx = a - P[k].x, dy = (b - P[k].y) * 1.04, d = dx * dx + dy * dy; if (d < d1) { d1 = d; w = k } if (d < 900) { const v = 1 / (d * d + 60), c = kind[k], q = rock[k]; sum += v; r += c[0] * v; g += c[1] * v; e += c[2] * v; r2 += q[0] * v; g2 += q[1] * v; e2 += q[2] * v } }
+    const c = 11.4 + (fbm(x * .2 + 7 + u, y * .2 + 3) - .5) * 5 - Math.sqrt(d1) - max(0, 3.2 - x, 3.2 - y, x - 96.8, y - 96.8) * 2.2, h = fbm(x * .24, y * .24) * 1.1 + noise(x * .9, y * .9) * .16; id[o] = c > 0 ? w : SEA; sh[o] = c; hi[o] = h; if (c <= 0) continue;
+    const f = free(x, y), rg = 1 - abs(2 * fbm(x * .15 + 80 + u, y * .15 + 60) - 1), m = step(.2, 3.4, f) * step(.6, 4.2, c) * step(.34, .62, noise(x * .1 + 40 + u, y * .1 + 11)) * (.25 + rg * rg * .95 + (noise(x * .7, y * .7) - .5) * .34); mt[o] = max(0, m);
+    const v = 1 / sum, z = step(.16, .42, m), sn = step(.7, .86, m + (P[w].ground === 's' ? .25 : P[w].ground === 'd' ? -.3 : 0)), n = .9 + (noise(x * 1.9 + 5, y * 1.9) - .5) * .2 + (noise(x * 5, y * 5 + 9) - .5) * .1, wood = P[w].ground === 'd' ? 1 : 1 - .2 * step(.5, .66, fbm(x * .3 + 21, y * .3 + 33)), k = (1 - z) * wood * n, q = z * n; let R = r * v * k + r2 * v * q, B = g * v * k + g2 * v * q, E = e * v * k + e2 * v * q; R += (238 - R) * sn; B += (243 - B) * sn; E += (248 - E) * sn;
+    rgb[o * 3] = min(255, R); rgb[o * 3 + 1] = min(255, B); rgb[o * 3 + 2] = min(255, E)
+  } }
+  M.G = { id, sh, hi, mt, rgb, free }
 }
-const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), GR = { g: [104, 134, 74], p: [156, 150, 88], d: [198, 170, 112], s: [196, 206, 210] };
+/* height of the ground for the 3D picture, in parts of a tile. The sea is 0 */
+function high(era) {
+  const M = map(era), { sh, hi, mt } = ground(M), P = M.keys.map(k => M.lands[k]), at = (a, x, y) => { x = clamp(x / 100 * N - .5, 0, N - 1.001); y = clamp(y / 100 * N - .5, 0, N - 1.001); const i = x | 0, j = y | 0, u = x - i, v = y - j, o = j * N + i; return (a[o] * (1 - u) + a[o + 1] * u) * (1 - v) + (a[o + N] * (1 - u) + a[o + N + 1] * u) * v };
+  return (x, y) => { const s = at(sh, x, y); if (s < -.6) return 0; let f = 9; for (const p of P) f = min(f, hypot(x - p.x, y - p.y)); return step(-.25, .75, s) * .42 + step(.5, 5, s) * .16 + (at(hi, x, y) - .45) * .5 * step(.6, 3, s) * step(2.8, 6.5, f) + at(mt, x, y) * 2.5 }
+}
+/* how far every spot of land is from the next nation or the sea, counted in points of the grid */
+function reach(id, own) {
+  const d = new Float32Array(N * N).fill(60), who = q => id[q] === SEA ? '' : own[id[q]];
+  for (let j = 1, q; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { q = j * N + i; if (id[q] === SEA) { d[q] = 0; continue } const w = own[id[q]]; if (id[q + 1] !== id[q] && who(q + 1) !== w || id[q - 1] !== id[q] && who(q - 1) !== w || id[q + N] !== id[q] && who(q + N) !== w || id[q - N] !== id[q] && who(q - N) !== w) d[q] = 0 }
+  for (let j = 1; j < N; j++) for (let i = 1, q = j * N + 1; i < N - 1; i++, q++) d[q] = min(d[q], d[q - 1] + 1, d[q - N] + 1, d[q - N - 1] + 1.4, d[q - N + 1] + 1.4);
+  for (let j = N - 2; j >= 0; j--) for (let i = N - 2, q = j * N + N - 2; i > 0; i--, q--) d[q] = min(d[q], d[q + 1] + 1, d[q + N] + 1, d[q + N + 1] + 1.4, d[q + N - 1] + 1.4);
+  return d
+}
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 let img = null;
-function paint(cv, o) {
-  const M = map(o.era), { keys: KEYS, lands, ways } = M, { id, sh, hi } = ground(M), W = cv.width, g = cv.getContext('2d'), own = KEYS.map(k => o.own[k]), col = own.map(f => hex(o.col(f))), base = KEYS.map(k => GR[lands[k].ground]);
+/* the ground in its own colours. Every nation has a bright line and a glow of its colour along its borders, so you can see who holds what, and the land stays land. flat: with light and shadow painted on */
+function skin(cv, o, flat) {
+  const M = map(o.era), { keys: KEYS, lands, ways } = M, { id, sh, hi, mt, rgb } = ground(M), W = cv.width, g = cv.getContext('2d'), own = KEYS.map(k => o.own[k]), col = own.map(f => hex(o.col(f))), far = reach(id, own);
   if (!img) { img = document.createElement('canvas'); img.width = img.height = N } const c = img.getContext('2d'), D = c.createImageData(N, N), d = D.data;
   for (let j = 0, q = 0, p = 0; j < N; j++) for (let i = 0; i < N; i++, q++, p += 4) {
     const k = id[q]; let r, b, e; d[p + 3] = 255;
-    if (k === SEA) { const f = clamp(-sh[q] / 7, 0, 1), l = f < .1 ? 1 : 0; r = 74 - 40 * f + l * 34; b = 140 - 56 * f + l * 26; e = 172 - 54 * f + l * 16 }
-    else {
-      const s = clamp((hi[q] - (hi[q + (i ? -1 : 0)] + hi[max(0, q - N)]) / 2) * 7, -.34, .34), m = base[k], t = col[k], mine = own[k] === o.me, z = mine ? .56 : .46, y = 1 + s + (hi[q] - .6) * .24;
-      r = (m[0] * (1 - z) + t[0] * z) * y; b = (m[1] * (1 - z) + t[1] * z) * y; e = (m[2] * (1 - z) + t[2] * z) * y;
-      if (sh[q] < .55) { r *= .62; b *= .62; e *= .62 }
-      else for (const w of [q + 1, q + N, q - 1, q - N]) { const n = id[w]; if (n === undefined || n === SEA || n === k) continue; if (own[n] !== own[k]) { r = mine ? 255 : r * .34; b = mine ? 255 : b * .34; e = mine ? 255 : e * .34 } else { r *= .84; b *= .84; e *= .84 } break }
-      if (o.sel === KEYS[k]) { r += 34; b += 34; e += 34 }
+    if (k === SEA) {
+      const edge = clamp(min(i, j, N - 1 - i, N - 1 - j) / 22, 0, 1), f = 1 - (1 - clamp(-sh[q] / 6.5, 0, 1)) * edge, l = max(0, 1 - abs(sh[q] + .55 + (noise(i * .09, j * .09) - .5) * .5) / .3) * edge, n = (noise(i * .05, j * .13) - .5) * 9 * edge; r = 62 - 52 * f + l * 74 + n * .5; b = 146 - 110 * f + l * 58 + n * .8; e = 160 - 104 * f + l * 48 + n
+    } else {
+      const t = col[k], x = far[q], z = x < 2.4 ? .92 : .6 * Math.exp(-(x - 2.4) / 8) + (own[k] === o.me ? .15 : .13), y = x < 2.4 ? 1.18 : x < 3.8 ? .72 : 1; r = rgb[q * 3]; b = rgb[q * 3 + 1]; e = rgb[q * 3 + 2];
+      let s = y; if (flat) { const a = hi[q] * .5 + mt[q] * 2.6, h = v => hi[v] * .5 + mt[v] * 2.6; s *= 1 + clamp((a - (h(q - 1) + h(q - N)) / 2) * 5, -.42, .42) }
+      if (sh[q] < .8) { const v = clamp(sh[q] / .8, 0, 1); r = 206 + (r - 206) * v; b = 190 + (b - 190) * v; e = 146 + (e - 146) * v }
+      const w = z * (1 - .55 * clamp((mt[q] - .3) * 2, 0, 1)); r = (r * (1 - w) + t[0] * w) * s; b = (b * (1 - w) + t[1] * w) * s; e = (e * (1 - w) + t[2] * w) * s
     }
     d[p] = r; d[p + 1] = b; d[p + 2] = e
   }
   c.putImageData(D, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, W);
   const u = W / 100; g.setTransform(u, 0, 0, u, 0, 0); g.lineCap = g.lineJoin = 'round';
-  /* waves, then hills and trees away from the towns and roads */
-  g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = .28; for (let i = 0; i < 90; i++) { const x = tab[i] * 100, y = tab[i + 300] * 100, q = floor(y * N / 100) * N + floor(x * N / 100); if (id[q] === SEA && sh[q] < -1.6) { g.beginPath(); g.moveTo(x - 1.1, y); g.quadraticCurveTo(x - .5, y - .7, x, y); g.quadraticCurveTo(x + .5, y - .7, x + 1.1, y); g.stroke() } }
-  const free = (x, y) => KEYS.every(k => { const { x: a, y: b } = lands[k]; return abs(a - x) > 5.6 || y < b - 6 || y > b + 7.4 }) && ways.every(([a, b]) => { const p = lands[a], q = lands[b], dx = q.x - p.x, dy = q.y - p.y, t = clamp(((x - p.x) * dx + (y - p.y) * dy) / (dx * dx + dy * dy), 0, 1); return hypot(p.x + dx * t - x, p.y + dy * t - y) > 1.7 });
-  for (let i = 0; i < 520; i++) {
-    const x = tab[i + 700] * 100, y = tab[i + 1500] * 100, q = floor(y * N / 100) * N + floor(x * N / 100), k = id[q]; if (k === SEA || sh[q] < 1.3 || !free(x, y)) continue; const t = lands[KEYS[k]].ground, s = .8 + tab[i] * .5;
-    if (i % 4 === 0) { g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.moveTo(x - 1.6 * s, y); g.lineTo(x + 2.2 * s, y); g.lineTo(x + .2, y - 1.8 * s); g.fill(); g.fillStyle = t === 'd' ? '#a98a58' : t === 's' ? '#8b98a3' : '#7d7a68'; g.beginPath(); g.moveTo(x - 1.6 * s, y); g.lineTo(x, y - 2.4 * s); g.lineTo(x + 1.6 * s, y); g.fill(); g.fillStyle = t === 'd' ? '#d9bd85' : '#eef2f5'; g.beginPath(); g.moveTo(x - .55 * s, y - 1.6 * s); g.lineTo(x, y - 2.4 * s); g.lineTo(x + .1 * s, y - 1.3 * s); g.fill() }
-    else if (t !== 'd') { g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x + .3, y, .7 * s, .3 * s, 0, 0, 7); g.fill(); g.fillStyle = t === 's' ? '#4d6b5e' : i % 3 ? '#486a36' : '#5a7d42'; g.beginPath(); if (t === 's') { g.moveTo(x - .7 * s, y); g.lineTo(x, y - 1.9 * s); g.lineTo(x + .7 * s, y) } else g.arc(x, y - .7 * s, .75 * s, 0, 7); g.fill() }
-  }
-  /* roads: solid when both ends are yours, brighter where you can march */
+  g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = .22; for (let i = 0; i < 90; i++) { const x = tab[i] * 100, y = tab[i + 300] * 100, q = floor(y * N / 100) * N + floor(x * N / 100); if (id[q] === SEA && sh[q] < -2 && min(x, y, 100 - x, 100 - y) > 4) { g.beginPath(); g.moveTo(x - 1.1, y); g.quadraticCurveTo(x - .5, y - .6, x, y); g.quadraticCurveTo(x + .5, y - .6, x + 1.1, y); g.stroke() } }
+  /* roads: a trodden path everywhere, white between two places of yours, and gold dashes where you can march */
   for (const [a, b] of ways) {
-    const p = lands[a], q = lands[b], A = !o.plain && o.own[a] === o.me, B = !o.plain && o.own[b] === o.me, mx = (p.x + q.x) / 2 + (q.y - p.y) * .09, my = (p.y + q.y) / 2 - (q.x - p.x) * .09;
-    const run = (w, c, l) => { g.lineWidth = w; g.strokeStyle = c; g.setLineDash(l); g.beginPath(); g.moveTo(p.x, p.y); g.quadraticCurveTo(mx, my, q.x, q.y); g.stroke() };
-    run(1.5, 'rgba(20,16,10,.55)', []); if (A && B) run(.85, '#dbe9ff', []); else run(A || B ? .95 : .7, A || B ? '#ffe08a' : '#e2d3ae', A || B ? [1.5, 1.4] : [.9, 1.5])
+    const p = lands[a], q = lands[b], A = !o.plain && o.own[a] === o.me, B = !o.plain && o.own[b] === o.me, [mx, my] = bend(p, q), run = (w, c, l = []) => { g.lineWidth = w; g.strokeStyle = c; g.setLineDash(l); g.beginPath(); g.moveTo(p.x, p.y); g.quadraticCurveTo(mx, my, q.x, q.y); g.stroke() };
+    run(1.55, 'rgba(30,22,12,.34)'); run(.95, A && B ? '#dfe9f7' : 'rgba(222,200,152,.6)'); if (A !== B) { run(1.25, 'rgba(40,24,6,.6)', [1.7, 1.9]); run(.95, '#ffd257', [1.7, 1.9]) }
   }
   g.setLineDash([]);
-  /* towns: a round tile with the flag of whoever rules there. A crown marks a capital that its own nation still holds */
-  for (const k of KEYS) {
-    const { x, y } = lands[k], f = o.own[k], mine = f === o.me, home = lands[k].home && f === lands[k].f, R = home ? 4.8 : 4.1;
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + .3, y + .7, R + .5, R + .3, 0, 0, 7); g.fill(); g.fillStyle = mine ? '#ffffff' : '#15181c'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = o.col(f); g.beginPath(); g.arc(x, y, R - .55, 0, 7); g.fill();
-    o.flag(g, f, x - 2.75, y - 1.75, 5.5, 3.6); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = .18; g.strokeRect(x - 2.75, y - 1.75, 5.5, 3.6);
-    if (home) { g.fillStyle = '#f2c94c'; g.strokeStyle = '#3a2a08'; g.lineWidth = .3; g.beginPath(); g.moveTo(x - 1.9, y - 3); g.lineTo(x - 2.3, y - 5.6); g.lineTo(x - .95, y - 4.5); g.lineTo(x, y - 6.1); g.lineTo(x + .95, y - 4.5); g.lineTo(x + 2.3, y - 5.6); g.lineTo(x + 1.9, y - 3); g.closePath(); g.stroke(); g.fill() }
-  }
-  if (o.dark) { g.fillStyle = 'rgba(13,16,20,.35)'; g.fillRect(0, 0, 100, 100) }
+  /* rings around the places you can attack. The flat map gets them from the page */
+  if (!flat && !o.plain) for (const k of KEYS) if (o.own[k] !== o.me && M.near(k).some(q => o.own[q] === o.me)) { const { x, y } = lands[k]; for (const [w, c] of [[1.5, 'rgba(40,24,6,.5)'], [.75, '#ffd257']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.ellipse(x, y, 6.1, 6.1, 0, 0, 7); g.stroke() } }
+  return g
 }
-root.EraWorld = { map, paint };
+/* the flat map */
+function paint(cv, o) {
+  const M = map(o.era), { keys: KEYS, lands } = M, { id, sh, mt, free } = ground(M), g = skin(cv, o, 1);
+  for (let i = 0; i < 620; i++) {
+    const x = tab[i + 700] * 100, y = tab[i + 1500] * 100, q = floor(y * N / 100) * N + floor(x * N / 100), k = id[q]; if (k === SEA || sh[q] < 1.3 || mt[q] > .2 || free(x, y) < .8 || KEYS.some(k => { const p = lands[k]; return abs(p.x - x) < 7 && y > p.y && y < p.y + 8.6 })) continue; const t = lands[KEYS[k]].ground, s = .75 + tab[i] * .4;
+    if (t === 'd' && i % 3) continue; g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(x + .35, y, .75 * s, .3 * s, 0, 0, 7); g.fill(); g.fillStyle = t === 's' ? '#4b6a60' : t === 'd' ? '#7d8a4a' : i % 3 ? '#3f5f2c' : '#54763a'; g.beginPath(); if (t === 's' || i % 4 === 1) { g.moveTo(x - .75 * s, y); g.lineTo(x, y - 2.1 * s); g.lineTo(x + .75 * s, y) } else g.arc(x, y - .75 * s, .8 * s, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,220,.16)'; g.beginPath(); g.arc(x - .22 * s, y - 1 * s, .38 * s, 0, 7); g.fill()
+  }
+  /* towns: a round shield with the flag of whoever rules there. A capital that its own nation still holds is bigger */
+  for (const k of KEYS) {
+    const { x, y } = lands[k], f = o.own[k], mine = f === o.me, home = lands[k].home && f === lands[k].f, R = home ? 4.6 : 3.8;
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x + .3, y + .8, R + .4, R + .2, 0, 0, 7); g.fill(); g.fillStyle = '#10141b'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.lineWidth = .7; g.strokeStyle = mine ? '#ffffff' : o.col(f); g.stroke();
+    o.flag(g, f, x - 2.7, y - 1.75, 5.4, 3.5);
+  }
+  if (o.dark) { g.fillStyle = 'rgba(13,16,20,.4)'; g.fillRect(0, 0, 100, 100) }
+}
+/* the camera of the 3D picture: size of the map in tiles, how steep it looks down, its distance, how wide it sees, the shape of the picture and how far below the middle of the map it aims */
+const CAM = { size: 34, tilt: 52 * PI / 180, dist: 120, half: 16.5, shape: .87, z: -1.1 };
+function seat(x, y, h = .5) {
+  const X = (x - 50) / 100 * CAM.size, Z = (y - 50) / 100 * CAM.size - CAM.z, S = sin(CAM.tilt), K = cos(CAM.tilt), deep = CAM.dist - h * S - Z * K, w = CAM.half / (CAM.dist - CAM.size / 2 * K) * deep; return [50 + X / w * 50, 50 + (Z * S - h * K) / (w * CAM.shape) * 50]
+}
+root.EraWorld = { map, prep: era => prep(map(era)), paint, skin, high, seat, CAM, room: era => ground(map(era)).free };
 })(typeof window === 'undefined' ? globalThis : window);
