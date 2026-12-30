@@ -745,8 +745,8 @@ let warmQ = [], warmed = new Set(), warmN = 0;
 /* one card's troops, standing and falling */
 function warmOne([s, f, id]) { const c = CARD(f, id); if (c.t === 'spell') return; const e = { x: -300, y: -300, r: c.r || .35, walk: 0, atkT: 0, hd: 0, aim: 0, s, f, c: c.id, id: 1, hp: 1, mhp: 1, dep: 0, k: c.t === 'bldg' ? 'b' : 't' }; if (id.includes(':')) e.c = id; unit(dyn, e, 0, { art: 1 }); unit(dyn, e, 0, { fall: .1 }) }
 const warmDeck = (s, f, ids) => { for (const id of ids) { const k = s + f + '/' + id; if (!warmed.has(k)) { warmed.add(k); warmQ.push([s, f, id]) } } };
-/* Conquest: while somebody works on the next age, the troops of that age are loaded one card at a time */
-function warmNext(m) { for (let s = 0; s < m.p.length; s++) { if (m.p[s].out) continue; const r = m.cq && m.cq.res[s]; if (r) warmDeck(s, r.f, Object.keys(F[r.f].cards)); warmDeck(s, m.p[s].f, m.p[s].q) } }
+/* Conquest and Endless run: before the next age begins, its troops are loaded one card at a time */
+function warmNext(m) { if (m.run) warmDeck(1, m.run.nx, Object.keys(F[m.run.nx].cards)); for (let s = 0; s < m.p.length; s++) { if (m.p[s].out) continue; const r = m.cq && m.cq.res[s]; if (r) warmDeck(s, r.f, Object.keys(F[r.f].cards)); warmDeck(s, m.p[s].f, m.p[s].q) } }
 function warm(m) {
   const Y = -400, put = (k, g, mat) => dyn.put(k, g, mat, at(null, 0, Y, 0), 1, 1, 1, 1);
   warmQ = []; warmed = new Set(); warmNext(m); fx0(put);
@@ -791,7 +791,7 @@ function draw(S, sc, hover, dt) {
   }
   last = byId;
   dyn.begin(); for (const [x, z, q = 1] of mills) dyn.put('sc_vanes', model('sc_vanes', M.vanes), 's', at(null, x + (vert ? -.62 : 0) * q, 1.75 * q, z + (vert ? 0 : .62) * q, vert ? PI : -PI / 2, 0, now * .5, q));
-  if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if (m.cq && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { const far = D.cardReach(sc); if (far) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, far, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell' && !m.rd) { /* where the picked card may not go: worked out four times a second, not every frame */
+  if (fresh) warm(m); else if (warmQ.length) { if (warmQ.length > 12 || ++warmN % 4 === 0) warmOne(warmQ.shift()) } else if ((m.cq || m.run) && ++warmN % 30 === 0) warmNext(m); if (sc && open()) { const far = D.cardReach(sc); if (far) m.cq.sites.forEach(q => { if (q.own === 0) ring(dyn, q.x, .05, q.y, far, .13, '#ffffff', .85) }) } else if (sc && sc.t !== 'spell' && !m.rd) { /* where the picked card may not go: worked out four times a second, not every frame */
     if (nogo.c !== sc || now - nogo.t > .25) { nogo = { c: sc, t: now, l: [] }; for (let x = D.X0; x < D.X1; x++) for (let y = 0; y < TY; y++) if (!D.valid(0, sc, x + .5, y + .5)) nogo.l.push(x + .5, y + .5) }
     for (let i = 0; i < nogo.l.length; i += 2) dyn.put('fxq', sq(), 'disc', at(null, nogo.l[i], .03, nogo.l[i + 1]), .95, .2, .22, .62)
   }
