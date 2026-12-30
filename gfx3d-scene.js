@@ -906,8 +906,9 @@ const hFloor = () => { const c = document.createElement('canvas'); c.width = c.h
 function castOf(f) {
   const cs = Object.values(F[f].cards).filter(c => c.t === 'troop' && !c.stealth && !c.fade && !c.ship && !c.dig && !c.air && !c.alt), foot = cs.filter(c => !c.L.v && !c.L.cav && !c.L.hero && !c.L.pet), big = cs.filter(c => c.L.cav || c.L.v), R = rng(7), l = []; let id = 1;
   const add = (c, x, z, hd, o) => { const e = { x, y: z, r: c.r || .35, walk: R() * 6, atkT: 0, hd, aim: hd, s: 0, f, c: c.id, id: id++, hp: 1, mhp: 1, dep: 0, k: 't', ...o }; l.push(e); return e };
-  const hero = cs.find(c => c.L.hero); if (hero) add(hero, 0, 0, 2.15, { walk: .5 });
-  if (big[0]) add(big[0], 3, -1.9, 2.05); if (big[1] || big[0]) add(big[1] || big[0], -3.1, -2.3, 1.2);
+  /* in front stands the hero, else the special weapon, else the heaviest vehicle */
+  const heavy = big.slice().sort((a, b) => b.cost - a.cost)[0], hero = cs.find(c => c.L.hero), first = hero || cs.find(c => c.sig) || heavy || foot[0], side = big.filter(c => c !== first); add(first, 0, hero ? 0 : first.L.v ? -.7 : 1, 2.15, { walk: .5 });
+  if (side[0]) add(side[0], 3, -1.9, 2.05); if (side[1] || side[0]) add(side[1] || side[0], -3.1, -2.3, 1.2); if (!foot.length) for (let i = 0; i < 14; i++) if (Math.abs(i - 6.5) > 1 || i % 2) add(side[i % side.length], -6.6 + (i % 7) * 2.2 + (i > 6 ? 1 : 0), i > 6 ? -5.4 : -3.6, 1.7 + (R() - .5) * .2);
   for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const x = -6 + i * 1.5 + (r % 2) * .5; if (!foot.length || r < 1 && Math.abs(x) > 1.6 && Math.abs(x) < 4.4) continue; add(foot[r % Math.min(2, foot.length)], x + (R() - .5) * .16, -2.6 - r * 1.05, 1.6 + (R() - .5) * .12) }
   const m = foot[2] || foot[0]; if (m) for (let i = 0; i < 14; i++) add(m, -11 + i * 1.6, -8.3 - (i % 2) * .7, 0, { march: 1 });
   return { f, l, big: cs };

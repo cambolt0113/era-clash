@@ -177,7 +177,7 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - **The bar**: `cqDeck` makes seven cards, six picked ones (`barOf` picks the usual six) and the worker (`w_<army>`) at place 6. Nothing cycles: a card stays where it is and only supply limits it. `RESTS` are the short rests after tactics, defenses and signature cards (`P.cd`), and `busy` says why a card cannot be played now; a hero is on the field only once. The picks are kept in `SV.cdeck`, and with a new age the order `{a: 'age', f, bar}` brings the next six.
 - **Workers from the bar**: placed near a base they take a free place at its resource, else they work in the field or depot beside it (`farmOf`, `yardAt`) and bring in `SUPW` = 8% more supply each, up to `WMAX` = 5.
 - Short is the same game as Long on the small land, with 2.5 times the gold from everything (`gold` in `CQLEN`, `goldK()`); prices and health are equal. Measure again after changing prices, income or centre health.
-- The start screen (`cqPage` in `#cqS`, styles under `body.cqm`) lies on a live picture that fills the window (`#cqV`). `cqTitle` draws it about 30 times a second: a painted sky (`cqSky`), the commander with the army and its centre (`GFX.title` in `gfx3d-scene.js`, who stands where is in `castOf`) and sparks. `CQC` holds the colour of each army. Slow computers get fewer pixels, then a still picture; the flat graphics show only the sky.
+- The start screen is `cqPage`. It looks like all the others, see **Start screens**.
 - The match in progress is kept in `localStorage` (`ec-cq`), only so that a reload or a closed tab does not lose it. Quitting (`quit`) deletes it. **Save game** in the pause menu (`cqSave`) keeps up to `CQMAX` matches: `ec-cqs` is the list, `ec-cqs-<id>` each match. The start screen loads and deletes them.
 - A new age takes `CQLEN[..].res` seconds (60) to arrive.
 
@@ -192,7 +192,7 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 - `rdFit` keeps out aircraft, ships, defenses and tactics. Armies with too few ground troops have extra soldiers in `RDX` (copies of cards with their own name, look and numbers), which exist only here. `RDPAS` and `RDI` have the words for passives and cards that work differently here.
 - **Even armies**: `rdK(army, level)` turns a level into one that makes all 21 armies equally strong here. `RDT` (and `RDTV` for veterans and champions) holds the corrections found by letting the computer play thousands of battles against itself, and `RDU` the same for single soldiers, found with random mixed teams (`rdKU`), so that a captured tank is good but does not decide the war. After changing a card, check the win rates again with `__ec.newRoads({f: [a, b]})` and `S.watch = true`.
 - **The field**: `RDL` long, walked at `RDV` times the usual speed, seen by a low camera from the side. `rdFrame` in `fit()` picks the distance between the lines, and the height of the sky, so that the first line begins right below the troop tiles; `field`, `buildField`, `paintField` and `paintSky` in `gfx3d-scene.js` make the ground, the scenery and the sky of each era, `paintRows` the flat one.
-- **The battle page**: the field fills the picture and the rest lies on top of it: `#hand` and `#power` (mine), `#foeH` (the enemy's troops, with the one that loads in red), the clock and the score. All sizes follow `--t`, the width of one troop tile. `onGrass` makes sure a tap on a tile is never a tap on a line. On the map page, `rdWho` shows who waits in the picked place.
+- **The battle page**: the field fills the picture and the rest lies on top of it: `#hand` and `#power` (mine), `#foeH` (the enemy's troops, with the one that loads in red), the clock and the score. All sizes follow `--t`, the width of one troop tile. `onGrass` makes sure a tap on a tile is never a tap on a line. On the map page, `whoS` shows who waits in the picked place.
 - **Always sideways**: `applyView` never turns the field upright here. On a phone or tablet held upright it sets `turned` instead: the whole battle page (`#play`) lies on its side with a CSS transform, so it also works with rotation locked. Anything that compares places on the page with a finger or with each other has to go through `seenBox` and `pos`. `#turn` asks once per visit to turn the phone and holds the battle until then.
 - **The world**: `EraWorld.map(era)` is the map, `rdM()` the one in use. `rdMen(place, owner)` is who defends a place: its own `men`, or two of the conqueror's and one of the locals. `rdJob` makes the next battle, `rdDone` pays out and hands over the place (`rdPrize`: a capital brings up to two neighbors along), `rdTurn` lets the others move. `rdFoeLv` is how strong a place is defended, `RDIFF` the difficulties, `RGOLD` what levels cost.
 
@@ -203,6 +203,16 @@ The menu is five pages inside `#setup`: `#pg-army`, `#pg-cards`, `#pg-battle`, `
 
 ### Tactics in flight
 - `launch(side, x, y)` finds the side's nearest standing tower; arrows, shells, stones and missiles leave from it and `flight`/`inAir` give their arc to both views. Only lightning (`sky:1`, Thor's hammer) comes from above. A strike shot down by Iron Dome or Iron Shield tells the player who fired it (`domeSay`). Flight time is the card's `delay`, so damage and timing do not depend on distance.
+
+### Start screens
+
+All start screens share one look (styles under `body.cqm`, on whenever no battle runs): a live picture fills the window (`#cqV`), a big title says who fights, and the choices lie on it in `#cqS`.
+
+- `renderCareer` picks the page: `qkPage` (Quick battle), `sbPage` (Sandbox), `tlPage` (campaign story), `arPage` (army roads), `rdPage` (Crossroads) or `cqPage` (Conquest). `putPage` fills `#cqS`, sets the colour `--ac` and keeps the keyboard focus. `armH` is the Army page.
+- They are put together from small parts: `hd$` (title), `seg$` (a row to choose from), `arm$` (armies as tiles), `dk$` (deck), `sl$` (menu), `pr$` (the big button), `dayB` (daily challenge). The selects that hold the choice (`#foe`, `#diff`, `#sSup`, `#sLv`, `#mode`) and `#go` stay hidden in the page; `setPx` changes them.
+- Something locked stays tappable and says why (`data-why`). Longer explanations wait behind the small i.
+- `cqTitle` draws the picture about 30 times a second: a painted sky (`cqSky`) and the army with its commander, or its special weapon or heaviest vehicle (`GFX.title` and `castOf` in `gfx3d-scene.js`). `picOf` says whose army it is. Pages made for reading only get the dark sky, drawn once. Slow devices get fewer pixels, then a still picture. Classic 2D paints the army once (`cqFlat`).
+- The campaign and a running conquest in Crossroads show their map in that place (`.mp`, `#map`, `#wmap`), with edges that melt into the dark. A new army needs a colour in `CQC`.
 
 ### Decks, levels and rewards
 
